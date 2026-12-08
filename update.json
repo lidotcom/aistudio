@@ -1,8 +1,8 @@
 {
-  "versionCode": 18,
-  "versionName": "0.12.1",
-  "pageVersion": "v2.6.3",
+  "versionCode": 19,
+  "versionName": "0.12.2",
+  "pageVersion": "v2.6.4",
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "notes": "页面 v2.6.3：修复设置子页空白（显隐选择器错误）＋检查更新等按钮归位到关于页"
+  "notes": "页面 v2.6.4：设置各子页补齐真实内容（隐私与分享/语言/后台运行等），不再只有说明"
 }
