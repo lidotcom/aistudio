@@ -1,4 +1,4 @@
-<!-- aistudio-page v2.6.5 -->
+<!-- aistudio-page v2.6.6 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -225,10 +225,11 @@
   .hcard .ic svg{ width:24px; height:24px; color:#5b7ba5; }
 
   /* ---------- drawer v2.3（双标签/项目切换/状态 chips/底栏） ---------- */
-  .dtabs{ display:flex; gap:6px; padding:0 14px 10px; }
-  .dtab{ flex:1; border:1px solid var(--line); background:#fff; border-radius:999px; padding:6px 0; font-size:13px; cursor:pointer; font-family:inherit; color:var(--muted); }
-  .dtab.on{ background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
-  .projrowbtn{ width:100%; display:flex; justify-content:space-between; align-items:center; border:1px solid var(--line); background:#fff; border-radius:12px; padding:8px 11px; font-size:13px; cursor:pointer; font-family:inherit; color:var(--ink); }
+  .dmergerow{ display:flex; align-items:center; gap:20px; padding:2px 16px 10px; }
+  .dseg{ display:inline-flex; align-items:center; gap:5px; border:none; background:none; padding:4px 2px; font-size:14.5px; cursor:pointer; font-family:inherit; color:var(--muted); }
+  .dseg svg{ width:17px; height:17px; flex:none; }
+  .dseg.on{ color:var(--ink); font-weight:700; }
+  .dseg .dsegcaret{ font-size:11px; font-weight:400; color:var(--muted); }
   .chips{ display:flex; gap:6px; flex-wrap:wrap; padding:0 14px 8px; }
   .chip{ border:1px solid var(--line); background:#fff; color:var(--muted); border-radius:999px; padding:4px 10px; font-size:12px; cursor:pointer; font-family:inherit; }
   .chip.on{ background:var(--accent-soft); color:var(--accent); border-color:var(--accent); font-weight:600; }
@@ -397,14 +398,11 @@
     <div class="d-tools">
       <input type="text" id="searchInput" placeholder="🔍 搜索对话…">
     </div>
-    <div class="dtabs">
-      <button class="dtab on" id="tabAll">全部</button>
-      <button class="dtab" id="tabModels">模型</button>
+    <div class="dmergerow">
+      <button class="dseg on" id="tabAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span id="projSwitchLabel">全部对话</span><span class="dsegcaret">∨</span></button>
+      <button class="dseg" id="tabModels">模型</button>
     </div>
     <div id="allPane">
-      <div style="padding:0 14px 8px">
-        <button class="projrowbtn" id="projSwitchBtn"><span id="projSwitchLabel">全部对话</span><span>▾</span></button>
-      </div>
       <div class="chips" id="statusChips">
         <button class="chip" data-sf="official">有真身回答</button>
         <button class="chip" data-sf="blind">有盲评</button>
@@ -511,7 +509,7 @@
         <div class="acctdiv"></div>
         <button class="acctmain" id="homeLocalMain">
           <span class="gdot"></span>
-          <span class="accttxt"><span class="acctname" id="homeLocalLine" style="font-weight:500;font-size:13.5px">本机 · 运行中 · 聚智 v2.6.5</span></span>
+          <span class="accttxt"><span class="acctname" id="homeLocalLine" style="font-weight:500;font-size:13.5px">本机 · 运行中 · 聚智 v2.6.6</span></span>
           <span class="chev">›</span>
         </button>
       </div>
@@ -561,7 +559,7 @@
         <button class="setrow" data-page="help"><span class="sic" style="background:#fdf3e0;color:#e0a32e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l1.7 4.6 4.8 1.4-4.8 1.4L12 16l-1.7-4.6L5.5 10l4.8-1.4z"/><path d="M18.6 15.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/></svg></span><span class="srn">使用帮助</span><span class="srv">问 AI</span><span class="chev">›</span></button>
         <button class="setrow" data-page="community"><span class="sic" style="background:#fdeaf1;color:#d6577a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c1.2-3 3.2-4.3 5.5-4.3s4.3 1.3 5.5 4.3"/><path d="M15.6 5.7a3.2 3.2 0 010 5.9M17.6 14.9c1.4.7 2.4 2 3 4.1"/></svg></span><span class="srn">社区</span><span class="srv"></span><span class="chev">›</span></button>
         <button class="setrow" data-page="diagnostics"><span class="sic" style="background:#fdeeee;color:#c2504d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5V9a4 4 0 008 0V3.5"/><path d="M10 16.8v.6a4.6 4.6 0 009.2 0v-2.2"/><circle cx="19.2" cy="12.4" r="1.9"/><path d="M4.2 3.5H6M14 3.5h1.8"/></svg></span><span class="srn">诊断</span><span class="srv"></span><span class="chev">›</span></button>
-        <button class="setrow" data-page="about"><span class="sic" style="background:#eef2f8;color:#7c8aa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="srn">关于聚智</span><span class="srv"></span><span class="newbadge" id="aboutVerBadge">v2.6.5</span><span class="chev">›</span></button>
+        <button class="setrow" data-page="about"><span class="sic" style="background:#eef2f8;color:#7c8aa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="srn">关于聚智</span><span class="srv"></span><span class="newbadge" id="aboutVerBadge">v2.6.6</span><span class="chev">›</span></button>
       </div>
 
       <div class="setwm">聚智</div>
@@ -990,7 +988,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v2.6.5";
+var PAGE_VERSION = "v2.6.6";
 function emptyDataset(){
   return {
     version: 2,
@@ -4028,9 +4026,11 @@ function autoGrow(){
 }
 function closeDrawerMobile(){ $("drawer").classList.remove("open"); }
 $("newConvBtn").addEventListener("click", function(){ newConversation(); });
-$("tabAll").addEventListener("click", function(){ setDrawerTab("all"); });
+$("tabAll").addEventListener("click", function(){
+  if (drawerTab === "models"){ setDrawerTab("all"); return; }
+  openProjectSwitcher();
+});
 $("tabModels").addEventListener("click", function(){ setDrawerTab("models"); });
-$("projSwitchBtn").addEventListener("click", openProjectSwitcher);
 $("statusChips").addEventListener("click", function(e){
   var b = (e.target && e.target.closest)? e.target.closest("[data-sf]"): null;
   if (!b) return;
