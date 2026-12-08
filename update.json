@@ -1,8 +1,1 @@
-{
-  "versionCode": 19,
-  "versionName": "0.12.2",
-  "pageVersion": "v2.6.4",
-  "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
-  "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "notes": "页面 v2.6.4：设置各子页补齐真实内容（隐私与分享/语言/后台运行等），不再只有说明"
-}
+{"apkUrl":"https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk","notes":"页面 v2.6.5：聊天界面按 DSH 参考收简——控制项收进弹层、顶栏重叠修复、输入框上方合并为一条工具条","pageUrl":"https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html","pageVersion":"v2.6.5","versionCode":19,"versionName":"0.12.2"}

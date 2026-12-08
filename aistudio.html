@@ -1,4 +1,4 @@
-<!-- aistudio-page v2.6.4 -->
+<!-- aistudio-page v2.6.5 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -18,19 +18,20 @@
     color:var(--ink); display:flex; flex-direction:column; height:100dvh; overflow:hidden;
   }
   header{ display:flex; align-items:center; gap:10px; padding:12px 14px 8px; }
-  .brand{ display:flex; align-items:center; gap:9px; min-width:0; }
+  .brand{ display:flex; align-items:center; gap:9px; flex:none; }
   .brand .logo{
     width:34px; height:34px; border-radius:11px; flex:none;
     background:linear-gradient(135deg,#2f6bff,#173fa0); color:#fff;
     display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px;
   }
-  .brand .name{ font-size:19px; font-weight:700; letter-spacing:.5px; }
+  .brand .name{ font-size:19px; font-weight:700; letter-spacing:.5px; white-space:nowrap; }
   .capsule{
+    flex:1; min-width:0; cursor:pointer;
     background:rgba(255,255,255,.75); border:1px solid var(--line); border-radius:999px;
     padding:5px 12px; font-size:12px; color:var(--muted); white-space:nowrap;
-    overflow:hidden; text-overflow:ellipsis; max-width:44vw;
+    overflow:hidden; text-overflow:ellipsis;
   }
-  .spacer{ flex:1; }
+  .capsule:active{ background:var(--accent-soft); }
   .roundbtn{
     width:38px; height:38px; border-radius:50%; border:1px solid var(--line); flex:none;
     background:rgba(255,255,255,.9); color:var(--ink); font-size:17px; cursor:pointer;
@@ -105,13 +106,6 @@
     border:1px solid var(--line); border-radius:999px; padding:4px 8px; font-size:12.5px;
     font-family:inherit; background:#fff; color:var(--ink); outline:none; max-width:150px;
   }
-  #memberRow{ display:flex; gap:6px; flex-wrap:wrap; padding:9px 16px 0; }
-  .mchip{
-    display:flex; align-items:center; gap:6px; border:1px solid var(--line); cursor:pointer;
-    background:#fff; border-radius:999px; padding:4px 10px 4px 4px; font-size:12px;
-  }
-  .mchip.off{ opacity:.38; }
-  .mchip .caps{ color:var(--muted); font-size:11px; }
   .avatar{
     width:24px; height:24px; border-radius:50%; flex:none; color:#fff;
     display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;
@@ -161,7 +155,6 @@
   #notice.err{ background:#fdeaea; color:#8f2424; border-color:#f3c2c2; display:block; }
   #notice.warn{ display:block; }
   #composer{ padding:6px 14px 14px; position:relative; }
-  .sumrow{ display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap; }
   .ghostbtn{
     border:1px solid var(--line); background:#fff; border-radius:999px; cursor:pointer;
     padding:6px 13px; font-size:12.5px; color:var(--ink); font-family:inherit;
@@ -278,15 +271,18 @@
   #moreBtn{ width:34px; height:34px; border-radius:50%; border:1px solid var(--line); background:#fff; color:var(--accent); font-size:18px; cursor:pointer; flex:none; }
   .msg .body.collapsed{ display:none; }
   /* ---------- v2.5：状态行 / 模型行 / 目标条 / 模型选择 ---------- */
-  #statLine{ display:flex; gap:12px; flex-wrap:wrap; font-size:11.5px; color:var(--muted); margin:0 2px 7px; min-height:0; }
-  #ctlRow{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+  #toolBar{ display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+  #statLine{ flex:1; min-width:0; font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #chatCtl{ display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; }
+  #sumActions{ display:flex; flex-direction:column; gap:6px; }
+  #sumActions .ghostbtn{ width:100%; text-align:left; padding:10px 14px; font-size:13.5px; }
   .modelbtn{
     border:1px solid var(--line); background:#fff; border-radius:999px; cursor:pointer;
     padding:6px 13px; font-size:12.5px; color:var(--ink); font-family:inherit; max-width:52vw;
     overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
   }
   .modelbtn:active{ background:var(--accent-soft); }
-  .teamwrap{ margin-left:auto; display:flex; align-items:center; gap:8px; font-size:12.5px; cursor:pointer; }
+  .teamwrap{ display:flex; align-items:center; gap:6px; font-size:12.5px; cursor:pointer; flex:none; }
   .goalbar{
     display:flex; align-items:center; gap:8px; background:#fdf6e0; border:1px solid #f0dfa8;
     border-radius:12px; padding:8px 12px; font-size:13px; margin-bottom:10px; line-height:1.55;
@@ -387,12 +383,9 @@
     <div class="logo">聚</div>
     <div class="name">聚智</div>
   </div>
-  <div class="capsule" id="statusCapsule">本机数据 · 风格人设群聊</div>
-  <div class="spacer"></div>
+  <div class="capsule" id="statusCapsule" title="成员与阵容 · 本群设置">本机数据 · 风格人设群聊</div>
   <button class="roundbtn" id="featuresBtn" title="全部功能">▦</button>
-  <button class="roundbtn" id="skillsBtn" title="技能架">✦</button>
-  <button class="roundbtn" id="membersBtn" title="成员与阵容">👥</button>
-  <button class="roundbtn" id="settingsBtn" title="设置与同步">⚙</button>
+  <button class="roundbtn" id="callBtn" title="语音通话">📞</button>
 </header>
 
 <main>
@@ -435,43 +428,14 @@
     <div id="chatHead">
       <div class="ct" id="chatTitle">未选择会话</div>
       <span class="tag">成员均为风格人设，并非官方模型本体</span>
-      <span class="selwrap">模式
-        <select id="modeSel">
-          <option value="independent">各答各的</option>
-          <option value="relay">接龙讨论</option>
-          <option value="debate">辩论模式</option>
-          <option value="commander">分工协作</option>
-        </select>
-      </span>
-      <span class="selwrap">深度
-        <select id="depthSel">
-          <option value="concise">简洁</option>
-          <option value="standard">标准</option>
-          <option value="deep">深入</option>
-        </select>
-      </span>
-      <span class="selwrap">项目
-        <select id="projAssign"></select>
-      </span>
-      <span class="selwrap" id="commanderWrap" style="display:none">总指挥
-        <select id="commanderSel"></select>
-      </span>
     </div>
-    <div id="memberRow"></div>
     <div id="msgs"></div>
     <div id="notice"></div>
     <div id="composer">
       <div class="stickerrow" id="stickerRow"><span class="sticker">✦ 群助手在岗 · 想到什么就问，大家一起帮你想</span></div>
-      <div class="sumrow" id="sumRow">
-        <button class="ghostbtn" id="summaryBtn">✦ 主持人总结</button>
-        <button class="ghostbtn" id="mergeBtn">✎ 综合成稿</button>
-        <button class="ghostbtn" id="verifyBtn">✓ 真本体通道</button>
-        <button class="ghostbtn" id="optimizeBtn">✧ 优化提问</button>
-        <button class="ghostbtn" id="exportBtn">⤓ 导出 MD</button>
-      </div>
       <div id="pendingRow"></div>
-      <div id="statLine"></div>
-      <div id="ctlRow">
+      <div id="toolBar">
+        <span id="statLine"></span>
         <button class="modelbtn" id="modelBtn" title="选择模型">模型 · <span id="modelBtnName">—</span> ▾</button>
         <span class="selwrap">推理
           <select id="reasonSel">
@@ -481,7 +445,7 @@
             <option value="max">Max</option>
           </select>
         </span>
-        <label class="teamwrap"><span>智能体团队协作</span><span class="switch"><input type="checkbox" id="teamToggle"><i></i></span></label>
+        <label class="teamwrap"><span>协作</span><span class="switch"><input type="checkbox" id="teamToggle"><i></i></span></label>
       </div>
       <div id="acPanel"></div>
       <div class="inputcard">
@@ -492,6 +456,42 @@
     </div>
   </section>
 </main>
+
+<!-- 停放区：本群设置四下拉（打开成员与阵容弹层时移入 #lineupCtlSlot）与快捷操作五按钮（打开更多弹层时移入 #moreActSlot）；弹层关闭/重绘前由 rescueParked() 移回，避免被 innerHTML 清空销毁 -->
+<div id="ctlPark" style="display:none">
+  <div id="chatCtl">
+    <span class="selwrap">模式
+      <select id="modeSel">
+        <option value="independent">各答各的</option>
+        <option value="relay">接龙讨论</option>
+        <option value="debate">辩论模式</option>
+        <option value="commander">分工协作</option>
+      </select>
+    </span>
+    <span class="selwrap">深度
+      <select id="depthSel">
+        <option value="concise">简洁</option>
+        <option value="standard">标准</option>
+        <option value="deep">深入</option>
+      </select>
+    </span>
+    <span class="selwrap">项目
+      <select id="projAssign"></select>
+    </span>
+    <span class="selwrap" id="commanderWrap" style="display:none">总指挥
+      <select id="commanderSel"></select>
+    </span>
+  </div>
+</div>
+<div id="actPark" style="display:none">
+  <div id="sumActions">
+    <button class="ghostbtn" id="summaryBtn">✦ 主持人总结</button>
+    <button class="ghostbtn" id="mergeBtn">✎ 综合成稿</button>
+    <button class="ghostbtn" id="verifyBtn">✓ 真本体通道</button>
+    <button class="ghostbtn" id="optimizeBtn">✧ 优化提问</button>
+    <button class="ghostbtn" id="exportBtn">⤓ 导出 MD</button>
+  </div>
+</div>
 
 <div id="sheetWrap">
   <div id="sheet">
@@ -511,7 +511,7 @@
         <div class="acctdiv"></div>
         <button class="acctmain" id="homeLocalMain">
           <span class="gdot"></span>
-          <span class="accttxt"><span class="acctname" id="homeLocalLine" style="font-weight:500;font-size:13.5px">本机 · 运行中 · 聚智 v2.6.4</span></span>
+          <span class="accttxt"><span class="acctname" id="homeLocalLine" style="font-weight:500;font-size:13.5px">本机 · 运行中 · 聚智 v2.6.5</span></span>
           <span class="chev">›</span>
         </button>
       </div>
@@ -561,7 +561,7 @@
         <button class="setrow" data-page="help"><span class="sic" style="background:#fdf3e0;color:#e0a32e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l1.7 4.6 4.8 1.4-4.8 1.4L12 16l-1.7-4.6L5.5 10l4.8-1.4z"/><path d="M18.6 15.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/></svg></span><span class="srn">使用帮助</span><span class="srv">问 AI</span><span class="chev">›</span></button>
         <button class="setrow" data-page="community"><span class="sic" style="background:#fdeaf1;color:#d6577a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c1.2-3 3.2-4.3 5.5-4.3s4.3 1.3 5.5 4.3"/><path d="M15.6 5.7a3.2 3.2 0 010 5.9M17.6 14.9c1.4.7 2.4 2 3 4.1"/></svg></span><span class="srn">社区</span><span class="srv"></span><span class="chev">›</span></button>
         <button class="setrow" data-page="diagnostics"><span class="sic" style="background:#fdeeee;color:#c2504d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5V9a4 4 0 008 0V3.5"/><path d="M10 16.8v.6a4.6 4.6 0 009.2 0v-2.2"/><circle cx="19.2" cy="12.4" r="1.9"/><path d="M4.2 3.5H6M14 3.5h1.8"/></svg></span><span class="srn">诊断</span><span class="srv"></span><span class="chev">›</span></button>
-        <button class="setrow" data-page="about"><span class="sic" style="background:#eef2f8;color:#7c8aa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="srn">关于聚智</span><span class="srv"></span><span class="newbadge" id="aboutVerBadge">v2.6.4</span><span class="chev">›</span></button>
+        <button class="setrow" data-page="about"><span class="sic" style="background:#eef2f8;color:#7c8aa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="srn">关于聚智</span><span class="srv"></span><span class="newbadge" id="aboutVerBadge">v2.6.5</span><span class="chev">›</span></button>
       </div>
 
       <div class="setwm">聚智</div>
@@ -990,7 +990,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v2.6.4";
+var PAGE_VERSION = "v2.6.5";
 function emptyDataset(){
   return {
     version: 2,
@@ -1606,29 +1606,6 @@ saveData(); renderAll();
 box.appendChild(div);
 });
 }
-function renderMembers(){
-var row = $("memberRow"); row.innerHTML = "";
-var conv = currentConv();
-allMembers().forEach(function(m){
-var on = conv? conv.members.indexOf(m.id) >= 0: true;
-var chip = document.createElement("button");
-chip.className = "mchip" + (on? "": " off");
-chip.innerHTML = '<span class="avatar"></span><span class="mn"></span><span class="caps"></span>';
-chip.querySelector(".avatar").style.background = m.color;
-chip.querySelector(".avatar").textContent = m.initial;
-chip.querySelector(".mn").textContent = m.name;
-chip.querySelector(".caps").textContent = m.caps || "";
-chip.title = m.name + " · 风格人设（点击切换是否参与本会话）";
-chip.addEventListener("click", function(){
-var c = currentConv(); if (!c) return;
-var i = c.members.indexOf(m.id);
-if (i >= 0){ if (c.members.length <= 1){ toast("至少保留一位成员"); return;} c.members.splice(i,1);}
-else c.members.push(m.id);
-c.updatedAt = Date.now(); saveData(); renderMembers(); renderCommanderSel();
-});
-row.appendChild(chip);
-});
-}
 function renderCommanderSel(){
 var conv = currentConv();
 var wrap = $("commanderWrap");
@@ -1874,13 +1851,11 @@ function renderAll(){
 renderProjSelects(); renderConvList(); renderHome();
 var inChat =!showHome;
 $("chatHead").style.display = inChat? "": "none";
-$("memberRow").style.display = inChat? "": "none";
 $("msgs").style.display = inChat? "": "none";
 $("composer").style.display = "";
-$("sumRow").style.display = inChat? "": "none";
 $("stickerRow").style.display = (DB.settings.ui && DB.settings.ui.assistantSticker === false)? "none": "";
 $("notice").style.display = "none";
-if (inChat){ renderMembers(); renderMsgs();}
+if (inChat){ renderMsgs();}
 renderPending(); renderStatus(); setDrawerTab(drawerTab);
 }
 
@@ -2303,11 +2278,19 @@ finally { generating = false;}
 
 
 /* ================= 通用弹窗 ================= */
+/* 弹层重绘/关闭前，把移入弹层的常驻控件（#chatCtl 本群四下拉、#sumActions 快捷五按钮）移回停放区，避免被 innerHTML 清空销毁 */
+function rescueParked(){
+var ctl = $("chatCtl"), park = $("ctlPark");
+if (ctl && park && ctl.parentNode !== park) park.appendChild(ctl);
+var act = $("sumActions"), apark = $("actPark");
+if (act && apark && act.parentNode !== apark) apark.appendChild(act);
+}
 function openModal(html){
+rescueParked();
 $("modalBox").innerHTML = html;
 $("modalWrap").classList.add("open");
 }
-function closeModal(){ $("modalWrap").classList.remove("open"); $("modalBox").innerHTML = "";}
+function closeModal(){ rescueParked(); $("modalWrap").classList.remove("open"); $("modalBox").innerHTML = "";}
 function infoPage(title, bodyHtml){
 openModal("<h2>" + title + "</h2><div class='sd' style='font-size:13.5px;color:var(--muted);line-height:1.8;margin-top:8px'>" + bodyHtml + "</div>" +
 "<div class='btnrow'><button class='primarybtn' onclick='closeModal()'>知道了</button></div>");
@@ -2441,7 +2424,7 @@ var LINEUP_PRESETS = [
 ];
 function openMembers(){
 var conv = currentConv();
-var html = "<h2>成员与阵容</h2><p class='hint'>成员均为风格人设。阵容预设作用于当前会话的参与成员。</p><h3>阵容预设</h3><div class='btnrow'>";
+var html = "<h2>成员与阵容</h2><p class='hint'>成员均为风格人设。阵容预设作用于当前会话的参与成员。</p><h3>本群设置</h3><div id='lineupCtlSlot'></div><h3>阵容预设</h3><div class='btnrow'>";
 LINEUP_PRESETS.forEach(function(p, i){ html += "<button class='ghostbtn' data-lineup='" + i + "'>" + p.name + "</button>";});
 html += "</div><h3>全部成员</h3>";
 allMembers().forEach(function(m){
@@ -2453,11 +2436,13 @@ html += "<div class='memcard'><div class='sh'><span class='avatar' style='backgr
 html += "<div class='btnrow'><button class='ghostbtn' id='addMemberBtn'>＋ 创建自定义成员</button><button class='ghostbtn' id='importMemberBtn'>导入分享码</button></div>" +
 "<div class='btnrow'><button class='primarybtn' onclick='closeModal()'>完成</button></div>";
 openModal(html);
+var _lslot = $("lineupCtlSlot"), _lctl = $("chatCtl");
+if (_lslot && _lctl) _lslot.appendChild(_lctl);
 $("modalBox").querySelectorAll("[data-lineup]").forEach(function(btn){
 btn.addEventListener("click", function(){
 if (!conv){ toast("先打开一个会话"); return;}
 conv.members = LINEUP_PRESETS[+btn.getAttribute("data-lineup")].members.slice();
-conv.updatedAt = Date.now(); saveData(); renderMembers(); renderCommanderSel(); toast("阵容已切换");
+conv.updatedAt = Date.now(); saveData(); renderCommanderSel(); toast("阵容已切换");
 });
 });
 $("modalBox").querySelectorAll("[data-share]").forEach(function(btn){
@@ -3692,6 +3677,7 @@ function openMore(){
   var html = "<h2>更多</h2><div class='moregrid'>" + cells.map(function(c){
     return "<button class='morecell' data-act='" + c[0] + "'><div class='ic'>" + c[1] + "</div><div>" + c[2] + "</div></button>";
   }).join("") + "</div>" +
+  "<h3>快捷操作</h3><div id='moreActSlot'></div>" +
   "<h3>通话</h3><div class='btnrow'><button class='ghostbtn' id='moreVideo'>📹 视频通话</button><button class='ghostbtn' id='moreVoice'>📞 语音通话</button></div>" +
   "<h3>本群设置</h3><div class='hint' style='margin-bottom:2px'>发言模式</div><div class='segctl'>" +
   [["independent","各答各的"],["relay","接龙讨论"],["debate","辩论模式"],["commander","分工协作"]].map(function(m){
@@ -3704,6 +3690,8 @@ function openMore(){
   "<h3>会话操作</h3><div class='btnrow'><button class='ghostbtn' id='moreCopyMd'>复制会话为 Markdown</button><button class='ghostbtn' id='moreLog'>下载 Session 日志</button><button class='ghostbtn' id='moreEvents'>本会话动态</button></div>" +
   "<div class='btnrow'><button class='primarybtn' onclick='closeModal()'>完成</button></div>";
   openModal(html);
+  var _aslot = $("moreActSlot"), _sact = $("sumActions");
+  if (_aslot && _sact) _aslot.appendChild(_sact);
   $("modalBox").querySelectorAll("[data-act]").forEach(function(b){
     b.addEventListener("click", function(){
       var act = b.getAttribute("data-act");
@@ -3730,9 +3718,10 @@ function openMore(){
   $("moreVoice").addEventListener("click", openVoice);
   $("modalBox").querySelectorAll("[data-mode]").forEach(function(b){
     b.addEventListener("click", function(){
-      conv.mode = b.getAttribute("data-mode"); conv.updatedAt = Date.now();
-      pushEvent(conv, "mode", "切换模式为「" + (MODE_LABELS[conv.mode] || conv.mode) + "」");
-      saveData(); renderMsgs(); renderConvList(); openMore();
+      /* 模式以阵容弹层里的 modeSel 为唯一数据源：芯片点击改为驱动 modeSel 的 change（其 handler 负责写 conv.mode/事件/保存/同步） */
+      var ms = $("modeSel");
+      if (ms){ ms.value = b.getAttribute("data-mode"); ms.dispatchEvent(new Event("change")); }
+      renderMsgs(); openMore();
     });
   });
   $("modalBox").querySelectorAll("[data-mset]").forEach(function(inp){
@@ -4101,9 +4090,8 @@ $("input").addEventListener("keydown", function(e){
   if (e.key === "Escape") hideAc();
 });
 $("featuresBtn").addEventListener("click", openFeatures);
-$("skillsBtn").addEventListener("click", openSkills);
-$("membersBtn").addEventListener("click", openMembers);
-$("settingsBtn").addEventListener("click", function(){ openSheet(); });
+$("callBtn").addEventListener("click", openVoice);
+$("statusCapsule").addEventListener("click", openMembers);
 $("closeSheetBtn").addEventListener("click", closeSheet);
 $("saveSettingsBtn").addEventListener("click", saveSettings);
 $("sheetWrap").addEventListener("click", function(e){ if (e.target === $("sheetWrap")) closeSheet(); });
