@@ -1,8 +1,8 @@
 {
   "versionCode": 18,
   "versionName": "0.12.1",
-  "pageVersion": "v2.6.1",
+  "pageVersion": "v2.6.2",
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "notes": "聚智 0.12.1：图标定案（左聚智大泡+右七家模型，电线连接），新增欢迎页；内容页 v2.6.1"
+  "notes": "页面 v2.6.2：补上「设置 → 关于 → 检查更新」入口（此前遗漏）"
 }
