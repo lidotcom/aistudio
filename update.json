@@ -1,8 +1,8 @@
 {
   "versionCode": 18,
   "versionName": "0.12.1",
-  "pageVersion": "v2.6.2",
+  "pageVersion": "v2.6.3",
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "notes": "页面 v2.6.2：补上「设置 → 关于 → 检查更新」入口（此前遗漏）"
+  "notes": "页面 v2.6.3：修复设置子页空白（显隐选择器错误）＋检查更新等按钮归位到关于页"
 }
