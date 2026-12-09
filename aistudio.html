@@ -1,4 +1,4 @@
-<!-- aistudio-page v2.6.6 -->
+<!-- aistudio-page v2.6.7 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -28,10 +28,17 @@
   .capsule{
     flex:1; min-width:0; cursor:pointer;
     background:rgba(255,255,255,.75); border:1px solid var(--line); border-radius:999px;
-    padding:5px 12px; font-size:12px; color:var(--muted); white-space:nowrap;
-    overflow:hidden; text-overflow:ellipsis;
+    padding:5px 14px; overflow:hidden;
   }
   .capsule:active{ background:var(--accent-soft); }
+  #capTitle{
+    display:block; font-size:13.5px; font-weight:700; color:var(--ink); line-height:1.35;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  #capSub{
+    display:block; font-size:11px; color:var(--muted); line-height:1.35;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
   .roundbtn{
     width:38px; height:38px; border-radius:50%; border:1px solid var(--line); flex:none;
     background:rgba(255,255,255,.9); color:var(--ink); font-size:17px; cursor:pointer;
@@ -302,6 +309,57 @@
   .evrow .ek{ font-size:11px; border-radius:6px; background:#eef3fb; color:#41619e; padding:1px 7px; white-space:nowrap; }
   .evrow .ex{ flex:1; min-width:0; line-height:1.5; }
   .chcard{ border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin-bottom:10px; }
+  /* ---------- 全页覆盖视图（会话轨迹 / 团队） ---------- */
+  #pageView{
+    position:fixed; inset:0; z-index:45; display:none; flex-direction:column;
+    background:linear-gradient(180deg,#d7e5f6 0%,#e9f1fa 55%,#f2f6fb 100%);
+  }
+  #pageView.open{ display:flex; }
+  .pv-head{ display:flex; align-items:center; gap:10px; padding:12px 14px 6px; }
+  .pv-title{ flex:1; min-width:0; font-size:16.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pv-body{ flex:1; overflow-y:auto; padding:4px 14px 28px; }
+  .pv-sub{ font-size:12.5px; color:var(--muted); margin:2px 0 4px; }
+  .pv-stats{ display:flex; gap:10px; margin:10px 0 4px; }
+  .pv-stat{ flex:1; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:10px 6px; text-align:center; }
+  .pv-stat b{ display:block; font-size:16.5px; }
+  .pv-stat span{ font-size:11.5px; color:var(--muted); }
+  .pv-tabs{ display:flex; gap:6px; margin:12px 0; flex-wrap:wrap; }
+  .pvtab{
+    border:1px solid var(--line); background:#fff; border-radius:999px; cursor:pointer;
+    font-size:13px; padding:6px 14px; font-family:inherit; color:var(--ink);
+  }
+  .pvtab.on{ background:var(--accent); color:#fff; border-color:var(--accent); }
+  .tag.red{ color:#b3352c; background:#fdecea; }
+  .tag.green{ color:var(--ok); background:#e6f6ec; }
+  .roundcard{ cursor:pointer; }
+  .roundcard .rmeta{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .roundcard .rtitle{ font-size:14px; font-weight:700; }
+  .roundcard .rdur{ margin-left:auto; font-size:12px; color:var(--muted); white-space:nowrap; }
+  .roundcard .rprompt{
+    font-size:13.5px; line-height:1.6; margin-top:6px; color:var(--ink); word-break:break-word;
+    display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  }
+  .roundcard .rfoot{ font-size:12px; color:var(--muted); margin-top:7px; }
+  .trow{
+    display:flex; gap:10px; align-items:center; background:var(--card); border:1px solid var(--line);
+    border-radius:16px; padding:11px 13px; margin-bottom:10px; cursor:pointer;
+  }
+  .trow .tinfo{ flex:1; min-width:0; }
+  .trow .tname{ font-size:14px; font-weight:700; }
+  .trow .tsub{ font-size:12px; color:var(--muted); margin-top:2px; line-height:1.5; }
+  .trow .tcount{ font-size:12.5px; color:var(--muted); white-space:nowrap; text-align:right; }
+  .msg.flash{ animation:flashbg 1.8s ease; }
+  @keyframes flashbg{ 0%,60%{ background:#fff3c4; } 100%{ background:transparent; } }
+  .homechips{ display:flex; gap:8px; flex-wrap:wrap; margin:0 0 14px; }
+  .homechip{
+    border:1px solid var(--line); background:rgba(255,255,255,.85); border-radius:999px; cursor:pointer;
+    font-size:13px; padding:7px 14px; font-family:inherit; color:var(--ink);
+  }
+  .homechip:active{ background:var(--accent-soft); }
+  .pv-empty{ text-align:center; color:var(--muted); font-size:13.5px; line-height:1.9; padding:34px 18px; }
+  .ctxrow{ display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid #f0f4fa; font-size:13.5px; }
+  .ctxrow .ck{ color:var(--muted); flex:none; }
+  .ctxrow .cv{ text-align:right; min-width:0; word-break:break-word; }
   /* ---------- sheets & modal ---------- */
   #sheetWrap, #modalWrap{
     position:fixed; inset:0; background:rgba(23,35,59,.38); display:none; z-index:40;
@@ -380,13 +438,10 @@
 <body>
 <header>
   <button class="roundbtn" id="drawerBtn" title="会话列表">☰</button>
-  <div class="brand">
-    <div class="logo">聚</div>
-    <div class="name">聚智</div>
-  </div>
-  <div class="capsule" id="statusCapsule" title="成员与阵容 · 本群设置">本机数据 · 风格人设群聊</div>
-  <button class="roundbtn" id="featuresBtn" title="全部功能">▦</button>
-  <button class="roundbtn" id="callBtn" title="语音通话">📞</button>
+  <div class="capsule" id="statusCapsule" title="会话轨迹"><span id="capTitle">聚智 · 新对话</span><span id="capSub">本机数据 · 风格人设群聊</span></div>
+  <button class="roundbtn" id="teamBtn" title="团队">👥</button>
+  <button class="roundbtn" id="callBtn" title="通话">📞</button>
+  <button class="roundbtn" id="newBtn" title="新对话">✏️</button>
 </header>
 
 <main>
@@ -509,7 +564,7 @@
         <div class="acctdiv"></div>
         <button class="acctmain" id="homeLocalMain">
           <span class="gdot"></span>
-          <span class="accttxt"><span class="acctname" id="homeLocalLine" style="font-weight:500;font-size:13.5px">本机 · 运行中 · 聚智 v2.6.6</span></span>
+          <span class="accttxt"><span class="acctname" id="homeLocalLine" style="font-weight:500;font-size:13.5px">本机 · 运行中 · 聚智 v2.6.7</span></span>
           <span class="chev">›</span>
         </button>
       </div>
@@ -559,7 +614,7 @@
         <button class="setrow" data-page="help"><span class="sic" style="background:#fdf3e0;color:#e0a32e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l1.7 4.6 4.8 1.4-4.8 1.4L12 16l-1.7-4.6L5.5 10l4.8-1.4z"/><path d="M18.6 15.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/></svg></span><span class="srn">使用帮助</span><span class="srv">问 AI</span><span class="chev">›</span></button>
         <button class="setrow" data-page="community"><span class="sic" style="background:#fdeaf1;color:#d6577a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c1.2-3 3.2-4.3 5.5-4.3s4.3 1.3 5.5 4.3"/><path d="M15.6 5.7a3.2 3.2 0 010 5.9M17.6 14.9c1.4.7 2.4 2 3 4.1"/></svg></span><span class="srn">社区</span><span class="srv"></span><span class="chev">›</span></button>
         <button class="setrow" data-page="diagnostics"><span class="sic" style="background:#fdeeee;color:#c2504d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5V9a4 4 0 008 0V3.5"/><path d="M10 16.8v.6a4.6 4.6 0 009.2 0v-2.2"/><circle cx="19.2" cy="12.4" r="1.9"/><path d="M4.2 3.5H6M14 3.5h1.8"/></svg></span><span class="srn">诊断</span><span class="srv"></span><span class="chev">›</span></button>
-        <button class="setrow" data-page="about"><span class="sic" style="background:#eef2f8;color:#7c8aa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="srn">关于聚智</span><span class="srv"></span><span class="newbadge" id="aboutVerBadge">v2.6.6</span><span class="chev">›</span></button>
+        <button class="setrow" data-page="about"><span class="sic" style="background:#eef2f8;color:#7c8aa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="srn">关于聚智</span><span class="srv"></span><span class="newbadge" id="aboutVerBadge">v2.6.7</span><span class="chev">›</span></button>
       </div>
 
       <div class="setwm">聚智</div>
@@ -832,6 +887,13 @@
 </div>
 
 <div id="modalWrap"><div id="modalBox"></div></div>
+<div id="pageView">
+  <div class="pv-head">
+    <button class="roundbtn" id="pvBack" title="返回">‹</button>
+    <div class="pv-title" id="pvTitle"></div>
+  </div>
+  <div class="pv-body" id="pvBody"></div>
+</div>
 <div id="toast"></div>
 
 <script>
@@ -988,7 +1050,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v2.6.6";
+var PAGE_VERSION = "v2.6.7";
 function emptyDataset(){
   return {
     version: 2,
@@ -1622,6 +1684,7 @@ return conv.revealedRounds.indexOf(msg.roundKey) >= 0;
 function renderMsgs(){
 var box = $("msgs"); box.innerHTML = "";
 renderStatLine();
+renderStatus();
 var conv = currentConv();
 $("chatTitle").textContent = conv? (conv.title || "未命名会话"): "未选择会话";
 if (conv){
@@ -1671,6 +1734,7 @@ var m = memberById(msg.memberId);
 var blind = conv.blind && msg.anonLabel &&!isRoundRevealed(conv, msg);
 var div = document.createElement("div");
 div.className = "msg" + (msg.memberId==="user"? " user": "") + (msg.memberId==="host"? " hostmsg": "");
+div.setAttribute("data-mid", msg.id);
 var who = document.createElement("div"); who.className = "who";
 var av = document.createElement("span"); av.className = "avatar";
 var nm = document.createElement("span"); nm.className = "nm";
@@ -1805,9 +1869,11 @@ hv.className = "show";
 var h = new Date().getHours();
 var greet = h < 6? "夜深了": h < 9? "早上好": h < 12? "上午好": h < 14? "中午好": h < 18? "下午好": h < 23? "晚上好": "夜深了";
 var st = computeStats();
+var homeProjName = projFilterValue === "__all"? "全部对话": projFilterValue === "__none"? "未分组对话": ((projectById(projFilterValue) || {}).name || "全部对话");
 hv.innerHTML =
 '<div class="greet">' + greet + (DB.settings.profile && DB.settings.profile.userName? '，' + DB.settings.profile.userName.replace(/</g,"&lt;"): '') + ' 👋</div>' +
 '<div class="gsub">想让大家讨论点什么？五位风格人设成员已经就位，选一张卡片直接开始，或从左侧打开已有会话。</div>' +
+'<div class="homechips"><button class="homechip" id="homeProjChip">在『' + homeProjName.replace(/</g,"&lt;") + '』中 ∨</button></div>' +
 '<div class="cards">' +
 '<button class="hcard" data-card="check"><div class="ic">🔍</div><div class="ht">多方核查</div><div class="hd">多位成员交叉核对一件事，附可核查断言清单</div></button>' +
 '<button class="hcard" data-card="video"><div class="ic">🎬</div><div class="ht">策划视频</div><div class="hd">从选题、结构到分镜，多方帮你把视频策划出来</div></button>' +
@@ -1818,6 +1884,8 @@ hv.innerHTML =
 hv.querySelectorAll(".hcard").forEach(function(card){
 card.addEventListener("click", function(){ homeCard(card.getAttribute("data-card"));});
 });
+var hpc = hv.querySelector("#homeProjChip");
+if (hpc) hpc.addEventListener("click", openProjectSwitcher);
 }
 function homeCard(kind){
 var c = newConversation(true);
@@ -1836,11 +1904,30 @@ $("input").value = "我的想法/计划是：，请用 grill-me 拷问我。";
 }
 saveData(); renderAll(); $("input").focus(); autoGrow();
 }
+function lineupIds(conv){
+var ids = ((conv && conv.members) || []).slice();
+if (ids.indexOf("host") < 0) ids.push("host");
+return ids;
+}
 function renderStatus(){
 var r = DB.settings.remote;
-$("statusCapsule").textContent = r.token
+var conv = currentConv();
+var ct = $("capTitle"), cs = $("capSub");
+if (ct && cs){
+if (!showHome && conv){
+ct.textContent = conv.title || "未命名会话";
+var parts = [];
+if (r.token) parts.push("主机 " + (r.username || r.address || ""));
+parts.push(MODE_LABELS[conv.mode] || conv.mode || "");
+parts.push(lineupIds(conv).length + " 位成员");
+cs.textContent = parts.join(" · ");
+} else {
+ct.textContent = "聚智 · 新对话";
+cs.textContent = r.token
 ? ("已登录主机：" + (r.username || "") + " · " + (r.address || ""))
 : "本机数据 · 风格人设群聊";
+}
+}
 var mn = $("meName"), ma = $("meAvatar");
 if (mn) mn.textContent = userDisplayName();
 if (ma) ma.textContent = userDisplayName().slice(0,1);
@@ -2160,7 +2247,9 @@ else if (conv.mode === "debate") ok = await runRelay(conv, text, true);
 else if (conv.mode === "commander") ok = await runCommander(conv, text);
 else ok = await runIndependent(conv, text, false);
 }
-conv.apiFailed = !ok; saveData(); renderConvList();
+conv.apiFailed = !ok;
+if (!ok) pushEvent(conv, "failed", "本轮有成员生成失败（API 调用未成功）");
+saveData(); renderConvList();
 if (ok && conv.autoSummary) await hostProduce("summary", true);
 } finally {
 generating = false; $("sendBtn").disabled = false;
@@ -2246,7 +2335,7 @@ saveData();
 renderMsgs(); renderConvList();
 } catch(e){
 tip.remove();
-conv.apiFailed = true; saveData(); renderConvList();
+conv.apiFailed = true; pushEvent(conv, "failed", (isSummary? "主持人总结": "综合成稿") + "生成失败"); saveData(); renderConvList();
 showNotice((isSummary? "主持人总结": "综合成稿") + "生成失败：" + e.message, "err");
 } finally { if (!internal) generating = false;}
 }
@@ -2541,7 +2630,7 @@ if (isImg && file.size > 800*1024){ toast("图片超过 800KB 上限"); return;}
 if (!isImg && file.size > 200*1024){ toast("文本超过 200KB 上限"); return;}
 var reader = new FileReader();
 reader.onload = function(){
-DB.files.push({ id: uid(), name: file.name, kind: isImg? "image": "text", size: file.size, data: String(reader.result), ts: Date.now()});
+DB.files.push({ id: uid(), name: file.name, kind: isImg? "image": "text", size: file.size, data: String(reader.result), ts: Date.now(), convId: currentId || null});
 saveData(); openFiles(); toast("文件已保存到本机");
 };
 if (isImg) reader.readAsDataURL(file); else reader.readAsText(file);
@@ -2586,7 +2675,7 @@ if (!item || (!item.url &&!item.b64_json)) throw new Error("接口未返回图�
 var src = item.url || ("data:image/png;base64," + item.b64_json);
 $("imgResult").innerHTML = "<img src='" + src + "' style='max-width:100%;border-radius:14px'><div class='btnrow'><button class='ghostbtn' id='imgSave'>存入文件管理</button></div>";
 $("imgSave").addEventListener("click", function(){
-DB.files.push({ id: uid(), name: "AI生成-" + new Date().toLocaleString() + ".png", kind: "image", size: src.length, data: src, ts: Date.now()});
+DB.files.push({ id: uid(), name: "AI生成-" + new Date().toLocaleString() + ".png", kind: "image", size: src.length, data: src, ts: Date.now(), convId: currentId || null});
 saveData(); toast("已存入文件管理");
 });
 } catch(e){ $("imgResult").innerHTML = "<p class='hint' style='color:var(--danger)'>生成失败：" + e.message.replace(/</g,"&lt;") + "</p>";}
@@ -2934,7 +3023,8 @@ function renderStats(){
 var THEME_CSS = {
   mist: "",
   night: "body{background:#131f38!important;background:#131f38!important;color:#e8eefb!important}" +
-    "#chat,#drawer,#sheet,#modalBox,.inputcard,.mchip,.ghostbtn,.hcard,.skillcard,.memcard,.tplcard{background:#1b2947!important;color:#e8eefb!important;border-color:#2c3f66!important}" +
+    "#chat,#drawer,#sheet,#modalBox,.inputcard,.mchip,.ghostbtn,.hcard,.skillcard,.memcard,.tplcard,.pv-stat,.trow,.pvtab{background:#1b2947!important;color:#e8eefb!important;border-color:#2c3f66!important}" +
+    "#pageView{background:#131f38!important}#capTitle{color:#e8eefb!important}.ctxrow{border-color:#2c3f66!important}" +
     ".msg .body,.msg.hostmsg .body{color:#e8eefb!important;background:transparent!important}.msg.hostmsg .body{background:#16233d!important}" +
     "#input{color:#e8eefb!important}.capsule{background:rgba(27,41,71,.85)!important;color:#9db1d8!important}" +
     ".conv .cm,.conv .cmeta,.msg .who .persona,.msg .who .time,.gsub,.hd,.sd,.hint{color:#9db1d8!important}",
@@ -3534,7 +3624,7 @@ function openProjectSwitcher(){
   $("modalBox").querySelectorAll("[data-proj-val]").forEach(function(el){
     el.addEventListener("click", function(){
       projFilterValue = el.getAttribute("data-proj-val");
-      renderProjSelects(); renderConvList(); closeModal();
+      renderProjSelects(); renderConvList(); renderHome(); closeModal();
     });
   });
   $("projSwitchManage").addEventListener("click", openProjects);
@@ -3976,11 +4066,8 @@ return { id: conv.id, title: conv.title, mode: conv.mode, blind: !!conv.blind,
 projectId: conv.projectId || null, goal: conv.goal || "", members: conv.members,
 createdAt: conv.createdAt, updatedAt: conv.updatedAt, events: conv.events || [], messages: conv.messages };
 }
-var EVENT_LABELS = { create:"创建", mode:"模式", official:"真身", sync:"同步", compact:"压缩", goal:"目标", summary:"总结", merged:"成稿" };
-function openConvEvents(conv){
-conv = conv || currentConv(); if (!conv){ toast("先打开一个会话"); return; }
-openModal("<h2>本会话动态</h2><div id='evList'></div><div class='btnrow'><button class='primarybtn' onclick='closeModal()'>关闭</button></div>");
-var box = $("evList");
+var EVENT_LABELS = { create:"创建", mode:"模式", official:"真身", sync:"同步", compact:"压缩", goal:"目标", summary:"总结", merged:"成稿", failed:"失败" };
+function buildEventRows(box, conv){
 var evs = (conv.events || []).slice().reverse();
 if (!evs.length){
 box.innerHTML = "<div class='empty-note'>暂无记录。创建会话、切换模式、真身回答入群、同步、压缩等操作会真实记录在这里。</div>";
@@ -3994,6 +4081,324 @@ var ex = document.createElement("span"); ex.className = "ex"; ex.textContent = e
 row.appendChild(et); row.appendChild(ek); row.appendChild(ex);
 box.appendChild(row);
 });
+}
+function openConvEvents(conv){
+conv = conv || currentConv(); if (!conv){ toast("先打开一个会话"); return; }
+openModal("<h2>本会话动态</h2><div id='evList'></div><div class='btnrow'><button class='primarybtn' onclick='closeModal()'>关闭</button></div>");
+buildEventRows($("evList"), conv);
+}
+
+/* ================= 会话轨迹 / 团队（全页覆盖视图，数据全部来自本机会话记录） ================= */
+var pageViewKind = null;   // "trajectory" | "team" | null
+var trajTab = "rounds";
+var trajLimit = 15;
+var teamTab = "members";
+var lastScrollTargetId = null;
+
+function escH(s){ return String(s === undefined || s === null? "": s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+function truncText(s, n){ s = String(s || ""); return s.length > n? s.slice(0, n) + "…": s; }
+function fmtDur(ms){
+if (ms === null || ms === undefined || isNaN(ms) || ms < 0) return "—";
+var s = Math.round(ms / 1000);
+if (s < 1) return "<1秒";
+if (s < 60) return s + "秒";
+var m = Math.floor(s / 60), r = s % 60;
+if (m < 60) return m + "分" + (r? r + "秒": "");
+var h = Math.floor(m / 60);
+return h + "小时" + (m % 60? (m % 60) + "分": "");
+}
+
+// BEGIN-ROUNDS
+function splitRounds(conv){
+var rounds = [], cur = null;
+(conv.messages || []).forEach(function(m){
+if (m.memberId === "user"){
+cur = { user: m, msgs: [m], start: m.ts || 0, end: m.ts || 0 };
+rounds.push(cur);
+} else {
+if (!cur){ cur = { user: null, msgs: [], start: m.ts || 0, end: m.ts || 0 }; rounds.push(cur); }
+cur.msgs.push(m);
+if (m.ts){ if (!cur.start) cur.start = m.ts; if (m.ts > cur.end) cur.end = m.ts; }
+}
+});
+var n = 0;
+rounds.forEach(function(r){
+r.num = r.user? (++n): 0;
+r.steps = r.msgs.filter(function(m){ return m.memberId !== "user"; }).length;
+r.chars = r.msgs.reduce(function(s, m){ return s + (m.content || "").length; }, 0);
+r.dur = (r.start && r.end && r.end > r.start)? (r.end - r.start): null;
+r.allFolded = r.msgs.length > 0 && r.msgs.every(function(m){ return !!m.folded; });
+});
+return rounds;
+}
+function roundHasFailure(conv, rounds, idx){
+var r = rounds[idx]; if (!r) return false;
+var from = r.start || 0;
+var to = (idx + 1 < rounds.length)? (rounds[idx + 1].start || Infinity): Infinity;
+return (conv.events || []).some(function(e){ return e.type === "failed" && e.ts >= from && e.ts < to; });
+}
+// END-ROUNDS
+
+function openPageView(kind){
+pageViewKind = kind;
+$("pageView").classList.add("open");
+$("pvBody").scrollTop = 0;
+}
+function closePageView(){
+pageViewKind = null;
+$("pageView").classList.remove("open");
+$("pvBody").innerHTML = "";
+}
+function scrollToMessage(msgId){
+var conv = currentConv(); if (!conv || !msgId) return;
+closePageView();
+showHome = false;
+showAllMsgs = true;
+lastScrollTargetId = msgId;
+renderAll();
+var el = $("msgs").querySelector("[data-mid='" + msgId + "']");
+if (el){
+el.classList.add("flash");
+try { el.scrollIntoView({ block: "center" }); } catch(e){}
+setTimeout(function(){ el.classList.remove("flash"); }, 1900);
+} else {
+toast("该消息已被压缩折叠，无法定位原文");
+}
+}
+
+/* ---------- 会话轨迹 ---------- */
+function openTrajectory(){
+var conv = currentConv();
+if (!conv){ toast("先打开一个会话"); return; }
+trajTab = "rounds"; trajLimit = 15;
+openPageView("trajectory");
+renderTrajectory();
+}
+function renderTrajectory(){
+var conv = currentConv(); if (!conv){ closePageView(); return; }
+$("pvTitle").textContent = "会话轨迹";
+var rounds = splitRounds(conv);
+var userCount = rounds.filter(function(r){ return !!r.user; }).length;
+var totalChars = 0, totalSteps = 0, totalDur = 0, hasDur = false;
+(conv.messages || []).forEach(function(m){
+totalChars += (m.content || "").length;
+if (m.memberId !== "user") totalSteps++;
+});
+rounds.forEach(function(r){ if (r.dur){ totalDur += r.dur; hasDur = true; } });
+var durVal, durLabel;
+if (hasDur){ durVal = fmtDur(totalDur); durLabel = "总用时"; }
+else {
+var tss = (conv.messages || []).map(function(m){ return m.ts || 0; }).filter(function(x){ return x > 0; });
+if (tss.length >= 2){ durVal = fmtDur(Math.max.apply(null, tss) - Math.min.apply(null, tss)); durLabel = "对话跨度"; }
+else { durVal = "—"; durLabel = "总用时"; }
+}
+var tabs = [["rounds", "轨迹"], ["events", "动态"], ["files", "文件"], ["context", "上下文"]];
+$("pvBody").innerHTML =
+"<div class='pv-sub'>「" + escH(conv.title || "未命名会话") + "」 · 共 " + userCount + " 轮</div>" +
+"<div class='pv-stats'>" +
+"<div class='pv-stat'><b>" + totalChars + "</b><span>累计字数</span></div>" +
+"<div class='pv-stat'><b>" + totalSteps + "</b><span>总步数</span></div>" +
+"<div class='pv-stat'><b>" + durVal + "</b><span>" + durLabel + "</span></div>" +
+"</div>" +
+"<div class='pv-tabs'>" + tabs.map(function(t){
+return "<button class='pvtab" + (trajTab === t[0]? " on": "") + "' data-ttab='" + t[0] + "'>" + t[1] + "</button>";
+}).join("") + "</div><div id='trajContent'></div>";
+$("pvBody").querySelectorAll("[data-ttab]").forEach(function(b){
+b.addEventListener("click", function(){ trajTab = b.getAttribute("data-ttab"); renderTrajectory(); });
+});
+renderTrajTab(conv, rounds);
+}
+function renderTrajTab(conv, rounds){
+var box = $("trajContent"); if (!box) return;
+if (trajTab === "events"){ box.innerHTML = ""; buildEventRows(box, conv); return; }
+if (trajTab === "files"){ renderTrajFiles(box, conv); return; }
+if (trajTab === "context"){ renderTrajContext(box, conv); return; }
+var ordered = rounds.map(function(r, i){ return { r: r, i: i }; }).reverse();
+if (!ordered.length){
+box.innerHTML = "<div class='pv-empty'>还没有任何轮次。<br>发送第一条消息后，这里会按轮记录轨迹。</div>";
+return;
+}
+var html = "";
+ordered.slice(0, trajLimit).forEach(function(o){
+var r = o.r;
+var tag = roundHasFailure(conv, rounds, o.i)
+? "<span class='tag red'>含 API 失败</span>"
+: (r.allFolded? "<span class='tag gray'>已压缩</span>": "<span class='tag green'>已完成</span>");
+html += "<div class='skillcard roundcard' data-ruser='" + (r.user? r.user.id: "") + "' data-rfolded='" + (r.allFolded? "1": "") + "'>" +
+"<div class='rmeta'><span class='rtitle'>" + (r.user? ("第" + r.num + "轮"): "开场") + "</span>" + tag +
+"<span class='rdur'>" + (r.dur? fmtDur(r.dur): "—") + "</span></div>" +
+"<div class='rprompt'>" + (r.user? escH(truncText(r.user.content, 80)): "（无提问的开场消息）") + "</div>" +
+"<div class='rfoot'>" + r.steps + " 步 · " + r.chars + " 字</div></div>";
+});
+if (ordered.length > trajLimit){
+html += "<div class='btnrow' style='justify-content:center'><button class='ghostbtn' id='trajMore'>加载更早的轮次（还有 " + (ordered.length - trajLimit) + " 轮）</button></div>";
+}
+box.innerHTML = html;
+box.querySelectorAll(".roundcard").forEach(function(card){
+card.addEventListener("click", function(){
+var mid = card.getAttribute("data-ruser");
+if (!mid){ toast("开场消息没有可定位的提问"); return; }
+if (card.getAttribute("data-rfolded") === "1"){ toast("该轮次已被压缩折叠，无法定位原文"); return; }
+scrollToMessage(mid);
+});
+});
+var more = $("trajMore");
+if (more) more.addEventListener("click", function(){ trajLimit += 15; renderTrajTab(conv, rounds); });
+}
+function renderTrajFiles(box, conv){
+var files = (DB.files || []).filter(function(f){ return f.convId === conv.id; });
+if (!files.length){
+box.innerHTML = "<div class='pv-empty'>本对话还没有文件。<br>在本对话打开期间保存到文件管理的文件（上传的附件、存入的生成图片）会出现在这里。</div>";
+return;
+}
+var html = "";
+files.forEach(function(f){
+html += "<div class='skillcard'><div class='sh'><span class='sn'>" + escH(f.name) + "</span><span class='tag gray'>" + escH(f.kind) + " · " + Math.round((f.size || 0) / 1024) + "KB</span></div>" +
+(f.kind === "image"? "<img src='" + f.data + "' style='max-width:100%;border-radius:12px;margin-top:8px'>": "<div class='sd'>" + escH(String(f.data || "").slice(0, 200)) + "…</div>") +
+"<div class='sd'>" + (f.ts? new Date(f.ts).toLocaleString(): "") + "</div></div>";
+});
+box.innerHTML = html;
+}
+function renderTrajContext(box, conv){
+var msgs = conv.messages || [];
+var folded = msgs.filter(function(m){ return m.folded; }).length;
+var chars = 0; msgs.forEach(function(m){ chars += (m.content || "").length; });
+var ctxN = modelParams().context || 20;
+var st = convStatLine(conv, null, ctxN);
+var hasCompact = msgs.some(function(m){ return m.kind === "compact"; });
+var depthMap = { concise: "简洁", standard: "标准", deep: "深入" };
+function row(k, v){ return "<div class='ctxrow'><span class='ck'>" + k + "</span><span class='cv'>" + v + "</span></div>"; }
+box.innerHTML =
+row("消息总数", msgs.length + " 条") +
+row("未折叠 / 已折叠", (msgs.length - folded) + " / " + folded) +
+row("累计字数", chars + " 字") +
+row("上下文占比", "约 " + st.ctxPct + "%（估算，按最近 " + ctxN + " 条未折叠消息）") +
+row("会话目标", conv.goal? escH(conv.goal): "未设定") +
+row("上下文摘要", hasCompact? "有（早期消息已压缩为摘要）": "无") +
+row("发言模式", MODE_LABELS[conv.mode] || conv.mode || "") +
+row("回答深度", depthMap[DB.settings.depth] || "标准") +
+(conv.mode === "commander"? row("总指挥", escH(memberById(conv.commander || "host").name)): "");
+}
+
+/* ---------- 团队 ---------- */
+function openTeam(){
+var conv = currentConv();
+if (!conv){ toast("先打开一个会话"); return; }
+teamTab = "members";
+openPageView("team");
+renderTeam();
+}
+function memberConvStats(conv){
+var per = {};
+(conv.messages || []).forEach(function(m, idx){
+if (m.memberId === "user") return;
+var k = m.memberId;
+if (!per[k]) per[k] = { count: 0, firstIdx: idx, lastIdx: idx };
+per[k].count++; per[k].lastIdx = idx;
+});
+return per;
+}
+function renderTeam(){
+var conv = currentConv(); if (!conv){ closePageView(); return; }
+$("pvTitle").textContent = conv.title || "未命名会话";
+var per = memberConvStats(conv);
+var total = 0; Object.keys(per).forEach(function(k){ total += per[k].count; });
+var summaries = (conv.messages || []).filter(function(m){ return m.kind === "summary"; }).length;
+var lastSpeaker = null;
+for (var i = (conv.messages || []).length - 1; i >= 0; i--){
+if (conv.messages[i].memberId !== "user"){ lastSpeaker = conv.messages[i].memberId; break; }
+}
+var statusLine = total
+? (Object.keys(per).length + " 位已发言 · 最近发言：" + memberById(lastSpeaker).name)
+: "都在待命 · 还没有成员在本对话发言";
+var tabs = [["members", "成员"], ["tasks", "任务"], ["msgs", "消息"]];
+$("pvBody").innerHTML =
+"<div class='pv-sub'>" + escH(statusLine) + "</div>" +
+"<div class='pv-stats'>" +
+"<div class='pv-stat'><b>" + lineupIds(conv).length + "</b><span>成员</span></div>" +
+"<div class='pv-stat'><b>" + total + "</b><span>发言</span></div>" +
+"<div class='pv-stat'><b>" + summaries + "</b><span>总结</span></div>" +
+"</div>" +
+"<div class='pv-tabs'>" + tabs.map(function(t){
+return "<button class='pvtab" + (teamTab === t[0]? " on": "") + "' data-tmtab='" + t[0] + "'>" + t[1] + "</button>";
+}).join("") + "</div><div id='teamContent'></div>";
+$("pvBody").querySelectorAll("[data-tmtab]").forEach(function(b){
+b.addEventListener("click", function(){ teamTab = b.getAttribute("data-tmtab"); renderTeam(); });
+});
+renderTeamTab(conv, per);
+}
+function renderTeamTab(conv, per){
+var box = $("teamContent"); if (!box) return;
+if (teamTab === "tasks"){ renderTeamTasks(box, conv); return; }
+if (teamTab === "msgs"){
+var keys = Object.keys(per).sort(function(a, b){ return per[b].count - per[a].count; });
+if (!keys.length){ box.innerHTML = "<div class='pv-empty'>本对话还没有成员消息。</div>"; return; }
+var h = "";
+keys.forEach(function(k){
+var m = memberById(k), p = per[k];
+h += "<div class='trow' data-mfirst='" + conv.messages[p.firstIdx].id + "'><span class='avatar' style='background:" + m.color + "'>" + escH(m.initial) + "</span>" +
+"<span class='tinfo'><span class='tname'>" + escH(m.name) + "</span><div class='tsub'>首条发言在第 " + (p.firstIdx + 1) + " 条消息</div></span>" +
+"<span class='tcount'>" + p.count + " 条</span></div>";
+});
+box.innerHTML = h;
+box.querySelectorAll("[data-mfirst]").forEach(function(row){
+row.addEventListener("click", function(){ scrollToMessage(row.getAttribute("data-mfirst")); });
+});
+return;
+}
+// members
+var ids = lineupIds(conv);
+var h2 = "";
+ids.forEach(function(id){
+var m = memberById(id), p = per[id];
+h2 += "<div class='trow' data-mlast='" + id + "'><span class='avatar' style='background:" + m.color + "'>" + escH(m.initial) + "</span>" +
+"<span class='tinfo'><span class='tname'>" + escH(m.name) + "</span>" +
+"<div class='tsub'>" + escH(m.caps || "成员") + (p? (" · 最后发言于第 " + (p.lastIdx + 1) + " 条消息"): " · 尚未发言") + "</div></span>" +
+"<span class='tcount'>" + (p? p.count: 0) + " 条</span></div>";
+});
+box.innerHTML = h2;
+box.querySelectorAll("[data-mlast]").forEach(function(row){
+row.addEventListener("click", function(){
+var id = row.getAttribute("data-mlast"), p = per[id];
+if (!p){ toast(memberById(id).name + " 在本对话还没有发言"); return; }
+scrollToMessage(conv.messages[p.lastIdx].id);
+});
+});
+}
+function renderTeamTasks(box, conv){
+if (conv.mode !== "commander"){
+box.innerHTML = "<div class='pv-empty'>本对话未使用分工协作。<br>切换后，总指挥会先给出分工计划，成员按分工执行并交付。</div>" +
+"<div class='btnrow' style='justify-content:center'><button class='primarybtn' id='teamToCmd'>切换到分工协作</button></div>";
+$("teamToCmd").addEventListener("click", function(){
+conv.mode = "commander";
+pushEvent(conv, "mode", "切换模式为「分工协作」");
+conv.updatedAt = Date.now(); saveData();
+renderMsgs(); renderTeam();
+toast("已切换为分工协作");
+});
+return;
+}
+var head = "<div class='pv-sub'>总指挥：" + escH(memberById(conv.commander || "host").name) + "</div>";
+var planIdx = -1;
+(conv.messages || []).forEach(function(m, i){ if (m.kind === "plan") planIdx = i; });
+if (planIdx < 0){
+box.innerHTML = head + "<div class='pv-empty'>尚未生成分工计划。<br>发送一条消息后，总指挥会先给出分工计划，再由成员执行。</div>";
+return;
+}
+var assigns = parseAssignments(conv.messages[planIdx].content, allMembers().concat([HOST]));
+if (!assigns.length){
+box.innerHTML = head + "<div class='pv-empty'>已有分工计划，但未能从中解析出明确分工。<br>执行时已按全员兜底处理，详情见整合交付说明。</div>";
+return;
+}
+var html = head;
+assigns.forEach(function(a){
+var done = (conv.messages || []).some(function(m, i){ return i > planIdx && m.memberId === a.memberId; });
+var m = memberById(a.memberId);
+html += "<div class='skillcard'><div class='sh'><span class='avatar' style='background:" + m.color + "'>" + escH(m.initial) + "</span><span class='sn'>" + escH(m.name) + "</span>" +
+(done? "<span class='tag green'>已交付</span>": "<span class='tag gold'>待完成</span>") + "</div>" +
+"<div class='sd'>" + escH(a.task) + "</div></div>";
+});
+box.innerHTML = html;
 }
 
 /* ================= 设置：渠道编辑器 ================= */
@@ -4089,9 +4494,11 @@ $("input").addEventListener("keydown", function(e){
   if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); hideAc(); sendMessage(); }
   if (e.key === "Escape") hideAc();
 });
-$("featuresBtn").addEventListener("click", openFeatures);
 $("callBtn").addEventListener("click", openVoice);
-$("statusCapsule").addEventListener("click", openMembers);
+$("statusCapsule").addEventListener("click", openTrajectory);
+$("teamBtn").addEventListener("click", openTeam);
+$("newBtn").addEventListener("click", function(){ newConversation(); });
+$("pvBack").addEventListener("click", closePageView);
 $("closeSheetBtn").addEventListener("click", closeSheet);
 $("saveSettingsBtn").addEventListener("click", saveSettings);
 $("sheetWrap").addEventListener("click", function(e){ if (e.target === $("sheetWrap")) closeSheet(); });
