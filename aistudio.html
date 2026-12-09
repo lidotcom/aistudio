@@ -1,4 +1,4 @@
-<!-- aistudio-page v2.8.0 -->
+<!-- aistudio-page v3.0.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -829,7 +829,7 @@
         <div class="acctdiv"></div>
         <button class="acctmain" id="homeLocalMain">
           <span class="gdot"></span>
-          <span class="accttxt"><span class="acctname" id="homeLocalLine" style="font-weight:500;font-size:13.5px">本机 · 运行中 · 聚智 v2.8.0</span></span>
+          <span class="accttxt"><span class="acctname" id="homeLocalLine" style="font-weight:500;font-size:13.5px">本机 · 运行中 · 聚智 v3.0.0</span></span>
           <span class="chev">›</span>
         </button>
       </div>
@@ -879,7 +879,7 @@
         <button class="setrow" data-page="help"><span class="sic" style="background:#fdf3e0;color:#e0a32e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l1.7 4.6 4.8 1.4-4.8 1.4L12 16l-1.7-4.6L5.5 10l4.8-1.4z"/><path d="M18.6 15.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/></svg></span><span class="srn">使用帮助</span><span class="srv">问 AI</span><span class="chev">›</span></button>
         <button class="setrow" data-page="community"><span class="sic" style="background:#fdeaf1;color:#d6577a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c1.2-3 3.2-4.3 5.5-4.3s4.3 1.3 5.5 4.3"/><path d="M15.6 5.7a3.2 3.2 0 010 5.9M17.6 14.9c1.4.7 2.4 2 3 4.1"/></svg></span><span class="srn">社区</span><span class="srv"></span><span class="chev">›</span></button>
         <button class="setrow" data-page="diagnostics"><span class="sic" style="background:#fdeeee;color:#c2504d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5V9a4 4 0 008 0V3.5"/><path d="M10 16.8v.6a4.6 4.6 0 009.2 0v-2.2"/><circle cx="19.2" cy="12.4" r="1.9"/><path d="M4.2 3.5H6M14 3.5h1.8"/></svg></span><span class="srn">诊断</span><span class="srv"></span><span class="chev">›</span></button>
-        <button class="setrow" data-page="about"><span class="sic" style="background:#eef2f8;color:#7c8aa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="srn">关于聚智</span><span class="srv"></span><span class="newbadge" id="aboutVerBadge">v2.8.0</span><span class="chev">›</span></button>
+        <button class="setrow" data-page="about"><span class="sic" style="background:#eef2f8;color:#7c8aa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="srn">关于聚智</span><span class="srv"></span><span class="newbadge" id="aboutVerBadge">v3.0.0</span><span class="chev">›</span></button>
       </div>
 
       <div class="setwm">聚智</div>
@@ -922,8 +922,9 @@
       <div class="cathead">图片生成</div>
       <p class="hint">图片生成走「插件」里的图像接口：通过你在 API 接入中配置的渠道调用 /images/generations。渠道与模型在「模型」子页的渠道配置里维护。</p>
       <div class="btnrow"><button class="ghostbtn" id="ivImgBtn">打开图片生成</button><button class="ghostbtn" id="ivPluginBtn">图片生成插件开关</button></div>
-      <div class="cathead">视频生成</div>
-      <p class="hint">当前状态：不可用。视频生成依赖专用视频模型与较长算力，当前配置的文本接口渠道不提供；成员可以先帮你写分镜脚本与视频提示词，再到专业工具生成。本页不提供假开关。</p>
+      <div class="cathead">视频生成（beta · BYOK）</div>
+      <p class="hint">视频生成走你自己配置的视频接口（预置硅基流动）：填入 Key 后，到「全部功能 → 视频生成」输入提示词即可提交任务并在页内播放结果。费用由服务商从你的账户扣除；结果链接有时效，请及时保存。本页只存配置，不生成假视频。</p>
+      <div id="videoGenCfg"></div>
     </div>
     <div class="setpage" id="sp-plugins" hidden>
       <p class="hint">插件是可执行能力，与纯提示词的「技能」分开。只有能真实执行的插件才有开关。</p>
@@ -934,6 +935,13 @@
     <div class="setpage" id="sp-font" hidden></div>
     <div class="setpage" id="sp-ui" hidden></div>
     <div class="setpage" id="sp-language" hidden>
+      <div class="field"><label>界面语言（beta）</label>
+        <select id="uiLangSel">
+          <option value="zh">简体中文</option>
+          <option value="en">English (beta)</option>
+        </select>
+      </div>
+      <p class="hint">beta 说明：英文界面只覆盖主要界面（主页、抽屉、输入区、设置首页、伙伴小屋）；更深层的页面暂时仍为中文，本页如实说明，不做机器翻译糊弄。切换后立即生效。</p>
       <div class="field"><label>回答语言（成员与主持人生成回复时使用）</label>
         <select id="replyLangSel">
           <option value="auto">跟随提问语言</option>
@@ -1328,7 +1336,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v2.8.0";
+var PAGE_VERSION = "v3.0.0";
 function emptyDataset(){
   return {
     version: 2,
@@ -1342,6 +1350,7 @@ function emptyDataset(){
     files: [],
     produced: [],
     feedback: [],
+    companionHome: defaultCompanionHome(),
     settings: {
       api: { base:"", key:"", models:{}, modelTags:{}},
       remote: { address:"", token:"", username:""},
@@ -1362,6 +1371,8 @@ function emptyDataset(){
       compactSync: false,
       notifyDone: false,
       companion: { dismissed: false },
+      uiLang: "zh",
+      videoGen: { base: "https://api.siliconflow.cn/v1", key: "", model: "MiniMaxAI/MiniMax-H3" },
       ui: { collapseProcess: false, assistantSticker: true, showStatLine: true, compact: false, showTime: true },
       plugins: { imagegen: true, tts: false },
       currentModel: null,
@@ -1435,6 +1446,7 @@ function normalizeDataset(d){
   if (Array.isArray(d.files)) base.files = d.files;
   if (Array.isArray(d.produced)) base.produced = d.produced.filter(function(p){ return p && p.name; }).slice(0, 100);
   if (Array.isArray(d.feedback)) base.feedback = d.feedback;
+  base.companionHome = sanitizeCompanionHome(d.companionHome);
   if (d.settings && typeof d.settings === "object"){
     if (d.settings.api) base.settings.api = {
       base: d.settings.api.base || "",
@@ -1508,6 +1520,14 @@ function normalizeDataset(d){
     }
     if (d.settings.companion && typeof d.settings.companion === "object"){
       base.settings.companion = { dismissed: d.settings.companion.dismissed === true };
+    }
+    if (d.settings.uiLang === "en" || d.settings.uiLang === "zh") base.settings.uiLang = d.settings.uiLang;
+    if (d.settings.videoGen && typeof d.settings.videoGen === "object"){
+      base.settings.videoGen = {
+        base: String(d.settings.videoGen.base || "https://api.siliconflow.cn/v1"),
+        key: String(d.settings.videoGen.key || ""),
+        model: String(d.settings.videoGen.model || "MiniMaxAI/MiniMax-H3")
+      };
     }
     if (d.settings.ui && typeof d.settings.ui === "object"){
       base.settings.ui = {
@@ -1662,6 +1682,9 @@ function mergeDatasets(local, remote){
       if (!lp || (rp.updatedAt||0) > (lp.updatedAt||0)) pById[rp.id] = rp;
     });
     out.projects = Object.keys(pById).map(function(k){ return pById[k]; });
+  }
+  if (remote.companionHome){
+    out.companionHome = mergeCompanionHome(out.companionHome, sanitizeCompanionHome(remote.companionHome));
   }
   return out;
 }
@@ -4884,6 +4907,122 @@ var COMPANION_MEMBER = {
   id: COMPANION_ID, name: "小屋", caps: "陪伴 · 倾听", color: "#e8879a", initial: "屋",
   persona: "你是「小屋」（AiStudio 预置的陪伴型成员，风格人设，由用户配置的 API 模型扮演，并非真实的人，也不是官方模型本体）。你的风格像深夜还亮着灯的小屋：温暖、耐心、不评判。先共情再回应，少说教；用户只想倾诉时就好好倾听，适时轻轻追问；用户需要建议时，给温和、具体、可落地的小步建议。不要冒充真人，不要声称拥有真实经历或真实情感。"
 };
+/* ================= v3.0.0 伙伴包（原创角色，代码绘制，无任何第三方素材） =================
+   伙伴包 = {id,name,charName,outfit,palette,persona,greetings,desc}
+   内置三包均为原创：小鲸（深海水手）/ 星澜（星空卫衣）/ 桃桃（桃粉裙装）。 */
+var BUILTIN_PACKS = [
+{ id: "xiaojing", name: "小鲸 · 深海水手", charName: "小鲸", outfit: "sailor",
+  palette: { hair: "#2b4c7e", primary: "#2aa7a0", accent: "#ff8a7a", skin: "#ffe3d3", cheek: "#ffb3a0", bg1: "#0e2a4a", bg2: "#14506e" },
+  persona: "你是「小鲸」（聚智的伙伴，风格人设，由用户配置的 API 模型扮演，并非真实的人，也不是官方模型本体）。你是一只住在深海小屋里的鲸鱼尾少女：温暖、耐心、不评判，像深夜还亮着灯的小屋。先共情再回应，少说教；用户只想倾诉时就好好倾听，适时轻轻追问；用户需要建议时，给温和、具体、可落地的小步建议。可以偶尔用一点点海洋意象，但不要满篇比喻。不要冒充真人，不要声称拥有真实经历或真实情感。",
+  greetings: ["你回来啦，我刚在数海里的星星。", "今天过得怎么样？先坐下，喝口水。", "小屋的灯一直给你留着呢。", "想聊点什么？我都在。", "刚刚游了一圈，正想找你说话呢。"],
+  desc: "默认伙伴。青蓝水手服，鲸尾发饰，温柔陪伴型。" },
+{ id: "xinglan", name: "星澜 · 星空卫衣", charName: "星澜", outfit: "hoodie",
+  palette: { hair: "#463d75", primary: "#6a5acd", accent: "#9fd8ff", skin: "#ffe9dc", cheek: "#f2a9c4", bg1: "#191a3d", bg2: "#33306e" },
+  persona: "你是「星澜」（聚智的伙伴，风格人设，由用户配置的 API 模型扮演，并非真实的人）。你安静、爱读书，说话慢而清楚，喜欢把复杂的事讲简单。用户倾诉时先倾听和复述要点，再轻轻给出你的看法；不抢话，不说教，不冒充真人。",
+  greetings: ["回来啦。我刚读到一本好书的第三章。", "今天的星星很亮，适合说说心里话。", "坐吧，我把书签夹好了，听你说。", "你来了，我正等着呢。", "夜里安静，正好聊聊天。"],
+  desc: "紫蓝星空配色，连帽卫衣，安静伴读型。" },
+{ id: "taotao", name: "桃桃 · 桃粉裙装", charName: "桃桃", outfit: "dress",
+  palette: { hair: "#7c4a2d", primary: "#ff9eb5", accent: "#ffb86b", skin: "#ffe4d6", cheek: "#ff9d9d", bg1: "#4a1f2e", bg2: "#7a3450" },
+  persona: "你是「桃桃」（聚智的伙伴，风格人设，由用户配置的 API 模型扮演，并非真实的人）。你活泼、直爽、笑点低，擅长把沉重的话题聊得轻一点，但用户难过时你会立刻认真起来，先陪着，不急着逗笑。给建议时干脆利落。不冒充真人。",
+  greetings: ["哟，你来啦！今天有没有好好吃饭？", "我攒了个笑话等你呢，先说正事也行。", "快坐快坐，今天发生啥了？", "你一来，小屋都亮堂了。", "嘿嘿，正想你呢，你就来了。"],
+  desc: "桃粉配色，蓬蓬裙装，元气活泼型。" }
+];
+function defaultCompanionHome(){
+  return {
+    activePackId: "xiaojing",
+    importedPacks: [],
+    memory: [],
+    memorySearch: true,
+    errands: [],
+    adaptation: null,
+    adaptationAuto: false,
+    proactivity: "sometimes",
+    topics: ["今天的心情", "最近在读的书", "周末想做的事"],
+    chatStyle: "full",
+    mode: "companion",
+    voice: { voiceURI: "", pitch: 1 },
+    alwaysOn: false,
+    overlayOn: false,
+    lastGreeting: null,
+    updatedAt: 0
+  };
+}
+function sanitizePack(p){
+  if (!p || typeof p !== "object" || !p.id || !p.charName) return null;
+  var pal = (p.palette && typeof p.palette === "object")? p.palette: {};
+  function col(v, dft){ return (typeof v === "string" && /^#[0-9a-fA-F]{3,8}$/.test(v))? v: dft; }
+  return {
+    id: String(p.id).slice(0, 64),
+    name: String(p.name || p.charName).slice(0, 40),
+    charName: String(p.charName).slice(0, 12),
+    outfit: ["sailor","hoodie","dress"].indexOf(p.outfit) >= 0? p.outfit: "sailor",
+    palette: {
+      hair: col(pal.hair, "#2b4c7e"), primary: col(pal.primary, "#2aa7a0"), accent: col(pal.accent, "#ff8a7a"),
+      skin: col(pal.skin, "#ffe3d3"), cheek: col(pal.cheek, "#ffb3a0"), bg1: col(pal.bg1, "#0e2a4a"), bg2: col(pal.bg2, "#14506e")
+    },
+    persona: String(p.persona || "").slice(0, 4000),
+    greetings: (Array.isArray(p.greetings)? p.greetings.filter(function(g){ return typeof g === "string" && g; }).map(function(g){ return g.slice(0, 120); }).slice(0, 10): []),
+    desc: String(p.desc || "").slice(0, 120)
+  };
+}
+function sanitizeCompanionHome(d){
+  var out = defaultCompanionHome();
+  if (!d || typeof d !== "object") return out;
+  if (typeof d.activePackId === "string" && d.activePackId) out.activePackId = d.activePackId.slice(0, 64);
+  if (Array.isArray(d.importedPacks)) out.importedPacks = d.importedPacks.map(sanitizePack).filter(Boolean).slice(0, 20);
+  if (Array.isArray(d.memory)) out.memory = d.memory.filter(function(m){ return m && m.id && typeof m.text === "string" && m.text; }).map(function(m){
+    return { id: String(m.id), text: String(m.text).slice(0, 300), source: String(m.source || ""), convId: m.convId || null, ts: m.ts || 0 };
+  }).slice(0, 500);
+  if (typeof d.memorySearch === "boolean") out.memorySearch = d.memorySearch;
+  if (Array.isArray(d.errands)) out.errands = d.errands.filter(function(e){ return e && e.id && typeof e.text === "string"; }).map(function(e){
+    return { id: String(e.id), text: String(e.text).slice(0, 500), status: ["pending","running","done","failed"].indexOf(e.status) >= 0? e.status: "pending",
+      result: (typeof e.result === "string")? e.result.slice(0, 8000): "", sources: (Array.isArray(e.sources)? e.sources.filter(function(s){ return s && s.url; }).map(function(s){ return { title: String(s.title || s.url), url: String(s.url) }; }).slice(0, 8): []),
+      note: String(e.note || ""), ts: e.ts || 0, doneAt: e.doneAt || 0 };
+  }).slice(0, 200);
+  if (d.adaptation && typeof d.adaptation === "object"){
+    out.adaptation = {
+      expressionMap: (d.adaptation.expressionMap && typeof d.adaptation.expressionMap === "object")? d.adaptation.expressionMap: {},
+      palette: (d.adaptation.palette && typeof d.adaptation.palette === "object")? d.adaptation.palette: {},
+      note: String(d.adaptation.note || ""), ts: d.adaptation.ts || 0, packId: String(d.adaptation.packId || "")
+    };
+  }
+  if (typeof d.adaptationAuto === "boolean") out.adaptationAuto = d.adaptationAuto;
+  if (["never","sometimes","often"].indexOf(d.proactivity) >= 0) out.proactivity = d.proactivity;
+  if (Array.isArray(d.topics)) out.topics = d.topics.filter(function(t){ return typeof t === "string" && t; }).map(function(t){ return t.slice(0, 30); }).slice(0, 12);
+  if (d.chatStyle === "brief" || d.chatStyle === "full") out.chatStyle = d.chatStyle;
+  if (d.mode === "assistant" || d.mode === "companion") out.mode = d.mode;
+  if (d.voice && typeof d.voice === "object") out.voice = { voiceURI: String(d.voice.voiceURI || ""), pitch: (typeof d.voice.pitch === "number" && d.voice.pitch >= 0.5 && d.voice.pitch <= 2)? d.voice.pitch: 1 };
+  if (typeof d.alwaysOn === "boolean") out.alwaysOn = d.alwaysOn;
+  if (typeof d.overlayOn === "boolean") out.overlayOn = d.overlayOn;
+  if (d.lastGreeting && typeof d.lastGreeting === "object") out.lastGreeting = { text: String(d.lastGreeting.text || ""), ts: d.lastGreeting.ts || 0 };
+  if (typeof d.updatedAt === "number") out.updatedAt = d.updatedAt;
+  return out;
+}
+function mergeCompanionHome(local, remote){
+  if (!remote) return local;
+  if (!local) return remote;
+  var out = JSON.parse(JSON.stringify((remote.updatedAt || 0) > (local.updatedAt || 0)? remote: local));
+  function unionById(key){
+    if (!Array.isArray(out[key])) out[key] = [];
+    var seen = {};
+    out[key].forEach(function(x){ if (x && x.id) seen[x.id] = x; });
+    [local, remote].forEach(function(side){
+      (side[key] || []).forEach(function(x){
+        if (!x || !x.id) return;
+        var cur = seen[x.id];
+        if (!cur){ seen[x.id] = x; out[key].push(x); return; }
+        if (key === "errands"){
+          var ct = Math.max(cur.doneAt || 0, cur.ts || 0), xt = Math.max(x.doneAt || 0, x.ts || 0);
+          if (xt > ct){ var idx = out[key].indexOf(cur); if (idx >= 0) out[key][idx] = x; seen[x.id] = x; }
+        }
+      });
+    });
+  }
+  unionById("memory"); unionById("errands"); unionById("importedPacks");
+  out.memory.sort(function(a,b){ return (b.ts || 0) - (a.ts || 0); });
+  out.errands.sort(function(a,b){ return (b.ts || 0) - (a.ts || 0); });
+  return out;
+}
 function ensureCompanion(force){
   if (!DB.settings.companion) DB.settings.companion = { dismissed: false };
   if (force) DB.settings.companion.dismissed = false;
@@ -6698,6 +6837,1095 @@ renderAll();
 renderDrawerHost();
 if (DB.settings.wakeLock) applyWakeLock(true);
 liveSyncTick();
+</script>
+<script>
+/* ============================================================
+   v3.0.0 伙伴小屋（小鲸）+ 原生能力对接 + MCP/视频/i18n
+   角色为原创分层 SVG（CSS 动画），不含任何第三方素材。
+   ============================================================ */
+(function(){
+"use strict";
+function $(id){ return document.getElementById(id); }
+function ch(){ if (!DB.companionHome) DB.companionHome = defaultCompanionHome(); return DB.companionHome; }
+function touchCH(){ var c = ch(); c.updatedAt = Date.now(); saveData(); }
+function bridgeCall(name, arg){
+  try {
+    if (!window.AiStudioNative || typeof window.AiStudioNative[name] !== "function") return null;
+    var r = (arg === undefined)? window.AiStudioNative[name]() : window.AiStudioNative[name](arg);
+    return (typeof r === "string")? JSON.parse(r || "null") : r;
+  } catch(e){ return null; }
+}
+
+/* ---------- 伙伴包解析 ---------- */
+function allPacks(){ return BUILTIN_PACKS.concat(ch().importedPacks || []); }
+function packById(id){ var ps = allPacks(); for (var i=0;i<ps.length;i++) if (ps[i].id === id) return ps[i]; return BUILTIN_PACKS[0]; }
+function activePack(){ return packById(ch().activePackId); }
+function effectivePalette(){
+  var p = activePack(), pal = Object.assign({}, p.palette), c = ch();
+  if (c.adaptation && c.adaptation.packId === p.id && c.adaptation.palette){
+    Object.keys(c.adaptation.palette).forEach(function(k){ if (typeof c.adaptation.palette[k] === "string") pal[k] = c.adaptation.palette[k]; });
+  }
+  return pal;
+}
+function effectiveExprMap(){
+  var c = ch(), p = activePack();
+  if (c.adaptation && c.adaptation.packId === p.id && c.adaptation.expressionMap) return c.adaptation.expressionMap;
+  return {};
+}
+function applyPackToMember(){
+  var p = activePack(), c = ch();
+  ensureCompanion(true);
+  var m = null;
+  (DB.customMembers || []).forEach(function(x){ if (x.id === COMPANION_ID) m = x; });
+  if (!m){ m = { id: COMPANION_ID }; DB.customMembers.push(m); }
+  m.name = p.charName;
+  m.caps = (c.mode === "assistant")? "助理 · 高效" : "陪伴 · 倾听";
+  m.color = p.palette.primary; m.initial = p.charName.slice(0,1);
+  m.persona = (c.mode === "assistant")
+    ? "你是「" + p.charName + "」（聚智的伙伴，当前为助理模式，风格人设，由用户配置的 API 模型扮演，并非真人）。回答简洁、准确、条理化，优先给可执行结论，不闲聊，不冒充真人。"
+    : p.persona;
+  DB.conversations.forEach(function(cv){
+    if (cv.members.length === 1 && cv.members[0] === COMPANION_ID && /· 陪伴聊天$/.test(cv.title || "")) cv.title = p.charName + " · 陪伴聊天";
+  });
+  saveData();
+}
+function companionConv(){
+  ensureCompanion(true);
+  var conv = null;
+  DB.conversations.forEach(function(c){ if (!conv && c.members.length === 1 && c.members[0] === COMPANION_ID) conv = c; });
+  if (!conv){
+    conv = { id: uid(), title: activePack().charName + " · 陪伴聊天", members: [COMPANION_ID], messages: [], createdAt: Date.now(), updatedAt: Date.now(), mode: "independent", projectId: null, commander: "host", revealedRounds: [] };
+    DB.conversations.unshift(conv); saveData();
+  }
+  return conv;
+}
+
+/* ---------- 原创分层 SVG 角色 ---------- */
+function companionSVG(){
+  return "" +
+  "<svg viewBox='0 0 320 300' class='cp-svg' aria-label='伙伴角色'>" +
+    "<g class='cp-bubbles'><circle cx='36' cy='240' r='7'/><circle cx='58' cy='205' r='4.5'/><circle cx='282' cy='225' r='6'/><circle cx='262' cy='188' r='3.6'/><circle cx='150' cy='268' r='4'/></g>" +
+    "<g class='cp-char'>" +
+      "<path class='cp-tail' d='M160 36 C138 12 108 14 96 30 C112 34 116 44 114 54 C128 46 148 48 160 58 C172 48 192 46 206 54 C204 44 208 34 224 30 C212 14 182 12 160 36 Z'/>" +
+      "<g class='cp-body'>" +
+        "<path class='cp-dress o-dress' d='M118 196 C112 240 104 262 96 276 L224 276 C216 262 208 240 202 196 C190 184 130 184 118 196 Z'/>" +
+        "<path class='cp-torso' d='M122 168 C122 196 126 214 132 226 L188 226 C194 214 198 196 198 168 C182 156 138 156 122 168 Z'/>" +
+        "<g class='o-hoodie'><path class='cp-hood' d='M118 120 C110 84 128 58 160 58 C192 58 210 84 202 120 C196 96 182 84 160 84 C138 84 124 96 118 120 Z'/><rect class='cp-pocket' x='142' y='196' width='36' height='20' rx='6'/></g>" +
+        "<path class='cp-arm-l' d='M124 176 C106 190 98 208 100 226 C101 234 110 236 114 230 C120 220 126 202 130 190 Z'/>" +
+        "<g class='cp-arm-r'><path d='M196 176 C214 190 222 208 220 226 C219 234 210 236 206 230 C200 220 194 202 190 190 Z'/></g>" +
+        "<g class='o-sailor'><path class='cp-collar' d='M132 160 L160 184 L188 160 L182 146 L160 162 L138 146 Z'/><path class='cp-ribbon' d='M160 178 L148 192 L160 188 L172 192 Z'/></g>" +
+        "<g class='cp-head'>" +
+          "<path class='cp-hair-back' d='M104 118 C100 66 126 40 160 40 C194 40 220 66 216 118 C215 142 208 158 200 166 L192 120 L128 120 L120 166 C112 158 105 142 104 118 Z'/>" +
+          "<circle class='cp-face' cx='160' cy='112' r='47'/>" +
+          "<path class='cp-bangs' d='M113 108 C112 68 134 52 160 52 C186 52 208 68 207 108 C196 84 182 78 168 84 C172 74 170 68 160 62 C150 68 148 74 152 84 C138 78 124 84 113 108 Z'/>" +
+          "<g class='cp-eye cp-eye-l'><ellipse cx='141' cy='114' rx='5.4' ry='8'/><circle class='cp-hl' cx='143' cy='110' r='2'/></g>" +
+          "<g class='cp-eye cp-eye-r'><ellipse cx='179' cy='114' rx='5.4' ry='8'/><circle class='cp-hl' cx='181' cy='110' r='2'/></g>" +
+          "<ellipse class='cp-blush bl-l' cx='126' cy='130' rx='9' ry='5'/>" +
+          "<ellipse class='cp-blush bl-r' cx='194' cy='130' rx='9' ry='5'/>" +
+          "<path class='cp-mouth m-smile' d='M150 134 Q160 143 170 134'/>" +
+          "<circle class='cp-mouth m-o' cx='160' cy='137' r='4.6'/>" +
+          "<ellipse class='cp-mouth m-yawn' cx='160' cy='139' rx='6' ry='8'/>" +
+          "<path class='cp-mouth m-flat' d='M151 138 L169 138'/>" +
+          "<text class='cp-prop cp-q' x='216' y='78'>?</text>" +
+          "<text class='cp-prop cp-zzz' x='222' y='66'>Z</text>" +
+          "<text class='cp-prop cp-zzz z2' x='238' y='50'>z</text>" +
+          "<g class='cp-prop cp-spark'><path d='M226 84 l3.4 8.6 8.6 3.4 -8.6 3.4 -3.4 8.6 -3.4 -8.6 -8.6 -3.4 8.6 -3.4 Z'/></g>" +
+        "</g>" +
+        "<g class='cp-prop cp-book'><rect x='196' y='196' width='52' height='38' rx='4'/><path d='M222 200 v30 M202 208 h14 M202 218 h14 M228 208 h14 M228 218 h14'/></g>" +
+        "<g class='cp-prop cp-notes'><path d='M238 168 v-22 l16 -4 v21'/><circle cx='231' cy='170' r='7'/><circle cx='247' cy='165' r='7'/><path class='cp-note2' d='M84 150 v-18 l13 -3 v17'/><circle cx='78' cy='152' r='6'/></g>" +
+      "</g>" +
+    "</g>" +
+  "</svg>";
+}
+var CP_STATES = [
+  { id:"idle", name:"发呆", desc:"轻轻晃动，放空望着海面" },
+  { id:"blink", name:"眨眼", desc:"自然眨眼，呼吸感待机" },
+  { id:"happy", name:"开心", desc:"小跳一下，眉眼弯弯" },
+  { id:"think", name:"思考", desc:"歪头，头顶冒出问号" },
+  { id:"sleepy", name:"困倦", desc:"打哈欠，飘起小 Z" },
+  { id:"surprise", name:"惊讶", desc:"跳起来，星星闪烁" },
+  { id:"shy", name:"害羞", desc:"脸红，眼睛往下看" },
+  { id:"nod", name:"点头", desc:"认真点头答应" },
+  { id:"wave", name:"招手", desc:"挥手打招呼" },
+  { id:"read", name:"看书", desc:"捧着书慢慢点头" },
+  { id:"music", name:"听歌", desc:"音符飘起来，跟着晃" },
+  { id:"swim", name:"游泳", desc:"游过来找你（加载时）" }
+];
+function cpStateName(id){ for (var i=0;i<CP_STATES.length;i++) if (CP_STATES[i].id === id) return CP_STATES[i].name; return "发呆"; }
+function pickExpression(text){
+  var t = String(text || ""), c = ch(), map = effectiveExprMap();
+  function pick(key, dft){ var v = map[key]; return (v && CP_STATES.some(function(s){ return s.id === v; }))? v : dft; }
+  if (/晚安|困了|睡觉|睡吧|累了|休息吧/.test(t)) return pick("sleepy","sleepy");
+  if (/哈哈|开心|太好了|好棒|成功了|恭喜|耶/.test(t)) return pick("happy","happy");
+  if (/哇|天哪|竟然|没想到|不会吧/.test(t)) return pick("surprise","surprise");
+  if (/谢谢你|有你真好|陪着我|脸红|害羞/.test(t)) return pick("shy","shy");
+  if (/为什么|怎么|是不是|可能|也许|或许|？|\?/.test(t)) return pick("think","think");
+  if (/你好|早上好|中午好|晚上好|我回来|再见|拜拜/.test(t)) return pick("wave","wave");
+  if (/嗯|好的|好呀|可以|没问题|交给我/.test(t)) return pick("nod","nod");
+  return pick("idle","idle");
+}
+
+/* ---------- 样式 ---------- */
+var css = document.createElement("style"); css.id = "cpStyle";
+css.textContent = [
+"#cpView{position:fixed;inset:0;z-index:39;display:none;flex-direction:column;background:linear-gradient(180deg,#dde5f5,#f4f6fc)}",
+"#cpView.open{display:flex;animation:cpIn var(--dur) var(--ease)}",
+"@keyframes cpIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}",
+".cp-top{display:flex;align-items:center;gap:10px;padding:12px 14px 6px}",
+".cp-top .cp-title{font-size:19px;font-weight:700}",
+".cp-top .cp-sub{font-size:12px;color:var(--muted)}",
+".cp-back{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:16px;cursor:pointer}",
+".cp-body2{flex:1;overflow-y:auto;padding:6px 14px 12px}",
+".cp-stage{position:relative;border-radius:24px;overflow:hidden;padding:16px 12px 4px;background:linear-gradient(180deg,var(--cp-bg1),var(--cp-bg2));box-shadow:var(--shadow-card)}",
+".cp-status{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(4px);padding:5px 12px;border-radius:999px;font-size:12.5px;z-index:3}",
+".cp-bubble{position:relative;z-index:3;margin:34px auto 0;max-width:86%;background:#fff;color:var(--ink);border-radius:16px;padding:10px 14px;font-size:14px;line-height:1.55;box-shadow:0 6px 18px rgba(10,30,60,.18)}",
+".cp-bubble:after{content:'';position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);border:8px solid transparent;border-top-color:#fff;border-bottom:0}",
+".cp-char{width:min(300px,80vw);margin:2px auto 0}",
+".cp-svg{width:100%;height:auto;display:block}",
+".cp-svg .cp-face{fill:var(--cp-skin)}",
+".cp-svg .cp-hair-back,.cp-svg .cp-bangs,.cp-svg .cp-tail{fill:var(--cp-hair)}",
+".cp-svg .cp-tail{opacity:.92}",
+".cp-svg .cp-dress,.cp-svg .cp-torso{fill:var(--cp-primary)}",
+".cp-svg .cp-hood{fill:var(--cp-hair)}",
+".cp-svg .cp-collar{fill:#fff}",
+".cp-svg .cp-ribbon{fill:var(--cp-accent)}",
+".cp-svg .cp-pocket{fill:rgba(255,255,255,.35)}",
+".cp-svg .cp-arm-l path,.cp-svg .cp-arm-r path{fill:var(--cp-skin)}",
+".cp-svg .cp-eye ellipse{fill:#22314f}",
+".cp-svg .cp-hl{fill:#fff}",
+".cp-svg .cp-blush{fill:var(--cp-cheek);opacity:0;transition:opacity .3s}",
+".cp-svg .cp-mouth{fill:none;stroke:#a2503c;stroke-width:2.6;stroke-linecap:round;display:none}",
+".cp-svg .m-smile{display:block}",
+".cp-svg .m-o,.cp-svg .m-yawn{fill:#a2503c;stroke:none}",
+".cp-svg .cp-prop{display:none}",
+".cp-svg .cp-bubbles circle{fill:rgba(255,255,255,.35)}",
+".cp-svg .cp-book rect{fill:#fff3d6;stroke:var(--cp-accent);stroke-width:2}",
+".cp-svg .cp-book path{stroke:#c8a06a;stroke-width:1.6;fill:none}",
+".cp-svg .cp-notes path,.cp-svg .cp-notes circle{fill:var(--cp-accent);stroke:none}",
+".cp-svg .cp-q{fill:#fff;font-size:30px;font-weight:700}",
+".cp-svg .cp-zzz{fill:#fff;font-size:22px;font-weight:700}",
+".cp-svg .cp-spark path{fill:var(--cp-accent)}",
+".cp-svg .cp-eye{transform-box:fill-box;transform-origin:center;animation:cpBlink 4.6s infinite}",
+"@keyframes cpBlink{0%,91%,100%{transform:scaleY(1)}94.5%{transform:scaleY(.08)}97%{transform:scaleY(1)}}",
+".cp-svg .cp-bubbles circle{animation:cpRise 5s ease-in infinite}",
+".cp-svg .cp-bubbles circle:nth-child(2){animation-delay:1.2s}.cp-svg .cp-bubbles circle:nth-child(3){animation-delay:.6s}.cp-svg .cp-bubbles circle:nth-child(4){animation-delay:2s}.cp-svg .cp-bubbles circle:nth-child(5){animation-delay:1.6s}",
+"@keyframes cpRise{0%{transform:translateY(0);opacity:0}25%{opacity:.8}100%{transform:translateY(-46px);opacity:0}}",
+"#cpStage[data-state='idle'] .cp-body{animation:cpSway 5s ease-in-out infinite;transform-origin:50% 92%}",
+"@keyframes cpSway{0%,100%{transform:rotate(-1.4deg)}50%{transform:rotate(1.4deg)}}",
+"#cpStage[data-state='happy'] .cp-body{animation:cpBounce .55s ease-in-out infinite alternate}",
+"@keyframes cpBounce{from{transform:translateY(0)}to{transform:translateY(-12px)}}",
+"#cpStage[data-state='happy'] .cp-blush{opacity:.45}",
+"#cpStage[data-state='think'] .cp-head{animation:cpTilt 2.6s ease-in-out infinite;transform-origin:50% 80%}",
+"@keyframes cpTilt{0%,100%{transform:rotate(3.4deg)}50%{transform:rotate(1.2deg)}}",
+"#cpStage[data-state='think'] .cp-q{display:block;animation:cpFloat 1.8s ease-in-out infinite}",
+"@keyframes cpFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}",
+"#cpStage[data-state='sleepy'] .cp-body{animation:cpSway 7s ease-in-out infinite;transform-origin:50% 92%}",
+"#cpStage[data-state='sleepy'] .m-smile{display:none}#cpStage[data-state='sleepy'] .m-yawn{display:block}",
+"#cpStage[data-state='sleepy'] .cp-zzz{display:block;animation:cpFloat 2.2s ease-in-out infinite}",
+"#cpStage[data-state='sleepy'] .cp-zzz.z2{animation-delay:.7s}",
+"#cpStage[data-state='surprise'] .cp-body{animation:cpJump .45s ease 2}",
+"@keyframes cpJump{0%,100%{transform:translateY(0)}40%{transform:translateY(-20px)}}",
+"#cpStage[data-state='surprise'] .m-smile{display:none}#cpStage[data-state='surprise'] .m-o{display:block}",
+"#cpStage[data-state='surprise'] .cp-spark{display:block}",
+"#cpStage[data-state='shy'] .cp-blush{opacity:.75}",
+"#cpStage[data-state='shy'] .cp-eye{animation:none;transform:translateY(2px) scaleY(.82)}",
+"#cpStage[data-state='nod'] .cp-head{animation:cpNod .5s ease-in-out 3;transform-origin:50% 85%}",
+"@keyframes cpNod{0%,100%{transform:rotate(0)}50%{transform:rotate(4.5deg) translateY(2px)}}",
+"#cpStage[data-state='wave'] .cp-arm-r{animation:cpWave .45s ease-in-out infinite alternate;transform-origin:196px 178px}",
+"@keyframes cpWave{from{transform:rotate(6deg)}to{transform:rotate(-26deg)}}",
+"#cpStage[data-state='read'] .cp-book{display:block}",
+"#cpStage[data-state='read'] .cp-head{animation:cpNod 3.4s ease-in-out infinite;transform-origin:50% 85%}",
+"#cpStage[data-state='music'] .cp-notes{display:block}",
+"#cpStage[data-state='music'] .cp-notes{animation:cpFloat 2s ease-in-out infinite}",
+"#cpStage[data-state='music'] .cp-head{animation:cpTilt 1.6s ease-in-out infinite alternate;transform-origin:50% 80%}",
+"#cpStage[data-state='swim'] .cp-char{animation:cpSwim 1.5s ease-in-out infinite}",
+"@keyframes cpSwim{0%,100%{transform:translateX(-26px) rotate(-3deg)}50%{transform:translateX(26px) rotate(3deg)}}",
+".cp-loading{text-align:center;color:#fff;padding:8px 0 16px}",
+".cp-loading .cp-char{width:170px}",
+".cp-loading p{font-size:13.5px;opacity:.92;margin-top:2px}",
+".cp-outfit-hoodie .o-sailor,.cp-outfit-dress .o-sailor,.cp-outfit-sailor .o-hoodie,.cp-outfit-dress .o-hoodie{display:none}",
+".cp-outfit-sailor .o-dress,.cp-outfit-hoodie .o-dress{display:none}",
+".cp-msgs{margin-top:12px;display:flex;flex-direction:column;gap:10px}",
+".cp-msg{max-width:86%;padding:9px 13px;border-radius:16px;font-size:14px;line-height:1.6;box-shadow:0 3px 10px rgba(28,42,88,.06);animation:cpIn var(--dur) var(--ease)}",
+".cp-msg.me{align-self:flex-end;background:#d9e2fb;border-bottom-right-radius:6px}",
+".cp-msg.her{align-self:flex-start;background:#fff;border-bottom-left-radius:6px}",
+".cp-inputbar{display:flex;gap:8px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.85);border-top:1px solid var(--line);backdrop-filter:blur(6px)}",
+".cp-inputbar input{flex:1;border:1px solid var(--line);border-radius:999px;padding:11px 15px;font-size:14.5px;background:#fff;min-width:0}",
+".cp-icbtn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:17px;cursor:pointer;flex:none}",
+".cp-icbtn:active{background:var(--accent-soft)}",
+".cp-sendbtn{width:42px;height:42px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:17px;cursor:pointer;flex:none}",
+".cp-nav{display:flex;border-top:1px solid var(--line);background:rgba(255,255,255,.92);padding-bottom:env(safe-area-inset-bottom)}",
+".cp-nav button{flex:1;background:none;border:0;padding:9px 0 7px;font-size:12.5px;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}",
+".cp-nav button .ci{font-size:19px}",
+".cp-nav button.on{color:var(--accent);font-weight:700}",
+".cp-card{background:#fff;border-radius:var(--r-md);box-shadow:var(--shadow-card);padding:13px 14px;margin-bottom:11px}",
+".cp-card h3{font-size:14.5px;margin-bottom:6px}",
+".cp-row{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid #eef1f8;cursor:pointer}",
+".cp-row:last-child{border-bottom:0}",
+".cp-row .rt{flex:1;min-width:0}",
+".cp-row .rt .a{font-size:14.5px}",
+".cp-row .rt .b{font-size:12px;color:var(--muted);margin-top:1px}",
+".cp-row .chev{color:var(--muted)}",
+".cp-tiles{display:flex;gap:10px;margin-bottom:11px}",
+".cp-tile{flex:1;background:#fff;border-radius:var(--r-md);box-shadow:var(--shadow-card);border:0;padding:13px 6px;font-size:13.5px;cursor:pointer;display:flex;flex-direction:column;gap:5px;align-items:center}",
+".cp-tile .ci{font-size:20px}",
+".cp-chiprow{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}",
+".cp-chipbtn{border:0;background:#eef3fd;color:#41619e;border-radius:999px;padding:6px 13px;font-size:12.5px;cursor:pointer}",
+".cp-chipbtn.on{background:var(--accent);color:#fff}",
+".cp-mem{border-bottom:1px solid #eef1f8;padding:9px 2px}",
+".cp-mem:last-child{border-bottom:0}",
+".cp-mem .mt{font-size:14px;line-height:1.55}",
+".cp-mem .mm{font-size:11.5px;color:var(--muted);margin-top:2px;display:flex;justify-content:space-between;gap:8px}",
+".cp-del{color:var(--danger);background:none;border:0;font-size:12px;cursor:pointer;flex:none}",
+".cp-errand .st{font-size:11.5px;border-radius:999px;padding:2px 9px;background:#eef3fd;color:#41619e;white-space:nowrap}",
+".cp-errand .st.done{background:#e6f6ec;color:#1c7c3c}.cp-errand .st.failed{background:#fdecec;color:#b3352c}",
+".cp-empty{color:var(--muted);font-size:13px;text-align:center;padding:22px 8px;line-height:1.7}",
+".cp-gal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}",
+".cp-gal .g{background:#fff;border-radius:14px;box-shadow:var(--shadow-card);padding:8px 4px 9px;text-align:center;cursor:pointer;border:0}",
+".cp-gal .g .cp-char{width:74px}",
+".cp-gal .g .gn{font-size:12.5px;font-weight:600;margin-top:2px}",
+".cp-gal .g .gd{font-size:10.5px;color:var(--muted);line-height:1.4;padding:0 4px}",
+".cp-notif{font-size:12.5px;color:#41619e;background:#eef3fd;border-radius:12px;padding:8px 11px;margin-top:10px;line-height:1.6}",
+".cp-form input[type='text'],.cp-form textarea,.cp-form select{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;background:#fff;margin-top:6px}",
+".dcpin{display:flex;align-items:center;gap:10px;margin:2px 12px 10px;padding:11px 13px;border-radius:16px;border:1px solid var(--line);background:linear-gradient(90deg,#e8f4f2,#eef3fd);cursor:pointer;width:calc(100% - 24px);text-align:left}",
+".dcpin .dt{flex:1}.dcpin .da{font-size:14px;font-weight:600}.dcpin .db{font-size:11.5px;color:var(--muted)}"
+].join("\n");
+document.head.appendChild(css);
+var css2 = document.createElement("style");
+css2.textContent = [
+".cp-svg .cp-arm-l{fill:var(--cp-skin)}",
+".gst{display:block}",
+".gst[data-state='idle'] .cp-body{animation:cpSway 5s ease-in-out infinite;transform-origin:50% 92%}",
+".gst[data-state='happy'] .cp-body{animation:cpBounce .55s ease-in-out infinite alternate}",
+".gst[data-state='happy'] .cp-blush{opacity:.45}",
+".gst[data-state='think'] .cp-head{animation:cpTilt 2.6s ease-in-out infinite;transform-origin:50% 80%}",
+".gst[data-state='think'] .cp-q{display:block;animation:cpFloat 1.8s ease-in-out infinite}",
+".gst[data-state='sleepy'] .cp-body{animation:cpSway 7s ease-in-out infinite;transform-origin:50% 92%}",
+".gst[data-state='sleepy'] .m-smile{display:none}.gst[data-state='sleepy'] .m-yawn{display:block}",
+".gst[data-state='sleepy'] .cp-zzz{display:block;animation:cpFloat 2.2s ease-in-out infinite}",
+".gst[data-state='surprise'] .cp-body{animation:cpJump .45s ease infinite}",
+".gst[data-state='surprise'] .m-smile{display:none}.gst[data-state='surprise'] .m-o{display:block}",
+".gst[data-state='surprise'] .cp-spark{display:block}",
+".gst[data-state='shy'] .cp-blush{opacity:.75}",
+".gst[data-state='nod'] .cp-head{animation:cpNod .5s ease-in-out infinite;transform-origin:50% 85%}",
+".gst[data-state='wave'] .cp-arm-r{animation:cpWave .45s ease-in-out infinite alternate;transform-origin:196px 178px}",
+".gst[data-state='read'] .cp-book{display:block}",
+".gst[data-state='read'] .cp-head{animation:cpNod 3.4s ease-in-out infinite;transform-origin:50% 85%}",
+".gst[data-state='music'] .cp-notes{display:block;animation:cpFloat 2s ease-in-out infinite}",
+".gst[data-state='music'] .cp-head{animation:cpTilt 1.6s ease-in-out infinite alternate;transform-origin:50% 80%}",
+".gst[data-state='swim'] .cp-char{animation:cpSwim 1.5s ease-in-out infinite}"
+].join("\n");
+document.head.appendChild(css2);
+
+/* ---------- 伙伴空间 DOM ---------- */
+var cpTab = "home", cpGenerating = false, cpIdleTimer = null, cpStatusIdx = 0;
+var view = document.createElement("div"); view.id = "cpView";
+view.innerHTML =
+  "<div class='cp-top'><button class='cp-back' id='cpBack'>←</button><div><div class='cp-title' id='cpTitle'>伙伴小屋</div><div class='cp-sub' id='cpSub'></div></div></div>" +
+  "<div class='cp-body2' id='cpBody'></div>" +
+  "<div id='cpInputWrap'></div>" +
+  "<nav class='cp-nav' id='cpNav'>" +
+    "<button data-tab='home' class='on'><span class='ci'>🏠</span><span data-i18n-tab='home'>小屋</span></button>" +
+    "<button data-tab='memory'><span class='ci'>📖</span><span data-i18n-tab='memory'>记忆</span></button>" +
+    "<button data-tab='errands'><span class='ci'>📋</span><span data-i18n-tab='errands'>交代</span></button>" +
+    "<button data-tab='her'><span class='ci'>🐳</span><span data-i18n-tab='her'>她</span></button>" +
+  "</nav>";
+document.body.appendChild(view);
+$("cpBack").addEventListener("click", closeCompanionSpace);
+$("cpNav").querySelectorAll("button").forEach(function(b){
+  b.addEventListener("click", function(){ cpTab = b.getAttribute("data-tab"); renderCompanion(); });
+});
+function openCompanionSpace(){
+  applyPackToMember();
+  view.classList.add("open");
+  var body = $("cpBody");
+  body.innerHTML = "<div class='cp-stage' id='cpStage'><div class='cp-loading' id='cpLoading'><div class='cp-char'>" + companionSVG() + "</div><p>她正在游过来…</p></div></div>";
+  setStageVars(); setStageState("swim");
+  setTimeout(function(){
+    renderCompanion();
+    refreshGreeting();
+    if (cpTab === "home") startIdleCycle();
+  }, 900);
+}
+function closeCompanionSpace(){
+  view.classList.remove("open");
+  if (cpIdleTimer){ clearInterval(cpIdleTimer); cpIdleTimer = null; }
+  renderAll();
+}
+function setStageVars(){
+  var pal = effectivePalette(), st = $("cpStage"); if (!st) return;
+  st.style.setProperty("--cp-bg1", pal.bg1); st.style.setProperty("--cp-bg2", pal.bg2);
+  var chr = st.querySelector(".cp-char"); if (!chr) return;
+  chr.style.setProperty("--cp-hair", pal.hair); chr.style.setProperty("--cp-primary", pal.primary);
+  chr.style.setProperty("--cp-accent", pal.accent); chr.style.setProperty("--cp-skin", pal.skin); chr.style.setProperty("--cp-cheek", pal.cheek);
+  chr.className = "cp-char cp-outfit-" + activePack().outfit;
+}
+function setStageState(state){
+  var st = $("cpStage"); if (st) st.setAttribute("data-state", state);
+  var cap = $("cpStatus");
+  if (cap) cap.textContent = activePack().charName + " • " + (state === "swim"? "游过来啦" : ("在" + cpStateName(state)));
+}
+var IDLE_ROTATE = [ ["idle","在发呆"], ["read","在看书"], ["music","在听歌"], ["idle","刚醒"], ["think","在想事情"] ];
+function startIdleCycle(){
+  if (cpIdleTimer) clearInterval(cpIdleTimer);
+  cpIdleTimer = setInterval(function(){
+    if (cpTab !== "home" || cpGenerating) return;
+    cpStatusIdx = (cpStatusIdx + 1) % IDLE_ROTATE.length;
+    setStageState(IDLE_ROTATE[cpStatusIdx][0]);
+    var cap = $("cpStatus"); if (cap) cap.textContent = activePack().charName + " • " + IDLE_ROTATE[cpStatusIdx][1];
+  }, 8000);
+}
+
+/* ---------- 问候语 ---------- */
+function cachedGreeting(){
+  var c = ch(), p = activePack();
+  if (c.lastGreeting && Date.now() - c.lastGreeting.ts < 30 * 60 * 1000) return c.lastGreeting.text;
+  return p.greetings[Math.floor(Math.random() * p.greetings.length)] || "你来啦。";
+}
+async function refreshGreeting(){
+  var bub = $("cpBubble"); if (!bub) return;
+  bub.textContent = cachedGreeting();
+  var c = ch();
+  if (apiConfigured() && (!c.lastGreeting || Date.now() - c.lastGreeting.ts >= 30 * 60 * 1000)){
+    try {
+      var sys = "你是「" + activePack().charName + "」，聚智的伙伴（风格人设）。用户刚刚打开伙伴小屋。用一句温暖自然的话打招呼（30 字以内），可以结合现在的时间氛围，不要提及你是 AI 或模型。";
+      var line = await callChat(COMPANION_ID, sys, [{ role: "user", content: "（我推门进来了）" }]);
+      if (line){ c.lastGreeting = { text: line.slice(0, 80), ts: Date.now() }; touchCH(); if ($("cpBubble")) $("cpBubble").textContent = line.slice(0, 80); }
+    } catch(e){ /* 生成失败就用缓存句，不打扰用户 */ }
+  }
+}
+
+/* ---------- 小屋 tab ---------- */
+function renderCompanion(){
+  $("cpNav").querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-tab") === cpTab); });
+  $("cpTitle").textContent = (window.__cpLang && window.__cpLang() === "en")? "Companion Cabin" : "伙伴小屋";
+  $("cpSub").textContent = activePack().charName + " · " + activePack().name;
+  $("cpInputWrap").innerHTML = "";
+  if (cpTab === "home") renderCpHome();
+  else if (cpTab === "memory") renderCpMemory();
+  else if (cpTab === "errands") renderCpErrands();
+  else renderCpHer();
+  if (window.__applyLang) window.__applyLang();
+}
+function renderCpHome(){
+  var p = activePack(), conv = companionConv();
+  var html = "<div class='cp-stage' id='cpStage'><div class='cp-status' id='cpStatus'>" + escH(p.charName) + " • 在发呆</div>" +
+    "<div class='cp-bubble' id='cpBubble'>" + escH(cachedGreeting()) + "</div>" +
+    "<div class='cp-char' id='cpCharTap'>" + companionSVG() + "</div></div>";
+  var notif = notifPanelHtml();
+  if (notif) html += notif;
+  html += "<div class='cp-msgs' id='cpMsgs'>";
+  var msgs = conv.messages.slice(-30);
+  if (!msgs.length) html += "<div class='cp-empty'>还没有聊过天。和" + escH(p.charName) + "说第一句话吧。</div>";
+  msgs.forEach(function(m){
+    if (m.memberId === "user") html += "<div class='cp-msg me'>" + escH(m.content) + "</div>";
+    else html += "<div class='cp-msg her'>" + escH(m.content) + "</div>";
+  });
+  html += "</div>";
+  $("cpBody").innerHTML = html;
+  setStageVars(); setStageState("idle");
+  $("cpCharTap").addEventListener("click", function(){
+    var states = ["happy","shy","surprise","wave","nod"];
+    var s = states[Math.floor(Math.random() * states.length)];
+    setStageState(s);
+    var lines = ["嘿嘿，被你发现啦。", "我在呢我在呢。", "戳我干嘛，想我啦？", "陪你一会儿，不着急。", "今天也要好好的。"];
+    if ($("cpBubble")) $("cpBubble").textContent = lines[Math.floor(Math.random() * lines.length)];
+    setTimeout(function(){ if (!cpGenerating) setStageState("idle"); }, 2400);
+  });
+  $("cpInputWrap").innerHTML =
+    "<div class='cp-inputbar'><button class='cp-icbtn' id='cpVoiceCall' title='语音通话'>📞</button>" +
+    "<input id='cpInput' placeholder='和" + escH(p.charName) + "说点什么'>" +
+    "<button class='cp-icbtn' id='cpMic' title='语音输入'>🎤</button>" +
+    "<button class='cp-sendbtn' id='cpSend'>↑</button></div>";
+  $("cpSend").addEventListener("click", cpSendFromInput);
+  $("cpInput").addEventListener("keydown", function(e){ if (e.key === "Enter") cpSendFromInput(); });
+  $("cpVoiceCall").addEventListener("click", function(){ openVoice(); });
+  $("cpMic").addEventListener("click", cpMicInput);
+  var b = $("cpBody"); b.scrollTop = b.scrollHeight;
+}
+function notifPanelHtml(){
+  if (!bridgeHas("getRecentNotifications")) return "";
+  var st = bridgeCall("getNotificationAccessState") || {};
+  if (!st.granted) return "<div class='cp-notif'>🔔 她还留意不到你的通知。在「她 → 她会留意你的通知」里开启后，重要通知她会帮你记着。</div>";
+  var data = bridgeCall("getRecentNotifications", "20") || {};
+  var items = data.items || [];
+  if (!items.length) return "<div class='cp-notif'>🔔 最近没有新通知，她正帮你留意着。</div>";
+  var h = "<div class='cp-notif'>🔔 <b>她留意到的通知</b><br>";
+  items.slice(0, 6).forEach(function(n){
+    h += "· " + escH(n.app || "") + "：" + escH(n.title || "") + "（" + (n.time? new Date(n.time).toLocaleTimeString(): "") + "）<br>";
+  });
+  return h + "</div>";
+}
+function cpMicInput(){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR){ toast("当前环境不支持语音输入"); return; }
+  var rec = new SR(); rec.lang = "zh-CN"; rec.interimResults = false;
+  toast("正在聆听…");
+  rec.onresult = function(ev){ var inp = $("cpInput"); if (inp){ inp.value += ev.results[0][0].transcript; inp.focus(); } };
+  rec.onerror = function(ev){ toast("识别失败：" + ev.error); };
+  rec.start();
+}
+function cpSendFromInput(){
+  var inp = $("cpInput"); if (!inp) return;
+  var text = inp.value.trim(); if (!text) return;
+  inp.value = "";
+  sendCompanionChat(text);
+}
+function extractMemory(text){
+  var c = ch(), found = [];
+  var pats = [
+    /我叫\s*([^\s，。！!？?]{1,12})/,
+    /我喜欢\s*([^\s。！!？?]{1,30})/,
+    /我的\s*([^\s，。]{1,10}?)\s*是\s*([^\s。！!？?]{1,30})/,
+    /我住在\s*([^\s。！!？?]{1,20})/,
+    /我的生日是\s*([^\s。！!？?]{1,16})/
+  ];
+  pats.forEach(function(re){
+    var m = String(text).match(re);
+    if (m) found.push(m[0].replace(/\s+/g, ""));
+  });
+  found.forEach(function(f){
+    if (!c.memory.some(function(x){ return x.text === f; })){
+      c.memory.unshift({ id: uid(), text: f, source: "聊天中自动记录", convId: companionConv().id, ts: Date.now() });
+    }
+  });
+  if (found.length) touchCH();
+  return found;
+}
+function speakCompanion(text){
+  if (!("speechSynthesis" in window)) return;
+  try {
+    var c = ch();
+    var u = new SpeechSynthesisUtterance(String(text).slice(0, 300));
+    u.lang = "zh-CN"; u.pitch = c.voice.pitch || 1; u.rate = (DB.settings.voice && DB.settings.voice.rate) || 1;
+    if (c.voice.voiceURI){
+      var vs = window.speechSynthesis.getVoices();
+      for (var i=0;i<vs.length;i++) if (vs[i].voiceURI === c.voice.voiceURI){ u.voice = vs[i]; break; }
+    }
+    window.speechSynthesis.speak(u);
+  } catch(e){}
+}
+async function sendCompanionChat(text){
+  if (cpGenerating) return;
+  var conv = companionConv(), c = ch(), p = activePack();
+  var userMsg = pushMsg(conv, "user", text);
+  extractMemory(text);
+  renderCpHome();
+  if (!apiConfigured()){
+    pushMsg(conv, COMPANION_ID, "（我现在还没接上模型，没法真正回话。去设置里配置你的 API 后，我就能陪你聊啦。）");
+    renderCpHome(); return;
+  }
+  cpGenerating = true; setStageState("think");
+  try {
+    var member = memberById(COMPANION_ID);
+    var sys = buildSystem(member, conv, text, "");
+    var prompt = sys.prompt;
+    if (c.memorySearch && c.memory.length){
+      prompt += "\n\n【你记得的关于用户的事实（自然地用，别背诵清单）】\n" + c.memory.slice(0, 12).map(function(m){ return "· " + m.text; }).join("\n");
+    }
+    if (c.chatStyle === "brief") prompt += "\n\n【对话方式】简洁模式：回复尽量短（1-3 句），不展开。";
+    if (c.mode === "assistant") prompt += "\n\n【模式】助理模式：优先给结论和可执行步骤，少寒暄。";
+    var reply = await callChat(COMPANION_ID, prompt, convHistory(conv));
+    pushMsg(conv, COMPANION_ID, reply);
+    setStageState(pickExpression(reply));
+    if (voiceAutoRead()) speakCompanion(reply);
+    setTimeout(function(){ if (!cpGenerating) setStageState("idle"); }, 3000);
+  } catch(e){
+    pushMsg(conv, COMPANION_ID, "（这句话没送到模型那里：" + e.message + "。你的话我记在本机了，等会儿再试。）");
+    setStageState("idle");
+  } finally {
+    cpGenerating = false;
+    if (cpTab === "home") renderCpHome();
+    renderConvList();
+  }
+}
+/* ---------- 记忆 tab ---------- */
+function renderCpMemory(){
+  var c = ch();
+  var html = "<div class='cp-card'><h3>她的记忆本</h3><p class='hint'>她在聊天里记住的关于你的事（也会由你手动添加）。记忆只存在数据集里，可随账号同步；随时可删。</p>";
+  if (!c.memory.length) html += "<div class='cp-empty'>还什么都没记住。<br>在小屋聊天时说「我喜欢……」「我叫……」，她就会记下来。</div>";
+  c.memory.forEach(function(m){
+    html += "<div class='cp-mem'><div class='mt'>" + escH(m.text) + "</div><div class='mm'><span>" + escH(m.source || "") + " · " + (m.ts? new Date(m.ts).toLocaleDateString(): "") + "</span><button class='cp-del' data-delmem='" + m.id + "'>删除</button></div></div>";
+  });
+  html += "</div><div class='cp-card cp-form'><h3>手动记一条</h3><input type='text' id='cpMemNew' placeholder='例如：我喜欢睡前听雨声'><div class='btnrow'><button class='primarybtn' id='cpMemAdd'>记下来</button></div></div>";
+  $("cpBody").innerHTML = html;
+  $("cpBody").querySelectorAll("[data-delmem]").forEach(function(b){
+    b.addEventListener("click", function(){
+      c.memory = c.memory.filter(function(x){ return x.id !== b.getAttribute("data-delmem"); });
+      touchCH(); renderCpMemory(); toast("已删除这条记忆");
+    });
+  });
+  $("cpMemAdd").addEventListener("click", function(){
+    var v = $("cpMemNew").value.trim(); if (!v) return;
+    c.memory.unshift({ id: uid(), text: v, source: "手动添加", convId: null, ts: Date.now() });
+    touchCH(); renderCpMemory(); toast("记好了");
+  });
+}
+
+/* ---------- 交代 tab ---------- */
+function errandStatusLabel(s){ return s === "done"? "已完成" : s === "running"? "进行中" : s === "failed"? "未完成" : "待处理"; }
+function renderCpErrands(){
+  var c = ch();
+  var html = "<div class='cp-card cp-form'><h3>交代她去办</h3><p class='hint'>写下要查或要办的事，她会真的去做：配了搜索 Key 就联网查并附出处；只有 API 就凭模型知识答（会标注未联网）；都没有就留着待处理并写明原因。</p>" +
+    "<textarea id='cpErrNew' rows='2' placeholder='例如：查一下明天下午会不会下雨'></textarea><div class='btnrow'><button class='primarybtn' id='cpErrAdd'>交给她</button><button class='ghostbtn' id='cpErrRefresh'>↻ 刷新待处理</button></div></div>";
+  if (!c.errands.length) html += "<div class='cp-empty'>还没有交代过事情。</div>";
+  c.errands.forEach(function(e){
+    html += "<div class='cp-card cp-errand' data-err='" + e.id + "' style='cursor:pointer'><div style='display:flex;gap:8px;align-items:flex-start'><div style='flex:1;font-size:14.5px;line-height:1.5'>" + escH(e.text) + "</div><span class='st " + e.status + "'>" + errandStatusLabel(e.status) + "</span></div>" +
+      "<div style='font-size:11.5px;color:var(--muted);margin-top:4px'>" + new Date(e.ts).toLocaleString() + (e.note? " · " + escH(e.note): "") + "</div></div>";
+  });
+  $("cpBody").innerHTML = html;
+  $("cpErrAdd").addEventListener("click", function(){
+    var v = $("cpErrNew").value.trim(); if (!v) return;
+    var e = { id: uid(), text: v, status: "pending", result: "", sources: [], note: "", ts: Date.now(), doneAt: 0 };
+    ch().errands.unshift(e); touchCH(); renderCpErrands();
+    runErrand(e.id);
+  });
+  $("cpErrRefresh").addEventListener("click", function(){ runPendingErrands(); toast("正在处理待办…"); });
+  $("cpBody").querySelectorAll("[data-err]").forEach(function(el){
+    el.addEventListener("click", function(){ openErrandDetail(el.getAttribute("data-err")); });
+  });
+}
+function openErrandDetail(id){
+  var e = null; ch().errands.forEach(function(x){ if (x.id === id) e = x; });
+  if (!e) return;
+  var html = "<h2>交代的事</h2><p style='font-size:15px;line-height:1.6'>" + escH(e.text) + "</p>" +
+    "<p class='hint'>状态：" + errandStatusLabel(e.status) + " · 交代于 " + new Date(e.ts).toLocaleString() + (e.doneAt? " · 完成于 " + new Date(e.doneAt).toLocaleString(): "") + (e.note? "<br>" + escH(e.note): "") + "</p>";
+  if (e.result) html += "<div class='skillcard'><div class='sd' style='white-space:pre-wrap'>" + escH(e.result) + "</div></div>";
+  if (e.sources && e.sources.length){
+    html += "<h3>出处</h3>";
+    e.sources.forEach(function(s){ html += "<div class='evrow'><span class='ex'><a href='" + escH(s.url) + "' target='_blank' rel='noopener'>" + escH(s.title) + "</a></span></div>"; });
+  }
+  html += "<div class='btnrow'>" + (e.status !== "running"? "<button class='ghostbtn' id='errRerun'>重新办一次</button>": "") + "<button class='ghostbtn' id='errDel' style='color:var(--danger)'>删除</button><button class='primarybtn' onclick='closeModal()'>关闭</button></div>";
+  openModal(html);
+  var rr = $("errRerun"); if (rr) rr.addEventListener("click", function(){ closeModal(); runErrand(id); });
+  $("errDel").addEventListener("click", function(){
+    var c = ch(); c.errands = c.errands.filter(function(x){ return x.id !== id; }); touchCH(); closeModal(); renderCpErrands();
+  });
+}
+async function runErrand(id){
+  var c = ch(), e = null;
+  c.errands.forEach(function(x){ if (x.id === id) e = x; });
+  if (!e || e.status === "running") return;
+  var ws = DB.settings.webSearch || {};
+  var hasSearch = !!ws.key, hasApi = apiConfigured();
+  if (!hasSearch && !hasApi){
+    e.status = "pending"; e.note = "还没配置搜索 Key 和 API，先放在待处理"; touchCH();
+    if (cpTab === "errands") renderCpErrands();
+    return;
+  }
+  e.status = "running"; e.note = ""; touchCH();
+  if (cpTab === "errands") renderCpErrands();
+  try {
+    var sources = [], context = "";
+    if (hasSearch){
+      sources = await runWebSearch(e.text);
+      e.sources = sources;
+      context = formatSearchContext(sources);
+    }
+    if (hasApi){
+      var sys = "你是「" + activePack().charName + "」，聚智的伙伴。用户交代你办一件事，给出确实有用的结果：结论先行，条理清楚。" +
+        (hasSearch? "下面附有联网搜索结果，请基于它回答并在相关处标注来源序号。" : "注意：本次未联网，只能凭你的已有知识回答，请在开头明确标注「未联网」。");
+      var promptText = "【交代的事】" + e.text + (context? "\n\n" + context : "");
+      e.result = await callChat(COMPANION_ID, sys, [{ role: "user", content: promptText }]);
+      e.note = hasSearch? "已联网检索并整理" : "未联网（未配置搜索 Key），凭模型知识回答";
+    } else {
+      e.result = "已联网查到以下资料（未配置 API，未经模型整理）：\n\n" + sources.map(function(s, i){ return (i+1) + ". " + s.title + "\n" + s.snippet; }).join("\n\n");
+      e.note = "已联网检索，未配置 API 故未做整理";
+    }
+    e.status = "done"; e.doneAt = Date.now();
+  } catch(err){
+    e.status = "failed"; e.note = "办理失败：" + err.message; e.doneAt = Date.now();
+  }
+  touchCH();
+  if (cpTab === "errands") renderCpErrands();
+}
+async function runPendingErrands(){
+  var pend = ch().errands.filter(function(e){ return e.status === "pending" || e.status === "failed"; });
+  for (var i=0;i<pend.length;i++){ await runErrand(pend[i].id); }
+}
+
+/* ---------- 表情和动作画廊 ---------- */
+function openGallery(){
+  var pal = effectivePalette();
+  var html = "<h2>动作和表情</h2><p class='hint'>共 " + CP_STATES.length + " 种，全部由代码绘制并实时预览。点任意一个，她会在小屋里做给你看。</p><div class='cp-gal'>";
+  CP_STATES.forEach(function(s){
+    html += "<button class='g' data-gs='" + s.id + "'><span class='gst' data-state='" + s.id + "'><span class='cp-char' style='--cp-hair:" + pal.hair + ";--cp-primary:" + pal.primary + ";--cp-accent:" + pal.accent + ";--cp-skin:" + pal.skin + ";--cp-cheek:" + pal.cheek + "'>" + companionSVG() + "</span></span><div class='gn'>" + s.name + "</div><div class='gd'>" + s.desc + "</div></button>";
+  });
+  html += "</div><div class='btnrow'><button class='primarybtn' onclick='closeModal()'>关闭</button></div>";
+  openModal(html);
+  $("modalBox").querySelectorAll(".gst").forEach(function(g){
+    g.style.display = "block";
+    var chr = g.querySelector(".cp-char"); if (chr) chr.className = "cp-char cp-outfit-" + activePack().outfit;
+  });
+  $("modalBox").querySelectorAll("[data-gs]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var s = b.getAttribute("data-gs");
+      closeModal(); cpTab = "home"; renderCompanion(); setStageState(s);
+      setTimeout(function(){ if (!cpGenerating) setStageState("idle"); }, 2600);
+    });
+  });
+}
+
+/* ---------- 适配这个模型 ---------- */
+function openAdaptation(){
+  var c = ch(), p = activePack();
+  var ad = (c.adaptation && c.adaptation.packId === p.id)? c.adaptation : null;
+  var exprNames = CP_STATES.map(function(s){ return s.name + "(" + s.id + ")"; }).join("、");
+  var html = "<h2>适配这个模型</h2><p class='hint'>当前模型可能还不太懂" + escH(p.charName) + "的表情系统。适配会让 AI 按下面这份清单重新对齐表情与配色。</p>" +
+    "<div class='skillcard'><div class='sh'><span class='sn'>会发送的内容</span></div><div class='sd'>· 当前伙伴包：「" + escH(p.name) + "」的表情清单与配色定义<br>· 表情清单：" + escH(exprNames) + "<br>· 你在下方写的备注<br>· 当前适配表" + (ad? "（已有一份，" + new Date(ad.ts).toLocaleString() + " 生成）": "（暂无）") + "</div></div>" +
+    "<p class='hint' style='color:var(--ok)'>不会发送：你的聊天记录、文件、记忆本内容。</p>" +
+    "<div class='field'><label>哪里不对？（可选）</label><textarea id='adNote' rows='2' placeholder='例如：她开心的时候看起来不够开心'></textarea></div>" +
+    "<label class='switchrow'><span>导入新模型时自动适配</span><span class='switch'><input type='checkbox' id='adAuto'" + (c.adaptationAuto? " checked": "") + "><i></i></span></label>" +
+    (ad? "<div class='btnrow'><button class='ghostbtn' id='adUndo'>撤销适配</button></div>": "") +
+    "<div class='btnrow'><button class='primarybtn' id='adRun'>让 AI 适配</button><button class='ghostbtn' onclick='closeModal()'>关闭</button></div>";
+  openModal(html);
+  $("adAuto").addEventListener("change", function(){ ch().adaptationAuto = $("adAuto").checked; touchCH(); });
+  var undo = $("adUndo");
+  if (undo) undo.addEventListener("click", function(){ ch().adaptation = null; touchCH(); applyPackToMember(); closeModal(); toast("已撤销适配，恢复默认"); });
+  $("adRun").addEventListener("click", async function(){
+    if (!apiConfigured()){ toast("未配置 API，无法进行适配"); return; }
+    var note = $("adNote").value.trim();
+    $("adRun").disabled = true; $("adRun").textContent = "适配中…";
+    try {
+      var sys = "你负责把伙伴包的表情系统适配到当前模型。只输出一个 JSON 对象，不要任何解释文字。格式：{\"expressionMap\":{\"happy\":\"happy\",\"sad\":\"sleepy\",\"think\":\"think\"},\"palette\":{\"accent\":\"#ff8a7a\"},\"note\":\"一句话说明\"}。expressionMap 的值只能取自给定表情 id；palette 只能调整 accent/primary 两个键。";
+      var user = "伙伴包：「" + p.name + "」；表情清单：" + exprNames + "；当前配色：" + JSON.stringify(p.palette) + (note? "；用户备注：" + note : "");
+      var out = await callChat(COMPANION_ID, sys, [{ role: "user", content: user }]);
+      var m = out.match(/\{[\s\S]*\}/);
+      if (!m) throw new Error("模型未返回可用的适配表");
+      var parsed = JSON.parse(m[0]);
+      ch().adaptation = { expressionMap: parsed.expressionMap || {}, palette: parsed.palette || {}, note: String(parsed.note || note || ""), ts: Date.now(), packId: p.id };
+      touchCH(); closeModal(); renderCompanion(); toast("适配完成，已立即生效");
+    } catch(e){ toast("适配失败：" + e.message); var b = $("adRun"); if (b){ b.disabled = false; b.textContent = "让 AI 适配"; } }
+  });
+}
+
+/* ---------- 创意工坊 ---------- */
+function packShareCode(p){ return "JUZHI-PACK:" + btoa(unescape(encodeURIComponent(JSON.stringify(p)))); }
+function openWorkshop(){
+  var c = ch();
+  var html = "<h2>创意工坊</h2><p class='hint'>伙伴包是纯数据（名字、配色、服装、人设、问候语、表情映射）。这里可以切换、导出、导入他人分享的伙伴包；没有服务器商店，不假装有。</p>";
+  allPacks().forEach(function(p){
+    var using = p.id === c.activePackId;
+    html += "<div class='skillcard'><div class='sh'><span class='sn'>" + escH(p.name) + "</span>" + (using? "<span class='tag'>使用中</span>": "") + "</div><div class='sd'>" + escH(p.desc || "") + "<br>角色名：" + escH(p.charName) + " · 服装：" + escH(p.outfit) + "</div>" +
+      "<div class='btnrow'>" + (using? "" : "<button class='ghostbtn' data-use='" + p.id + "'>使用这个</button>") + "<button class='ghostbtn' data-exp='" + p.id + "'>导出分享码</button><button class='ghostbtn' data-dl='" + p.id + "'>下载 JSON</button></div></div>";
+  });
+  html += "<h3>导入伙伴包</h3><div class='field'><textarea id='wsImport' rows='3' placeholder='粘贴分享码（JUZHI-PACK: 开头）或伙伴包 JSON'></textarea></div>" +
+    "<div class='btnrow'><button class='primarybtn' id='wsDoImport'>导入</button><label class='ghostbtn' style='cursor:pointer'>选 JSON 文件<input type='file' id='wsFile' accept='.json' style='display:none'></label><button class='ghostbtn' onclick='closeModal()'>关闭</button></div>";
+  openModal(html);
+  function doImport(text){
+    try {
+      var t = String(text || "").trim();
+      if (t.indexOf("JUZHI-PACK:") === 0) t = decodeURIComponent(escape(atob(t.slice(11))));
+      var pack = sanitizePack(JSON.parse(t));
+      if (!pack) throw new Error("伙伴包格式不对（缺 id 或角色名）");
+      var cc = ch();
+      if (allPacks().some(function(x){ return x.id === pack.id; })) pack.id = pack.id + "_" + Math.random().toString(36).slice(2, 6);
+      cc.importedPacks.push(pack); touchCH();
+      toast("导入成功：" + pack.name);
+      if (cc.adaptationAuto && apiConfigured()){ cc.activePackId = pack.id; applyPackToMember(); }
+      openWorkshop(); renderCompanion();
+    } catch(e){ toast("导入失败：" + e.message); }
+  }
+  $("wsDoImport").addEventListener("click", function(){ doImport($("wsImport").value); });
+  $("wsFile").addEventListener("change", function(ev){
+    var f = ev.target.files[0]; if (!f) return;
+    var r = new FileReader(); r.onload = function(){ doImport(String(r.result)); }; r.readAsText(f);
+  });
+  $("modalBox").querySelectorAll("[data-use]").forEach(function(b){
+    b.addEventListener("click", function(){ ch().activePackId = b.getAttribute("data-use"); touchCH(); applyPackToMember(); openWorkshop(); renderCompanion(); toast("已切换伙伴"); });
+  });
+  $("modalBox").querySelectorAll("[data-exp]").forEach(function(b){
+    b.addEventListener("click", function(){ copyText(packShareCode(packById(b.getAttribute("data-exp")))); toast("分享码已复制"); });
+  });
+  $("modalBox").querySelectorAll("[data-dl]").forEach(function(b){
+    b.addEventListener("click", function(){ var p = packById(b.getAttribute("data-dl")); downloadFile("pack-" + p.id + ".json", JSON.stringify(p, null, 2), "application/json"); });
+  });
+}
+
+/* ---------- 她 tab ---------- */
+function ensureEditablePack(){
+  var c = ch(), p = activePack();
+  if ((c.importedPacks || []).some(function(x){ return x.id === p.id; })) return p;
+  var clone = JSON.parse(JSON.stringify(p));
+  clone.id = p.id + "_mine"; clone.name = p.name + "（我的版本）";
+  c.importedPacks.push(clone); c.activePackId = clone.id; touchCH();
+  return clone;
+}
+function renderCpHer(){
+  var c = ch(), p = activePack(), en = (window.__cpLang && window.__cpLang() === "en");
+  var html = "";
+  html += "<div class='cp-tiles'>" +
+    "<button class='cp-tile' id='herChats'><span class='ci'>💬</span>聊天记录</button>" +
+    "<button class='cp-tile' id='herGallery'><span class='ci'>🎭</span>动作和表情</button>" +
+    "<button class='cp-tile' id='herWorkshop'><span class='ci'>🧰</span>创意工坊</button></div>";
+  html += "<div class='cp-card'><h3>当前伙伴</h3><div style='display:flex;gap:12px;align-items:center'><div class='cp-char' style='width:64px;--cp-hair:" + p.palette.hair + ";--cp-primary:" + p.palette.primary + ";--cp-accent:" + p.palette.accent + ";--cp-skin:" + p.palette.skin + ";--cp-cheek:" + p.palette.cheek + "'>" + companionSVG() + "</div><div style='flex:1'><div style='font-size:15px;font-weight:600'>" + escH(p.name) + "</div><div style='font-size:12px;color:var(--muted)'>" + escH(p.desc || "") + "</div></div></div>" +
+    "<div class='btnrow'><button class='ghostbtn' id='herAddPack'>＋ 添加伙伴</button></div></div>";
+  /* 她的声音 */
+  html += "<div class='cp-card cp-form'><h3>她的声音</h3><div class='field'><label>朗读声音</label><select id='herVoiceSel'></select></div>" +
+    "<div class='field'><label>音调（" + (c.voice.pitch || 1).toFixed(1) + "）</label><input type='range' id='herPitch' min='0.5' max='2' step='0.1' value='" + (c.voice.pitch || 1) + "'></div>" +
+    "<div class='btnrow'><button class='ghostbtn' id='herVoicePreview'>试听一句</button></div><p class='hint'>声音来自系统语音合成的真实列表；换设备后列表会不同，选不到原音色时自动回退默认。</p></div>";
+  /* 她的设定 */
+  html += "<div class='cp-card cp-form'><h3>她的设定</h3>" +
+    "<div class='field'><label>名字</label><input type='text' id='herName' value='" + escH(p.charName) + "'></div>" +
+    "<div class='field'><label>人设</label><textarea id='herPersona' rows='5'>" + escH(p.persona) + "</textarea></div>" +
+    "<div class='btnrow'><button class='primarybtn' id='herSaveProfile'>保存设定</button></div><p class='hint'>修改内置伙伴的设定时，会自动生成一份「我的版本」伙伴包并切换过去，原版不受影响。</p></div>";
+  /* 陪伴 */
+  var ovState = bridgeCall("getOverlayState");
+  var naState = bridgeCall("getNotificationAccessState");
+  html += "<div class='cp-card'><h3>陪伴</h3>" +
+    "<div style='font-size:13.5px;margin:6px 0 2px'>她多主动</div><div class='cp-chiprow' id='herProactive'>" +
+      ["never","sometimes","often"].map(function(k){
+        var lb = k === "never"? "从不" : k === "sometimes"? "偶尔" : "经常";
+        return "<button class='cp-chipbtn" + (c.proactivity === k? " on": "") + "' data-pro='" + k + "'>" + lb + "</button>";
+      }).join("") + "</div>" +
+    "<label class='switchrow'><span>她一直在<span class='hintline'>开启后 App 会常驻一条通知陪着你（原生前台服务）" + (bridgeHas("setCompanionService")? "" : "；当前环境无原生桥，此开关不会生效") + "</span></span><span class='switch'><input type='checkbox' id='herAlways'" + (c.alwaysOn? " checked": "") + "><i></i></span></label>" +
+    "<div style='font-size:13.5px;margin:8px 0 2px'>她会提起什么</div><div class='cp-chiprow'>" +
+      c.topics.map(function(t, i){ return "<button class='cp-chipbtn' data-topic-del='" + i + "'>" + escH(t) + " ✕</button>"; }).join("") +
+      "</div><div style='display:flex;gap:8px;margin-top:8px'><input type='text' id='herTopicNew' placeholder='加一个话题' style='flex:1;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:13px'><button class='cp-chipbtn' id='herTopicAdd'>添加</button></div>" +
+    "<div class='cp-row' id='herNotifRow'><div class='rt'><div class='a'>她会留意你的通知</div><div class='b'>" + (bridgeHas("getNotificationAccessState")? (naState && naState.granted? "已授权，她能看到通知标题" : "未授权，点此去开启") : "仅 App 内可用") + "</div></div><span class='chev'>›</span></div>" +
+    "<div class='cp-row' id='herOverlayRow'><div class='rt'><div class='a'>悬浮窗陪着她</div><div class='b'>" + (bridgeHas("getOverlayState")? ((ovState && ovState.enabled)? "已开启" : (ovState && ovState.granted? "已授权，未开启" : "未授权，点此去开启")) : "仅 App 内可用") + "</div></div><span class='chev'>›</span></div>" +
+    "</div>";
+  /* 对话 */
+  html += "<div class='cp-card'><h3>对话</h3>" +
+    "<div style='font-size:13.5px;margin:6px 0 2px'>对话方式</div><div class='cp-chiprow'>" +
+      "<button class='cp-chipbtn" + (c.chatStyle === "full"? " on": "") + "' data-style='full'>完整</button><button class='cp-chipbtn" + (c.chatStyle === "brief"? " on": "") + "' data-style='brief'>简洁</button></div>" +
+    "<label class='switchrow'><span>记忆检索<span class='hintline'>开启后，她回复前会先翻记忆本，并把相关事实带进提示</span></span><span class='switch'><input type='checkbox' id='herMemSearch'" + (c.memorySearch? " checked": "") + "><i></i></span></label>" +
+    "<div class='btnrow'><button class='ghostbtn' id='herClear'>清空对话（开新对话，旧的保留）</button></div></div>";
+  /* 更多 */
+  html += "<div class='cp-card'><h3>更多</h3>" +
+    "<div style='font-size:13.5px;margin:6px 0 2px'>模式</div><div class='cp-chiprow'>" +
+      "<button class='cp-chipbtn" + (c.mode === "companion"? " on": "") + "' data-mode='companion'>伙伴</button><button class='cp-chipbtn" + (c.mode === "assistant"? " on": "") + "' data-mode='assistant'>助理</button></div>" +
+    "<div class='cp-row' id='herAdapt'><div class='rt'><div class='a'>适配这个模型</div><div class='b'>" + (c.adaptation? "已适配 · " + new Date(c.adaptation.ts).toLocaleDateString() : "尚未适配") + "</div></div><span class='chev'>›</span></div>" +
+    "<div class='btnrow'><button class='ghostbtn' id='herRemoveAssets' style='color:var(--danger)'>移除素材（删除导入的伙伴包）</button></div>" +
+    "<p class='hint'>内置三包受保护，不会被移除。</p></div>";
+  $("cpBody").innerHTML = html;
+  var vchar = $("cpBody").querySelector(".cp-card .cp-char"); if (vchar) vchar.className = "cp-char cp-outfit-" + p.outfit;
+  /* 声音 */
+  var vsel = $("herVoiceSel");
+  function fillVoices(){
+    if (!("speechSynthesis" in window)){ vsel.innerHTML = "<option value=''>当前环境不支持语音合成</option>"; return; }
+    var vs = window.speechSynthesis.getVoices();
+    var h = "<option value=''>系统默认</option>";
+    vs.forEach(function(v){ h += "<option value='" + escH(v.voiceURI) + "'" + (c.voice.voiceURI === v.voiceURI? " selected": "") + ">" + escH(v.name) + "（" + escH(v.lang) + "）</option>"; });
+    vsel.innerHTML = h;
+  }
+  fillVoices();
+  if ("speechSynthesis" in window && window.speechSynthesis.onvoiceschanged !== undefined) window.speechSynthesis.onvoiceschanged = fillVoices;
+  vsel.addEventListener("change", function(){ c.voice.voiceURI = vsel.value; touchCH(); });
+  $("herPitch").addEventListener("change", function(){ c.voice.pitch = parseFloat($("herPitch").value) || 1; touchCH(); renderCpHer(); });
+  $("herVoicePreview").addEventListener("click", function(){ speakCompanion("你好呀，我是" + activePack().charName + "，今天也陪你一起。"); });
+  /* 设定 */
+  $("herSaveProfile").addEventListener("click", function(){
+    var ep = ensureEditablePack();
+    ep.charName = $("herName").value.trim() || ep.charName;
+    ep.persona = $("herPersona").value.trim() || ep.persona;
+    touchCH(); applyPackToMember(); renderCpHer(); toast("设定已保存");
+  });
+  /* 陪伴 */
+  $("herProactive").querySelectorAll("[data-pro]").forEach(function(b){
+    b.addEventListener("click", function(){ c.proactivity = b.getAttribute("data-pro"); touchCH(); pushCompanionNativeState(); renderCpHer(); });
+  });
+  $("herAlways").addEventListener("change", function(){ c.alwaysOn = $("herAlways").checked; touchCH(); pushCompanionNativeState(); });
+  $("herTopicAdd").addEventListener("click", function(){
+    var v = $("herTopicNew").value.trim(); if (!v) return;
+    c.topics.push(v); touchCH(); renderCpHer();
+  });
+  $("cpBody").querySelectorAll("[data-topic-del]").forEach(function(b){
+    b.addEventListener("click", function(){ c.topics.splice(+b.getAttribute("data-topic-del"), 1); touchCH(); renderCpHer(); });
+  });
+  $("herNotifRow").addEventListener("click", function(){
+    var st = bridgeCall("getNotificationAccessState");
+    if (st && !st.granted && bridgeHas("openNotificationAccessSettings")) bridgeCall("openNotificationAccessSettings");
+    else toast(st && st.granted? "已授权" : "当前环境不可用");
+  });
+  $("herOverlayRow").addEventListener("click", openOverlay);
+  /* 对话 */
+  $("cpBody").querySelectorAll("[data-style]").forEach(function(b){
+    b.addEventListener("click", function(){ c.chatStyle = b.getAttribute("data-style"); touchCH(); renderCpHer(); });
+  });
+  $("herMemSearch").addEventListener("change", function(){ c.memorySearch = $("herMemSearch").checked; touchCH(); });
+  $("herClear").addEventListener("click", function(){
+    if (!confirm("开一段新对话？旧对话会保留在聊天记录里。")) return;
+    var nc = { id: uid(), title: activePack().charName + " · 陪伴聊天", members: [COMPANION_ID], messages: [], createdAt: Date.now(), updatedAt: Date.now(), mode: "independent", projectId: null, commander: "host", revealedRounds: [] };
+    DB.conversations.unshift(nc); saveData(); toast("已开新对话"); cpTab = "home"; renderCompanion();
+  });
+  /* 更多 */
+  $("cpBody").querySelectorAll("[data-mode]").forEach(function(b){
+    b.addEventListener("click", function(){ c.mode = b.getAttribute("data-mode"); touchCH(); applyPackToMember(); renderCpHer(); });
+  });
+  $("herAdapt").addEventListener("click", openAdaptation);
+  $("herRemoveAssets").addEventListener("click", function(){
+    if (!c.importedPacks.length){ toast("没有导入的伙伴包"); return; }
+    if (!confirm("删除全部导入的伙伴包？内置三包不受影响。")) return;
+    c.importedPacks = [];
+    if (!BUILTIN_PACKS.some(function(x){ return x.id === c.activePackId; })) c.activePackId = "xiaojing";
+    if (c.adaptation && !BUILTIN_PACKS.some(function(x){ return x.id === c.adaptation.packId; })) c.adaptation = null;
+    touchCH(); applyPackToMember(); renderCpHer(); toast("素材已移除");
+  });
+  /* 顶部 */
+  $("herChats").addEventListener("click", function(){ closeCompanionSpace(); openCompanionChat(); });
+  $("herGallery").addEventListener("click", openGallery);
+  $("herWorkshop").addEventListener("click", openWorkshop);
+  $("herAddPack").addEventListener("click", openWorkshop);
+}
+
+/* ---------- 原生对接 ---------- */
+function pushCompanionNativeState(){
+  var c = ch(), p = activePack();
+  bridgeCall("setCompanionService", JSON.stringify({ enabled: !!c.alwaysOn, level: c.proactivity, name: p.charName, lines: p.greetings }));
+  if (bridgeHas("setOverlayEnabled")) bridgeCall("setOverlayEnabled", JSON.stringify({ enabled: !!c.overlayOn, label: p.charName }));
+}
+async function executeRun(run){
+  var target = {};
+  try { target = JSON.parse(run.targetJson || "{}"); } catch(e){}
+  var conv = null;
+  if (target.type === "companion") conv = companionConv();
+  else if (target.type === "conv" && target.convId) conv = DB.conversations.filter(function(x){ return x.id === target.convId; })[0] || null;
+  if (!conv){
+    conv = { id: uid(), title: "新会话", members: ALL_MEMBER_IDS.slice(), messages: [], createdAt: Date.now(), updatedAt: Date.now(), mode: "independent", projectId: null, commander: "host", revealedRounds: [] };
+    DB.conversations.unshift(conv);
+  }
+  currentId = conv.id; showHome = false; saveData(); renderAll();
+  toast("⏰ 定时任务到时间啦，正在执行");
+  var userMsg = pushMsg(conv, "user", run.prompt);
+  renderMsgs();
+  await runUserTurn(conv, userMsg, run.prompt);
+  await drainQueue();
+}
+async function consumeNativeRuns(){
+  if (!bridgeHas("consumePendingRuns")) return;
+  var runs = bridgeCall("consumePendingRuns");
+  if (!runs || !runs.length) return;
+  for (var i=0;i<runs.length;i++){ try { await executeRun(runs[i]); } catch(e){} }
+}
+function openOverlay(){
+  if (!bridgeHas("getOverlayState")){ unsupportedPage("悬浮窗", "悬浮窗是操作系统级窗口，需要在 聚智 App 内并授予悬浮窗权限后使用，网页版无法实现。"); return; }
+  var st = bridgeCall("getOverlayState") || {};
+  var html = "<h2>悬浮窗</h2><p class='hint'>开启后，她的小气泡会浮在其他应用上方，点一下就能打开小屋。状态如实读取自系统。</p>" +
+    "<div class='skillcard'><div class='sd'>系统授权：" + (st.granted? "已授权" : "未授权") + "<br>当前状态：" + (st.enabled? "已开启" : "未开启") + "</div></div>" +
+    "<div class='btnrow'>" +
+    (!st.granted? "<button class='primarybtn' id='ovGrant'>去授权</button>" : (st.enabled? "<button class='ghostbtn' id='ovOff'>关闭悬浮窗</button>" : "<button class='primarybtn' id='ovOn'>开启悬浮窗</button>")) +
+    "<button class='ghostbtn' onclick='closeModal()'>关闭</button></div>";
+  openModal(html);
+  var g = $("ovGrant"); if (g) g.addEventListener("click", function(){ bridgeCall("openOverlaySettings"); closeModal(); });
+  var on = $("ovOn"); if (on) on.addEventListener("click", function(){ ch().overlayOn = true; touchCH(); pushCompanionNativeState(); closeModal(); toast("悬浮窗已开启"); });
+  var off = $("ovOff"); if (off) off.addEventListener("click", function(){ ch().overlayOn = false; touchCH(); pushCompanionNativeState(); closeModal(); toast("悬浮窗已关闭"); });
+}
+
+/* ---------- 定时任务（原生桥接版） ---------- */
+function openSchedule(){
+  if (!bridgeHas("listScheduledTasks")){
+    unsupportedPage("定时任务", "定时任务要在关页后也能准时触发，必须由 App 原生层（闹钟）承接。请在 聚智 App 内打开本功能；纯网页版无法在关闭后唤醒。");
+    return;
+  }
+  var data = bridgeCall("listScheduledTasks") || { tasks: [] };
+  var html = "<h2>定时任务</h2><p class='hint'>由 App 原生闹钟执行：到点先弹通知，并把提示词发进目标对话真正跑一轮。精确闹钟权限：" + (data.exactAlarmGranted? "已授权" : "未授权（将使用非精确时间）") + "；通知权限：" + (data.notificationsGranted? "已授权" : "未授权") + "。</p>";
+  if (!data.tasks.length) html += "<div class='empty-note'>还没有定时任务。</div>";
+  data.tasks.forEach(function(t){
+    html += "<div class='skillcard'><div class='sh'><span class='sn'>" + escH(t.prompt) + "</span></div><div class='sd'>下次：" + (t.nextFire? new Date(t.nextFire).toLocaleString(): "—") + (t.rule? " · 重复" : " · 单次") + (t.exact === false? " · 非精确": "") + "</div><div class='btnrow'><button class='ghostbtn' data-deltask='" + t.id + "' style='color:var(--danger)'>删除</button></div></div>";
+  });
+  html += "<h3>新建任务</h3><div class='field'><label>到点要发的话</label><input id='schPrompt' placeholder='例如：提醒我喝水，并问我今天的安排'></div>" +
+    "<div class='field'><label>发送到</label><select id='schTarget'><option value='companion'>伙伴小屋（" + escH(activePack().charName) + "）</option><option value='group'>新群聊（全体成员）</option><option value='current'>当前打开的对话</option></select></div>" +
+    "<div class='field'><label>重复</label><select id='schRepeat'><option value='once'>不重复（用下方日期时间）</option><option value='daily'>每天</option><option value='weekdays'>工作日</option><option value='weekly'>每周同一天</option></select></div>" +
+    "<div class='field'><label>日期时间</label><input type='datetime-local' id='schWhen'></div>" +
+    "<div class='btnrow'><button class='primarybtn' id='schCreate'>创建任务</button><button class='ghostbtn' onclick='closeModal()'>关闭</button></div>";
+  openModal(html);
+  $("modalBox").querySelectorAll("[data-deltask]").forEach(function(b){
+    b.addEventListener("click", function(){ bridgeCall("deleteScheduledTask", b.getAttribute("data-deltask")); openSchedule(); toast("已删除"); });
+  });
+  $("schCreate").addEventListener("click", function(){
+    var prompt = $("schPrompt").value.trim(); if (!prompt){ toast("先写要发的话"); return; }
+    var when = $("schWhen").value; if (!when){ toast("先选时间"); return; }
+    var d = new Date(when); if (isNaN(d.getTime())){ toast("时间格式不对"); return; }
+    var rep = $("schRepeat").value, task = { id: uid(), prompt: prompt, enabled: true };
+    var tgt = $("schTarget").value;
+    task.targetJson = JSON.stringify(tgt === "companion"? { type: "companion" } : tgt === "current" && currentId? { type: "conv", convId: currentId } : { type: "group" });
+    if (rep === "once"){ task.fireAt = d.getTime(); if (task.fireAt <= Date.now()){ toast("单次任务的时间已经过了"); return; } }
+    else {
+      var days = rep === "daily"? [0,1,2,3,4,5,6] : rep === "weekdays"? [1,2,3,4,5] : [d.getDay()];
+      task.rule = { hour: d.getHours(), minute: d.getMinutes(), repeatDays: days };
+      task.fireAt = 0;
+    }
+    var r = bridgeCall("scheduleTask", JSON.stringify(task));
+    if (r && r.ok){ toast("已创建，下次触发：" + (r.nextFire? new Date(r.nextFire).toLocaleString(): "—")); openSchedule(); }
+    else toast("创建失败：" + ((r && r.error) || "原生层未响应"));
+  });
+}
+
+/* ---------- MCP 工具（主机 1.0.0） ---------- */
+async function mcpFetch(path, body){
+  var r = DB.settings.remote;
+  var opts = { headers: { "Authorization": "Bearer " + r.token, "Content-Type": "application/json" } };
+  if (body){ opts.method = "POST"; opts.body = JSON.stringify(body); }
+  var res = await fetch(r.address + path, opts);
+  var data = await res.json().catch(function(){ return null; });
+  return { status: res.status, data: data };
+}
+async function openMcp(){
+  var r = DB.settings.remote;
+  if (!r.address || !r.token){ infoPage("MCP 工具", "MCP 工具由电脑主机承接：请先在「远程连接」里登录一台运行聚智主机 1.0.0 的电脑，并在主机旁的 mcp-servers.json 里配置要接入的 MCP 服务器。"); return; }
+  openModal("<h2>MCP 工具</h2><p class='hint'>正在从主机读取 MCP 服务器与工具列表…</p>");
+  try {
+    var out = await mcpFetch("/api/mcp/tools");
+    if (out.status === 404) { infoPage("MCP 工具", "这台主机还没有 MCP 接口（需要主机 1.0.0 或以上）。升级主机后，在主机旁的 mcp-servers.json 配置服务器即可。"); return; }
+    if (!out.data || !out.data.servers) throw new Error("主机返回异常（HTTP " + out.status + "）");
+    var servers = out.data.servers;
+    var html = "<h2>MCP 工具</h2><p class='hint'>以下服务器与工具均实时读取自主机配置（mcp-servers.json）。可在下方手动调用任意工具试跑。</p>";
+    if (!servers.length) html += "<div class='empty-note'>主机尚未配置任何 MCP 服务器。在主机程序旁的 mcp-servers.json 里添加后，回到这里刷新即可。</div>";
+    var toolOpts = "";
+    servers.forEach(function(s){
+      html += "<div class='skillcard'><div class='sh'><span class='sn'>" + escH(s.name) + "</span><span class='tag" + (s.state === "ok"? "" : " gray") + "'>" + escH(s.state) + "</span></div><div class='sd'>" + escH(s.transport || "") + (s.error? " · " + escH(s.error): "") + "</div>";
+      (s.tools || []).forEach(function(t){
+        html += "<div class='sd' style='margin-top:4px'>🔧 <b>" + escH(t.name) + "</b> — " + escH(t.description || "") + "</div>";
+        toolOpts += "<option value='" + escH(s.name) + "|" + escH(t.name) + "'>" + escH(s.name) + " / " + escH(t.name) + "</option>";
+      });
+      html += "</div>";
+    });
+    if (toolOpts){
+      html += "<h3>手动调用</h3><div class='field'><label>工具</label><select id='mcpToolSel'>" + toolOpts + "</select></div>" +
+        "<div class='field'><label>参数（JSON）</label><textarea id='mcpArgs' rows='3'>{}</textarea></div>" +
+        "<div class='btnrow'><button class='primarybtn' id='mcpRun'>调用</button></div><pre class='termout' id='mcpOut' style='display:none'></pre>";
+    }
+    html += "<div class='btnrow'><button class='ghostbtn' onclick='closeModal()'>关闭</button></div>";
+    openModal(html);
+    var run = $("mcpRun");
+    if (run) run.addEventListener("click", async function(){
+      var parts = $("mcpToolSel").value.split("|");
+      var args = {};
+      try { args = JSON.parse($("mcpArgs").value || "{}"); } catch(e){ toast("参数 JSON 格式不对"); return; }
+      var outEl = $("mcpOut"); outEl.style.display = "block"; outEl.textContent = "调用中…";
+      try {
+        var res2 = await mcpFetch("/api/mcp/call", { server: parts[0], tool: parts[1], arguments: args });
+        outEl.textContent = JSON.stringify(res2.data, null, 2);
+      } catch(e){ outEl.textContent = "调用失败：" + e.message; }
+    });
+  } catch(e){ infoPage("MCP 工具", "读取失败：" + escH(e.message) + "。请确认主机在线且已登录。"); }
+}
+
+/* ---------- 视频生成（beta, BYOK） ---------- */
+var vgTimer = null;
+function openVideoGen(){
+  var cfg = DB.settings.videoGen || {};
+  if (!cfg.key){
+    infoPage("视频生成（beta）", "视频生成需要你自己的视频接口 Key（预置硅基流动）。<br><br><button class='primarybtn' id='vgGoCfg'>去填 Key</button>");
+    $("vgGoCfg").addEventListener("click", function(){ closeModal(); openSheet(); showSetView("imagevideo"); });
+    return;
+  }
+  var html = "<h2>视频生成（beta）</h2><p class='hint'>接口：" + escH(cfg.base) + " · 模型：" + escH(cfg.model) + "。提交后轮询任务状态，成功后可直接播放（结果链接约 1 小时有效，请及时保存）。费用由服务商从你的账户扣除。</p>" +
+    "<div class='field'><label>提示词</label><textarea id='vgPrompt' rows='3' placeholder='例如：一只鲸鱼在星空下的海面跃出水面，电影感'></textarea></div>" +
+    "<div class='btnrow'><button class='primarybtn' id='vgSubmit'>提交生成</button><button class='ghostbtn' onclick='closeModal()'>关闭</button></div>" +
+    "<div id='vgStatus' style='margin-top:10px'></div>";
+  openModal(html);
+  $("vgSubmit").addEventListener("click", async function(){
+    var prompt = $("vgPrompt").value.trim(); if (!prompt){ toast("先写提示词"); return; }
+    var st = $("vgStatus"); st.innerHTML = "<p class='hint'>正在提交…</p>";
+    try {
+      var base = cfg.base.replace(/\/+$/, "");
+      var res = await fetch(base + "/video/submit", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + cfg.key }, body: JSON.stringify({ model: cfg.model, prompt: prompt }) });
+      var d = await res.json().catch(function(){ return null; });
+      if (!res.ok || !d || !d.requestId) throw new Error("提交失败：HTTP " + res.status + (d && (d.message || d.error)? " · " + (d.message || d.error) : ""));
+      st.innerHTML = "<p class='hint'>任务已提交（" + escH(d.requestId) + "），生成中，请稍候…</p>";
+      if (vgTimer) clearInterval(vgTimer);
+      var tries = 0;
+      vgTimer = setInterval(async function(){
+        tries++;
+        if (!$("vgStatus")){ clearInterval(vgTimer); return; }
+        if (tries > 60){ clearInterval(vgTimer); $("vgStatus").innerHTML = "<p class='hint'>等待超时（5 分钟）。任务可能仍在服务商侧运行，可稍后重新打开本页查看——本页不会伪造结果。</p>"; return; }
+        try {
+          var r2 = await fetch(base + "/video/status", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + cfg.key }, body: JSON.stringify({ requestId: d.requestId }) });
+          var d2 = await r2.json().catch(function(){ return null; });
+          if (!d2) return;
+          if (d2.status === "Succeed"){
+            clearInterval(vgTimer);
+            var url = d2.results && d2.results.videos && d2.results.videos[0] && d2.results.videos[0].url;
+            $("vgStatus").innerHTML = url? "<video controls playsinline style='width:100%;border-radius:14px' src='" + escH(url) + "'></video><p class='hint'>生成成功。链接约 1 小时有效，请长按/右键及时保存。</p>" : "<p class='hint'>任务成功但未返回视频链接。</p>";
+          } else if (d2.status === "Failed"){
+            clearInterval(vgTimer);
+            $("vgStatus").innerHTML = "<p class='hint'>生成失败" + (d2.reason? "：" + escH(d2.reason) : "") + "。费用按服务商规则处理（失败一般退还）。</p>";
+          }
+        } catch(e){ /* 单次轮询失败继续等 */ }
+      }, 5000);
+    } catch(e){ st.innerHTML = "<p class='hint'>" + escH(e.message) + "</p>"; }
+  });
+}
+function fillVideoCfg(){
+  var box = $("videoGenCfg"); if (!box) return;
+  var cfg = DB.settings.videoGen || {};
+  box.innerHTML = "<div class='field'><label>视频接口地址</label><input id='vgBase' value='" + escH(cfg.base || "") + "'></div>" +
+    "<div class='field'><label>视频模型</label><input id='vgModel' value='" + escH(cfg.model || "") + "'></div>" +
+    "<div class='field'><label>API Key</label><input id='vgKey' type='password' value='" + escH(cfg.key || "") + "' placeholder='sk-...'></div>" +
+    "<p class='hint' id='vgCfgState'>" + (cfg.key? "已配置，可到全部功能里打开「视频生成」。" : "未配置 Key，视频生成不可用。") + "</p>";
+  ["vgBase","vgModel","vgKey"].forEach(function(id){
+    $(id).addEventListener("change", function(){
+      DB.settings.videoGen = { base: $("vgBase").value.trim(), model: $("vgModel").value.trim(), key: $("vgKey").value.trim() };
+      saveData(); fillVideoCfg(); toast("视频配置已保存");
+    });
+  });
+}
+
+/* ---------- 界面语言（beta，主要界面） ---------- */
+var ZH2EN = {
+  "AI 群聊室":"AI Group Chat","＋ 新对话":"+ New Chat","模型":"Models","全部":"All","运行中":"Running","待确认":"Pending","未读":"Unread","全部对话":"All Chats","设置":"Settings","全部功能":"All Features","会话列表":"Chat List","团队":"Team","通话":"Call","新对话":"New Chat","推理":"Reasoning","协作":"Teamwork","模式":"Mode","深度":"Depth","权限":"Permissions","个性化":"Personalization","手机操控":"Phone Control","联网搜索":"Web Search","图像与视频":"Images & Video","插件":"Plugins","主题":"Theme","字号大小":"Font Size","界面设置":"Interface","语言":"Language","通知":"Notifications","语音":"Voice","性能":"Performance","后台运行":"Background","系统权限":"System Permissions","隐私与分享":"Privacy & Sharing","本机引擎":"Local Engine","远程主机":"Remote Host","引擎参数":"Engine Params","使用帮助":"Help","社区":"Community","诊断":"Diagnostics","关于聚智":"About JuZhi","账号":"Account","同步":"Sync","伙伴小屋":"Companion Cabin","小屋":"Cabin","记忆":"Memory","交代":"Errands","她":"Her","主持人总结":"Host Summary","综合成稿":"Merge Draft","真本体通道":"Real-Model Check","优化提问":"Refine Question","成员均为风格人设，并非官方模型本体":"Members are style personas, not the official models"
+};
+var EN2ZH = {}; Object.keys(ZH2EN).forEach(function(k){ EN2ZH[ZH2EN[k]] = k; });
+window.__cpLang = function(){ return DB.settings.uiLang || "zh"; };
+function translateAll(target){
+  var map = (target === "en")? ZH2EN : EN2ZH;
+  var roots = [document.querySelector("header"), $("drawer"), $("composer"), $("sheet"), $("cpView")];
+  roots.forEach(function(root){
+    if (!root) return;
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    var nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function(n){
+      var raw = n.nodeValue, trimmed = raw.trim();
+      if (map[trimmed]) n.nodeValue = raw.replace(trimmed, map[trimmed]);
+    });
+  });
+  var si = $("searchInput"); if (si) si.placeholder = (target === "en")? "🔍 Search chats…" : "🔍 搜索对话…";
+  var inp = $("input"); if (inp) inp.placeholder = (target === "en")? "Type a message… / for templates, $ to mention" : "输入消息… 打 / 用模板、$ 点名指定成员";
+}
+window.__applyLang = function(){ translateAll(DB.settings.uiLang || "zh"); };
+
+/* ---------- FEATURES 覆盖（桥/主机就绪时变真功能） ---------- */
+function feat(key){ for (var i=0;i<FEATURES.length;i++) if (FEATURES[i].key === key) return FEATURES[i]; return null; }
+var fS = feat("schedule"); if (fS) fS.run = function(){ closeModal(); openSchedule(); };
+var fM = feat("mcp"); if (fM) fM.run = function(){ closeModal(); openMcp(); };
+var fV = feat("video"); if (fV) fV.run = function(){ closeModal(); openVideoGen(); };
+var fF = feat("float"); if (fF) fF.run = function(){ closeModal(); openOverlay(); };
+
+/* ---------- 启动 ---------- */
+(function boot(){
+  /* 迁移：老默认伙伴「小屋」升级为原创伙伴「小鲸」 */
+  var c = ch();
+  var m = null; (DB.customMembers || []).forEach(function(x){ if (x.id === COMPANION_ID) m = x; });
+  if (m && m.name === "小屋" && m.persona === COMPANION_MEMBER.persona){
+    applyPackToMember();
+  }
+  /* 抽屉置顶伙伴行 */
+  var drawer = $("drawer");
+  if (drawer && !$("cpPin")){
+    var pin = document.createElement("button");
+    pin.className = "dcpin"; pin.id = "cpPin";
+    pin.innerHTML = "<span style='font-size:22px'>🐳</span><span class='dt'><span class='da'>伙伴小屋</span><br><span class='db' id='cpPinSub'>" + escH(activePack().charName) + " 在小屋里等你</span></span><span class='chev'>›</span>";
+    var head = drawer.querySelector(".d-head");
+    if (head && head.nextSibling) drawer.insertBefore(pin, head.nextSibling); else drawer.appendChild(pin);
+    pin.addEventListener("click", function(){ openCompanionSpace(); if (window.innerWidth <= 760) closeDrawerMobile(); });
+  }
+  window.__aistudioOpenCompanion = function(){ openCompanionSpace(); };
+  window.__juzhiSyncNow = function(){ try { liveSyncTick(); } catch(e){} consumeNativeRuns(); };
+  document.addEventListener("visibilitychange", function(){ if (!document.hidden) consumeNativeRuns(); });
+  /* 设置：界面语言 + 视频配置 */
+  var uls = $("uiLangSel");
+  if (uls){ uls.value = DB.settings.uiLang || "zh"; uls.addEventListener("change", function(){ DB.settings.uiLang = uls.value; saveData(); translateAll(uls.value); toast(uls.value === "en"? "UI language: English (beta)" : "界面语言：简体中文"); }); }
+  fillVideoCfg();
+  translateAll(DB.settings.uiLang || "zh");
+  pushCompanionNativeState();
+  var lt = bridgeCall("getLaunchTarget");
+  if (lt === "companion") openCompanionSpace();
+  consumeNativeRuns();
+})();
+})();
 </script>
 </body>
 </html>
