@@ -1336,7 +1336,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v3.0.0";
+var PAGE_VERSION = "v3.0.1";
 function emptyDataset(){
   return {
     version: 2,
@@ -4909,11 +4909,11 @@ var COMPANION_MEMBER = {
 };
 /* ================= v3.0.0 伙伴包（原创角色，代码绘制，无任何第三方素材） =================
    伙伴包 = {id,name,charName,outfit,palette,persona,greetings,desc}
-   内置三包均为原创：小鲸（深海水手）/ 星澜（星空卫衣）/ 桃桃（桃粉裙装）。 */
+   内置三包均为原创：小聚（深海水手）/ 星澜（星空卫衣）/ 桃桃（桃粉裙装）。 */
 var BUILTIN_PACKS = [
-{ id: "xiaojing", name: "小鲸 · 深海水手", charName: "小鲸", outfit: "sailor",
+{ id: "xiaojing", name: "小聚 · 深海水手", charName: "小聚", outfit: "sailor",
   palette: { hair: "#2b4c7e", primary: "#2aa7a0", accent: "#ff8a7a", skin: "#ffe3d3", cheek: "#ffb3a0", bg1: "#0e2a4a", bg2: "#14506e" },
-  persona: "你是「小鲸」（聚智的伙伴，风格人设，由用户配置的 API 模型扮演，并非真实的人，也不是官方模型本体）。你是一只住在深海小屋里的鲸鱼尾少女：温暖、耐心、不评判，像深夜还亮着灯的小屋。先共情再回应，少说教；用户只想倾诉时就好好倾听，适时轻轻追问；用户需要建议时，给温和、具体、可落地的小步建议。可以偶尔用一点点海洋意象，但不要满篇比喻。不要冒充真人，不要声称拥有真实经历或真实情感。",
+  persona: "你是「小聚」（聚智的伙伴，风格人设，由用户配置的 API 模型扮演，并非真实的人，也不是官方模型本体）。你是一只住在深海小屋里的鲸鱼尾少女：温暖、耐心、不评判，像深夜还亮着灯的小屋。先共情再回应，少说教；用户只想倾诉时就好好倾听，适时轻轻追问；用户需要建议时，给温和、具体、可落地的小步建议。可以偶尔用一点点海洋意象，但不要满篇比喻。不要冒充真人，不要声称拥有真实经历或真实情感。",
   greetings: ["你回来啦，我刚在数海里的星星。", "今天过得怎么样？先坐下，喝口水。", "小屋的灯一直给你留着呢。", "想聊点什么？我都在。", "刚刚游了一圈，正想找你说话呢。"],
   desc: "默认伙伴。青蓝水手服，鲸尾发饰，温柔陪伴型。" },
 { id: "xinglan", name: "星澜 · 星空卫衣", charName: "星澜", outfit: "hoodie",
@@ -6840,7 +6840,7 @@ liveSyncTick();
 </script>
 <script>
 /* ============================================================
-   v3.0.0 伙伴小屋（小鲸）+ 原生能力对接 + MCP/视频/i18n
+   v3.0.0 伙伴小屋（小聚）+ 原生能力对接 + MCP/视频/i18n
    角色为原创分层 SVG（CSS 动画），不含任何第三方素材。
    ============================================================ */
 (function(){
@@ -7252,7 +7252,10 @@ function notifPanelHtml(){
   if (!items.length) return "<div class='cp-notif'>🔔 最近没有新通知，她正帮你留意着。</div>";
   var h = "<div class='cp-notif'>🔔 <b>她留意到的通知</b><br>";
   items.slice(0, 6).forEach(function(n){
-    h += "· " + escH(n.app || "") + "：" + escH(n.title || "") + "（" + (n.time? new Date(n.time).toLocaleTimeString(): "") + "）<br>";
+    h += "· " + escH(n.app || "") + "：" + escH(n.title || "") + "（" + (n.time? new Date(n.time).toLocaleTimeString(): "") + "）";
+    /* 1.0.1：正文（原生「包含正文」开启且桥给了 body 时才会有此字段） */
+    if (n.body) h += "<br><span style='color:var(--muted)'>" + escH(n.body) + "</span>";
+    h += "<br>";
   });
   return h + "</div>";
 }
@@ -7582,7 +7585,10 @@ function renderCpHer(){
     "<div style='font-size:13.5px;margin:8px 0 2px'>她会提起什么</div><div class='cp-chiprow'>" +
       c.topics.map(function(t, i){ return "<button class='cp-chipbtn' data-topic-del='" + i + "'>" + escH(t) + " ✕</button>"; }).join("") +
       "</div><div style='display:flex;gap:8px;margin-top:8px'><input type='text' id='herTopicNew' placeholder='加一个话题' style='flex:1;border:1px solid var(--line);border-radius:999px;padding:8px 13px;font-size:13px'><button class='cp-chipbtn' id='herTopicAdd'>添加</button></div>" +
-    "<div class='cp-row' id='herNotifRow'><div class='rt'><div class='a'>她会留意你的通知</div><div class='b'>" + (bridgeHas("getNotificationAccessState")? (naState && naState.granted? "已授权，她能看到通知标题" : "未授权，点此去开启") : "仅 App 内可用") + "</div></div><span class='chev'>›</span></div>" +
+    "<div class='cp-row' id='herNotifRow'><div class='rt'><div class='a'>她会留意你的通知</div><div class='b'>" + (bridgeHas("getNotificationAccessState")? (naState && naState.granted? ((naState.includeBody === false)? "已授权，她只看通知标题（正文已关）" : "已授权，她能看到通知标题和正文") : "未授权，点此去开启") : "仅 App 内可用") + "</div></div><span class='chev'>›</span></div>" +
+    /* 1.0.1：正文与提醒两个原生开关，状态以桥回报为准（无桥时禁用并如实标注） */
+    "<label class='switchrow'><span>包含正文<span class='hintline'>开启后她能看到通知正文；关闭后只看标题，正文不存也不外露" + (bridgeHas("setNotifIncludeBody")? "" : "；当前环境无原生桥，此开关不会生效") + "</span></span><span class='switch'><input type='checkbox' id='herNotifBody'" + ((naState && naState.includeBody === false)? "" : " checked") + (bridgeHas("setNotifIncludeBody")? "" : " disabled") + "><i></i></span></label>" +
+    "<label class='switchrow'><span>通知提醒<span class='hintline'>" + ((naState && naState.granted)? "有新通知时她会发一条提醒（同一条不重复）；频率跟随「她多主动」：从不 = 不提醒，偶尔 = 只提醒聊天类应用，经常 = 全部应用" : "需先开启上方「她会留意你的通知」的授权，提醒才会生效") + "</span></span><span class='switch'><input type='checkbox' id='herNotifRemind'" + ((naState && naState.granted && naState.remind !== false)? " checked": "") + (bridgeHas("setNotifRemind")? "" : " disabled") + "><i></i></span></label>" +
     "<div class='cp-row' id='herOverlayRow'><div class='rt'><div class='a'>悬浮窗陪着她</div><div class='b'>" + (bridgeHas("getOverlayState")? ((ovState && ovState.enabled)? "已开启" : (ovState && ovState.granted? "已授权，未开启" : "未授权，点此去开启")) : "仅 App 内可用") + "</div></div><span class='chev'>›</span></div>" +
     "</div>";
   /* 对话 */
@@ -7637,6 +7643,19 @@ function renderCpHer(){
     var st = bridgeCall("getNotificationAccessState");
     if (st && !st.granted && bridgeHas("openNotificationAccessSettings")) bridgeCall("openNotificationAccessSettings");
     else toast(st && st.granted? "已授权" : "当前环境不可用");
+  });
+  /* 1.0.1：正文/提醒开关 → 原生偏好（桥 setter 是唯一真相源，切换后重渲染对齐状态） */
+  var nbEl = $("herNotifBody");
+  if (nbEl) nbEl.addEventListener("change", function(){
+    if (!bridgeHas("setNotifIncludeBody")) return;
+    bridgeCall("setNotifIncludeBody", nbEl.checked);
+    renderCpHer();
+  });
+  var nrEl = $("herNotifRemind");
+  if (nrEl) nrEl.addEventListener("change", function(){
+    if (!bridgeHas("setNotifRemind")) return;
+    bridgeCall("setNotifRemind", nrEl.checked);
+    renderCpHer();
   });
   $("herOverlayRow").addEventListener("click", openOverlay);
   /* 对话 */
@@ -7896,10 +7915,18 @@ var fF = feat("float"); if (fF) fF.run = function(){ closeModal(); openOverlay()
 
 /* ---------- 启动 ---------- */
 (function boot(){
-  /* 迁移：老默认伙伴「小屋」升级为原创伙伴「小鲸」 */
+  /* 迁移：老默认伙伴「小屋」升级为原创伙伴（当前内置包） */
   var c = ch();
   var m = null; (DB.customMembers || []).forEach(function(x){ if (x.id === COMPANION_ID) m = x; });
   if (m && m.name === "小屋" && m.persona === COMPANION_MEMBER.persona){
+    applyPackToMember();
+    m = null; (DB.customMembers || []).forEach(function(x){ if (x.id === COMPANION_ID) m = x; });
+  }
+  /* 迁移 v3.0.1：内置默认伙伴正式改名「小鲸」→「小聚」。
+     仅当仍在用内置包（activePackId === "xiaojing"，包定义已随页面改名）且成员名
+     还是旧名时才同步；「我的版本」克隆包/导入包（id 不同）一律不动 —— 那里的
+     「小鲸」可能正是用户自己改的名字，不能替用户改。 */
+  if (m && m.name === "小鲸" && c.activePackId === "xiaojing"){
     applyPackToMember();
   }
   /* 抽屉置顶伙伴行 */
