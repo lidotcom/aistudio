@@ -1,4 +1,4 @@
-<!-- aistudio-page v3.2.0 -->
+<!-- aistudio-page v3.3.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -9,7 +9,9 @@
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   :root{
     --accent:#2456c8; --accent-soft:#e2e9fb; --ink:#16213e; --muted:#8a93a6;
-    --line:#e3e8f4; --card:#ffffff; --danger:#d83a3a; --gold:#e8a013; --ok:#1c7c3c;
+    --line:#e3e8f4; --line-soft:#f1f4fa; --card:#ffffff; --danger:#d83a3a; --gold:#e8a013; --ok:#1c7c3c;
+    /* v3.3.0 尺寸令牌：一比一复刻的柔和版 —— 标签整体小一号（测试会断言这些值） */
+    --sz-cap-title:15px; --sz-cap-sub:11px; --sz-hbtn:38px; --sz-stat:10.5px; --sz-chip:12px; --sz-sticker:11.5px;
     --warn-bg:#fdf3e0; --warn-ink:#96660d;
     --ease:cubic-bezier(0.22,1,0.36,1); --dur-fast:120ms; --dur:240ms; --dur-slow:380ms;
     --shadow-card:0 8px 28px rgba(28,42,88,.09),0 2px 8px rgba(28,42,88,.05);
@@ -256,7 +258,7 @@
   body.compact .msg .body{ line-height:1.55; }
   body.compact .msg.hostmsg .body{ padding:6px 10px; }
   body.notime .msg .who .time{ display:none; }
-  body.nostat #statLine{ display:none; }
+  body.nostat #statBar{ display:none; }
   .srcline{ margin-top:8px; border-top:1px dashed var(--line); padding-top:7px; font-size:12.5px; }
   .srcline .srchd{ color:#2e9e6b; font-weight:600; margin-bottom:4px; }
   .srcline a{ color:var(--accent); text-decoration:none; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.7; }
@@ -748,6 +750,146 @@
     background:var(--danger); color:#fff; font-size:10.5px; font-weight:700; border-radius:999px;
     min-width:18px; height:18px; padding:0 5px; display:inline-flex; align-items:center; justify-content:center; flex:none;
   }
+  /* ================= v3.3.0 一比一复刻 · 柔和版 =================
+     A 输入框单行化 / B 尺寸与柔和度 / C 抽屉 / D 宫格与插件 / F 伙伴顶栏 / G 表格 */
+  /* B：顶栏更小更柔 */
+  header{ padding:10px 14px 6px; gap:8px; }
+  .capsule{ padding:4px 13px; border-color:var(--line-soft); box-shadow:0 4px 14px rgba(28,42,88,.05); }
+  #capTitle{ font-size:var(--sz-cap-title); font-weight:600; }
+  #capSub{ font-size:var(--sz-cap-sub); }
+  .roundbtn{ width:var(--sz-hbtn); height:var(--sz-hbtn); border-color:var(--line-soft); font-size:16px; box-shadow:0 4px 14px rgba(28,42,88,.05); }
+  /* B：各处标签小一号、边框更淡、阴影更散 */
+  .chip{ font-size:var(--sz-chip); padding:6px 12px; }
+  .sticker{ font-size:var(--sz-sticker); padding:3px 10px; }
+  .act{ min-width:28px; height:28px; font-size:13px; border-radius:9px; }
+  .homechip{ font-size:12.5px; padding:6px 12px; }
+  .dseg{ font-size:13.5px; }
+  .conv{ border-bottom-color:var(--line-soft); }
+  .memcard,.skillcard,.tplcard,.chcard{ border-color:var(--line-soft); }
+  .permpill{ font-size:12px; padding:5px 12px; border-color:var(--line-soft); }
+  /* A：状态行移到输入卡上方，10.5px 小字，右侧是当前模型名 */
+  #statBar{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:1px 10px 5px; }
+  #statLine{ font-size:var(--sz-stat); color:var(--muted); white-space:nowrap; }
+  #statModel{ font-size:var(--sz-stat); color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:52%; }
+  /* A：输入卡 —— 圆角 24、柔和阴影、无硬边框、单行 */
+  .inputcard{ border:none; border-radius:24px; padding:7px 7px 7px 9px; box-shadow:0 12px 32px rgba(28,42,88,.10),0 2px 8px rgba(28,42,88,.05); }
+  .inputrow{ align-items:flex-end; }
+  #moreBtn{ width:36px; height:36px; font-size:19px; }
+  .micbtn{
+    width:40px; height:40px; border-radius:50%; border:none; flex:none; cursor:pointer;
+    background:var(--accent-soft); color:var(--accent); font-size:16px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .micbtn:active{ transform:scale(.94); }
+  #ctxRing{ align-self:center; }
+  #ctxRingTxt{ font-size:10px; }
+  /* C：抽屉头行（logo + 模式 + 切换主机 + 新对话） */
+  .d-head{ gap:7px; }
+  .dlogo{
+    width:30px; height:30px; border-radius:9px; flex:none; background:var(--accent); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:700;
+    box-shadow:0 4px 10px rgba(36,86,200,.25);
+  }
+  .diconbtn{
+    width:34px; height:34px; border-radius:10px; flex:none; cursor:pointer;
+    border:1px solid var(--line-soft); background:var(--card); color:var(--ink);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .diconbtn svg{ width:18px; height:18px; }
+  .diconbtn:active{ transform:scale(.94); }
+  .newbtn{ padding:8px 13px; font-size:13px; }
+  .dmorebtn{
+    margin-left:auto; width:34px; height:34px; border-radius:10px; flex:none; cursor:pointer;
+    border:1px solid var(--line-soft); background:var(--card); color:var(--muted);
+    font-size:15px; font-weight:700; letter-spacing:1px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  /* C2：伙伴行在场点（绿=她一直在开着，灰=没开） */
+  .dcpin .pdot{ width:9px; height:9px; border-radius:50%; background:#c3cad9; flex:none; margin-left:auto; }
+  .dcpin .pdot.on{ background:#2fbf71; box-shadow:0 0 0 3px rgba(47,191,113,.18); }
+  /* C1：模式切换弹层（单选行 + 启动时进入分段） */
+  .moderow{
+    display:flex; gap:12px; align-items:center; width:100%; text-align:left; cursor:pointer;
+    padding:13px 14px; border:1px solid var(--line-soft); border-radius:14px; margin-bottom:8px; background:var(--card); color:var(--ink);
+  }
+  .moderow .mt{ font-size:14.5px; font-weight:600; }
+  .moderow .ms{ font-size:12px; color:var(--muted); margin-top:2px; }
+  .moderow .mcheck{ margin-left:auto; color:var(--accent); font-weight:700; font-size:15px; flex:none; }
+  .moderow.on{ border-color:var(--accent); background:var(--accent-soft); }
+  .startseg{ display:flex; background:#eef1f8; border-radius:999px; padding:3px; gap:2px; }
+  .startseg button{
+    flex:1; border:none; background:transparent; padding:7px 0; border-radius:999px;
+    font-size:13px; cursor:pointer; color:var(--muted); font-family:inherit;
+  }
+  .startseg button.on{ background:var(--card); color:var(--ink); font-weight:600; box-shadow:0 2px 6px rgba(28,42,88,.10); }
+  /* D：全部功能宫格 —— 分区 + 两列带副标题的软卡 */
+  .featsec{ font-size:12.5px; font-weight:700; color:var(--muted); margin:16px 2px 8px; }
+  .featgrid{ grid-template-columns:1fr 1fr; gap:10px; }
+  .featcard{
+    flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:4px;
+    padding:13px 14px; border-radius:16px; border-color:var(--line-soft); text-align:left; min-height:0;
+  }
+  .featcard .fic{ width:30px; height:30px; border-radius:9px; }
+  .featcard .fic svg{ width:17px; height:17px; }
+  .featcard .fname{ font-size:14px; font-weight:600; }
+  .featcard .fsub{ font-size:11.5px; color:var(--muted); line-height:1.45; font-weight:400; }
+  .featallrow{
+    display:flex; align-items:center; gap:10px; width:100%; margin-top:16px; cursor:pointer;
+    padding:13px 14px; border:1px solid var(--line-soft); border-radius:14px; background:var(--card);
+    color:var(--ink); font-size:14px; font-weight:600; text-align:left;
+  }
+  .featallrow .chev{ margin-left:auto; }
+  /* D2：插件页（页签 + 分组开关行） */
+  .plgtabs{ display:flex; background:#eef1f8; border-radius:999px; padding:3px; gap:2px; margin-bottom:12px; }
+  .plgtab{ flex:1; border:none; background:transparent; padding:8px 0; border-radius:999px; font-size:13.5px; cursor:pointer; color:var(--muted); font-family:inherit; }
+  .plgtab.on{ background:var(--card); color:var(--ink); font-weight:600; box-shadow:0 2px 6px rgba(28,42,88,.10); }
+  .plggrp{ font-size:12.5px; font-weight:700; color:var(--muted); margin:12px 2px 4px; }
+  .plgrow{ display:flex; align-items:center; gap:10px; padding:11px 2px; border-bottom:1px solid var(--line-soft); }
+  .plgrow .pt{ flex:1; min-width:0; }
+  .plgrow .pa{ font-size:14px; font-weight:600; display:flex; align-items:center; gap:7px; }
+  .plgrow .pb{ font-size:12px; color:var(--muted); margin-top:2px; line-height:1.5; }
+  .offbadge{ font-size:10.5px; background:var(--accent-soft); color:var(--accent); border-radius:6px; padding:2px 6px; font-weight:600; flex:none; }
+  /* G：Markdown 表格 —— 软分隔的横滑卡片 */
+  .md-tablewrap{ overflow-x:auto; margin:9px 0; border:1px solid var(--line-soft); border-radius:14px; background:var(--card); }
+  .md-table{ border-collapse:collapse; width:100%; font-size:13px; }
+  .md-table th{ text-align:left; padding:8px 12px; background:var(--accent-soft); color:var(--ink); font-weight:600; white-space:nowrap; }
+  .md-table td{ padding:8px 12px; border-top:1px solid var(--line-soft); white-space:nowrap; color:var(--ink); }
+  /* H：阵容弹层里的单聊修复提示 */
+  .warnrow{
+    display:flex; gap:10px; align-items:center; background:var(--warn-bg); color:var(--warn-ink);
+    border-radius:12px; padding:10px 12px; font-size:13px; margin-bottom:12px; line-height:1.5;
+  }
+  .warnrow .primarybtn{ flex:none; padding:7px 12px; font-size:12.5px; }
+  /* 思考翻译结果 */
+  .thinktrans{
+    margin-top:7px; font-size:12.5px; line-height:1.6; color:var(--ink); white-space:pre-wrap;
+    background:var(--card); border:1px solid var(--line-soft); border-radius:10px; padding:8px 10px;
+  }
+  .thinkbtn{
+    margin-top:7px; border:1px solid var(--line-soft); background:var(--card); color:var(--accent);
+    border-radius:999px; padding:4px 11px; font-size:11.5px; cursor:pointer; font-family:inherit;
+  }
+  /* F：伙伴小屋顶栏 —— 居中胶囊 + 两个图标按钮 */
+  .cp-topcap{ flex:1; display:flex; justify-content:center; min-width:0; }
+  .cp-cap{
+    display:flex; align-items:center; gap:7px; max-width:100%;
+    background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.25); color:#fff;
+    border-radius:999px; padding:6px 14px; font-size:13.5px; font-weight:600;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .cp-iconbtn{
+    width:36px; height:36px; border-radius:50%; flex:none; cursor:pointer;
+    border:1px solid rgba(255,255,255,.25); background:rgba(255,255,255,.14); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:16px;
+  }
+  .cp-iconbtn:active{ transform:scale(.93); }
+  /* F：她的动态时间线 */
+  #cpView .cp-tiles{ grid-template-columns:repeat(4,1fr); }
+  #cpView .cp-tile{ font-size:12px; }
+  .cp-ev{ display:flex; gap:10px; padding:11px 2px; border-bottom:1px solid var(--line-soft); align-items:flex-start; }
+  .cp-ev .ek{ font-size:16px; flex:none; }
+  .cp-ev .et{ font-size:13.5px; line-height:1.55; }
+  .cp-ev .etime{ font-size:11px; color:var(--muted); margin-top:2px; }
 </style>
 </head>
 <body>
@@ -762,7 +904,11 @@
 <main>
   <aside id="drawer">
     <div class="d-head">
-      <div class="t">AI 群聊室</div>
+      <span class="dlogo">聚</span>
+      <div class="t">聚智</div>
+      <span style="flex:1"></span>
+      <button class="diconbtn" id="drawerModeBtn" title="模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l9 5-9 5-9-5z"/><path d="M3.6 13.4L12 17.9l8.4-4.5"/><path d="M3.6 17.4L12 21.9l8.4-4.5" opacity=".45"/></svg></button>
+      <button class="diconbtn" id="drawerSwapBtn" title="切换主机"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v12.5M8 4L4.8 7.2M8 4l3.2 3.2"/><path d="M16 20V7.5M16 20l3.2-3.2M16 20l-3.2-3.2"/></svg></button>
       <button class="newbtn" id="newConvBtn">＋ 新对话</button>
     </div>
     <div class="d-tools">
@@ -771,6 +917,7 @@
     <div class="dmergerow">
       <button class="dseg on" id="tabAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span id="projSwitchLabel">全部对话</span><span class="dsegcaret">∨</span></button>
       <button class="dseg" id="tabModels">模型</button>
+      <button class="dmorebtn" id="tabAllMore" title="对话列表更多操作">···</button>
     </div>
     <div id="allPane">
       <div class="chips" id="statusChips">
@@ -814,25 +961,14 @@
       <div id="pendingRow"></div>
       <input type="file" id="attPick" style="display:none">
       <div id="acPanel"></div>
+      <div id="statBar"><span id="statLine"></span><span id="statModel"></span></div>
       <div class="inputcard">
         <div class="inputrow">
           <button id="moreBtn" title="更多">＋</button>
           <textarea id="input" rows="1" placeholder="输入消息… 打 / 用模板、$ 点名技能、@ 指定成员"></textarea>
-          <button id="sendBtn" title="发送">↑</button>
-        </div>
-        <div id="toolBar">
           <span id="ctxRing"><svg width="24" height="24" viewBox="0 0 24 24"><circle class="crbg" cx="12" cy="12" r="9.5"/><circle id="ctxRingFg" class="crfg" cx="12" cy="12" r="9.5"/></svg><span id="ctxRingTxt"></span></span>
-          <span id="statLine"></span>
-          <button class="modelbtn" id="modelBtn" title="选择模型">模型 · <span id="modelBtnName">—</span> ▾</button>
-          <span class="selwrap">推理
-            <select id="reasonSel">
-              <option value="off">Off</option>
-              <option value="low">Low</option>
-              <option value="high">High</option>
-              <option value="max">Max</option>
-            </select>
-          </span>
-          <label class="teamwrap" id="teamWrap"><span>协作</span><span class="switch"><input type="checkbox" id="teamToggle"><i></i></span></label>
+          <button id="micBtn" class="micbtn" title="语音输入">🎤</button>
+          <button id="sendBtn" title="发送">↑</button>
         </div>
       </div>
     </div>
@@ -951,7 +1087,7 @@
         <button class="setrow" data-page="help"><span class="sic" style="background:#fdf3e0;color:#e0a32e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l1.7 4.6 4.8 1.4-4.8 1.4L12 16l-1.7-4.6L5.5 10l4.8-1.4z"/><path d="M18.6 15.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/></svg></span><span class="srn">使用帮助</span><span class="srv">问 AI</span><span class="chev">›</span></button>
         <button class="setrow" data-page="community"><span class="sic" style="background:#fdeaf1;color:#d6577a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c1.2-3 3.2-4.3 5.5-4.3s4.3 1.3 5.5 4.3"/><path d="M15.6 5.7a3.2 3.2 0 010 5.9M17.6 14.9c1.4.7 2.4 2 3 4.1"/></svg></span><span class="srn">社区</span><span class="srv"></span><span class="chev">›</span></button>
         <button class="setrow" data-page="diagnostics"><span class="sic" style="background:#fdeeee;color:#c2504d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5V9a4 4 0 008 0V3.5"/><path d="M10 16.8v.6a4.6 4.6 0 009.2 0v-2.2"/><circle cx="19.2" cy="12.4" r="1.9"/><path d="M4.2 3.5H6M14 3.5h1.8"/></svg></span><span class="srn">诊断</span><span class="srv"></span><span class="chev">›</span></button>
-        <button class="setrow" data-page="about"><span class="sic" style="background:#eef2f8;color:#7c8aa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="srn">关于聚智</span><span class="srv"></span><span class="newbadge" id="aboutVerBadge">v3.2.0</span><span class="chev">›</span></button>
+        <button class="setrow" data-page="about"><span class="sic" style="background:#eef2f8;color:#7c8aa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="srn">关于聚智</span><span class="srv"></span><span class="newbadge" id="aboutVerBadge">v3.3.0</span><span class="chev">›</span></button>
       </div>
 
       <div class="setwm">聚智</div>
@@ -1410,7 +1546,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v3.2.0";
+var PAGE_VERSION = "v3.3.0";
 function emptyDataset(){
   return {
     version: 2,
@@ -1475,6 +1611,7 @@ function normalizeConv(c){
     projectId: (c.projectId === undefined)? null: c.projectId,
     commander: c.commander || "host",
     unreadCount: (typeof c.unreadCount === "number" && c.unreadCount > 0)? Math.floor(c.unreadCount): 0,
+    autoTitled: !!c.autoTitled,
     revealedRounds: Array.isArray(c.revealedRounds)? c.revealedRounds: [],
     goal: (typeof c.goal === "string")? c.goal: "",
     events: (Array.isArray(c.events)? c.events.filter(function(e){ return e && typeof e === "object" && e.type; }).map(function(e){ return { ts: e.ts || 0, type: String(e.type), text: String(e.text || "") }; }).slice(-300): [])
@@ -1497,6 +1634,7 @@ function normalizeConv(c){
       queued: !!m.queued,
       stopped: !!m.stopped,
       reasoning: (typeof m.reasoning === "string" && m.reasoning)? m.reasoning.slice(0, 20000): null,
+      reasoningZh: (typeof m.reasoningZh === "string" && m.reasoningZh)? m.reasoningZh.slice(0, 20000): null,
       sources: (Array.isArray(m.sources) && m.sources.length)? m.sources.filter(function(x){ return x && x.url; }).map(function(x){ return { title: String(x.title || x.url), url: String(x.url), snippet: String(x.snippet || "") }; }): null,
       usage: (m.usage && typeof m.usage === "object")? { prompt: m.usage.prompt || 0, completion: m.usage.completion || 0, total: m.usage.total || 0 }: null,
       genMs: (typeof m.genMs === "number")? m.genMs: null,
@@ -1622,6 +1760,7 @@ function normalizeDataset(d){
       };
     }
     if (typeof d.settings.planMode === "boolean") base.settings.planMode = d.settings.planMode;
+    if (typeof d.settings.unreadFirst === "boolean") base.settings.unreadFirst = d.settings.unreadFirst;
     if (typeof d.settings.compactSync === "boolean") base.settings.compactSync = d.settings.compactSync;
     if (typeof d.settings.notifyDone === "boolean") base.settings.notifyDone = d.settings.notifyDone;
     if (d.settings.plugins && typeof d.settings.plugins === "object") base.settings.plugins = d.settings.plugins;
@@ -2152,6 +2291,12 @@ var box = $("convList"); box.innerHTML = "";
 var q = searchQuery();
 var pf = projFilterValue;
 var list = DB.conversations.slice().sort(function(a,b){ return (b.updatedAt||0)-(a.updatedAt||0);});
+if (DB.settings.unreadFirst){ /* 未读置顶（··· 菜单开关） */
+  list.sort(function(a,b){
+    var u = ((b.unreadCount || 0) > 0? 1: 0) - ((a.unreadCount || 0) > 0? 1: 0);
+    return u !== 0? u: (b.updatedAt || 0) - (a.updatedAt || 0);
+  });
+}
 list = list.filter(function(c){
 if (pf === "__none" && c.projectId) return false;
 if (pf!== "__all" && pf!== "__none" && c.projectId!== pf) return false;
@@ -2256,6 +2401,30 @@ function renderMarkdown(src){
     return "\n\u0001" + (blocks.length - 1) + "\u0002\n";
   });
   var lines = text.split("\n");
+  /* v3.3.0 G：Markdown 表格 —— 表头行 + |---|---| 分隔行 + 数据行，整段先摘出来
+     换成占位行，渲染成横滑软卡（渲染细节见 .md-tablewrap） */
+  var tables = [];
+  function splitRow(l){
+    return l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(function(c){ return c.trim(); });
+  }
+  function isTableSep(l){ return /^\s*\|?[\s:|-]+\|?\s*$/.test(l) && l.indexOf("-") >= 0 && l.indexOf("|") >= 0; }
+  var mergedLines = [];
+  for (var li = 0; li < lines.length; li++){
+    if (/^\s*\|.*\|\s*$/.test(lines[li]) && li + 1 < lines.length && isTableSep(lines[li + 1])){
+      var head = splitRow(lines[li]);
+      var rows = [];
+      var lj = li + 2;
+      while (lj < lines.length && /^\s*\|.*\|\s*$/.test(lines[lj])){ rows.push(splitRow(lines[lj])); lj++; }
+      tables.push("<div class=\"md-tablewrap\"><table class=\"md-table\"><thead><tr>" +
+        head.map(function(c){ return "<th>" + mdInline(escFull(c)) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+        rows.map(function(r){
+          return "<tr>" + head.map(function(_, ci){ return "<td>" + mdInline(escFull(r[ci] || "")) + "</td>"; }).join("") + "</tr>";
+        }).join("") + "</tbody></table></div>");
+      mergedLines.push("\u0005" + (tables.length - 1) + "\u0006");
+      li = lj - 1;
+    } else mergedLines.push(lines[li]);
+  }
+  lines = mergedLines;
   var html = [], para = [], listType = null;
   function flushPara(){
     if (para.length){ html.push("<p>" + para.map(mdInline).join("<br>") + "</p>"); para = []; }
@@ -2265,6 +2434,8 @@ function renderMarkdown(src){
   }
   lines.forEach(function(raw){
     var line = raw.replace(/\s+$/, "");
+    var tm = line.match(/^\u0005(\d+)\u0006$/);
+    if (tm){ flushPara(); flushList(); html.push(tables[+tm[1]]); return; }
     var bm = line.match(/^\u0001(\d+)\u0002$/);
     if (bm){
       flushPara(); flushList();
@@ -2475,6 +2646,34 @@ box.classList.toggle("open", show);
 expandedThink[msg.id] = show;
 });
 box.appendChild(hd); box.appendChild(bd);
+/* v3.3.0：思考过程翻译插件 —— 开启后多一个翻译钮，译文存回消息（reasoningZh） */
+if (DB.settings.plugins && DB.settings.plugins.thinkTranslate){
+  var tb = document.createElement("button"); tb.className = "thinkbtn"; tb.type = "button";
+  tb.textContent = msg.reasoningZh? "已翻译（点此收起/展开）": "翻译思考过程";
+  var tz = null;
+  if (msg.reasoningZh){
+    tz = document.createElement("div"); tz.className = "thinktrans"; tz.textContent = msg.reasoningZh;
+  }
+  tb.addEventListener("click", async function(){
+    if (msg.reasoningZh){
+      if (tz){ tz.style.display = tz.style.display === "none"? "": "none"; }
+      return;
+    }
+    if (!apiConfigured()){ toast("翻译需要先配置 API"); return; }
+    tb.disabled = true; tb.textContent = "翻译中…";
+    try {
+      var out = await callChat(msg.memberId === "host"? "host": msg.memberId, "你是翻译。把给定的思考过程完整翻译成简体中文，只输出译文，不要解释，不要增减内容。", [{ role: "user", content: String(msg.reasoning).slice(0, 12000) }]);
+      msg.reasoningZh = String(out || "").trim();
+      saveData();
+      tz = document.createElement("div"); tz.className = "thinktrans"; tz.textContent = msg.reasoningZh;
+      box.appendChild(tz);
+      tb.textContent = "已翻译（点此收起/展开）";
+    } catch(e){ toast("翻译失败：" + e.message); tb.textContent = "翻译思考过程"; }
+    tb.disabled = false;
+  });
+  box.appendChild(tb);
+  if (tz) box.appendChild(tz);
+}
 return box;
 }
 function buildStoppedLine(){
@@ -3015,6 +3214,10 @@ return s.length > CAP? (s.slice(0, CAP) + "\n…（内容过长，diff 显示已
 async function wsSubmitWrite(conv, wpath, wcontent){
 var r = DB.settings.remote;
 var base = { path: wpath, add: 0, del: 0, old: null, "new": capCardText(wcontent) };
+if (DB.settings.plugins && DB.settings.plugins.devtools === false){
+base.status = "denied"; base.reason = "开发工具插件已关闭";
+return base;
+}
 try {
 var res = await fetch(r.address + "/api/ws/write", { method: "POST", headers: wsAuthHeaders(), body: JSON.stringify({ path: wpath, content: wcontent, convId: conv.id }) });
 var d = await res.json().catch(function(){ return null; });
@@ -3081,7 +3284,7 @@ sel.disabled = true;
 if (hint) hint.textContent = "当前主机不支持工作区（版本过旧或主机未运行），更新电脑上的聚智主机后可用。";
 return;
 }
-if (wsState.tier) sel.value = wsState.tier;
+if (wsState.tier){ sel.value = wsState.tier; window._wsTierCache = wsState.tier; }
 sel.disabled = false;
 if (hint) hint.textContent = "工作区在电脑主机的 juzhi-workspace 文件夹。档位保存在主机端并由主机强制执行：仅可查看=禁写；工作区内修改=只能写工作区内；完全权限=可写任意路径；自动审查=每次写入先由你批准。";
 sel.onchange = async function(){
@@ -3472,11 +3675,21 @@ renderMsgs(); renderConvList();
 return true;
 } catch(e){ tip.remove(); if (stopRequested) return "stopped"; showNotice("计划生成失败：" + e.message, "err"); return false;}
 }
-/* 发送键形态：生成中变停止键（■）。生成中想插话仍可按 Enter 发送（走排队逻辑）。 */
+/* 发送键形态：生成中变停止键（■）。生成中想插话仍可按 Enter 发送（走排队逻辑）。
+   v3.3.0 单行输入框：空输入时显示麦克风，有内容/生成中显示发送（或停止）键 —— 与 DSH 一致。 */
 function updateSendBtn(){
 var b = $("sendBtn"); if (!b) return;
 if (generating){ b.textContent = "■"; b.classList.add("stop"); b.title = "停止生成"; }
 else { b.textContent = "↑"; b.classList.remove("stop"); b.title = "发送"; }
+updateMicSend();
+}
+function updateMicSend(){
+var mic = $("micBtn"), send = $("sendBtn");
+if (!mic || !send) return;
+var hasText = !!($("input") && ($("input").value || "").trim());
+var showMic = !generating && !hasText;
+mic.style.display = showMic? "": "none";
+send.style.display = showMic? "none": "";
 }
 function requestStop(){
 if (!generating && !activeAbort) return;
@@ -3582,6 +3795,7 @@ if (ok && conv.id !== currentId){ conv.unreadCount = (conv.unreadCount || 0) + 1
 }
 saveData(); renderMsgs(); renderConvList();
 notifyRoundEvent(conv, ok);
+if (ok === true) maybeAutoTitle(conv);
 if (ok === true && conv.autoSummary) await hostProduce("summary", true);
 return ok;
 } finally {
@@ -3860,7 +4074,16 @@ var LINEUP_PRESETS = [
 ];
 function openMembers(){
 var conv = currentConv();
-var html = "<h2>成员与阵容</h2><p class='hint'>成员均为风格人设。阵容预设作用于当前会话的参与成员。</p><h3>本群设置</h3><div id='lineupCtlSlot'></div>" +
+/* v3.3.0 H：标题写着「与 X 单聊」但成员>1 → 警告行 + 一键改单聊（只由用户点，不自动改） */
+var soloFixHtml = "", soloFixTarget = null;
+if (conv){
+var sm = (conv.title || "").match(/^与\s*(.+?)\s*单聊$/);
+if (sm && (conv.members || []).length > 1){
+soloFixTarget = allMembers().filter(function(x){ return x.name === sm[1]; })[0] || null;
+if (soloFixTarget) soloFixHtml = "<div class='warnrow'><span>⚠️ 标题是「与 " + escFull(soloFixTarget.name) + " 单聊」，但当前有 " + conv.members.length + " 位成员参与。</span><button class='primarybtn' id='soloFixBtn'>改为单聊</button></div>";
+}
+}
+var html = "<h2>成员与阵容</h2><p class='hint'>成员均为风格人设。阵容预设作用于当前会话的参与成员。</p>" + soloFixHtml + "<h3>本群设置</h3><div id='lineupCtlSlot'></div>" +
 "<h3>文件权限（电脑主机工作区）</h3><div class='field'><label>权限档位</label><select id='wsPermSel' disabled>" +
 "<option value='view'>仅可查看</option><option value='workspace'>工作区内修改</option><option value='full'>完全权限</option><option value='review'>自动审查</option>" +
 "</select></div><p class='hint' id='wsPermHint'>连接电脑主机后可用（本机模式无文件工作区）。</p>" +
@@ -3876,6 +4099,12 @@ html += "<div class='memcard'><div class='sh'><span class='avatar' style='backgr
 html += "<div class='btnrow'><button class='ghostbtn' id='addMemberBtn'>＋ 创建自定义成员</button><button class='ghostbtn' id='importMemberBtn'>导入分享码</button></div>" +
 "<div class='btnrow'><button class='primarybtn' onclick='closeModal()'>完成</button></div>";
 openModal(html);
+var _sfb = $("soloFixBtn");
+if (_sfb && soloFixTarget) _sfb.addEventListener("click", function(){
+conv.members = [soloFixTarget.id]; conv.mode = "independent";
+conv.updatedAt = Date.now(); saveData(); renderAll(); openMembers();
+toast("已改为与 " + soloFixTarget.name + " 单聊");
+});
 var _lslot = $("lineupCtlSlot"), _lctl = $("chatCtl");
 if (_lslot && _lctl) _lslot.appendChild(_lctl);
 initWsPerm();
@@ -4186,46 +4415,130 @@ saveData(); closeModal(); renderAll(); toast("已清空");
 });
 }
 
-/* ================= 全部功能宫格 ================= */
+/* ================= 全部功能宫格 =================
+   v3.3.0 按 DSH 一比一重排：分区（当前对话/子代理与引用/自动化/插件/工具/设置）
+   + 两列带副标题的软卡；顺序与文案以 FEATURES 的排列为准，渲染只是照单出图。 */
 var FEATURES = [
-{ key:"search", icon:"🌐", name:"联网搜索", run:function(){ closeModal(); openSheet(); showSetView("search"); }},
-{ key:"thinking", icon:"🧠", name:"推理思考", run:function(){ closeModal(); openSheet("model");}},
-{ key:"schedule", icon:"⏰", name:"定时任务", run:function(){ unsupportedPage("定时任务", "定时任务需要后台常驻进程在关页后继续运行，纯网页做不到。电脑主机端常驻后可承接此能力，网页版打开期间的提醒可用「通知」开关（设置 → 通知）。");}},
-{ key:"files", icon:"🗂️", name:"文件管理", run:function(){ openFiles();}},
-{ key:"ws", icon:"🗄️", name:"工作区", run:function(){ closeModal(); openWorkspace(); }},
-{ key:"produced", icon:"📦", name:"产出的文件", run:function(){ openProducedFiles(); }},
-{ key:"terminal", icon:"⌨️", name:"终端", run:function(){ openTerminal(); }},
-{ key:"image", icon:"🎨", name:"图片生成", run:function(){ if (DB.settings.plugins.imagegen === false){ infoPage("图片生成", "图片生成插件当前已关闭。请到「插件」页开启后再使用。"); return;} openImageGen();}},
-{ key:"video", icon:"🎥", name:"视频生成", run:function(){ unsupportedPage("视频生成", "视频生成依赖专用视频模型与较长算力，当前配置的文本接口渠道不提供。成员可以先帮你写好分镜脚本与绘图/视频提示词，再到专业工具生成。");}},
-{ key:"skills", icon:"✦", name:"技能", run:function(){ openSkills();}},
-{ key:"memory", icon:"🧾", name:"记忆", run:function(){ openMemory();}},
-{ key:"mcp", icon:"🔌", name:"MCP 工具", run:function(){ unsupportedPage("MCP 工具", "MCP 需要在本机或主机端运行 MCP 服务器进程并做工具调用协议，纯网页页内无法真实接入。主机端后续版本可承接。");}},
-{ key:"quick", icon:"⚡", name:"快捷指令", run:function(){ openTemplates();}},
-{ key:"plan", icon:"🗺️", name:"计划模式", run:function(){ DB.settings.planMode =!DB.settings.planMode; saveData(); infoPage("计划模式", DB.settings.planMode? "计划模式已开启：每次发送前，主持人会先列一份执行计划入群，再由成员按模式执行。": "计划模式已关闭。");}},
-{ key:"phone", icon:"📱", name:"手机操控", run:function(){ unsupportedPage("手机操控", "操控手机（点按、打开其他 App）需要 App 端的无障碍/设备权限，网页版无法实现。在已安装的 聚智 App 中此能力由原生层提供。");}},
-{ key:"reading", icon:"📖", name:"阅读模式", run:function(){ openReading();}},
-{ key:"voice", icon:"📞", name:"语音通话", run:function(){ openVoice();}},
-{ key:"float", icon:"🪟", name:"悬浮窗", run:function(){ unsupportedPage("悬浮窗", "悬浮窗是操作系统级窗口，需要 App 端的悬浮窗权限，网页版无法实现。");}},
-{ key:"data", icon:"💾", name:"数据管理", run:function(){ openDataMgmt();}},
-{ key:"exportlog", icon:"🗜️", name:"导出对话日志", run:function(){ exportConvZip(); }},
-{ key:"tasks", icon:"📋", name:"后台任务", run:function(){ openBgTasks(); }},
-{ key:"goals", icon:"🎯", name:"计划与目标", run:function(){ closeModal(); openProjects(); }},
-{ key:"remote", icon:"🖥️", name:"远程连接", run:function(){ closeModal(); openSheet("sync");}},
-{ key:"plugins", icon:"🧩", name:"插件市场", run:function(){ openPlugins();}}
+/* 当前对话 */
+{ key:"detail", sec:"当前对话", name:"对话详情", sub:"轨迹、改动与进度", run:function(){ closeModal(); openTrajectory(); }},
+{ key:"produced", sec:"当前对话", name:"产出的文件", sub:"本对话产生的文件与改动记录", run:function(){ openProducedFiles(); }},
+{ key:"files", sec:"当前对话", name:"文件", sub:"文件管理、附件与产出文件", run:function(){ openFiles();}},
+{ key:"terminal", sec:"当前对话", name:"终端", sub:"在主机工作区里执行命令", run:function(){ openTerminal(); }},
+{ key:"exportlog", sec:"当前对话", name:"导出对话日志", sub:"打包成 ZIP", run:function(){ exportConvZip(); }},
+{ key:"tasks", sec:"当前对话", name:"后台任务", sub:"查看输出、停止", run:function(){ openBgTasks(); }},
+{ key:"goals", sec:"当前对话", name:"计划与目标", sub:"目标、计划与待办", run:function(){ closeModal(); openProjects(); }},
+{ key:"skills", sec:"当前对话", name:"技能", sub:"在对话里用技能", run:function(){ openSkills();}},
+/* 子代理与引用 */
+{ key:"agents", sec:"子代理与引用", name:"子代理", sub:"谱系与状态，点开接着聊", run:function(){ openSubAgents(); }},
+{ key:"refs", sec:"子代理与引用", name:"引用文件和对话", sub:"用 @ 把文件和对话带进上下文", run:function(){ openRefsIntro(); }},
+/* 自动化 */
+{ key:"schedule", sec:"自动化", name:"自动化任务", sub:"定时任务与周期任务", run:function(){ unsupportedPage("定时任务", "定时任务需要后台常驻进程在关页后继续运行，纯网页做不到。电脑主机端常驻后可承接此能力，网页版打开期间的提醒可用「通知」开关（设置 → 通知）。");}},
+{ key:"plan", sec:"自动化", name:"计划模式", sub:"发送前先列执行计划", run:function(){ DB.settings.planMode =!DB.settings.planMode; saveData(); infoPage("计划模式", DB.settings.planMode? "计划模式已开启：每次发送前，主持人会先列一份执行计划入群，再由成员按模式执行。": "计划模式已关闭。");}},
+/* 插件 */
+{ key:"plugins", sec:"插件", name:"插件", sub:"已安装与插件市场", run:function(){ openPlugins();}},
+/* 工具 */
+{ key:"convsearch", sec:"工具", name:"搜索对话", sub:"按标题和正文查找", run:function(){ closeModal(); setDrawerTab("all"); var d = $("drawer"); if (window.innerWidth <= 760) d.classList.add("open"); var si = $("searchInput"); if (si) si.focus(); }},
+{ key:"ws", sec:"工具", name:"工作区", sub:"添加与切换目录", run:function(){ closeModal(); openWorkspace(); }},
+{ key:"webconsole", sec:"工具", name:"网页版", sub:"在浏览器打开主机控制台", run:function(){ openWebConsole(); }},
+{ key:"search", sec:"工具", name:"联网搜索", sub:"生成前真实联网检索并标注来源", run:function(){ closeModal(); openSheet(); showSetView("search"); }},
+{ key:"memory", sec:"工具", name:"记忆", sub:"成员与伙伴记住的事", run:function(){ openMemory();}},
+{ key:"quick", sec:"工具", name:"快捷指令", sub:"提示词库，输入 / 也能唤起", run:function(){ openTemplates();}},
+{ key:"mcp", sec:"工具", name:"MCP 工具", sub:"连接主机上的工具服务", run:function(){ unsupportedPage("MCP 工具", "MCP 需要在本机或主机端运行 MCP 服务器进程并做工具调用协议，纯网页页内无法真实接入。主机端后续版本可承接。");}},
+{ key:"video", sec:"工具", name:"视频生成", sub:"用你配置的接口生成视频（beta）", run:function(){ unsupportedPage("视频生成", "视频生成依赖专用视频模型与较长算力，当前配置的文本接口渠道不提供。成员可以先帮你写好分镜脚本与绘图/视频提示词，再到专业工具生成。");}},
+{ key:"float", sec:"工具", name:"悬浮窗", sub:"在其它应用上方显示", run:function(){ unsupportedPage("悬浮窗", "悬浮窗是操作系统级窗口，需要 App 端的悬浮窗权限，网页版无法实现。");}},
+{ key:"image", sec:"工具", name:"图片生成", sub:"通过渠道的图像接口生成", run:function(){ if (DB.settings.plugins.imagegen === false){ infoPage("图片生成", "图片生成插件当前已关闭。请到「插件」页开启后再使用。"); return;} openImageGen();}},
+{ key:"reading", sec:"工具", name:"阅读模式", sub:"把当前对话排成易读版面", run:function(){ openReading();}},
+{ key:"voice", sec:"工具", name:"语音通话", sub:"语音对话与朗读", run:function(){ openVoice();}},
+{ key:"data", sec:"工具", name:"数据管理", sub:"备份、恢复与清理本机数据", run:function(){ openDataMgmt();}},
+/* 设置 */
+{ key:"modelset", sec:"设置", name:"模型", sub:"订阅与自定义渠道", run:function(){ closeModal(); openSheet(); showSetView("model"); }},
+{ key:"perm", sec:"设置", name:"权限", sub:"执行前是否确认", run:function(){ closeModal(); openMembers(); }},
+{ key:"thinking", sec:"设置", name:"推理思考", sub:"模型、推理等级与协作开关", run:function(){ closeModal(); openModelCtl(); }},
+{ key:"phone", sec:"设置", name:"手机操控", sub:"看屏幕、帮你点按", run:function(){ closeModal(); openSheet(); showSetView("phone"); }},
+{ key:"remote", sec:"设置", name:"远程主机", sub:"连接电脑或服务器（远程连接）", run:function(){ closeModal(); openSheet("sync");}}
 ];
 function openFeatures(){
 var conv = currentConv();
-var html = "<h2 style='font-size:21px'>全部功能</h2><p class='hint' style='font-size:13px;margin-top:2px'>网页版的功能，也都在这里</p>" +
-"<div class='feathead'><span class='fhk'>当前打开的对话</span><span class='fht'>" + (conv? escH(conv.title || "未命名会话"): "（尚未打开会话）") + "</span></div>" +
-"<div class='featgrid'>";
-FEATURES.forEach(function(f, i){
-html += "<button class='featcard' style='--i:" + i + "' data-feat='" + i + "'><div class='fic'>" + svgIcon(f.key) + "</div><div>" + f.name + "</div></button>";
+var html = "<h2 style='font-size:21px'>全部功能</h2>" +
+"<div class='feathead'><span class='fhk'>当前打开的对话</span><span class='fht'>" + (conv? escFull(conv.title || "未命名会话"): "（尚未打开会话）") + "</span></div>";
+var secs = [];
+FEATURES.forEach(function(f){ if (secs.indexOf(f.sec) < 0) secs.push(f.sec); });
+secs.forEach(function(sec){
+  html += "<div class='featsec'>" + sec + "</div><div class='featgrid'>";
+  FEATURES.forEach(function(f, i){
+    if (f.sec !== sec) return;
+    html += "<button class='featcard' style='--i:" + i + "' data-feat='" + i + "'><span class='fic'>" + svgIcon(f.key) + "</span><span class='fname'>" + f.name + "</span><span class='fsub'>" + f.sub + "</span></button>";
+  });
+  html += "</div>";
 });
-html += "</div><p class='hint' style='margin-top:12px'>能真实落地的直接可用；当前环境做不到的会打开说明页讲清原因，不放假开关。</p><div class='btnrow'><button class='ghostbtn' onclick='closeModal()'>关闭</button></div>";
+html += "<button class='featallrow' id='featAllSettings'><span>⚙</span><span>全部设置</span><span class='chev'>›</span></button>" +
+"<p class='hint' style='margin-top:12px'>能真实落地的直接可用；当前环境做不到的会打开说明页讲清原因，不放假开关。</p>";
 openModal(html);
 $("modalBox").querySelectorAll("[data-feat]").forEach(function(b){
 b.addEventListener("click", function(){ FEATURES[+b.getAttribute("data-feat")].run();});
 });
+$("featAllSettings").addEventListener("click", function(){ closeModal(); openSheet(); });
+}
+/* 子代理视图：分工协作的分工解析成子代理卡片（状态=已交付/待完成），点开与该成员单聊接着聊 */
+function openSubAgents(){
+var conv = currentConv();
+if (!conv || conv.mode !== "commander"){
+  openModal("<h2>子代理</h2><div class='empty-note'>本对话未使用分工协作，还没有子代理分工记录。开启后，总指挥会把任务分给子代理执行。</div>" +
+  "<div class='btnrow'><button class='primarybtn' id='saToCmd'>切换到分工协作</button><button class='ghostbtn' onclick='closeModal()'>关闭</button></div>");
+  var b0 = $("saToCmd");
+  if (b0) b0.addEventListener("click", function(){
+    if (!conv){ toast("先打开一个会话"); return; }
+    conv.mode = "commander";
+    pushEvent(conv, "mode", "切换模式为「分工协作」");
+    conv.updatedAt = Date.now(); saveData(); renderMsgs(); closeModal();
+    toast("已切换为分工协作");
+  });
+  return;
+}
+var planIdx = -1;
+conv.messages.forEach(function(m, i){ if (m.kind === "plan") planIdx = i; });
+var html = "<h2>子代理</h2><p class='hint'>总指挥：" + escFull(memberById(conv.commander || "host").name) + "。点任意子代理可开一段与它的单聊，接着聊。</p>";
+if (planIdx < 0){
+  html += "<div class='empty-note'>尚未生成分工计划。发送一条消息后，总指挥会先给出分工计划，再由子代理执行。</div>";
+} else {
+  var assigns = parseAssignments(conv.messages[planIdx].content, allMembers().concat([HOST]));
+  if (!assigns.length){
+    html += "<div class='empty-note'>已有分工计划，但未能从中解析出明确分工（执行时已按全员兜底处理）。</div>";
+  }
+  assigns.forEach(function(a){
+    var done = conv.messages.some(function(m, i){ return i > planIdx && m.memberId === a.memberId; });
+    var m = memberById(a.memberId);
+    html += "<div class='skillcard'><div class='sh'><span class='avatar' style='background:" + m.color + "'>" + escFull(m.initial) + "</span><span class='sn'>" + escFull(m.name) + "</span>" +
+    (done? "<span class='tag green'>已交付</span>": "<span class='tag gold'>待完成</span>") + "</div>" +
+    "<div class='sd'>" + escFull(a.task) + "</div><div class='btnrow'><button class='ghostbtn' data-solo='" + a.memberId + "'>接着聊（单聊）</button></div></div>";
+  });
+}
+html += "<div class='btnrow'><button class='primarybtn' onclick='closeModal()'>完成</button></div>";
+openModal(html);
+$("modalBox").querySelectorAll("[data-solo]").forEach(function(b){
+  b.addEventListener("click", function(){ closeModal(); openSoloChat(b.getAttribute("data-solo")); });
+});
+}
+/* 引用文件和对话：说明 + 现场演示（跳到输入框并打出 @） */
+function openRefsIntro(){
+openModal("<h2>引用文件和对话</h2><p class='hint' style='line-height:1.7'>在输入框打 <b>@</b>，除了点名成员，还可以：<br>· 选「文件」里的文件 —— 作为附件带进这一条消息一起发送；<br>· 选「对话」里的对话 —— 把它最近几轮内容以引用块插入输入框，当前对话就能接着它的上下文继续聊。</p>" +
+"<div class='btnrow'><button class='primarybtn' id='refsTry'>去试试</button><button class='ghostbtn' onclick='closeModal()'>关闭</button></div>");
+$("refsTry").addEventListener("click", function(){
+  closeModal();
+  var inp = $("input");
+  inp.value = (inp.value || "") + "@";
+  inp.focus(); autoGrow(); handleAc();
+});
+}
+/* 网页版：打开远程主机的网页控制台；本机模式无控制台，给说明 */
+function openWebConsole(){
+var r = DB.settings.remote;
+if (r && r.address && r.token){
+  window.open(r.address.replace(/\/+$/, "") + "/", "_blank");
+  closeModal();
+  return;
+}
+unsupportedPage("网页版", "网页版控制台是电脑主机程序提供的页面。本机模式下没有网页版控制台；先连接一台远程主机后，这里会直接打开它的控制台页面。");
 }
 
 /* ================= v2.8.0：产出的文件 / 终端 / 导出日志 ZIP / 后台任务 ================= */
@@ -4266,6 +4579,10 @@ else if (act === "files") openFiles();
 
 /* 终端：命令发到电脑主机的工作区里真跑（仅完全权限档位，主机端还会再验一次） */
 function openTerminal(){
+if (DB.settings.plugins && DB.settings.plugins.devtools === false){
+infoPage("开发工具已关闭", "「开发工具」插件已在插件页关闭，终端与主机文件写入不可用。需要时到 全部功能 → 插件 里重新开启。");
+return;
+}
 var ok = wsCapsOn() && wsState.tier === "full";
 var html = "<h2>终端</h2>";
 if (!ok){
@@ -4394,27 +4711,150 @@ else if (act === "composer"){ var i2 = $("input"); if (i2) i2.focus(); }
 });
 }
 
-/* ================= 插件页 ================= */
-function openPlugins(){
-var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-var p = DB.settings.plugins || {};
-var html = "<h2>插件</h2><p class='hint'>插件是可执行能力，与纯提示词的「技能」分开。只有能通过你配置的 API 或浏览器原生能力真实执行的插件才有开关；做不到的只列状态、不给假开关。</p>";
-html += "<div class='skillcard'><div class='sh'><span class='sn'>🎨 图片生成</span><span class='tag'>API 图像接口</span></div><div class='sd'>通过渠道的 /images/generations 生成图片。需要渠道支持图像模型。</div>" +
-"<div class='eqrow'><span class='lb'>状态：</span><button class='eqchip" + (p.imagegen!== false? " on": "") + "' id='plgImg'>" + (p.imagegen!== false? "已开启": "已关闭") + "</button></div></div>";
-html += "<div class='skillcard'><div class='sh'><span class='sn'>🔊 回答朗读</span><span class='tag'>浏览器原生</span></div><div class='sd'>用系统语音朗读新生成的回答。</div>" +
-"<div class='eqrow'><span class='lb'>状态：</span><button class='eqchip" + (p.tts? " on": "") + "' id='plgTts'>" + (p.tts? "已开启": "已关闭") + "</button></div></div>";
-html += "<div class='skillcard'><div class='sh'><span class='sn'>🎤 语音输入</span><span class='tag" + (SR? "": " gray") + "'>" + (SR? "浏览器原生": "当前浏览器不支持") + "</span></div><div class='sd'>" + (SR? "在「语音」页使用，无需开关。": "无可用实现，不提供开关；可用系统输入法语音。") + "</div></div>";
-[["🌦️ 天气查询","需要天气数据 API 密钥与服务端转发，网页版未接入。"],
-["📰 新闻资讯","需要新闻搜索基础设施，网页版未接入；时效问题请走真本体通道。"],
-["🔎 网页搜索","已接入：在「设置 → 能力 → 联网搜索」配置 Tavily / Serper / Bing 任一服务商的 Key 并开启后，生成前会真实联网检索并标注来源。"],
-["💻 代码执行","需要隔离沙箱执行环境，网页版无法可信执行任意代码；代码类需求可用「代码审查/报错陪诊」技能（纯提示词）。"]
-].forEach(function(x){
-html += "<div class='skillcard'><div class='sh'><span class='sn'>" + x[0] + "</span><span class='tag gray'>网页版不可用</span></div><div class='sd'>" + x[1] + "</div></div>";
-});
-html += "<div class='btnrow'><button class='primarybtn' onclick='closeModal()'>完成</button></div>";
-openModal(html);
-$("plgImg").addEventListener("click", function(){ DB.settings.plugins.imagegen =!(DB.settings.plugins.imagegen!== false); saveData(); openPlugins();});
-$("plgTts").addEventListener("click", function(){ DB.settings.plugins.tts =!DB.settings.plugins.tts; saveData(); openPlugins();});
+/* ================= 插件页（v3.3.0 一比一：已安装/插件市场） =================
+   已安装只列真正接线的模块，每个开关都连着真实行为；市场是 plugins.json
+   技能包源，安装=把技能加进货架，卸载=移除，都是真数据操作。 */
+var PLUGIN_MARKET_URL = "https://raw.githubusercontent.com/lidotcom/aistudio/main/plugins.json";
+function pluginDefs(){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var p = DB.settings.plugins || {};
+  return [
+    { id:"devtools", name:"开发工具", official:true, desc:"主机文件读写与终端的总闸；关闭后终端打不开、API 的文件写入会被拒", on:function(){ return p.devtools !== false; }, set:function(v){ DB.settings.plugins.devtools = v; } },
+    { id:"websearch", name:"联网搜索", official:true, desc:"生成前联网检索并标注来源（需先在设置里配置搜索服务商 Key）", on:function(){ return webSearchOn(); }, set:function(v){ DB.settings.webSearch.enabled = v; } },
+    { id:"voiceinput", name:"语音输入", official:true, desc: SR? "输入框麦克风，把说话转成文字" : "当前环境不支持语音识别，开关不会生效", on:function(){ return p.voiceInput !== false; }, set:function(v){ DB.settings.plugins.voiceInput = v; } },
+    { id:"convsearch", name:"会话搜索", official:true, desc:"抽屉顶部的对话搜索框；关闭后搜索框禁用", on:function(){ return p.convSearch !== false; }, set:function(v){ DB.settings.plugins.convSearch = v; syncConvSearchGate(); } },
+    { id:"autotitle", name:"随对话更新的标题", official:false, desc:"新对话聊完第一轮后，用 API 生成一个短标题（默认关）", on:function(){ return !!p.autoTitle; }, set:function(v){ DB.settings.plugins.autoTitle = v; } },
+    { id:"thinktrans", name:"思考过程翻译", official:false, desc:"开启后，思考折叠块多一个「翻译」按钮，用 API 翻成中文", on:function(){ return !!p.thinkTranslate; }, set:function(v){ DB.settings.plugins.thinkTranslate = v; } },
+    { id:"share", name:"会话分享", official:true, desc:"导出与分享入口的总开关（与 设置 → 隐私与分享 联动）", on:function(){ return exportAllowed(); }, set:function(v){ if (!DB.settings.privacy) DB.settings.privacy = { allowExport: true, maskExports: false }; DB.settings.privacy.allowExport = v; } },
+    { id:"imagegen", name:"图片生成", official:true, desc:"通过渠道的 /images/generations 生成图片，需要渠道支持图像模型", on:function(){ return p.imagegen !== false; }, set:function(v){ DB.settings.plugins.imagegen = v; } },
+    { id:"tts", name:"回答朗读", official:true, desc:"用系统语音朗读新生成的回答", on:function(){ return !!p.tts; }, set:function(v){ DB.settings.plugins.tts = v; if (DB.settings.voice) DB.settings.voice.autoRead = v; } }
+  ];
+}
+function syncConvSearchGate(){
+  var si = $("searchInput"); if (!si) return;
+  var off = DB.settings.plugins && DB.settings.plugins.convSearch === false;
+  si.disabled = !!off;
+  si.placeholder = off? "会话搜索已在插件页关闭": "🔍 搜索对话…";
+}
+function openPlugins(tab){
+  var remote = !!(DB.settings.remote && DB.settings.remote.token);
+  var note = remote
+    ? "当前连着远程主机，经中转只能开关 —— 安装新插件请在那台电脑上进行。"
+    : "本机：这里的开关即时生效，保存在本机。插件是可执行能力，与纯提示词的「技能」分开。";
+  var html = "<h2>插件</h2><p class='hint'>" + note + "</p>" +
+  "<div class='plgtabs'><button class='plgtab" + (tab !== "market"? " on": "") + "' id='plgTabInst'>已安装</button><button class='plgtab" + (tab === "market"? " on": "") + "' id='plgTabMarket'>插件市场</button></div>" +
+  "<div class='field'><input id='plgSearch' placeholder='🔍 搜索插件…'></div><div id='plgBody'></div>" +
+  "<div class='btnrow'><button class='primarybtn' onclick='closeModal()'>完成</button></div>";
+  openModal(html);
+  $("plgTabInst").addEventListener("click", function(){ openPlugins("installed"); });
+  $("plgTabMarket").addEventListener("click", function(){ openPlugins("market"); });
+  $("plgSearch").addEventListener("input", function(){ renderPluginBody(tab || "installed"); });
+  renderPluginBody(tab || "installed");
+}
+function renderPluginBody(tab){
+  var box = $("plgBody"); if (!box) return;
+  var q = (($("plgSearch") || {}).value || "").trim().toLowerCase();
+  if (tab === "market"){ renderPluginMarket(box, q); return; }
+  var defs = pluginDefs().filter(function(d){ return !q || d.name.toLowerCase().indexOf(q) >= 0 || d.desc.indexOf(q) >= 0; });
+  if (!defs.length){ box.innerHTML = "<div class='empty-note'>没有匹配的插件。</div>"; return; }
+  var html = "<div class='plggrp'>内置插件</div>";
+  defs.forEach(function(d){
+    html += "<div class='plgrow'><div class='pt'><div class='pa'>" + d.name + (d.official? "<span class='offbadge'>官方</span>": "") + "</div><div class='pb'>" + d.desc + "</div></div>" +
+    "<span class='switch'><input type='checkbox' data-plg='" + d.id + "'" + (d.on()? " checked": "") + "><i></i></span></div>";
+  });
+  var mkt = (DB.customSkills || []).filter(function(s){ return s && s.pluginId && (!q || s.name.toLowerCase().indexOf(q) >= 0); });
+  if (mkt.length){
+    html += "<div class='plggrp'>来自市场</div>";
+    mkt.forEach(function(s){
+      html += "<div class='plgrow'><div class='pt'><div class='pa'>" + escFull(s.name) + "</div><div class='pb'>技能包 · 已加入技能货架，在技能页装备使用</div></div>" +
+      "<button class='ghostbtn' data-unmkt='" + s.id + "'>卸载</button></div>";
+    });
+  }
+  box.innerHTML = html;
+  box.querySelectorAll("[data-plg]").forEach(function(sw){
+    sw.addEventListener("change", function(){
+      var d = null;
+      pluginDefs().forEach(function(x){ if (x.id === sw.getAttribute("data-plg")) d = x; });
+      if (!d) return;
+      d.set(sw.checked); saveData();
+      toast("「" + d.name + "」已" + (sw.checked? "开启": "关闭"));
+    });
+  });
+  box.querySelectorAll("[data-unmkt]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var id = b.getAttribute("data-unmkt");
+      DB.customSkills = (DB.customSkills || []).filter(function(s){ return s.id !== id; });
+      saveData(); renderPluginBody("installed"); renderSetHome();
+      toast("已卸载，技能货架同步移除");
+    });
+  });
+}
+var _pluginFeed = null, _pluginFeedErr = "";
+async function renderPluginMarket(box, q){
+  if (_pluginFeed === null && !_pluginFeedErr){
+    box.innerHTML = "<div class='empty-note'>正在加载插件市场…</div>";
+    try {
+      var r = await fetch(PLUGIN_MARKET_URL);
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      _pluginFeed = await r.json();
+    } catch(e){ _pluginFeedErr = e.message || "网络错误"; }
+  }
+  if (_pluginFeedErr){
+    box.innerHTML = "<div class='empty-note'>插件市场加载失败：" + escFull(_pluginFeedErr) + "（需要联网；也可以在创意工坊用分享码导入技能包。）</div>";
+    return;
+  }
+  var list = ((_pluginFeed && _pluginFeed.plugins) || []).filter(function(p){
+    return p && p.id && p.skill && (!q || (p.name || "").toLowerCase().indexOf(q) >= 0 || (p.desc || "").indexOf(q) >= 0);
+  });
+  if (!list.length){ box.innerHTML = "<div class='empty-note'>市场里还没有匹配的插件。</div>"; return; }
+  var html = "";
+  list.forEach(function(p){
+    var installed = (DB.customSkills || []).some(function(s){ return s.pluginId === p.id; });
+    html += "<div class='plgrow'><div class='pt'><div class='pa'>" + escFull(p.name || p.id) + "<span class='offbadge'>技能包</span></div><div class='pb'>" + escFull(p.desc || "") + (p.version? " · v" + escFull(p.version): "") + "</div></div>" +
+    (installed? "<button class='ghostbtn' data-mktun='" + p.id + "'>卸载</button>": "<button class='ghostbtn' data-mktin='" + p.id + "'>安装</button>") + "</div>";
+  });
+  box.innerHTML = html;
+  box.querySelectorAll("[data-mktin]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var p = null;
+      (_pluginFeed.plugins || []).forEach(function(x){ if (x.id === b.getAttribute("data-mktin")) p = x; });
+      if (!p) return;
+      var sk = p.skill;
+      var nid = "mkt_" + p.id;
+      if ((DB.customSkills || []).some(function(s){ return s.id === nid || s.pluginId === p.id; })){ toast("已安装过了"); return; }
+      DB.customSkills.push({ id: nid, name: sk.name || p.name, cat: sk.cat || "市场技能包", desc: sk.desc || p.desc || "", suitable: sk.suitable || "全部成员", trigger: sk.trigger || "manual", body: sk.body || "", pluginId: p.id });
+      saveData(); renderPluginBody("market"); renderSetHome();
+      toast("已安装「" + (sk.name || p.name) + "」，到技能货架装备使用");
+    });
+  });
+  box.querySelectorAll("[data-mktun]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var pid = b.getAttribute("data-mktun");
+      DB.customSkills = (DB.customSkills || []).filter(function(s){ return s.pluginId !== pid; });
+      saveData(); renderPluginBody("market"); renderSetHome();
+      toast("已卸载");
+    });
+  });
+}
+/* 随对话更新的标题：第一轮聊完后用 API 生成短标题（插件开关控制，失败静默不打扰） */
+async function maybeAutoTitle(conv){
+  try {
+    if (!DB.settings.plugins || !DB.settings.plugins.autoTitle) return;
+    if (!conv || conv.autoTitled) return;
+    if (conv.title && conv.title !== "新对话" && conv.title !== "未命名会话") return;
+    if (!apiConfigured()) return;
+    var firstUser = null, hasAnswer = false;
+    conv.messages.forEach(function(m){
+      if (m.memberId === "user" && !firstUser) firstUser = m;
+      if (m.memberId && m.memberId !== "user" && !m.failed) hasAnswer = true;
+    });
+    if (!firstUser || !hasAnswer) return;
+    conv.autoTitled = true; saveData();
+    var sys = "你是标题生成器。根据用户的提问生成一个不超过 12 个字的中文短标题，只输出标题本身：不要引号，不要句号，不要解释。";
+    var t = await callChat("host", sys, [{ role: "user", content: firstUser.content.slice(0, 500) }]);
+    t = String(t || "").trim().replace(/^["「『]|["」』]$/g, "").slice(0, 24);
+    if (t){ conv.title = t; conv.updatedAt = Date.now(); saveData(); renderConvList(); renderStatus(); }
+  } catch(e){ /* 标题生成失败不打扰主流程 */ }
 }
 
 /* ================= 快捷指令（提示词库） ================= */
@@ -4506,9 +4946,28 @@ renderPending(); inp.focus();
 } else if (sigil === "@"){
 var items3 = allMembers().filter(function(mm){ return mm.name.toLowerCase().indexOf(word) >= 0;})
 .map(function(mm){ return { title: "@" + mm.name, desc: (mm.caps || "") + " · 本条只发给该成员", member: mm};});
-showAc(items3, function(it){
+/* v3.3.0：@ 还能引用文件（作附件）与对话（插入近况引用块） */
+var fileItems = (DB.files || []).filter(function(f){ return (f.name || "").toLowerCase().indexOf(word) >= 0;}).slice(0, 5)
+.map(function(f){ return { title: "📎 " + f.name, desc: "文件 · 点选作为附件带进这条消息", file: f };});
+var convItems = DB.conversations.filter(function(c){ return c.id !== currentId && (c.title || "").toLowerCase().indexOf(word) >= 0;}).slice(0, 5)
+.map(function(c){ return { title: "💬 " + (c.title || "未命名会话"), desc: "对话 · 点选把最近几轮以引用块插入", refConv: c };});
+showAc(items3.concat(fileItems, convItems), function(it){
+var stripAt = v.slice(0, caret - m[0].length + (m[1]? 1: 0)) + v.slice(caret);
+if (it.member){
 inp.value = v.slice(0, caret) + it.member.name.slice(word.length) + " " + v.slice(caret);
 autoGrow(); inp.focus();
+} else if (it.file){
+inp.value = stripAt;
+pendingAttachment = { kind: it.file.kind === "image"? "image": "text", name: it.file.name, size: it.file.size || 0, data: it.file.data || "" };
+renderAttChip(); inp.focus();
+toast("已附加文件「" + it.file.name + "」，发送时会带上");
+} else if (it.refConv){
+var rc = it.refConv;
+var recent = rc.messages.slice(-6).map(function(mm){ return memberById(mm.memberId).name + "：" + (mm.content || "").slice(0, 300); }).join("\n");
+var quote = "【引用对话「" + (rc.title || "未命名会话") + "」的近况】\n" + (recent || "（暂无消息）") + "\n【引用结束】\n";
+inp.value = v.slice(0, caret - m[0].length + (m[1]? 1: 0)) + quote + v.slice(caret);
+autoGrow(); inp.focus();
+}
 });
 }
 }
@@ -4591,11 +5050,13 @@ function themeVarsFor(key){
   } else if (key === "custom"){
     if (DB.settings.customTheme && DB.settings.customTheme.vars){
       for (k in base) out[k] = isHex6(DB.settings.customTheme.vars[k])? DB.settings.customTheme.vars[k]: base[k];
+      out["--line-soft"] = mixHex(out["--line"], out["--card"], 0.5); /* 边框取线条色与卡面色各半 —— 50% 淡化 */
       return out;
     }
     base = THEMES.mist.vars;
   } else if (THEMES[key]) base = THEMES[key].vars;
   for (k in base) out[k] = base[k];
+  out["--line-soft"] = mixHex(out["--line"], out["--card"], 0.5);
   return out;
 }
 function applyAppearance(){
@@ -4608,7 +5069,7 @@ function applyAppearance(){
   css += "}\n";
   css += "body{background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%)!important;color:var(--ink)!important}\n";
   css += "#chat,#drawer,#sheet,#modalBox,.inputcard,.hcard,.skillcard,.memcard,.tplcard,.pvtab,.editcard,.trow,.setcard,.homecard,.themecard{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}\n";
-  css += ".capsule,.roundbtn,.setback{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}\n";
+  css += ".capsule,.roundbtn,.setback{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line-soft)!important}\n";
   css += "input,select,textarea{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}\n";
   css += ".msg.user .body{background:var(--bubown)!important;color:var(--bubown-ink)!important;border-radius:14px;padding:10px 14px!important;margin-left:36px}\n";
   css += ".msg:not(.user):not(.hostmsg) .body{background:var(--buboth)!important;border:1px solid var(--line);border-radius:14px;padding:10px 14px!important;margin-left:36px}\n";
@@ -5001,15 +5462,31 @@ function renderBalance(){
     var el = document.getElementById(id);
     if (el) el.textContent = t;
   });
-  var hb = document.getElementById("homeAcctBalance");
-  if (hb) hb.textContent = homeBalanceText();
+  updateHomeBalance();
 }
-function refreshBalance(){
+/* 设置主页账号卡的余额行：只有 DeepSeek 主渠道 + Key 时才出现并显示真实余额；
+   其它情况整行隐藏（主机账号不显示余额）。查询失败显示「余额 —」，不阻塞页面。 */
+function updateHomeBalance(){
+  var hb = document.getElementById("homeAcctBalance");
+  if (!hb) return;
+  var a = DB.settings.api || {};
+  if (isDeepSeekBase(a.base) && a.key){
+    hb.style.display = "";
+    hb.textContent = homeBalanceText();
+  } else {
+    hb.style.display = "none";
+  }
+}
+/* v3.3.0：支持 force 刷新（设置主页每次打开都刷新一次）与 Key 指纹（换 Key 自动重查） */
+function refreshBalance(opts){
   var a = DB.settings.api;
-  if (!isDeepSeekBase(a.base)){ balanceCache = { state: "unsupported", text: "" }; renderBalance(); return; }
-  if (!a.key){ balanceCache = { state: "nokey", text: "" }; renderBalance(); return; }
-  if (balanceCache.state === "loading" || balanceCache.state === "ok"){ renderBalance(); return; }
-  balanceCache = { state: "loading", text: "" };
+  var force = !!(opts && opts.force);
+  if (!isDeepSeekBase(a.base)){ balanceCache = { state: "unsupported", text: "", fp: "" }; renderBalance(); return; }
+  if (!a.key){ balanceCache = { state: "nokey", text: "", fp: "" }; renderBalance(); return; }
+  var fp = String(a.base) + "|" + String(a.key);
+  if (balanceCache.state === "loading"){ renderBalance(); return; }
+  if (balanceCache.state === "ok" && balanceCache.fp === fp && !force){ renderBalance(); return; }
+  balanceCache = { state: "loading", text: "", fp: fp };
   renderBalance();
   fetch("https://api.deepseek.com/user/balance", { headers: { "Authorization": "Bearer " + a.key } })
     .then(function(res){
@@ -5018,11 +5495,11 @@ function refreshBalance(){
     })
     .then(function(data){
       var p = parseBalanceResponse(data);
-      balanceCache = p? { state: "ok", text: (p.currency? p.currency + " ": "") + p.total }
-                     : { state: "fail", text: "" };
+      balanceCache = p? { state: "ok", text: (p.currency? p.currency + " ": "") + p.total, fp: fp }
+                     : { state: "fail", text: "", fp: fp };
       renderBalance();
     })
-    .catch(function(){ balanceCache = { state: "fail", text: "" }; renderBalance(); });
+    .catch(function(){ balanceCache = { state: "fail", text: "", fp: fp }; renderBalance(); });
 }
 
 /* ================= 本机信息（原生桥 getHostInfo，纯函数可独立测试） ================= */
@@ -5217,6 +5694,9 @@ function defaultCompanionHome(){
     lastNightRestDay: "",
     notifDigestAt: 0,
     statsCache: null,
+    /* v3.3.0 新增：她的动态事件流水（问候/提醒/交代/升级…）与上次关系等级（升级检测） */
+    events: [],
+    lastLevel: "",
     updatedAt: 0
   };
 }
@@ -5284,6 +5764,10 @@ function sanitizeCompanionHome(d){
   if (typeof d.lastNightRestDay === "string") out.lastNightRestDay = d.lastNightRestDay.slice(0, 12);
   if (typeof d.notifDigestAt === "number") out.notifDigestAt = d.notifDigestAt;
   if (d.statsCache && typeof d.statsCache === "object") out.statsCache = { rounds: d.statsCache.rounds | 0, days: d.statsCache.days | 0, errandsDone: d.statsCache.errandsDone | 0, ts: d.statsCache.ts || 0 };
+  if (Array.isArray(d.events)) out.events = d.events.filter(function(e){ return e && typeof e.text === "string" && e.text; }).map(function(e){
+    return { ts: e.ts || 0, kind: String(e.kind || "note").slice(0, 20), text: String(e.text).slice(0, 300) };
+  }).slice(-100);
+  if (typeof d.lastLevel === "string") out.lastLevel = d.lastLevel.slice(0, 20);
   if (typeof d.alwaysOn === "boolean") out.alwaysOn = d.alwaysOn;
   if (typeof d.overlayOn === "boolean") out.overlayOn = d.overlayOn;
   if (d.lastGreeting && typeof d.lastGreeting === "object") out.lastGreeting = { text: String(d.lastGreeting.text || ""), ts: d.lastGreeting.ts || 0 };
@@ -5801,11 +6285,99 @@ function openVerifyDirect(conv){
   window.open(OFFICIAL_SITES[0].prefill(prompt), "_blank");
   toast("已按本群设置跳过预览：核查问题已复制，并打开 ChatGPT 预填页");
 }
+/* ================= v3.3.0：模型与推理 / 模式弹层 / 主机切换 / 对话列表菜单 =================
+   输入框单行化后，原工具栏的模型/推理/协作都收进这里：＋ 菜单 →「模型与推理」，两步可达。 */
+function openModelCtl(){
+  var conv = currentConv();
+  var r = resolveModel(DB.settings, null);
+  var think = (DB.settings.model && DB.settings.model.thinking) || "high";
+  var thinkNames = { off:"关", low:"低", high:"高", max:"最高" };
+  var html = "<h2>模型与推理</h2>" +
+  "<button class='moderow' id='mcModelRow'><span><span class='mt'>当前模型</span><div class='ms'>" + escFull(r.model) + " · 点此切换</div></span><span class='mcheck'>›</span></button>" +
+  "<div class='field'><label>推理等级</label><div class='startseg' id='mcThinkSeg'>" +
+  ["off","low","high","max"].map(function(k){ return "<button data-think='" + k + "'" + (think === k? " class='on'": "") + ">" + thinkNames[k] + "</button>"; }).join("") + "</div></div>" +
+  (conv && !isSoloConv(conv)
+    ? "<label class='switchrow'><span>智能体团队协作<span class='hintline'>开启后由总指挥分工，成员按分工执行（分工协作模式）</span></span><span class='switch'><input type='checkbox' id='mcTeamToggle'" + (conv.mode === "commander"? " checked": "") + "><i></i></span></label>"
+    : "<p class='hint'>单聊不使用团队协作；推理等级对单聊同样生效。</p>") +
+  "<div class='btnrow'><button class='ghostbtn' id='mcLineup'>成员与阵容</button><button class='primarybtn' onclick='closeModal()'>完成</button></div>";
+  openModal(html);
+  $("mcModelRow").addEventListener("click", openModelPicker);
+  $("mcThinkSeg").querySelectorAll("[data-think]").forEach(function(b){
+    b.addEventListener("click", function(){
+      DB.settings.model.thinking = b.getAttribute("data-think"); saveData();
+      toast("推理等级已设为「" + b.textContent + "」");
+      openModelCtl();
+    });
+  });
+  var tt = $("mcTeamToggle");
+  if (tt) tt.addEventListener("change", function(){
+    var on = tt.checked;
+    conv.mode = on? "commander": "independent";
+    pushEvent(conv, "mode", on? "开启智能体团队协作（分工协作）": "关闭智能体团队协作（切回各答各的）");
+    conv.updatedAt = Date.now(); saveData(); renderMsgs(); renderConvList(); updateCtlRow();
+    toast(on? "已切换为智能体团队协作（分工协作）": "已切回各答各的");
+  });
+  $("mcLineup").addEventListener("click", openMembers);
+}
+/* 模式弹层：与 DSH 一致 —— 工作/伙伴小屋/酒馆 单选行 + 底部「启动时进入」分段。
+   抽屉图层键打开它；设置里的「模式」也只留一个入口指到同一弹层。 */
+var APP_MODE_SUBS = { work:"多模型群聊与单聊", companion:"和她待一会儿", tavern:"角色卡故事共创" };
+function openAppModeSheet(){
+  var cur = DB.settings.appMode || "work";
+  var startup = getStartupModeNative() || DB.settings.startupMode || "work";
+  var html = "<h2>模式</h2>" +
+  ["work","companion","tavern"].map(function(k){
+    return "<button class='moderow" + (cur === k? " on": "") + "' data-appmode='" + k + "'><span><span class='mt'>" + APP_MODE_LABELS[k] + "</span><div class='ms'>" + APP_MODE_SUBS[k] + "</div></span>" + (cur === k? "<span class='mcheck'>✓</span>": "") + "</button>";
+  }).join("") +
+  "<div class='field' style='margin-top:14px'><label>启动时进入</label><div class='startseg' id='startupSeg'>" +
+  ["work","companion","tavern"].map(function(k){ return "<button data-startup='" + k + "'" + (startup === k? " class='on'": "") + ">" + APP_MODE_LABELS[k] + "</button>"; }).join("") + "</div></div>" +
+  "<div class='btnrow'><button class='primarybtn' onclick='closeModal()'>完成</button></div>";
+  openModal(html);
+  $("modalBox").querySelectorAll("[data-appmode]").forEach(function(b){
+    b.addEventListener("click", function(){ closeModal(); enterAppMode(b.getAttribute("data-appmode")); });
+  });
+  $("startupSeg").querySelectorAll("[data-startup]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var v = b.getAttribute("data-startup");
+      DB.settings.startupMode = v; saveData(); setStartupModeNative(v);
+      $("startupSeg").querySelectorAll("button").forEach(function(x){ x.classList.toggle("on", x === b); });
+      toast("启动时进入：" + APP_MODE_LABELS[v]);
+    });
+  });
+}
+/* 切换主机：原生桥优先（App 内是原生弹层），无桥时落到页面远程连接视图 —— 与抽屉底栏主机段同一逻辑 */
+function openHostSwitch(){
+  try {
+    if (window.AiStudioNative && typeof window.AiStudioNative.openHostSwitcher === "function"){
+      if (window.AiStudioNative.openHostSwitcher()) return;
+    }
+  } catch(e){ /* 桥打开失败时落到页面远程连接视图 */ }
+  openSheet("sync");
+}
+/* 全部对话行 ··· 菜单：全部标记已读 / 项目管理 / 未读置顶 */
+function openConvListMenu(){
+  var html = "<h2>对话列表</h2>" +
+  "<div class='btnrow' style='flex-direction:column;align-items:stretch'>" +
+  "<button class='ghostbtn' id='clmReadAll'>全部标记已读</button>" +
+  "<button class='ghostbtn' id='clmProjects'>项目管理</button></div>" +
+  "<label class='switchrow'><span>未读置顶<span class='hintline'>有未读的对话排在列表最前</span></span><span class='switch'><input type='checkbox' id='clmUnreadFirst'" + (DB.settings.unreadFirst? " checked": "") + "><i></i></span></label>" +
+  "<div class='btnrow'><button class='primarybtn' onclick='closeModal()'>完成</button></div>";
+  openModal(html);
+  $("clmReadAll").addEventListener("click", function(){
+    DB.conversations.forEach(function(c){ c.unreadCount = 0; });
+    saveData(); renderConvList(); closeModal(); toast("已全部标记已读");
+  });
+  $("clmProjects").addEventListener("click", function(){ closeModal(); openProjects(); });
+  $("clmUnreadFirst").addEventListener("change", function(){
+    DB.settings.unreadFirst = $("clmUnreadFirst").checked; saveData(); renderConvList();
+    toast(DB.settings.unreadFirst? "未读对话将置顶": "已取消未读置顶");
+  });
+}
 function openMore(){
   var conv = currentConv();
   if (!conv){ toast("先新建或选择一个会话"); return; }
   var apiOff = !apiConfigured();
-  var cells = [["tpl","📚","提示词库"],["skills","✦","技能货架"],["attach","📎","附件"],["md","⤓","导出 MD"],["img","🖼","导出长图"],["verify","✓","真身复核"]];
+  var cells = [["modelctl","🎛","模型与推理"],["tpl","📚","提示词库"],["skills","✦","技能货架"],["attach","📎","附件"],["md","⤓","导出 MD"],["img","🖼","导出长图"],["verify","✓","真身复核"]];
   var html = "<h2>更多</h2><div class='moregrid'>" + cells.map(function(c){
     return "<button class='morecell' data-act='" + c[0] + "'><div class='ic'>" + c[1] + "</div><div>" + c[2] + "</div></button>";
   }).join("") + "</div>" +
@@ -5827,7 +6399,8 @@ function openMore(){
   $("modalBox").querySelectorAll("[data-act]").forEach(function(b){
     b.addEventListener("click", function(){
       var act = b.getAttribute("data-act");
-      if (act === "tpl") openTemplates();
+      if (act === "modelctl") openModelCtl();
+      else if (act === "tpl") openTemplates();
       else if (act === "skills") openSkills();
       else if (act === "attach"){ closeModal(); $("attPick").click(); }
       else if (act === "md"){ if (!guardExport()) return; downloadFile((conv.title || "aistudio") + ".md", exportMarkdown(conv), "text/markdown;charset=utf-8"); toast("已导出 Markdown"); }
@@ -6107,15 +6680,14 @@ if (compressTimer){ clearInterval(compressTimer); compressTimer = null; }
 var pk = $("cpPeek");
 if (pk){ pk.classList.remove("compress"); pk.classList.remove("show"); }
 }
+/* v3.3.0：模型/推理/协作已移出输入框（＋ 菜单 → 模型与推理）；这里只更新状态行右侧的模型名 */
 function updateCtlRow(){
-var nameEl = $("modelBtnName"); if (!nameEl) return;
 var r = resolveModel(DB.settings, null);
-nameEl.textContent = r.model;
-$("modelBtn").title = "当前生效模型：" + r.model + "（来源：" + (r.source === "member"? "成员配置": (r.source === "current"? "手动选择": "默认")) + "）。优先级：成员单独配置 ＞ 当前模型 ＞ 默认模型";
-var rs = $("reasonSel"); if (rs) rs.value = DB.settings.model.thinking || "high";
-var tt = $("teamToggle"); var conv = currentConv();
-if (tt){ tt.checked = !!(conv && conv.mode === "commander"); tt.disabled = !conv; }
-var tw = $("teamWrap"); if (tw) tw.style.display = isSoloConv(conv)? "none": "";
+var sm = $("statModel");
+if (sm){
+sm.textContent = r.model;
+sm.title = "当前生效模型：" + r.model + "（来源：" + (r.source === "member"? "成员配置": (r.source === "current"? "手动选择": "默认")) + "）。在输入框「＋ → 模型与推理」里切换";
+}
 }
 
 function openModelPicker(){
@@ -6719,14 +7291,7 @@ $("statusChips").addEventListener("click", function(e){
   statusFilter = (k === "all")? null: k;
   renderConvList();
 });
-$("footHostSeg").addEventListener("click", function(){
-  try {
-    if (window.AiStudioNative && typeof window.AiStudioNative.openHostSwitcher === "function"){
-      if (window.AiStudioNative.openHostSwitcher()) return;
-    }
-  } catch(e){ /* 桥打开失败时落到页面远程连接视图 */ }
-  openSheet("sync");
-});
+$("footHostSeg").addEventListener("click", function(){ openHostSwitch(); });
 $("footGridBtn").addEventListener("click", openFeatures);
 $("footGearBtn").addEventListener("click", function(){ openSheet(); });
 $("moreBtn").addEventListener("click", openMore);
@@ -6774,6 +7339,7 @@ var _ecm = $("capExportMdBtn"); if (_ecm) _ecm.addEventListener("click", functio
 });
 var _ecd = $("capDataBtn"); if (_ecd) _ecd.addEventListener("click", openDataMgmt);
 $("searchInput").addEventListener("input", renderConvList);
+syncConvSearchGate();
 $("input").addEventListener("input", function(){ autoGrow(); handleAc(); });
 $("input").addEventListener("keydown", function(e){
   if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); hideAc(); sendMessage(); }
@@ -6854,21 +7420,30 @@ $("notifyToggle").addEventListener("change", function(){
   updateNotifyState();
 });
 $("drawerBtn").addEventListener("click", function(){ $("drawer").classList.toggle("open"); renderDrawerHost(); });
-$("modelBtn").addEventListener("click", openModelPicker);
 $("addChannelBtn").addEventListener("click", function(){ addChannelCard({}); });
-$("reasonSel").addEventListener("change", function(){
-  DB.settings.model.thinking = $("reasonSel").value; saveData();
-  toast("推理等级已设为 " + $("reasonSel").value + "（与设置中的推理等级同步）");
+/* v3.3.0：麦克风（语音输入进主输入框）/ 抽屉头行两键 / 全部对话 ··· 菜单 */
+$("micBtn").addEventListener("click", function(){
+  if (DB.settings.plugins && DB.settings.plugins.voiceInput === false){ toast("语音输入插件已关闭（全部功能 → 插件里开启）"); return; }
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR){ toast("当前环境不支持语音输入，可用系统输入法的语音"); return; }
+  try {
+    var rec = new SR(); rec.lang = "zh-CN"; rec.interimResults = false;
+    rec.onresult = function(e){
+      var t = "";
+      for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+      var inp = $("input");
+      inp.value = (inp.value? inp.value.replace(/\s+$/, "") + " ": "") + t;
+      autoGrow(); updateMicSend(); inp.focus();
+    };
+    rec.onerror = function(e){ toast("语音输入失败：" + (e.error || "未知错误")); };
+    rec.start(); toast("请说话…");
+  } catch(e){ toast("语音输入不可用：" + e.message); }
 });
-$("teamToggle").addEventListener("change", function(){
-  var conv = currentConv();
-  if (!conv){ $("teamToggle").checked = false; toast("先新建或选择一个会话"); return; }
-  var on = $("teamToggle").checked;
-  conv.mode = on? "commander": "independent";
-  pushEvent(conv, "mode", on? "开启智能体团队协作（分工协作）": "关闭智能体团队协作（切回各答各的）");
-  conv.updatedAt = Date.now(); saveData(); renderMsgs(); renderConvList();
-  toast(on? "已切换为智能体团队协作（分工协作）": "已切回各答各的");
-});
+$("input").addEventListener("input", updateMicSend);
+updateMicSend();
+var _dmb = $("drawerModeBtn"); if (_dmb) _dmb.addEventListener("click", function(){ openAppModeSheet(); });
+var _dsb = $("drawerSwapBtn"); if (_dsb) _dsb.addEventListener("click", function(){ openHostSwitch(); });
+var _tam = $("tabAllMore"); if (_tam) _tam.addEventListener("click", function(){ openConvListMenu(); });
 
 
 /* ================= v2.6：设置主页导航 / 宫格 SVG 图标 / 联网搜索 / 诊断 ================= */
@@ -6913,23 +7488,42 @@ var txt = balanceCache.text || "";
 return "余额 " + txt.replace(/^CNY\s*/, "¥");
 }
 if (balanceCache.state === "loading") return "余额 查询中…";
-if (balanceCache.state === "fail") return "余额 获取失败";
+if (balanceCache.state === "fail") return "余额 —";
 return "余额 —";
 }
 function renderSetHome(){
 var r = DB.settings.remote;
 var nm = $("homeAcctName");
-if (nm) nm.textContent = r.token? (r.username || "已登录"): userDisplayName();
+if (nm){
+  if (r.token){
+    var hostPart = (r.address || "").replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+    nm.textContent = (r.username || "已登录") + (hostPart? "@" + hostPart: "");
+  } else nm.textContent = userDisplayName();
+}
 var av = $("homeAvatar");
 if (av) av.textContent = r.token? (r.username || "?").slice(0,1): userAvatarChar();
 var mcA = $("meCardAvatar"); if (mcA) mcA.textContent = userAvatarChar();
 var mcN = $("meCardName"); if (mcN) mcN.textContent = userDisplayName();
-var bal = $("homeAcctBalance");
-if (bal) bal.textContent = homeBalanceText();
+/* v3.3.0：余额行按渠道决定显隐；DeepSeek+Key 时每次打开设置主页都真刷新一次，失败只显示 — */
+updateHomeBalance();
+var _api0 = DB.settings.api || {};
+if (isDeepSeekBase(_api0.base) && _api0.key){ try { refreshBalance({ force: true }); } catch(e){} }
 var ll = $("homeLocalLine");
 if (ll) ll.textContent = "本机 · 运行中 · 聚智 " + PAGE_VERSION;
 var sp = $("rowValSpeak");
-if (sp) sp.textContent = (DB.settings.speakPermission === "off")? "已关闭 @": (DB.settings.speakPermission === "host")? "仅 @ 主持人": "全员可 @";
+if (sp){
+  /* 权限行：已知主机工作区档位时显示档位（琥珀色），否则显示发言权限 */
+  var tierNames = { view:"仅可查看", workspace:"工作区内修改", full:"完全权限", review:"自动审查" };
+  if (window._wsTierCache && tierNames[window._wsTierCache]){
+    sp.textContent = tierNames[window._wsTierCache];
+    sp.style.color = "#e8a013"; sp.style.fontWeight = "600";
+  } else {
+    sp.textContent = (DB.settings.speakPermission === "off")? "已关闭 @": (DB.settings.speakPermission === "host")? "仅 @ 主持人": "全员可 @";
+    sp.style.color = ""; sp.style.fontWeight = "";
+  }
+}
+var ph = $("rowValPhone");
+if (ph) ph.textContent = inApp()? "引擎未建成": "不可用";
 var lg = $("rowValLang");
 if (lg){ var rlm = { auto:"跟随提问", zh:"始终中文", en:"始终英文"}; lg.textContent = "回答：" + (rlm[DB.settings.replyLang || "auto"] || "跟随提问"); }
 var ws = DB.settings.webSearch || {};
@@ -6953,7 +7547,14 @@ if (bg) bg.textContent = inApp()? "App 环境": "网页环境";
 var cc = $("commCountBox");
 if (cc) cc.textContent = "已保存 " + (DB.feedback || []).length + " 条反馈。";
 }
-function pluginCount(){ return 7;}
+/* v3.3.0：插件数 = 真实可用的内置模块数 + 已从市场安装的技能包数（不再写死） */
+function pluginCount(){
+  var n = 0;
+  try { n = pluginDefs().length; } catch(e){ n = 0; }
+  var mkt = 0;
+  (DB.customSkills || []).forEach(function(s){ if (s && s.pluginId) mkt++; });
+  return n + mkt;
+}
 function fillPhone(){
 var el = $("phoneStateBox"); if (!el) return;
 if (inApp()){
@@ -7030,34 +7631,18 @@ function enterAppMode(mode){
     if (window.__openTavern) window.__openTavern();
   }
 }
+/* v3.3.0：模式切换已移到抽屉的模式弹层（图层键）；设置里这页只留当前状态 + 同一弹层的入口 */
 function fillAppMode(){
   var box = $("sp-appmode"); if (!box) return;
   var cur = DB.settings.appMode || "work";
   var startup = getStartupModeNative() || DB.settings.startupMode || "work";
   DB.settings.startupMode = startup;
   var rv = $("rowValAppMode"); if (rv) rv.textContent = APP_MODE_LABELS[cur] || "工作";
-  var h = "<div class='setcard'>";
-  ["work","companion","tavern"].forEach(function(k){
-    var desc = k === "work"? "多模型群聊主页，干活的地方" : k === "companion"? "和伙伴小聚待着的地方" : "角色卡故事模式，沉浸式扮演";
-    h += "<button class='setrow' data-appmode='" + k + "'><span class='srn'>" + (cur === k? "● " : "") + APP_MODE_LABELS[k] + "</span><span class='srv'>" + desc + "</span>" + (cur === k? "<span class='newbadge'>当前</span>" : "<span class='chev'>›</span>") + "</button>";
-  });
-  h += "</div><div class='setgrp'>启动时进入</div><div class='setcard'><div class='field' style='padding:10px 12px'><label>App 打开后先进入</label>" +
-    "<select id='startupModeSel'>" +
-    ["work","companion","tavern"].map(function(k){ return "<option value='" + k + "'" + (startup === k? " selected": "") + ">" + APP_MODE_LABELS[k] + "</option>"; }).join("") +
-    "</select><p class='hint'>选择会同时写进 App 原生偏好，重启后生效；通知/悬浮窗点开的跳转优先于此设置。</p></div></div>";
-  box.innerHTML = h;
-  box.querySelectorAll("[data-appmode]").forEach(function(b){
-    b.addEventListener("click", function(){
-      enterAppMode(b.getAttribute("data-appmode"));
-      closeSheet();
-      toast("已进入「" + APP_MODE_LABELS[DB.settings.appMode] + "」");
-    });
-  });
-  var sel = $("startupModeSel");
-  if (sel) sel.addEventListener("change", function(){
-    DB.settings.startupMode = sel.value; saveData(); setStartupModeNative(sel.value);
-    toast("启动时进入：" + APP_MODE_LABELS[sel.value]);
-  });
+  box.innerHTML = "<div class='setcard'><div style='padding:14px'>" +
+    "<div style='font-size:14px'>当前模式：<b>" + (APP_MODE_LABELS[cur] || "工作") + "</b>（" + (APP_MODE_SUBS[cur] || "") + "）</div>" +
+    "<p class='hint' style='margin:8px 0 12px'>模式切换在抽屉左上角的图层按钮里：工作 / 伙伴小屋 / 酒馆 单选切换；「启动时进入」也在同一弹层底部设置（当前：" + (APP_MODE_LABELS[startup] || "工作") + "，选择会同时写进 App 原生偏好）。</p>" +
+    "<button class='primarybtn' id='appModeOpenSheet' style='width:100%'>打开模式切换</button></div></div>";
+  $("appModeOpenSheet").addEventListener("click", function(){ openAppModeSheet(); });
 }
 function fillPrivacy(){
 var pv = (typeof DB !== "undefined" && DB.settings && DB.settings.privacy) || {};
@@ -7225,6 +7810,13 @@ terminal:"<rect x='3' y='4.5' width='18' height='15' rx='2'/><path d='M6.5 9l3 3
 exportlog:"<path d='M12 4v10M8 10.5l4 4 4-4'/><path d='M4.5 19.5h15'/>",
 tasks:"<path d='M8.5 6.5h11M8.5 12h11M8.5 17.5h11'/><path d='M4 6.2l1.2 1.2L7.6 5M4 11.7l1.2 1.2 2.4-2.4M4 17.2l1.2 1.2 2.4-2.4'/>",
 goals:"<circle cx='12' cy='12' r='8.5'/><circle cx='12' cy='12' r='4.8'/><circle cx='12' cy='12' r='1.2' fill='currentColor'/>",
+detail:"<path d='M8.5 6.5h11M8.5 12h11M8.5 17.5h11'/><circle cx='4.5' cy='6.5' r='1.3' fill='currentColor' stroke='none'/><circle cx='4.5' cy='12' r='1.3' fill='currentColor' stroke='none'/><circle cx='4.5' cy='17.5' r='1.3' fill='currentColor' stroke='none'/>",
+agents:"<circle cx='7' cy='7' r='2.6'/><circle cx='17' cy='7' r='2.6'/><circle cx='12' cy='17.5' r='2.6'/><path d='M9.4 8.3l1.3 6.4M14.6 8.3l-1.3 6.4M9.6 7h4.8'/>",
+refs:"<circle cx='12' cy='12' r='4'/><path d='M16 12v1.9a2.3 2.3 0 004.6 0V12a8.6 8.6 0 10-2.7 6.2'/>",
+convsearch:"<circle cx='11' cy='11' r='6.5'/><path d='M15.8 15.8L20.5 20.5'/>",
+webconsole:"<rect x='3.5' y='5' width='17' height='14' rx='2'/><path d='M3.5 9.5h17'/><circle cx='6.2' cy='7.2' r='.9' fill='currentColor' stroke='none'/><circle cx='9.2' cy='7.2' r='.9' fill='currentColor' stroke='none'/>",
+modelset:"<path d='M4 7h5.8M14.2 7H20M4 12h10.8M19.2 12H20M4 17h3.8M12.2 17H20'/><circle cx='12' cy='7' r='2.1'/><circle cx='17' cy='12' r='2.1'/><circle cx='10' cy='17' r='2.1'/>",
+perm:"<path d='M12 3.5l6.5 2.6v5.1c0 4.3-2.8 7.3-6.5 8.8-3.7-1.5-6.5-4.5-6.5-8.8V6.1z'/><path d='M9.2 11.8l2.1 2.1 3.9-4.1'/>",
 plugins:"<path d='M10 3.8a2.3 2.3 0 014.6 0V6h3.9a1.5 1.5 0 011.5 1.5V10a2.3 2.3 0 100 4.6h.5v3.9a1.5 1.5 0 01-1.5 1.5h-3.4a2.3 2.3 0 10-4.6 0H7.2A1.5 1.5 0 015.7 18.5v-3.9A2.3 2.3 0 103.4 10V7.5A1.5 1.5 0 014.9 6H10z' transform='translate(0.5,0.5) scale(0.94)'/>"
 };
 var inner = P[key] || "<circle cx='12' cy='12' r='8'/>";
@@ -7760,7 +8352,7 @@ document.head.appendChild(css2);
 var cpTab = "home", cpGenerating = false, cpIdleTimer = null, cpStatusIdx = 0;
 var view = document.createElement("div"); view.id = "cpView";
 view.innerHTML =
-  "<div class='cp-top'><button class='cp-back' id='cpBack'>←</button><div><div class='cp-title' id='cpTitle'>伙伴小屋</div><div class='cp-sub' id='cpSub'></div></div></div>" +
+  "<div class='cp-top'><button class='cp-back' id='cpBack'>←</button><div class='cp-topcap'><span class='cp-cap' id='cpTopCap'>伙伴小屋</span></div><button class='cp-iconbtn' id='cpTopChats' title='聊天记录'>💬</button><button class='cp-iconbtn' id='cpTopDyn' title='她的动态'>🕘</button></div>" +
   "<div class='cp-body2' id='cpBody'></div>" +
   "<div id='cpInputWrap'></div>" +
   "<nav class='cp-nav' id='cpNav'>" +
@@ -7771,6 +8363,14 @@ view.innerHTML =
   "</nav>";
 document.body.appendChild(view);
 $("cpBack").addEventListener("click", closeCompanionSpace);
+/* v3.3.0 F：顶栏两键 —— 聊天记录（开她的对话）/ 她的动态（事件时间线） */
+$("cpTopChats").addEventListener("click", function(){ closeCompanionSpace(); openCompanionChat(); });
+$("cpTopDyn").addEventListener("click", function(){ cpTab = "dynamics"; renderCompanion(); });
+function syncTopCap(){
+  var cap = $("cpTopCap"); if (!cap) return;
+  var st = $("cpStatus");
+  cap.textContent = st && cpTab === "home" ? st.textContent : (activePack().charName + " • 在小屋里");
+}
 $("cpNav").querySelectorAll("button").forEach(function(b){
   b.addEventListener("click", function(){ cpTab = b.getAttribute("data-tab"); renderCompanion(); });
 });
@@ -7804,6 +8404,7 @@ function setStageState(state){
   var st = $("cpStage"); if (st) st.setAttribute("data-state", exprEnabled(state) || state === "swim"? state : "idle");
   var cap = $("cpStatus");
   if (cap) cap.textContent = activePack().charName + " • " + (state === "swim"? "游过来啦" : ("在" + exprDisplayName(state)));
+  syncTopCap();
 }
 function startIdleCycle(){
   if (cpIdleTimer) clearInterval(cpIdleTimer);
@@ -7835,17 +8436,20 @@ async function refreshGreeting(){
   var c = ch();
   if (c.pendingComment){
     bub.textContent = c.pendingComment.text;
+    cpEvent("comment", c.pendingComment.text);
     c.pendingComment = null; touchCH();
     return;
   }
-  bub.textContent = cachedGreeting();
+  var shownLine = cachedGreeting();
+  bub.textContent = shownLine;
+  cpEvent("greeting", shownLine); touchCH();
   maybeNightRest();
   if (apiConfigured() && (!c.lastGreeting || Date.now() - c.lastGreeting.ts >= 30 * 60 * 1000)){
     try {
       var per = dayPeriod();
       var sys = "你是「" + activePack().charName + "」，聚智的伙伴（风格人设）。用户刚刚打开伙伴小屋。现在是" + per.name + "。用一句温暖自然的话打招呼（30 字以内），结合这个时间段的氛围" + (c.userNickname? "，你称呼用户为「" + c.userNickname + "」" : "") + "，不要提及你是 AI 或模型。";
       var line = await callChat(COMPANION_ID, sys, [{ role: "user", content: "（我推门进来了）" }]);
-      if (line){ c.lastGreeting = { text: line.slice(0, 80), ts: Date.now() }; touchCH(); if ($("cpBubble")) $("cpBubble").textContent = line.slice(0, 80); }
+      if (line){ c.lastGreeting = { text: line.slice(0, 80), ts: Date.now() }; cpEvent("greeting", line.slice(0, 80)); touchCH(); if ($("cpBubble")) $("cpBubble").textContent = line.slice(0, 80); }
     } catch(e){ /* 生成失败就用缓存句，不打扰用户 */ }
   }
 }
@@ -7871,7 +8475,9 @@ function maybeIdleLine(){
     nick + "忽然想起你提过的「" + t + "」，后来呢？",
     nick + "闲着也是闲着，聊聊" + t + "吧。"
   ];
-  showProactiveBubble(lines[Math.floor(Math.random() * lines.length)], true);
+  var idleText = lines[Math.floor(Math.random() * lines.length)];
+  cpEvent("proactive", idleText); touchCH();
+  showProactiveBubble(idleText, true);
 }
 function maybeNightRest(){
   var c = ch();
@@ -7881,8 +8487,10 @@ function maybeNightRest(){
   if (mins < 23 * 60 + 30 && !(now.getHours() < 5)) return;
   var day = now.toDateString();
   if (c.lastNightRestDay === day) return;
-  c.lastNightRestDay = day; touchCH();
-  showProactiveBubble((c.userNickname? c.userNickname + "，" : "") + "已经很晚啦。今天的事就先到这里，早点休息，我守着小屋。", true);
+  c.lastNightRestDay = day;
+  var nightText = (c.userNickname? c.userNickname + "，" : "") + "已经很晚啦。今天的事就先到这里，早点休息，我守着小屋。";
+  cpEvent("proactive", nightText); touchCH();
+  showProactiveBubble(nightText, true);
   setStageState("sleepy");
 }
 /* 留意别的对话：轮询其它会话的更新时间；有新一轮完成/失败时攒一条评论，
@@ -7925,14 +8533,39 @@ setInterval(function(){
 /* ---------- 小屋 tab ---------- */
 function renderCompanion(){
   $("cpNav").querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-tab") === cpTab); });
-  $("cpTitle").textContent = (window.__cpLang && window.__cpLang() === "en")? "Companion Cabin" : "伙伴小屋";
-  $("cpSub").textContent = activePack().charName + " · " + activePack().name;
   $("cpInputWrap").innerHTML = "";
   if (cpTab === "home") renderCpHome();
   else if (cpTab === "memory") renderCpMemory();
   else if (cpTab === "errands") renderCpErrands();
+  else if (cpTab === "dynamics") renderCpDynamics();
   else renderCpHer();
+  syncTopCap();
   if (window.__applyLang) window.__applyLang();
+}
+/* ---------- v3.3.0 F：她的动态（事件流水） ----------
+   记录点都在页面可观测处：问候展示、主动说话、交代完成、通知近况、关系升级。
+   原生层发的提醒（如通知提醒）页面看不到，不在此编造。 */
+var CP_EVENT_ICONS = { greeting:"💬", proactive:"🌿", errand:"📋", levelup:"⭐", digest:"🔔", comment:"👀", note:"🐳" };
+function cpEvent(kind, text){
+  var c = ch();
+  if (!Array.isArray(c.events)) c.events = [];
+  var last = c.events[c.events.length - 1];
+  if (last && last.kind === kind && last.text === text && Date.now() - last.ts < 30 * 60 * 1000) return; /* 半小时内同文不重复记 */
+  c.events.push({ ts: Date.now(), kind: kind, text: text });
+  if (c.events.length > 100) c.events = c.events.slice(-100);
+}
+function renderCpDynamics(){
+  var c = ch(), p = activePack();
+  var evs = (c.events || []).slice().reverse();
+  var html = "<div class='cp-card'><h3>她的动态</h3><p class='hint'>这里记着" + escH(p.charName) + "在页面里做过的事：说过的问候、办完的交代、关系升级的时刻。都存在本机。</p>";
+  if (!evs.length) html += "<div class='cp-empty'>还没有动态。多陪陪她，这里会慢慢长起来。</div>";
+  evs.forEach(function(e){
+    var d = new Date(e.ts);
+    var when = (d.getMonth() + 1) + "月" + d.getDate() + "日 " + (d.getHours() < 10? "0": "") + d.getHours() + ":" + (d.getMinutes() < 10? "0": "") + d.getMinutes();
+    html += "<div class='cp-ev'><span class='ek'>" + (CP_EVENT_ICONS[e.kind] || "🐳") + "</span><div><div class='et'>" + escH(e.text) + "</div><div class='etime'>" + when + "</div></div></div>";
+  });
+  html += "</div>";
+  $("cpBody").innerHTML = html;
 }
 function renderCpHome(){
   var p = activePack(), conv = companionConv();
@@ -7999,6 +8632,7 @@ function notifPanelHtml(){
   return h + "</div>";
 }
 function cpMicInput(){
+  if (DB.settings.plugins && DB.settings.plugins.voiceInput === false){ toast("语音输入插件已关闭（全部功能 → 插件）"); return; }
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR){ toast("当前环境不支持语音输入"); return; }
   var rec = new SR(); rec.lang = "zh-CN"; rec.interimResults = false;
@@ -8297,6 +8931,7 @@ async function runErrand(id){
       e.note = "已联网检索，未配置 API 故未做整理";
     }
     e.status = "done"; e.doneAt = Date.now();
+    cpEvent("errand", "交代办完啦：「" + e.text.slice(0, 40) + "」");
   } catch(err){
     e.status = "failed"; e.note = "办理失败：" + err.message; e.doneAt = Date.now();
   }
@@ -8464,6 +9099,7 @@ async function distillNotifDigest(){
     var out = await callChat(COMPANION_ID, sys, [{ role: "user", content: user }]);
     String(out || "").split("\n").map(function(x){ return x.trim(); }).filter(function(x){ return x; }).slice(0, 2).forEach(function(line){
       c.memory.unshift({ id: uid(), text: line.replace(/^近况：/, ""), source: "通知近况", convId: null, ts: Date.now() });
+      cpEvent("digest", "看了你的通知，记下近况：" + line.replace(/^近况：/, ""));
     });
     touchCH();
   } catch(e){ /* 整理失败静默：不打扰用户 */ }
@@ -8787,6 +9423,11 @@ function renderCpHer(){
   var html = "";
   /* v3.1.0 关系等级：统计全部来自本机（轮次/活跃天数/完成交代） */
   var rel = relationship();
+  /* v3.3.0：等级变化记进她的动态（首次只记录基线，不算升级） */
+  if (c.lastLevel !== rel.level){
+    if (c.lastLevel) cpEvent("levelup", "你们的关系变成了「" + rel.level + "」");
+    c.lastLevel = rel.level; touchCH();
+  }
   var dotsHtml = "";
   for (var di=0; di<5; di++){
     var fill = Math.max(0, Math.min(1, rel.dots - di));
@@ -8795,18 +9436,20 @@ function renderCpHer(){
   html += "<div class='cp-card'><h3>你们的关系</h3><div style='display:flex;align-items:center;gap:10px'><span style='font-size:17px;font-weight:700;color:var(--accent)'>" + rel.level + "</span><span class='cp-dots'>" + dotsHtml + "</span>" +
     (rel.next? "<span style='font-size:12px;color:var(--muted)'>再 " + Math.max(0, rel.next.min - rel.score) + " 分到「" + rel.next.name + "」</span>" : "<span style='font-size:12px;color:var(--muted)'>已经是最高啦</span>") + "</div>" +
     "<p class='hint'>按本机真实记录计算：聊了 " + rel.stats.rounds + " 轮 · 活跃 " + rel.stats.days + " 天 · 完成交代 " + rel.stats.errandsDone + " 件（分数 = 轮次 + 天数×4 + 交代×6）。</p></div>";
+  /* v3.3.0 F：快捷入口固定四枚（动作和表情在下方「对话」卡里，创意工坊在「当前伙伴」卡里） */
   html += "<div class='cp-tiles'>" +
     "<button class='cp-tile' id='herChats'><span class='ci'>💬</span>聊天记录</button>" +
-    "<button class='cp-tile' id='herGallery'><span class='ci'>🎭</span>动作和表情</button>" +
-    "<button class='cp-tile' id='herWorkshop'><span class='ci'>🧰</span>创意工坊</button></div>";
+    "<button class='cp-tile' id='herMobile'><span class='ci'>📱</span>手机上的她</button>" +
+    "<button class='cp-tile' id='herVoiceTile'><span class='ci'>🔊</span>她的声音</button>" +
+    "<button class='cp-tile' id='herProfileTile'><span class='ci'>📝</span>她的设定</button></div>";
   html += "<div class='cp-card'><h3>当前伙伴</h3><div style='display:flex;gap:12px;align-items:center'><div class='cp-char' style='width:64px;--cp-hair:" + p.palette.hair + ";--cp-primary:" + p.palette.primary + ";--cp-accent:" + p.palette.accent + ";--cp-skin:" + p.palette.skin + ";--cp-cheek:" + p.palette.cheek + "'>" + companionSVG() + "</div><div style='flex:1'><div style='font-size:15px;font-weight:600'>" + escH(p.name) + "</div><div style='font-size:12px;color:var(--muted)'>" + escH(p.desc || "") + "</div></div></div>" +
-    "<div class='btnrow'><button class='ghostbtn' id='herAddPack'>＋ 添加伙伴</button></div></div>";
+    "<div class='btnrow'><button class='ghostbtn' id='herWorkshop'>＋ 添加伙伴（创意工坊）</button></div></div>";
   /* 她的声音（来源列表） */
   var vsrc = c.voice.source;
   function vsrcRow(id, name, desc){
     return "<div class='cp-row' data-vsrc='" + id + "'><div class='rt'><div class='a'>" + (vsrc === id? "● " : "○ ") + name + "</div><div class='b'>" + desc + "</div></div>" + (vsrc === id? "<span class='chev'>使用中</span>" : "<span class='chev'>›</span>") + "</div>";
   }
-  html += "<div class='cp-card cp-form'><h3>她的声音</h3>" +
+  html += "<div class='cp-card cp-form' id='herVoiceCard'><h3>她的声音</h3>" +
     vsrcRow("follow", "跟朗读一样", "用 App 全局朗读的设置（系统合成 + 全局语速）") +
     vsrcRow("system", "手机自带", "系统语音合成，离线可用，可选音色与音调") +
     vsrcRow("openai", "OpenAI 兼容接口", "自备 Key，POST /audio/speech 合成") +
@@ -8814,7 +9457,7 @@ function renderCpHer(){
     "<div id='herVoicePanel'></div>" +
     "<div class='btnrow'><button class='ghostbtn' id='herVoicePreview'>试听一句</button></div></div>";
   /* 她的设定 */
-  html += "<div class='cp-card cp-form'><h3>她的设定</h3>" +
+  html += "<div class='cp-card cp-form' id='herProfileCard'><h3>她的设定</h3>" +
     "<div class='field'><label>名字</label><input type='text' id='herName' value='" + escH(p.charName) + "'></div>" +
     "<div class='field'><label>她怎么叫你</label><input type='text' id='herUserNick' value='" + escH(c.userNickname) + "' placeholder='例如：小明 / 主人 / 阿哲'></div>" +
     "<div class='field'><label>人设</label><textarea id='herPersona' rows='5'>" + escH(p.persona) + "</textarea></div>" +
@@ -8968,11 +9611,12 @@ function renderCpHer(){
     if (c.adaptation && !BUILTIN_PACKS.some(function(x){ return x.id === c.adaptation.packId; })) c.adaptation = null;
     touchCH(); applyPackToMember(); renderCpHer(); toast("素材已移除");
   });
-  /* 顶部 */
+  /* 顶部四枚快捷入口 */
   $("herChats").addEventListener("click", function(){ closeCompanionSpace(); openCompanionChat(); });
-  $("herGallery").addEventListener("click", openGallery);
+  $("herMobile").addEventListener("click", openMobileHer);
+  $("herVoiceTile").addEventListener("click", function(){ var el = $("herVoiceCard"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  $("herProfileTile").addEventListener("click", function(){ var el = $("herProfileCard"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); });
   $("herWorkshop").addEventListener("click", openWorkshop);
-  $("herAddPack").addEventListener("click", openWorkshop);
 }
 
 /* ---------- 原生对接 ---------- */
@@ -8980,6 +9624,13 @@ function pushCompanionNativeState(){
   var c = ch(), p = activePack();
   bridgeCall("setCompanionService", JSON.stringify({ enabled: !!c.alwaysOn, level: c.proactivity, name: p.charName, lines: p.greetings }));
   if (bridgeHas("setOverlayEnabled")) bridgeCall("setOverlayEnabled", JSON.stringify({ enabled: !!c.overlayOn, label: p.charName }));
+  refreshPinDot();
+}
+/* v3.3.0 C2：抽屉伙伴行在场点 —— 绿=「她一直在」服务真实运行中，灰=未运行（桥状态如实读） */
+function refreshPinDot(){
+  var dot = $("cpPinDot"); if (!dot) return;
+  var st = bridgeCall("getCompanionServiceState");
+  dot.classList.toggle("on", !!(st && st.enabled && st.running));
 }
 async function executeRun(run){
   var target = {};
@@ -9003,6 +9654,21 @@ async function consumeNativeRuns(){
   var runs = bridgeCall("consumePendingRuns");
   if (!runs || !runs.length) return;
   for (var i=0;i<runs.length;i++){ try { await executeRun(runs[i]); } catch(e){} }
+}
+/* v3.3.0 F：手机上的她 —— 常驻通知 + 悬浮窗两个原生陪伴开关 */
+function openMobileHer(){
+  var c = ch();
+  var ovState = bridgeCall("getOverlayState") || {};
+  var html = "<h2>手机上的她</h2><p class='hint'>让她在手机上陪着你：常驻通知与悬浮窗都在这里开关，由 App 原生层实现，状态如实读取。</p>" +
+  "<label class='switchrow'><span>她一直在<span class='hintline'>开启后常驻一条通知陪着你" + (bridgeHas("setCompanionService")? "" : "；当前环境无原生桥，此开关不会生效") + "</span></span><span class='switch'><input type='checkbox' id='mhAlways'" + (c.alwaysOn? " checked": "") + "><i></i></span></label>" +
+  "<div class='cp-row' id='mhOverlay'><div class='rt'><div class='a'>悬浮窗陪着她</div><div class='b'>" + (bridgeHas("getOverlayState")? (ovState.enabled? "已开启" : (ovState.granted? "已授权，未开启" : "未授权，点此去开启")) : "仅 App 内可用") + "</div></div><span class='chev'>›</span></div>" +
+  "<div class='btnrow'><button class='primarybtn' onclick='closeModal()'>完成</button></div>";
+  openModal(html);
+  $("mhAlways").addEventListener("change", function(){
+    c.alwaysOn = $("mhAlways").checked; touchCH(); pushCompanionNativeState();
+    var ha = $("herAlways"); if (ha) ha.checked = c.alwaysOn;
+  });
+  $("mhOverlay").addEventListener("click", function(){ closeModal(); openOverlay(); });
 }
 function openOverlay(){
   if (!bridgeHas("getOverlayState")){ unsupportedPage("悬浮窗", "悬浮窗是操作系统级窗口，需要在 聚智 App 内并授予悬浮窗权限后使用，网页版无法实现。"); return; }
@@ -9171,7 +9837,7 @@ function fillVideoCfg(){
 
 /* ---------- 界面语言（beta，主要界面） ---------- */
 var ZH2EN = {
-  "AI 群聊室":"AI Group Chat","＋ 新对话":"+ New Chat","模型":"Models","全部":"All","运行中":"Running","待确认":"Pending","未读":"Unread","全部对话":"All Chats","设置":"Settings","全部功能":"All Features","会话列表":"Chat List","团队":"Team","通话":"Call","新对话":"New Chat","推理":"Reasoning","协作":"Teamwork","模式":"Mode","深度":"Depth","权限":"Permissions","个性化":"Personalization","手机操控":"Phone Control","联网搜索":"Web Search","图像与视频":"Images & Video","插件":"Plugins","主题":"Theme","字号大小":"Font Size","界面设置":"Interface","语言":"Language","通知":"Notifications","语音":"Voice","性能":"Performance","后台运行":"Background","系统权限":"System Permissions","隐私与分享":"Privacy & Sharing","本机引擎":"Local Engine","远程主机":"Remote Host","引擎参数":"Engine Params","使用帮助":"Help","社区":"Community","诊断":"Diagnostics","关于聚智":"About JuZhi","账号":"Account","同步":"Sync","伙伴小屋":"Companion Cabin","小屋":"Cabin","记忆":"Memory","交代":"Errands","她":"Her","主持人总结":"Host Summary","综合成稿":"Merge Draft","真本体通道":"Real-Model Check","优化提问":"Refine Question","成员均为风格人设，并非官方模型本体":"Members are style personas, not the official models"
+  "聚智":"JuZhi","AI 群聊室":"AI Group Chat","＋ 新对话":"+ New Chat","模型":"Models","全部":"All","运行中":"Running","待确认":"Pending","未读":"Unread","全部对话":"All Chats","设置":"Settings","全部功能":"All Features","会话列表":"Chat List","团队":"Team","通话":"Call","新对话":"New Chat","推理":"Reasoning","协作":"Teamwork","模式":"Mode","深度":"Depth","权限":"Permissions","个性化":"Personalization","手机操控":"Phone Control","联网搜索":"Web Search","图像与视频":"Images & Video","插件":"Plugins","主题":"Theme","字号大小":"Font Size","界面设置":"Interface","语言":"Language","通知":"Notifications","语音":"Voice","性能":"Performance","后台运行":"Background","系统权限":"System Permissions","隐私与分享":"Privacy & Sharing","本机引擎":"Local Engine","远程主机":"Remote Host","引擎参数":"Engine Params","使用帮助":"Help","社区":"Community","诊断":"Diagnostics","关于聚智":"About JuZhi","账号":"Account","同步":"Sync","伙伴小屋":"Companion Cabin","小屋":"Cabin","记忆":"Memory","交代":"Errands","她":"Her","主持人总结":"Host Summary","综合成稿":"Merge Draft","真本体通道":"Real-Model Check","优化提问":"Refine Question","成员均为风格人设，并非官方模型本体":"Members are style personas, not the official models"
 };
 var EN2ZH = {}; Object.keys(ZH2EN).forEach(function(k){ EN2ZH[ZH2EN[k]] = k; });
 window.__cpLang = function(){ return DB.settings.uiLang || "zh"; };
@@ -9221,7 +9887,7 @@ var fF = feat("float"); if (fF) fF.run = function(){ closeModal(); openOverlay()
   if (drawer && !$("cpPin")){
     var pin = document.createElement("button");
     pin.className = "dcpin"; pin.id = "cpPin";
-    pin.innerHTML = "<span style='font-size:22px'>🐳</span><span class='dt'><span class='da'>伙伴小屋</span><br><span class='db' id='cpPinSub'>" + escH(activePack().charName) + " 在小屋里等你</span></span><span class='chev'>›</span>";
+    pin.innerHTML = "<span style='font-size:22px'>🐳</span><span class='dt'><span class='da'>伙伴小屋</span><br><span class='db' id='cpPinSub'>" + escH(activePack().charName) + " 在小屋里等你</span></span><span class='pdot' id='cpPinDot'></span><span class='chev'>›</span>";
     var head = drawer.querySelector(".d-head");
     if (head && head.nextSibling) drawer.insertBefore(pin, head.nextSibling); else drawer.appendChild(pin);
     pin.addEventListener("click", function(){ openCompanionSpace(); if (window.innerWidth <= 760) closeDrawerMobile(); });
