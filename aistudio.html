@@ -1,4 +1,4 @@
-<!-- aistudio-page v2.7.0 -->
+<!-- aistudio-page v2.7.1 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -226,6 +226,32 @@
   .newbadge{ background:#2b3446; color:#fff; font-size:11px; font-weight:600; border-radius:999px; padding:3px 9px; }
   .setwm{ text-align:center; color:#c3cede; font-size:13px; letter-spacing:2px; margin:26px 0 8px; font-weight:600; }
   .setpage{ margin-top:12px; }
+  /* ---------- v2.7.1：主题库 / 自定义主题 / 界面偏好 ---------- */
+  .themeGrid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:4px; }
+  .themecard{ border:2px solid var(--line); border-radius:14px; padding:8px; background:#fff; cursor:pointer; font-family:inherit; text-align:left; }
+  .themecard.sel{ border-color:var(--accent); }
+  .themecard .tsw{ height:56px; border-radius:9px; position:relative; overflow:hidden; border:1px solid rgba(0,0,0,.06); }
+  .themecard .tbub{ position:absolute; height:13px; border-radius:7px; }
+  .themecard .tbub.own{ right:8px; top:8px; width:44%; }
+  .themecard .tbub.oth{ left:8px; top:27px; width:56%; }
+  .themecard .tacc{ position:absolute; right:8px; bottom:7px; width:22px; height:10px; border-radius:5px; }
+  .themecard .tname{ font-size:13px; font-weight:600; margin-top:7px; color:var(--ink); display:flex; align-items:center; gap:6px; }
+  .themecard .tsel{ font-size:11px; color:var(--accent); font-weight:700; }
+  .themecard .tedit{ margin-left:auto; font-size:11.5px; color:var(--accent); border:1px solid var(--accent); background:none; border-radius:999px; padding:2px 9px; cursor:pointer; font-family:inherit; }
+  .themecard.addcard .tsw{ display:flex; align-items:center; justify-content:center; font-size:26px; color:var(--muted); background:repeating-linear-gradient(45deg,#f4f7fb,#f4f7fb 8px,#edf2f9 8px,#edf2f9 16px); }
+  .ctrow{ display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid #f0f4fa; }
+  .ctrow .ctl{ flex:1; font-size:13.5px; }
+  .ctrow input[type=color]{ width:44px; height:32px; border:1px solid var(--line); border-radius:8px; background:none; padding:2px; cursor:pointer; }
+  .ctrow input[type=text]{ width:86px; border:1px solid var(--line); border-radius:8px; padding:6px 8px; font-family:inherit; font-size:13px; }
+  .ctpreview{ border:1px solid var(--line); border-radius:14px; padding:12px; margin:10px 0; }
+  .ctpreview .pbub{ max-width:72%; padding:8px 12px; border-radius:13px; font-size:13px; margin-bottom:8px; width:fit-content; }
+  .ctpreview .pbub.own{ margin-left:auto; }
+  .ctpreview .pbtn{ border:none; border-radius:999px; padding:6px 16px; font-size:12.5px; color:#fff; font-family:inherit; }
+  body.compact .msg{ margin-bottom:8px; }
+  body.compact .msg .body{ line-height:1.55; }
+  body.compact .msg.hostmsg .body{ padding:6px 10px; }
+  body.notime .msg .who .time{ display:none; }
+  body.nostat #statLine{ display:none; }
   .srcline{ margin-top:8px; border-top:1px dashed var(--line); padding-top:7px; font-size:12.5px; }
   .srcline .srchd{ color:#2e9e6b; font-weight:600; margin-bottom:4px; }
   .srcline a{ color:var(--accent); text-decoration:none; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.7; }
@@ -596,7 +622,7 @@
         <div class="acctdiv"></div>
         <button class="acctmain" id="homeLocalMain">
           <span class="gdot"></span>
-          <span class="accttxt"><span class="acctname" id="homeLocalLine" style="font-weight:500;font-size:13.5px">本机 · 运行中 · 聚智 v2.7.0</span></span>
+          <span class="accttxt"><span class="acctname" id="homeLocalLine" style="font-weight:500;font-size:13.5px">本机 · 运行中 · 聚智 v2.7.1</span></span>
           <span class="chev">›</span>
         </button>
       </div>
@@ -646,7 +672,7 @@
         <button class="setrow" data-page="help"><span class="sic" style="background:#fdf3e0;color:#e0a32e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l1.7 4.6 4.8 1.4-4.8 1.4L12 16l-1.7-4.6L5.5 10l4.8-1.4z"/><path d="M18.6 15.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/></svg></span><span class="srn">使用帮助</span><span class="srv">问 AI</span><span class="chev">›</span></button>
         <button class="setrow" data-page="community"><span class="sic" style="background:#fdeaf1;color:#d6577a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c1.2-3 3.2-4.3 5.5-4.3s4.3 1.3 5.5 4.3"/><path d="M15.6 5.7a3.2 3.2 0 010 5.9M17.6 14.9c1.4.7 2.4 2 3 4.1"/></svg></span><span class="srn">社区</span><span class="srv"></span><span class="chev">›</span></button>
         <button class="setrow" data-page="diagnostics"><span class="sic" style="background:#fdeeee;color:#c2504d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5V9a4 4 0 008 0V3.5"/><path d="M10 16.8v.6a4.6 4.6 0 009.2 0v-2.2"/><circle cx="19.2" cy="12.4" r="1.9"/><path d="M4.2 3.5H6M14 3.5h1.8"/></svg></span><span class="srn">诊断</span><span class="srv"></span><span class="chev">›</span></button>
-        <button class="setrow" data-page="about"><span class="sic" style="background:#eef2f8;color:#7c8aa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="srn">关于聚智</span><span class="srv"></span><span class="newbadge" id="aboutVerBadge">v2.7.0</span><span class="chev">›</span></button>
+        <button class="setrow" data-page="about"><span class="sic" style="background:#eef2f8;color:#7c8aa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="srn">关于聚智</span><span class="srv"></span><span class="newbadge" id="aboutVerBadge">v2.7.1</span><span class="chev">›</span></button>
       </div>
 
       <div class="setwm">聚智</div>
@@ -668,7 +694,7 @@
     <div class="setpage" id="sp-phone" hidden>
       <div class="statline" id="phoneStateBox"></div>
       <p class="hint">手机操控指让 AI 代为点按屏幕、打开其他 App 等操作。它依赖 聚智 App 原生层的无障碍/设备权限与真引擎执行，网页版本身无法点按你的手机。本页只如实显示当前环境状态，不提供假开关。</p>
-      <p class="hint">如需此能力，请在 聚智 App 中使用（原生层提供）；在电脑浏览器打开本页时，此能力不可用。</p>
+      <p class="hint">如需此能力，需等 聚智 App 原生层的操控引擎建成后才能在 App 中使用；当前 App 与网页版本均未建成该引擎，均不可用。</p>
       <div class="cathead">若启用，必须遵守的安全规则</div>
       <p class="hint">① 密码、支付、验证码等敏感操作一律交还你本人完成，AI 不代填、不代付；<br>② 银行、支付类应用默认不碰；<br>③ 每次操作设超时，长时间没有新指令会自动停止；<br>④ 操作全程显示状态，你可随时接管或叫停。<br>以上为该能力的硬性约束，当前版本尚未实现手机操控，本页只如实说明，不提供开关。</p>
     </div>
@@ -709,6 +735,10 @@
         </select>
       </div>
       <p class="hint">此设置真实生效：选「始终中文 / 始终英文」后，每次生成都会在系统提示中加入对应的语言要求；选「跟随提问语言」则不额外干预。界面语言的说明见下方（由原「通用」节并入）。修改后立即保存。</p>
+      <div class="field"><label>自定义术语表（每行一条，格式：术语 =&gt; 偏好写法）</label>
+        <textarea id="glossaryText" style="min-height:84px" placeholder="例如：&#10;大模型 =&gt; LLM&#10;提示词 =&gt; prompt"></textarea>
+      </div>
+      <p class="hint">术语表真实生效：填写后，每次生成都会把这些条目作为「术语偏好」注入生成指令，成员应优先使用你偏好的写法。术语表只保存在本机，修改后立即保存。</p>
     </div>
     <div class="setpage" id="sp-notify" hidden></div>
     <div class="setpage" id="sp-voice" hidden></div>
@@ -750,6 +780,7 @@
       <div id="diagBox" style="margin-top:10px"></div>
     </div>
     <div class="setpage" id="sp-about" hidden></div>
+    <div class="setpage" id="sp-themeedit" hidden></div>
 
     <div class="setsec">
       <div class="mecard">
@@ -783,6 +814,10 @@
       <div class="grid2">
         <div class="field"><label>你的称呼（用于主页问候与你的消息署名）</label><input id="profileUser" placeholder="留空显示「我」"></div>
         <div class="field"><label>主持人名字（用于界面显示与总结落款）</label><input id="profileHost" placeholder="留空用「Muse · 主持人」"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>我的头像字（1 个字或 emoji，显示在账号卡与你的消息头像上）</label><input id="profileAvatar" maxlength="4" placeholder="留空用称呼首字"></div>
+        <div class="field"><label>主页问候语（留空用按时段的默认问候）</label><input id="profileGreeting" placeholder="如：今天想推进哪件事？"></div>
       </div>
     </div>
 
@@ -859,12 +894,15 @@
       <h3>外观</h3>
       <div class="grid2">
         <div class="field"><label>主题</label>
-          <select id="appTheme"><option value="mist">雾蓝</option><option value="night">深夜</option><option value="paper">米纸</option><option value="system">跟随系统</option></select></div>
+          <select id="appTheme"><option value="mist">雾蓝</option><option value="night">深夜</option><option value="paper">纸白</option><option value="forest">墨绿</option><option value="sunset">暖橙</option><option value="custom">自定义</option><option value="system">跟随系统</option></select></div>
         <div class="field"><label>对话字号</label>
           <select id="appFont"><option value="14">小 (14)</option><option value="15">标准 (15)</option><option value="17">大 (17)</option><option value="19">特大 (19)</option></select></div>
       </div>
       <label class="switchrow"><span>完成后收起过程<span class="hintline">生成完成后，分工计划等过程消息默认收起，可点开查看</span></span><span class="switch"><input type="checkbox" id="uiCollapse"><i></i></span></label>
       <label class="switchrow"><span>群助手形象<span class="hintline">在输入框上方显示群助手小贴纸</span></span><span class="switch"><input type="checkbox" id="uiSticker"><i></i></span></label>
+      <label class="switchrow"><span>状态行<span class="hintline">在输入区显示「轮 / 步 / 累计字数」状态行</span></span><span class="switch"><input type="checkbox" id="uiStatLine"><i></i></span></label>
+      <label class="switchrow"><span>紧凑模式<span class="hintline">减小消息间距与气泡内边距，长会话更省屏幕</span></span><span class="switch"><input type="checkbox" id="uiCompact"><i></i></span></label>
+      <label class="switchrow"><span>消息时间<span class="hintline">在每条消息旁显示发送时间</span></span><span class="switch"><input type="checkbox" id="uiMsgTime"><i></i></span></label>
     </div>
 
     <div class="setsec">
@@ -1083,7 +1121,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v2.7.0";
+var PAGE_VERSION = "v2.7.1";
 function emptyDataset(){
   return {
     version: 2,
@@ -1107,14 +1145,16 @@ function emptyDataset(){
       webSearch: { enabled: false, provider: "tavily", key: "" },
       model: { temperature: 0.7, thinking: "high", context: 20, v25: true },
       appearance: { theme: "mist", fontSize: 15 },
-      profile: { userName: "", hostName: "" },
+      customTheme: null,
+      profile: { userName: "", hostName: "", avatarChar: "", greeting: "" },
+      glossary: "",
       voice: { autoRead: false, rate: 1 },
       perf: { animations: true, renderLimit: 0 },
       planMode: false,
       compactSync: false,
       notifyDone: false,
       companion: { dismissed: false },
-      ui: { collapseProcess: false, assistantSticker: true },
+      ui: { collapseProcess: false, assistantSticker: true, showStatLine: true, compact: false, showTime: true },
       plugins: { imagegen: true, tts: false },
       currentModel: null,
       channels: []
@@ -1223,7 +1263,21 @@ function normalizeDataset(d){
     if (d.settings.profile && typeof d.settings.profile === "object"){
       base.settings.profile = {
         userName: (typeof d.settings.profile.userName === "string")? d.settings.profile.userName: "",
-        hostName: (typeof d.settings.profile.hostName === "string")? d.settings.profile.hostName: ""
+        hostName: (typeof d.settings.profile.hostName === "string")? d.settings.profile.hostName: "",
+        avatarChar: (typeof d.settings.profile.avatarChar === "string")? d.settings.profile.avatarChar: "",
+        greeting: (typeof d.settings.profile.greeting === "string")? d.settings.profile.greeting: ""
+      };
+    }
+    if (typeof d.settings.glossary === "string") base.settings.glossary = d.settings.glossary;
+    if (d.settings.customTheme && typeof d.settings.customTheme === "object" &&
+        d.settings.customTheme.vars && typeof d.settings.customTheme.vars === "object"){
+      var ctv = {};
+      Object.keys(d.settings.customTheme.vars).forEach(function(k){
+        if (typeof d.settings.customTheme.vars[k] === "string") ctv[k] = d.settings.customTheme.vars[k];
+      });
+      base.settings.customTheme = {
+        name: (typeof d.settings.customTheme.name === "string" && d.settings.customTheme.name)? d.settings.customTheme.name: "我的主题",
+        vars: ctv
       };
     }
     if (d.settings.voice && typeof d.settings.voice === "object"){
@@ -1246,7 +1300,10 @@ function normalizeDataset(d){
     if (d.settings.ui && typeof d.settings.ui === "object"){
       base.settings.ui = {
         collapseProcess: d.settings.ui.collapseProcess === true,
-        assistantSticker: d.settings.ui.assistantSticker !== false
+        assistantSticker: d.settings.ui.assistantSticker !== false,
+        showStatLine: d.settings.ui.showStatLine !== false,
+        compact: d.settings.ui.compact === true,
+        showTime: d.settings.ui.showTime !== false
       };
     }
     if (typeof d.settings.planMode === "boolean") base.settings.planMode = d.settings.planMode;
@@ -1271,6 +1328,17 @@ function hasNativeBridge(){
     typeof window.AiStudioNative.getLocalData === "function" &&
     typeof window.AiStudioNative.setLocalData === "function");}
   catch(e){ return false;}
+}
+/* v2.7.1 环境检测：是否在 App 内只看原生桥基础对象是否存在（最早版本的桥就有），
+   不再要求某个新桥方法齐全才承认在 App 内；具体能力逐项用 bridgeHas 判断，
+   缺哪个方法只影响那一项的显示，不把整页误判成网页。 */
+function inApp(){
+  try { return !!(typeof window !== "undefined" && window.AiStudioNative); }
+  catch(e){ return false; }
+}
+function bridgeHas(method){
+  try { return !!(window.AiStudioNative && typeof window.AiStudioNative[method] === "function"); }
+  catch(e){ return false; }
 }
 function loadData(){
   try {
@@ -1300,6 +1368,11 @@ function hostDisplayName(){
 function userDisplayName(){
   var p = (typeof DB !== "undefined" && DB && DB.settings && DB.settings.profile) || {};
   return (p.userName && p.userName.trim())? p.userName.trim(): "我";
+}
+function userAvatarChar(){
+  var p = (typeof DB !== "undefined" && DB && DB.settings && DB.settings.profile) || {};
+  if (p.avatarChar && p.avatarChar.trim()) return p.avatarChar.trim();
+  return userDisplayName().slice(0,1);
 }
 function applyProfile(){
   HOST.name = hostDisplayName(); // memberById("host") 返回的就是 HOST 本体，改名全局生效（界面/导出/投票摘要）
@@ -1809,7 +1882,7 @@ var av = document.createElement("span"); av.className = "avatar";
 var nm = document.createElement("span"); nm.className = "nm";
 var persona = document.createElement("span"); persona.className = "persona";
 if (msg.memberId === "user"){
-av.style.background = "#5b7ba5"; av.textContent = userDisplayName().slice(0,1); nm.textContent = userDisplayName();
+av.style.background = "#5b7ba5"; av.textContent = userAvatarChar(); nm.textContent = userDisplayName();
 } else if (blind){
 av.style.background = "#7c8aa5"; av.textContent = msg.anonLabel;
 nm.textContent = "成员 " + msg.anonLabel;
@@ -2020,8 +2093,9 @@ var h = new Date().getHours();
 var greet = h < 6? "夜深了": h < 9? "早上好": h < 12? "上午好": h < 14? "中午好": h < 18? "下午好": h < 23? "晚上好": "夜深了";
 var st = computeStats();
 var homeProjName = projFilterValue === "__all"? "全部对话": projFilterValue === "__none"? "未分组对话": ((projectById(projFilterValue) || {}).name || "全部对话");
+var customGreet = (DB.settings.profile && DB.settings.profile.greeting || "").trim();
 hv.innerHTML =
-'<div class="greet">' + greet + (DB.settings.profile && DB.settings.profile.userName? '，' + DB.settings.profile.userName.replace(/</g,"&lt;"): '') + ' 👋</div>' +
+'<div class="greet">' + (customGreet? customGreet.replace(/</g,"&lt;"): (greet + (DB.settings.profile && DB.settings.profile.userName? '，' + DB.settings.profile.userName.replace(/</g,"&lt;"): '') + ' 👋')) + '</div>' +
 '<div class="gsub">想让大家讨论点什么？五位风格人设成员已经就位，选一张卡片直接开始，或从左侧打开已有会话。</div>' +
 '<div class="homechips"><button class="homechip" id="homeProjChip">在『' + homeProjName.replace(/</g,"&lt;") + '』中 ∨</button></div>' +
 '<div class="cards">' +
@@ -2190,9 +2264,22 @@ if (l === "en") return "请用英文回答本条消息（Please answer in Englis
 if (l === "zh") return "请始终用简体中文回答本条消息，无论提问使用何种语言。";
 return "";
 }
+function glossaryInstruction(){
+var g = (typeof DB !== "undefined" && DB.settings && DB.settings.glossary) || "";
+var pairs = [];
+g.split(/\n/).forEach(function(s){
+var t = s.trim(); var i = t.indexOf("=>");
+if (!t || i <= 0) return;
+var from = t.slice(0, i).trim(), to = t.slice(i + 2).trim();
+if (from && to) pairs.push("「" + from + "」写作「" + to + "」");
+});
+if (!pairs.length) return "";
+return "术语偏好（用户自定义术语表，生成时优先使用以下偏好写法）：" + pairs.join("；") + "。";
+}
 function buildSystem(member, conv, userText, extra){
 var parts = [member.persona, depthInstruction()];
 var li = replyLangInstruction(); if (li) parts.push(li);
+var gi = glossaryInstruction(); if (gi) parts.push(gi);
 var ti = thinkingInstruction(); if (ti) parts.push(ti);
 var mc = memoryContext(); if (mc) parts.push(mc);
 var bundle = equippedSkillBundle(member.id, userText || "");
@@ -3348,32 +3435,231 @@ function renderStats(){
     "开发者：待填写（上架前填写）";
 }
 
-/* ================= 外观（真实生效） ================= */
-var THEME_CSS = {
-  mist: "",
-  night: "body{background:#131f38!important;background:#131f38!important;color:#e8eefb!important}" +
-    "#chat,#drawer,#sheet,#modalBox,.inputcard,.mchip,.ghostbtn,.hcard,.skillcard,.memcard,.tplcard,.pv-stat,.trow,.pvtab,.editcard{background:#1b2947!important;color:#e8eefb!important;border-color:#2c3f66!important}" +
-    ".dl-add{background:#173d27!important;color:#7be2a0!important}.dl-del{background:#472024!important;color:#ff9d97!important}" +
-    "#pageView{background:#131f38!important}#capTitle{color:#e8eefb!important}.ctxrow{border-color:#2c3f66!important}" +
-    ".msg .body,.msg.hostmsg .body{color:#e8eefb!important;background:transparent!important}.msg.hostmsg .body{background:#16233d!important}" +
-    "#input{color:#e8eefb!important}.capsule{background:rgba(27,41,71,.85)!important;color:#9db1d8!important}" +
-    ".conv .cm,.conv .cmeta,.msg .who .persona,.msg .who .time,.gsub,.hd,.sd,.hint{color:#9db1d8!important}",
-  paper: "body{background:linear-gradient(180deg,#f3ead8,#f8f2e3 60%,#fbf7ec)!important}" +
-    "#chat,#drawer{border-color:#e7dcc2!important}"
+/* ================= 外观（真实生效）：主题库（CSS 变量）+ 自定义主题 =================
+   每套主题是一组完整的 CSS 变量（背景三段渐变 / 表面 / 我的气泡 / 对方气泡 /
+   强调色 / 主文字 / 次文字 / 边框），经 #dynStyle 注入并全应用生效。 */
+var THEMES = {
+  mist:   { name:"雾蓝", vars:{ "--bg1":"#d7e5f6", "--bg2":"#e9f1fa", "--bg3":"#f2f6fb", "--card":"#ffffff", "--bubown":"#e3ebfd", "--bubown-ink":"#17233b", "--buboth":"#f5f8ff", "--accent":"#1f4fd8", "--accent-soft":"#e3ebfd", "--ink":"#17233b", "--muted":"#7c8aa5", "--line":"#e6ecf5" } },
+  night:  { name:"深夜", vars:{ "--bg1":"#0d1526", "--bg2":"#111c33", "--bg3":"#16233d", "--card":"#1b2947", "--bubown":"#2f6bff", "--bubown-ink":"#ffffff", "--buboth":"#22335c", "--accent":"#5b8cff", "--accent-soft":"#22335c", "--ink":"#e8eefb", "--muted":"#9db1d8", "--line":"#2c3f66" } },
+  paper:  { name:"纸白", vars:{ "--bg1":"#f4f4f2", "--bg2":"#fafaf9", "--bg3":"#ffffff", "--card":"#ffffff", "--bubown":"#e8effe", "--bubown-ink":"#1c1e21", "--buboth":"#f2f2f0", "--accent":"#2f6bff", "--accent-soft":"#e8effe", "--ink":"#1c1e21", "--muted":"#8a8f98", "--line":"#e8e8e6" } },
+  forest: { name:"墨绿", vars:{ "--bg1":"#dcebe2", "--bg2":"#eaf4ee", "--bg3":"#f3f8f5", "--card":"#ffffff", "--bubown":"#d9efe2", "--bubown-ink":"#152a20", "--buboth":"#eef6f1", "--accent":"#177a4c", "--accent-soft":"#d9efe2", "--ink":"#152a20", "--muted":"#6d8577", "--line":"#dce9e0" } },
+  sunset: { name:"暖橙", vars:{ "--bg1":"#fbe8d8", "--bg2":"#fdf0e3", "--bg3":"#fdf7ef", "--card":"#ffffff", "--bubown":"#fde8d7", "--bubown-ink":"#33231a", "--buboth":"#fdf1e6", "--accent":"#e06a1b", "--accent-soft":"#fde8d7", "--ink":"#33231a", "--muted":"#a08068", "--line":"#f3e2d2" } }
 };
+var THEME_ORDER = ["mist", "night", "paper", "forest", "sunset"];
+function isHex6(s){ return typeof s === "string" && /^#[0-9a-fA-F]{6}$/.test(s); }
+function mixHex(a, b, t){
+  function p(h){ return [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)]; }
+  var x = p(a), y = p(b), o = "#";
+  for (var i = 0; i < 3; i++){ var v = Math.round(x[i] + (y[i] - x[i]) * t); o += (v < 16? "0": "") + v.toString(16); }
+  return o;
+}
+function lumInk(hex){
+  var r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return ((0.299*r + 0.587*g + 0.114*b) / 255 > 0.62)? "#17233b": "#ffffff";
+}
+function themeVarsFor(key){
+  var base = THEMES.mist.vars, out = {}, k;
+  if (key === "system"){
+    var darkSys = false;
+    try { darkSys = !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches); } catch(e){}
+    base = (darkSys? THEMES.night: THEMES.mist).vars;
+  } else if (key === "custom"){
+    if (DB.settings.customTheme && DB.settings.customTheme.vars){
+      for (k in base) out[k] = isHex6(DB.settings.customTheme.vars[k])? DB.settings.customTheme.vars[k]: base[k];
+      return out;
+    }
+    base = THEMES.mist.vars;
+  } else if (THEMES[key]) base = THEMES[key].vars;
+  for (k in base) out[k] = base[k];
+  return out;
+}
 function applyAppearance(){
   var ap = DB.settings.appearance || { theme:"mist", fontSize:15 };
   var st = document.getElementById("dynStyle");
   if (!st){ st = document.createElement("style"); st.id = "dynStyle"; document.head.appendChild(st); }
-  var themeCss = THEME_CSS[ap.theme] || "";
-  if (ap.theme === "system"){
-    var darkSys = false;
-    try { darkSys = !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches); } catch(e){}
-    themeCss = darkSys? THEME_CSS.night: THEME_CSS.mist;
+  var vars = themeVarsFor(ap.theme || "mist");
+  var css = ":root{";
+  Object.keys(vars).forEach(function(k){ css += k + ":" + vars[k] + ";"; });
+  css += "}\n";
+  css += "body{background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%)!important;color:var(--ink)!important}\n";
+  css += "#chat,#drawer,#sheet,#modalBox,.inputcard,.hcard,.skillcard,.memcard,.tplcard,.pvtab,.editcard,.trow,.setcard,.homecard,.themecard{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}\n";
+  css += ".capsule,.roundbtn,.setback{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}\n";
+  css += "input,select,textarea{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}\n";
+  css += ".msg.user .body{background:var(--bubown)!important;color:var(--bubown-ink)!important;border-radius:14px;padding:10px 14px!important;margin-left:36px}\n";
+  css += ".msg:not(.user):not(.hostmsg) .body{background:var(--buboth)!important;border:1px solid var(--line);border-radius:14px;padding:10px 14px!important;margin-left:36px}\n";
+  css += ".msg.hostmsg .body{background:var(--accent-soft)!important;border-color:var(--accent-soft)!important;color:var(--ink)!important}\n";
+  css += ".msg .body{font-size:" + (ap.fontSize || 15) + "px!important}";
+  if (DB.settings.perf && DB.settings.perf.animations === false) css += "\n*{transition:none!important;animation:none!important}";
+  st.textContent = css;
+  var ui = DB.settings.ui || {};
+  document.body.classList.toggle("compact", !!ui.compact);
+  document.body.classList.toggle("notime", ui.showTime === false);
+  document.body.classList.toggle("nostat", ui.showStatLine === false);
+}
+function setTheme(key){
+  DB.settings.appearance.theme = key;
+  var sel = $("appTheme"); if (sel) sel.value = key;
+  saveData(); applyAppearance(); renderThemeGallery(); renderSetHome();
+}
+function renderThemeGallery(){
+  var pg = $("sp-theme"); if (!pg) return;
+  var grid = $("themeGrid");
+  if (!grid){
+    grid = document.createElement("div"); grid.className = "themeGrid"; grid.id = "themeGrid";
+    pg.appendChild(grid);
+    var hint = document.createElement("p"); hint.className = "hint";
+    hint.textContent = "点卡片即切换并立即保存、全应用生效；「自定义」可调出调色编辑器，自选八项颜色存为一套主题。";
+    pg.appendChild(hint);
   }
-  st.textContent = themeCss +
-    "\n.msg .body{font-size:" + (ap.fontSize || 15) + "px!important}" +
-    ((DB.settings.perf && DB.settings.perf.animations === false)? "\n*{transition:none!important;animation:none!important}": "");
+  var cur = (DB.settings.appearance || {}).theme || "mist";
+  grid.innerHTML = "";
+  function swatch(vars){
+    var sw = document.createElement("div"); sw.className = "tsw";
+    sw.style.background = "linear-gradient(180deg," + vars["--bg1"] + "," + vars["--bg2"] + " 55%," + vars["--bg3"] + ")";
+    var b1 = document.createElement("span"); b1.className = "tbub own"; b1.style.background = vars["--bubown"];
+    var b2 = document.createElement("span"); b2.className = "tbub oth"; b2.style.background = vars["--buboth"];
+    var ac = document.createElement("span"); ac.className = "tacc"; ac.style.background = vars["--accent"];
+    sw.appendChild(b1); sw.appendChild(b2); sw.appendChild(ac);
+    return sw;
+  }
+  function card(key, name, vars){
+    var c = document.createElement("button"); c.type = "button"; c.className = "themecard" + (cur === key? " sel": "");
+    c.setAttribute("data-theme", key);
+    c.appendChild(swatch(vars));
+    var nm = document.createElement("div"); nm.className = "tname"; nm.textContent = name;
+    if (cur === key){ var s = document.createElement("span"); s.className = "tsel"; s.textContent = "使用中"; nm.appendChild(s); }
+    c.appendChild(nm);
+    c.addEventListener("click", function(){ setTheme(key); });
+    return c;
+  }
+  THEME_ORDER.forEach(function(key){ grid.appendChild(card(key, THEMES[key].name, THEMES[key].vars)); });
+  grid.appendChild(card("system", "跟随系统", (function(){
+    var d = false;
+    try { d = !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches); } catch(e){}
+    return (d? THEMES.night: THEMES.mist).vars;
+  })()));
+  var ct = DB.settings.customTheme;
+  if (ct){
+    var cc = card("custom", ct.name || "我的主题", themeVarsFor("custom"));
+    var ed = document.createElement("button"); ed.type = "button"; ed.className = "tedit"; ed.textContent = "编辑";
+    ed.addEventListener("click", function(e){ e.stopPropagation(); openThemeEditor(); });
+    cc.querySelector(".tname").appendChild(ed);
+    grid.appendChild(cc);
+  } else {
+    var add = document.createElement("button"); add.type = "button"; add.className = "themecard addcard";
+    add.setAttribute("data-theme", "custom-add");
+    var asw = document.createElement("div"); asw.className = "tsw"; asw.textContent = "＋ 🎨";
+    var anm = document.createElement("div"); anm.className = "tname"; anm.textContent = "自定义";
+    add.appendChild(asw); add.appendChild(anm);
+    add.addEventListener("click", function(){ openThemeEditor(); });
+    grid.appendChild(add);
+  }
+}
+/* ---- 自定义主题编辑器（单一槽位：settings.customTheme） ---- */
+var CT_FIELDS = [
+  { key:"bg",     label:"页面背景",   varName:"--bg1" },
+  { key:"card",   label:"卡片 / 表面", varName:"--card" },
+  { key:"own",    label:"我的气泡",   varName:"--bubown" },
+  { key:"oth",    label:"对方气泡",   varName:"--buboth" },
+  { key:"accent", label:"强调色",     varName:"--accent" },
+  { key:"ink",    label:"主文字",     varName:"--ink" },
+  { key:"muted",  label:"次文字",     varName:"--muted" },
+  { key:"line",   label:"边框",       varName:"--line" }
+];
+var ctWork = null;
+function ctColorsFromVars(vars){
+  return { bg: vars["--bg1"], card: vars["--card"], own: vars["--bubown"], oth: vars["--buboth"],
+    accent: vars["--accent"], ink: vars["--ink"], muted: vars["--muted"], line: vars["--line"] };
+}
+function openThemeEditor(){
+  var ct = DB.settings.customTheme;
+  if (ct) ctWork = { name: ct.name || "我的主题", colors: ctColorsFromVars(themeVarsFor("custom")) };
+  else {
+    var cur = themeVarsFor((DB.settings.appearance || {}).theme || "mist");
+    ctWork = { name:"我的主题", colors: ctColorsFromVars(cur) };
+  }
+  renderThemeEditor();
+  showSetView("themeedit");
+}
+function renderThemeEditor(){
+  var pg = $("sp-themeedit"); if (!pg || !ctWork) return;
+  pg.innerHTML = "";
+  var hint = document.createElement("p"); hint.className = "hint";
+  hint.textContent = "逐项挑选颜色，下方预览实时变化；保存后立即应用，并成为主题库里的一张卡片（只保留一套自定义主题，再次编辑会覆盖）。";
+  pg.appendChild(hint);
+  var nf = document.createElement("div"); nf.className = "field";
+  nf.innerHTML = "<label>主题名称</label>";
+  var nameInp = document.createElement("input"); nameInp.id = "ctName"; nameInp.value = ctWork.name; nameInp.maxLength = 12;
+  nameInp.addEventListener("input", function(){ ctWork.name = nameInp.value; });
+  nf.appendChild(nameInp); pg.appendChild(nf);
+  var pv = document.createElement("div"); pv.className = "ctpreview"; pv.id = "ctPreview";
+  pv.innerHTML = "<div class='pbub oth'>这条是对方的消息气泡</div><div class='pbub own'>这是我的消息气泡</div><button class='pbtn' type='button'>强调色按钮</button>";
+  pg.appendChild(pv);
+  CT_FIELDS.forEach(function(f){
+    var row = document.createElement("div"); row.className = "ctrow";
+    var lb = document.createElement("span"); lb.className = "ctl"; lb.textContent = f.label;
+    var ci = document.createElement("input"); ci.type = "color"; ci.id = "ct_c_" + f.key; ci.value = ctWork.colors[f.key];
+    var hi = document.createElement("input"); hi.type = "text"; hi.id = "ct_h_" + f.key; hi.value = ctWork.colors[f.key]; hi.maxLength = 7;
+    ci.addEventListener("input", function(){ ctWork.colors[f.key] = ci.value; hi.value = ci.value; ctPreviewUpdate(); });
+    hi.addEventListener("change", function(){
+      var v = hi.value.trim(); if (v && v[0] !== "#") v = "#" + v;
+      if (isHex6(v)){ ctWork.colors[f.key] = v.toLowerCase(); ci.value = v.toLowerCase(); }
+      hi.value = ctWork.colors[f.key]; ctPreviewUpdate();
+    });
+    row.appendChild(lb); row.appendChild(ci); row.appendChild(hi);
+    pg.appendChild(row);
+  });
+  var br = document.createElement("div"); br.className = "btnrow";
+  var save = document.createElement("button"); save.className = "primarybtn"; save.id = "ctSave"; save.textContent = "保存并应用";
+  save.addEventListener("click", saveCustomTheme);
+  br.appendChild(save);
+  if (DB.settings.customTheme){
+    var del = document.createElement("button"); del.className = "ghostbtn"; del.id = "ctDelete";
+    del.style.color = "var(--danger)"; del.textContent = "删除此主题";
+    del.addEventListener("click", deleteCustomTheme);
+    br.appendChild(del);
+  }
+  var back = document.createElement("button"); back.className = "ghostbtn"; back.textContent = "返回主题库";
+  back.addEventListener("click", function(){ showSetView("theme"); });
+  br.appendChild(back);
+  pg.appendChild(br);
+  ctPreviewUpdate();
+}
+function ctPreviewUpdate(){
+  var pv = $("ctPreview"); if (!pv || !ctWork) return;
+  var c = ctWork.colors;
+  pv.style.background = "linear-gradient(180deg," + c.bg + "," + mixHex(c.bg, "#ffffff", .45) + ")";
+  pv.style.borderColor = c.line;
+  var oth = pv.querySelector(".pbub.oth"); oth.style.background = c.oth; oth.style.color = c.ink; oth.style.border = "1px solid " + c.line;
+  var own = pv.querySelector(".pbub.own"); own.style.background = c.own; own.style.color = lumInk(c.own);
+  pv.querySelector(".pbtn").style.background = c.accent;
+}
+function saveCustomTheme(){
+  if (!ctWork) return;
+  var c = ctWork.colors;
+  var vars = {
+    "--bg1": c.bg, "--bg2": mixHex(c.bg, "#ffffff", .35), "--bg3": mixHex(c.bg, "#ffffff", .6),
+    "--card": c.card, "--bubown": c.own, "--bubown-ink": lumInk(c.own), "--buboth": c.oth,
+    "--accent": c.accent, "--accent-soft": mixHex(c.accent, "#ffffff", .85),
+    "--ink": c.ink, "--muted": c.muted, "--line": c.line
+  };
+  DB.settings.customTheme = { name: (ctWork.name || "").trim() || "我的主题", vars: vars };
+  DB.settings.appearance.theme = "custom";
+  var sel = $("appTheme"); if (sel) sel.value = "custom";
+  saveData(); applyAppearance(); renderSetHome();
+  toast("自定义主题已保存并应用");
+  showSetView("theme");
+}
+function deleteCustomTheme(){
+  if (!window.confirm("确定删除自定义主题？删除后若它正在使用，将回到「雾蓝」。")) return;
+  DB.settings.customTheme = null;
+  if ((DB.settings.appearance || {}).theme === "custom"){
+    DB.settings.appearance.theme = "mist";
+    var sel = $("appTheme"); if (sel) sel.value = "mist";
+  }
+  saveData(); applyAppearance(); renderSetHome();
+  toast("自定义主题已删除");
+  showSetView("theme");
 }
 
 /* ================= 同步 ================= */
@@ -3577,10 +3863,7 @@ function renderAccount(){
       "<div class='sd'>当前未登录远程主机账号，数据只保存在本机。如需与电脑主机同步，请先在下方「远程同步」区登录；账号注册请在电脑主机端完成首次创建后于此处登录。</div>" +
       "<div class='btnrow'><button class='ghostbtn' id='gotoLoginBtn'>去登录</button></div></div>";
     var gl = $("gotoLoginBtn");
-    if (gl) gl.addEventListener("click", function(){
-      var u = $("remoteUser");
-      if (u){ u.scrollIntoView({ block: "center" }); u.focus(); }
-    });
+    if (gl) gl.addEventListener("click", function(){ showSetView("remotehost"); });
   }
   var bal = $("balanceBox");
   if (bal){
@@ -3760,6 +4043,9 @@ function openSheet(focus){
   var pf = DB.settings.profile || {};
   $("profileUser").value = pf.userName || "";
   $("profileHost").value = pf.hostName || "";
+  $("profileAvatar").value = pf.avatarChar || "";
+  $("profileGreeting").value = pf.greeting || "";
+  var glos = $("glossaryText"); if (glos) glos.value = DB.settings.glossary || "";
   $("notifyToggle").checked = !!DB.settings.notifyDone;
   updateNotifyState();
   var vs = DB.settings.voice || {};
@@ -3772,6 +4058,9 @@ function openSheet(focus){
   var uiS = DB.settings.ui || {};
   $("uiCollapse").checked = !!uiS.collapseProcess;
   $("uiSticker").checked = uiS.assistantSticker !== false;
+  $("uiStatLine").checked = uiS.showStatLine !== false;
+  $("uiCompact").checked = !!uiS.compact;
+  $("uiMsgTime").checked = uiS.showTime !== false;
   var wsv = DB.settings.webSearch || {};
   $("wsEnabled").checked = !!wsv.enabled;
   $("wsProvider").value = wsv.provider || "tavily";
@@ -3824,7 +4113,8 @@ function saveSettings(){
   };
   DB.settings.planMode = $("paramPlan").checked;
   DB.settings.appearance = { theme: $("appTheme").value, fontSize: parseInt($("appFont").value, 10) || 15 };
-  DB.settings.profile = { userName: $("profileUser").value.trim(), hostName: $("profileHost").value.trim() };
+  DB.settings.profile = { userName: $("profileUser").value.trim(), hostName: $("profileHost").value.trim(),
+    avatarChar: $("profileAvatar").value.trim(), greeting: $("profileGreeting").value.trim() };
   applyProfile();
   DB.settings.notifyDone = $("notifyToggle").checked;
   DB.settings.webSearch = { enabled: $("wsEnabled").checked, provider: $("wsProvider").value, key: $("wsKey").value.trim() };
@@ -3839,11 +4129,12 @@ function saveSettings(){
   DB.settings.voice = { autoRead: $("voiceAutoRead").checked, rate: (isNaN(vRate) || vRate <= 0)? 1: vRate };
   DB.settings.plugins.tts = DB.settings.voice.autoRead; // 与旧字段保持一致
   DB.settings.perf = { animations: $("perfAnim").checked, renderLimit: parseInt($("perfLimit").value, 10) || 0 };
-  DB.settings.ui = { collapseProcess: $("uiCollapse").checked, assistantSticker: $("uiSticker").checked };
+  DB.settings.ui = { collapseProcess: $("uiCollapse").checked, assistantSticker: $("uiSticker").checked,
+    showStatLine: $("uiStatLine").checked, compact: $("uiCompact").checked, showTime: $("uiMsgTime").checked };
   var addr = $("remoteAddress").value.trim().replace(/\/+$/, "");
   if (addr !== DB.settings.remote.address){ DB.settings.remote.address = addr; DB.settings.remote.token = ""; DB.settings.remote.username = ""; }
   balanceCache = { state: "idle", text: "" }; // 渠道/Key 可能已变更，余额需按新配置重查
-  saveData(); renderStatus(); renderDrawerHost(); applyAppearance();
+  saveData(); renderStatus(); renderDrawerHost(); applyAppearance(); renderSetHome();
   $("stickerRow").style.display = DB.settings.ui.assistantSticker? "": "none";
   if (!showHome && currentConv()) renderMsgs(); // 渲染上限/署名/收起过程改动立即可见
   toast("设置已保存到本机");
@@ -5012,6 +5303,10 @@ var _rls = $("replyLangSel"); if (_rls) _rls.addEventListener("change", function
   DB.settings.replyLang = _rls.value; saveData(); renderSetHome();
   toast("回答语言已设为「" + _rls.selectedOptions[0].textContent + "」");
 });
+var _glos = $("glossaryText"); if (_glos) _glos.addEventListener("change", function(){
+  DB.settings.glossary = _glos.value; saveData();
+  toast("术语表已保存，后续生成将按术语偏好注入");
+});
 var _sps = $("speakPermSel"); if (_sps) _sps.addEventListener("change", function(){
   DB.settings.speakPermission = _sps.value; saveData(); renderSetHome();
 });
@@ -5063,7 +5358,7 @@ var SET_TITLES = { home:"设置", account:"账号", model:"模型", speak:"权�
 search:"联网搜索", imagevideo:"图像与视频", plugins:"插件", theme:"主题", font:"字号大小", ui:"界面设置",
 language:"语言", notify:"通知", voice:"语音", perf:"性能", background:"后台运行", sysperm:"系统权限",
 privacy:"隐私与分享", engine:"本机引擎", remotehost:"远程主机", engineparams:"引擎参数", help:"使用帮助",
-community:"社区", diagnostics:"诊断", about:"关于聚智"};
+community:"社区", diagnostics:"诊断", about:"关于聚智", themeedit:"自定义主题"};
 var setView = "home";
 function showSetView(name){
 setView = name || "home";
@@ -5078,6 +5373,8 @@ if (setView === "diagnostics") runDiagnostics();
 if (setView === "sysperm") fillSysperm();
 if (setView === "background") fillBackground();
 if (setView === "phone") fillPhone();
+if (setView === "theme") renderThemeGallery();
+if (setView === "engine") fillEngine();
 if (setView === "privacy") fillPrivacy();
 if (setView === "language"){ var _rlv = $("replyLangSel"); if (_rlv) _rlv.value = DB.settings.replyLang || "auto"; }
 var sh = $("sheet"); if (sh) sh.scrollTop = 0;
@@ -5098,7 +5395,9 @@ var r = DB.settings.remote;
 var nm = $("homeAcctName");
 if (nm) nm.textContent = r.token? (r.username || "已登录"): userDisplayName();
 var av = $("homeAvatar");
-if (av) av.textContent = (r.token? (r.username || "?"): userDisplayName()).slice(0,1);
+if (av) av.textContent = r.token? (r.username || "?").slice(0,1): userAvatarChar();
+var mcA = $("meCardAvatar"); if (mcA) mcA.textContent = userAvatarChar();
+var mcN = $("meCardName"); if (mcN) mcN.textContent = userDisplayName();
 var bal = $("homeAcctBalance");
 if (bal) bal.textContent = homeBalanceText();
 var ll = $("homeLocalLine");
@@ -5115,7 +5414,8 @@ if (pl) pl.textContent = pluginCount() + " 个";
 var pc = $("plgCountBox");
 if (pc) pc.textContent = "当前共 " + pluginCount() + " 个插件条目（见插件页逐项状态）。";
 var th = $("rowValTheme");
-if (th){ var thm = { mist:"雾蓝", night:"深夜", paper:"米纸", system:"跟随系统"}; th.textContent = thm[(DB.settings.appearance || {}).theme || "mist"] || "";}
+if (th){ var thm = { mist:"雾蓝", night:"深夜", paper:"纸白", forest:"墨绿", sunset:"暖橙", system:"跟随系统"};
+th.textContent = ((DB.settings.appearance || {}).theme === "custom")? ((DB.settings.customTheme || {}).name || "自定义"): (thm[(DB.settings.appearance || {}).theme || "mist"] || "");}
 var ft = $("rowValFont");
 if (ft) ft.textContent = ((DB.settings.appearance || {}).fontSize || 15) + "";
 var rm = $("rowValRemote");
@@ -5123,15 +5423,36 @@ if (rm) rm.textContent = r.address? (r.token? "已登录": "已配置"): "未配
 var pm = $("rowValParams");
 if (pm) pm.textContent = window._remoteHostName || (r.address? "未连接": "—");
 var bg = $("rowValBg");
-if (bg) bg.textContent = hasNativeBridge()? "App 环境": "网页环境";
+if (bg) bg.textContent = inApp()? "App 环境": "网页环境";
 var cc = $("commCountBox");
 if (cc) cc.textContent = "已保存 " + (DB.feedback || []).length + " 条反馈。";
 }
 function pluginCount(){ return 7;}
 function fillPhone(){
 var el = $("phoneStateBox"); if (!el) return;
-el.innerHTML = "当前环境：" + (hasNativeBridge()? "聚智 App（原生桥可用，操控能力由 App 原生层提供）": "网页浏览器（无原生桥，操控能力不可用）") + "<br>状态：" + (hasNativeBridge()? "由 App 原生层管理": "不可用");
-var rv = $("rowValPhone"); if (rv) rv.textContent = hasNativeBridge()? "App 原生": "不可用";
+if (inApp()){
+el.innerHTML = "当前环境：聚智 App · 原生桥已连接<br>状态：手机操控引擎尚未在 App 原生层建成（仍在排队实现中），当前不可用。本页不提供假开关。";
+} else {
+el.innerHTML = "当前环境：网页浏览器（无原生桥，操控能力不可用）<br>状态：不可用";
+}
+var rv = $("rowValPhone"); if (rv) rv.textContent = inApp()? "引擎未建成": "不可用";
+}
+function fillEngine(){
+var pg = $("sp-engine"); if (!pg) return;
+var box = $("engineStatsBox");
+if (!box){
+box = document.createElement("div"); box.className = "statline"; box.id = "engineStatsBox";
+box.style.marginTop = "10px";
+pg.appendChild(box);
+}
+var json = ""; try { json = JSON.stringify(DB); } catch(e){}
+var bytes = json.length;
+try { bytes = new Blob([json]).size; } catch(e){}
+var st = computeStats();
+var customCount = (DB.customSkills || []).length;
+box.innerHTML = "本机数据统计（打开本页时实时计算）：<br>数据集大小：<b>" + formatBytes(bytes) + "</b>（" + bytes + " 字节）<br>" +
+"会话：<b>" + st.convCount + "</b> 个 · 消息：<b>" + st.totalMsgs + "</b> 条<br>" +
+"技能：<b>" + (SKILLS.length + customCount) + "</b> 个（预置 " + SKILLS.length + " 个 + 自定义 " + customCount + " 个）";
 }
 var _wakeLock = null;
 async function applyWakeLock(on){
@@ -5159,9 +5480,11 @@ var m = $("privMask"); if (m) m.checked = pv.maskExports === true;
 }
 function fillBackground(){
 var el = $("bgBox"); if (!el) return;
+if (inApp()){
 var info = readHostInfo();
-if (info){
-el.innerHTML = "当前在 聚智 App 中运行。<br>App 版本：<b>" + String(info.appVersion || "未知").replace(/</g,"&lt;") + "</b><br>后台运行状态由 App 原生层控制，请在 App 的系统设置中查看。";
+el.innerHTML = "当前在 聚智 App 中运行（原生桥已连接）。<br>" +
+(info? ("App 版本：<b>" + String(info.appVersion || "未知").replace(/</g,"&lt;") + "</b><br>"): "App 版本：需升级 App 后可用（当前 App 未提供版本信息读取）。<br>") +
+"后台运行状态由 App 原生层控制，请在 App 的系统设置中查看。";
 } else {
 el.innerHTML = "当前在网页浏览器中运行，无后台常驻：关闭页面即停止。";
 }
@@ -5177,7 +5500,8 @@ rows.push("通知权限：" + (nc === "unsupported"? "当前浏览器不支持":
 rows.push("语音合成（朗读）：" + (("speechSynthesis" in window)? "可用": "不可用"));
 var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 rows.push("语音识别（输入）：" + (SR? "可用": "不可用"));
-rows.push("原生桥（App 能力）：" + (hasNativeBridge()? "可用": "不可用（网页环境）"));
+rows.push("原生桥（App 能力）：" + (inApp()? "已连接（聚智 App）": "不可用（网页环境）"));
+rows.push("主机信息读取：" + (bridgeHas("getHostInfo")? "可用": (inApp()? "需升级 App 后可用": "不可用（网页环境）")));
 rows.push("无障碍 / 悬浮窗（App 原生权限）：需在 聚智 App 中查看，网页无法检测");
 el.innerHTML = rows.join("<br>");
 }
@@ -5191,7 +5515,7 @@ row("API 配置", apiConfigured(), apiConfigured()? ("渠道：" + channelNameFo
 var ws = DB.settings.webSearch || {};
 row("联网搜索",!!(ws.enabled && ws.key), ws.key? (ws.enabled? "已开启（" + ws.provider + "）": "已配置 Key，未开启"): "未配置 Key");
 row("远程主机",!!DB.settings.remote.address, DB.settings.remote.address? (DB.settings.remote.address + (DB.settings.remote.token? "，已登录": "，未登录")): "未配置");
-row("原生桥", hasNativeBridge(), hasNativeBridge()? "聚智 App 环境": "网页环境（本机信息等 App 数据不可读）");
+row("原生桥", inApp(), inApp()? "聚智 App 环境（原生桥已连接）": "网页环境（本机信息等 App 数据不可读）");
 var bytes = 0; try { bytes = JSON.stringify(DB).length;} catch(e){}
 row("本机存储占用（估算）", true, "数据集约 " + formatBytes(bytes) + "（不含浏览器/App 自身开销）");
 box.innerHTML = rows.map(function(x){
