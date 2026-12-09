@@ -1,4 +1,4 @@
-<!-- aistudio-page v2.6.10 -->
+<!-- aistudio-page v2.7.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -596,7 +596,7 @@
         <div class="acctdiv"></div>
         <button class="acctmain" id="homeLocalMain">
           <span class="gdot"></span>
-          <span class="accttxt"><span class="acctname" id="homeLocalLine" style="font-weight:500;font-size:13.5px">本机 · 运行中 · 聚智 v2.6.10</span></span>
+          <span class="accttxt"><span class="acctname" id="homeLocalLine" style="font-weight:500;font-size:13.5px">本机 · 运行中 · 聚智 v2.7.0</span></span>
           <span class="chev">›</span>
         </button>
       </div>
@@ -646,7 +646,7 @@
         <button class="setrow" data-page="help"><span class="sic" style="background:#fdf3e0;color:#e0a32e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l1.7 4.6 4.8 1.4-4.8 1.4L12 16l-1.7-4.6L5.5 10l4.8-1.4z"/><path d="M18.6 15.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/></svg></span><span class="srn">使用帮助</span><span class="srv">问 AI</span><span class="chev">›</span></button>
         <button class="setrow" data-page="community"><span class="sic" style="background:#fdeaf1;color:#d6577a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c1.2-3 3.2-4.3 5.5-4.3s4.3 1.3 5.5 4.3"/><path d="M15.6 5.7a3.2 3.2 0 010 5.9M17.6 14.9c1.4.7 2.4 2 3 4.1"/></svg></span><span class="srn">社区</span><span class="srv"></span><span class="chev">›</span></button>
         <button class="setrow" data-page="diagnostics"><span class="sic" style="background:#fdeeee;color:#c2504d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5V9a4 4 0 008 0V3.5"/><path d="M10 16.8v.6a4.6 4.6 0 009.2 0v-2.2"/><circle cx="19.2" cy="12.4" r="1.9"/><path d="M4.2 3.5H6M14 3.5h1.8"/></svg></span><span class="srn">诊断</span><span class="srv"></span><span class="chev">›</span></button>
-        <button class="setrow" data-page="about"><span class="sic" style="background:#eef2f8;color:#7c8aa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="srn">关于聚智</span><span class="srv"></span><span class="newbadge" id="aboutVerBadge">v2.6.10</span><span class="chev">›</span></button>
+        <button class="setrow" data-page="about"><span class="sic" style="background:#eef2f8;color:#7c8aa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="srn">关于聚智</span><span class="srv"></span><span class="newbadge" id="aboutVerBadge">v2.7.0</span><span class="chev">›</span></button>
       </div>
 
       <div class="setwm">聚智</div>
@@ -852,6 +852,7 @@
         <button class="primarybtn" id="syncBtn">⇅ 同步</button>
         <span id="syncStatus"></span>
       </div>
+      <label class="switchrow"><span>精简历史<span class="hintline" id="compactSyncHint">同步到主机时不推送会话动态日志（本机数据不受影响）</span></span><span class="switch"><input type="checkbox" id="compactSyncChk"><i></i></span></label>
     </div>
 
     <div class="setsec">
@@ -1082,7 +1083,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v2.6.10";
+var PAGE_VERSION = "v2.7.0";
 function emptyDataset(){
   return {
     version: 2,
@@ -1110,6 +1111,7 @@ function emptyDataset(){
       voice: { autoRead: false, rate: 1 },
       perf: { animations: true, renderLimit: 0 },
       planMode: false,
+      compactSync: false,
       notifyDone: false,
       companion: { dismissed: false },
       ui: { collapseProcess: false, assistantSticker: true },
@@ -1248,6 +1250,7 @@ function normalizeDataset(d){
       };
     }
     if (typeof d.settings.planMode === "boolean") base.settings.planMode = d.settings.planMode;
+    if (typeof d.settings.compactSync === "boolean") base.settings.compactSync = d.settings.compactSync;
     if (typeof d.settings.notifyDone === "boolean") base.settings.notifyDone = d.settings.notifyDone;
     if (d.settings.plugins && typeof d.settings.plugins === "object") base.settings.plugins = d.settings.plugins;
     if (d.settings.currentModel && typeof d.settings.currentModel === "object" && d.settings.currentModel.name){
@@ -1353,7 +1356,12 @@ function mergeDatasets(local, remote){
     remote.conversations.map(normalizeConv).filter(Boolean).forEach(function(rc){
       var lc = byId[rc.id];
       if (!lc){ byId[rc.id] = rc; return; }
-      if ((rc.updatedAt||0) > (lc.updatedAt||0)) byId[rc.id] = rc; // 同 id 取较新者，含其消息
+      if ((rc.updatedAt||0) > (lc.updatedAt||0)){
+        // 远程那份可能是精简同步推上去的副本（没有 events）：取它当赢家时
+        // 把本机的动态日志补回来，别让一次精简同步把本机历史细节抹掉
+        if ((!rc.events || !rc.events.length) && lc.events && lc.events.length) rc.events = lc.events;
+        byId[rc.id] = rc; // 同 id 取较新者，含其消息
+      }
     });
     out.conversations = Object.keys(byId).map(function(k){ return byId[k]; });
     out.conversations.sort(function(a,b){ return (b.updatedAt||0)-(a.updatedAt||0); });
@@ -1371,6 +1379,29 @@ function mergeDatasets(local, remote){
   return out;
 }
 // END-MERGE
+
+/* ================= 精简同步（纯函数，可独立测试） ================= */
+// BEGIN-COMPACT
+function compactDatasetForSync(ds){
+  // 精简的只是推出去的副本：去掉每个会话的 events（动态事件日志，单会话最多
+  // 300 条，是同步包里最占体积的部分）。消息、文件、设置一律原样；
+  // 本机数据集不经过这个函数，一个字都不会少。
+  var copy = JSON.parse(JSON.stringify(ds || {}));
+  (copy.conversations || []).forEach(function(c){ c.events = []; });
+  return copy;
+}
+function compactSyncEnabled(){
+  // App 里以原生「连接设置」为准（桥 getConnSettings）；纯浏览器用页面设置里的开关。
+  // 桥读不到时回退页面设置，不猜、不编。
+  try {
+    if (window.AiStudioNative && typeof window.AiStudioNative.getConnSettings === "function"){
+      var cs = JSON.parse(window.AiStudioNative.getConnSettings() || "{}");
+      if (cs && typeof cs.compactHistory === "boolean") return cs.compactHistory;
+    }
+  } catch(e){ /* 落到页面设置 */ }
+  return !!(typeof DB !== "undefined" && DB && DB.settings && DB.settings.compactSync);
+}
+// END-COMPACT
 
 /* ================= 盲评匿名映射（纯函数，可独立测试） ================= */
 // BEGIN-BLIND
@@ -3372,6 +3403,20 @@ async function remoteLogin(){
     setSyncStatus("已登录：" + DB.settings.remote.username, "ok");
   } catch(e){ setSyncStatus("登录失败：无法连接主机（" + e.message + "）", "bad"); }
 }
+function fillCompactSyncRow(){
+  var chk = $("compactSyncChk"); if (!chk) return;
+  var hint = $("compactSyncHint");
+  var viaBridge = false, val = false;
+  try {
+    if (window.AiStudioNative && typeof window.AiStudioNative.getConnSettings === "function"){
+      var cs = JSON.parse(window.AiStudioNative.getConnSettings() || "{}");
+      if (cs && typeof cs.compactHistory === "boolean"){ viaBridge = true; val = cs.compactHistory; }
+    }
+  } catch(e){ /* 桥不可用就按页面设置显示 */ }
+  chk.checked = viaBridge? val: !!DB.settings.compactSync;
+  chk.disabled = viaBridge; // App 里开关在原生管理页，这儿只如实展示
+  if (hint) hint.textContent = viaBridge? "由 App 的「管理远程主机 → 连接设置」控制": "同步到主机时不推送会话动态日志（本机数据不受影响）";
+}
 async function doSync(){
   var r = DB.settings.remote;
   if (!r.address || !r.token){ setSyncStatus("先登录主机再同步", "bad"); return; }
@@ -3387,10 +3432,11 @@ async function doSync(){
     var merged = mergeDatasets(DB, remoteDs);
     merged.settings = DB.settings; // 本机设置（API Key、令牌、外观）不被远程覆盖
     DB = merged; saveData();
+    var compact = compactSyncEnabled();
     var res2 = await fetch(r.address + "/api/sync", {
       method: "POST",
       headers: { "Content-Type":"application/json", "Authorization": "Bearer " + r.token },
-      body: JSON.stringify({ data: DB })
+      body: JSON.stringify({ data: compact? compactDatasetForSync(DB): DB })
     });
     var payload2 = await res2.json().catch(function(){ return null; });
     if (!res2.ok || !payload2 || payload2.ok !== true){
@@ -3403,7 +3449,7 @@ async function doSync(){
     renderAll();
     var d = new Date();
     var hhmm = (d.getHours()<10?"0":"") + d.getHours() + ":" + (d.getMinutes()<10?"0":"") + d.getMinutes();
-    setSyncStatus("已同步 " + hhmm + "，共 " + DB.conversations.length + " 个会话", "ok");
+    setSyncStatus("已同步 " + hhmm + (compact? "（精简）": "") + "，共 " + DB.conversations.length + " 个会话", "ok");
   } catch(e){ setSyncStatus("同步失败：" + e.message, "bad"); }
 }
 
@@ -3743,6 +3789,7 @@ function openSheet(focus){
   $("remoteAddress").value = r.address || "";
   $("remoteUser").value = r.username || "";
   $("remotePass").value = "";
+  fillCompactSyncRow();
   setSyncStatus(r.token? ("已登录：" + (r.username || "")): "", r.token? "ok": "");
   $("sheetWrap").classList.add("open");
   if (focus === "model") showSetView("model");
@@ -4937,6 +4984,10 @@ $("apiPreset").addEventListener("change", function(){
 });
 $("remoteLoginBtn").addEventListener("click", remoteLogin);
 $("syncBtn").addEventListener("click", doSync);
+$("compactSyncChk").addEventListener("change", function(){
+  if (this.disabled) return; // App 场景由原生连接设置控制
+  DB.settings.compactSync = this.checked; saveData();
+});
 $("topupBtn").addEventListener("click", openTopup);
 $("usageBtn").addEventListener("click", openUsagePage);
 $("logoutBtn").addEventListener("click", remoteLogout);
