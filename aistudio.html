@@ -1,4 +1,4 @@
-<!-- aistudio-page v2.7.1 -->
+<!-- aistudio-page v2.8.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -8,13 +8,18 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   :root{
-    --accent:#1f4fd8; --accent-soft:#e3ebfd; --ink:#17233b; --muted:#7c8aa5;
-    --line:#e6ecf5; --card:#ffffff; --danger:#d83a3a; --gold:#e8a013; --ok:#1c7c3c;
+    --accent:#2456c8; --accent-soft:#e2e9fb; --ink:#16213e; --muted:#8a93a6;
+    --line:#e3e8f4; --card:#ffffff; --danger:#d83a3a; --gold:#e8a013; --ok:#1c7c3c;
+    --warn-bg:#fdf3e0; --warn-ink:#96660d;
+    --ease:cubic-bezier(0.22,1,0.36,1); --dur-fast:120ms; --dur:240ms; --dur-slow:380ms;
+    --shadow-card:0 8px 28px rgba(28,42,88,.09),0 2px 8px rgba(28,42,88,.05);
+    --shadow-pop:0 18px 50px rgba(28,42,88,.20);
+    --r-lg:20px; --r-md:16px;
   }
   html,body{ height:100%; }
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-    background:linear-gradient(180deg,#d7e5f6 0%,#e9f1fa 55%,#f2f6fb 100%);
+    background:linear-gradient(180deg,#dde5f5 0%,#e9edf8 55%,#f4f6fc 100%);
     color:var(--ink); display:flex; flex-direction:column; height:100dvh; overflow:hidden;
   }
   header{ display:flex; align-items:center; gap:10px; padding:12px 14px 8px; }
@@ -364,7 +369,7 @@
   /* ---------- 全页覆盖视图（会话轨迹 / 团队） ---------- */
   #pageView{
     position:fixed; inset:0; z-index:45; display:none; flex-direction:column;
-    background:linear-gradient(180deg,#d7e5f6 0%,#e9f1fa 55%,#f2f6fb 100%);
+    background:linear-gradient(180deg,#dde5f5 0%,#e9edf8 55%,#f4f6fc 100%);
   }
   #pageView.open{ display:flex; }
   .pv-head{ display:flex; align-items:center; gap:10px; padding:12px 14px 6px; }
@@ -485,6 +490,196 @@
     .typing{ padding-left:0; }
     .cards{ grid-template-columns:1fr 1fr; }
   }
+
+  /* ================= v2.8.0：统一动效系统 + DSH 式柔和视觉 =================
+     全应用共用一条缓动曲线与三档时长（--ease / --dur-fast / --dur / --dur-slow），
+     菜单栏、抽屉、弹层、宫格、设置页都走这一套，不允许无过渡的硬切换。 */
+  button, .conv, .modelrow, .setrow, .trow, .roundcard, .hcard, .themecard, .mprow, .wsrow{
+    transition:background-color var(--dur) var(--ease), transform var(--dur-fast) var(--ease),
+      box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease), opacity var(--dur) var(--ease);
+  }
+  button:active, .hcard:active, .themecard:active{ transform:scale(.97); }
+  .setrow:active, .conv:active, .modelrow:active, .trow:active{ background:var(--accent-soft); }
+  #drawer{ transition:transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+  #sheetWrap, #modalWrap{ backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); }
+  #sheetWrap.open #sheet, #modalWrap.open #modalBox{ animation:sheetUp var(--dur-slow) var(--ease); }
+  @keyframes sheetUp{ from{ transform:translateY(26px); opacity:.4; } to{ transform:translateY(0); opacity:1; } }
+  #pageView.open{ animation:pvIn var(--dur) var(--ease); }
+  @keyframes pvIn{ from{ opacity:0; transform:translateX(18px); } to{ opacity:1; transform:none; } }
+  header.scrolled, .pv-head.scrolled{ box-shadow:0 10px 24px -18px rgba(28,42,88,.45); }
+  /* 消息入场：淡入 + 轻微上浮，只给新消息加 .enter（见 renderMsgs） */
+  .msg.enter{ animation:msgIn var(--dur-slow) var(--ease); }
+  @keyframes msgIn{ from{ opacity:0; transform:translateY(9px); } to{ opacity:1; transform:none; } }
+  /* 正文排版：DSH 式松弛节奏 + Markdown 元素 */
+  .msg .body{ line-height:1.65; }
+  .msg .body.md{ white-space:normal; }
+  .body.md p{ margin:0 0 10px; }
+  .body.md p:last-child{ margin-bottom:0; }
+  .body.md h1,.body.md h2,.body.md h3,.body.md h4{ font-weight:800; color:var(--ink); margin:14px 0 7px; line-height:1.4; }
+  .body.md h1{ font-size:19px; } .body.md h2{ font-size:17px; } .body.md h3{ font-size:15.5px; } .body.md h4{ font-size:14.5px; }
+  .body.md ul,.body.md ol{ margin:2px 0 10px; padding-left:22px; }
+  .body.md li{ margin:3px 0; }
+  .body.md blockquote{
+    margin:8px 0 10px; padding:8px 13px; border-left:3px solid var(--accent);
+    background:var(--accent-soft); border-radius:0 12px 12px 0; color:var(--ink);
+  }
+  .body.md a{ color:var(--accent); }
+  .md-code{
+    background:#eef1f8; color:#33406b; border-radius:7px; padding:1.5px 6px;
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.88em; word-break:break-all;
+  }
+  .md-pre{
+    position:relative; background:#f2f4fa; border-radius:14px; padding:12px 14px; margin:8px 0 10px;
+    box-shadow:inset 0 0 0 1px rgba(28,42,88,.05);
+  }
+  .md-pre pre{
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; line-height:1.6;
+    overflow-x:auto; white-space:pre; color:#263254;
+  }
+  .md-copy{
+    position:absolute; top:8px; right:8px; border:none; cursor:pointer; font-family:inherit;
+    background:rgba(255,255,255,.9); color:var(--muted); font-size:11.5px; border-radius:999px; padding:3px 10px;
+  }
+  .md-copy:active{ background:var(--accent-soft); color:var(--accent); }
+  /* 动作行：图标按钮 + 右侧轮次元信息 */
+  .acts{ align-items:center; }
+  .act{
+    min-width:30px; height:30px; padding:0 7px; border-radius:999px; font-size:13.5px;
+    display:inline-flex; align-items:center; justify-content:center; gap:3px;
+    transition:background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+  }
+  .act:active{ transform:scale(.9); }
+  .act .cnt{ font-size:11.5px; }
+  .actmeta{
+    margin-left:auto; font-size:11.5px; color:var(--muted); cursor:pointer; white-space:nowrap;
+    padding:4px 2px 4px 10px;
+  }
+  .actmeta:active{ color:var(--accent); }
+  /* 骨架屏：等首个 token 时的微光气泡 */
+  .skel{
+    height:52px; border-radius:14px; margin-left:36px; max-width:420px;
+    background:linear-gradient(100deg,#edf1f9 40%,#f8fafd 50%,#edf1f9 60%);
+    background-size:200% 100%; animation:shimmer 1.2s linear infinite;
+  }
+  @keyframes shimmer{ from{ background-position:120% 0; } to{ background-position:-80% 0; } }
+  /* 回到底部浮钮 */
+  #toBottomBtn{
+    position:fixed; right:22px; bottom:118px; z-index:26; width:38px; height:38px; border-radius:50%;
+    border:none; background:var(--card); color:var(--accent); font-size:16px; cursor:pointer;
+    box-shadow:var(--shadow-card); display:none; align-items:center; justify-content:center;
+  }
+  #toBottomBtn.show{ display:flex; animation:msgIn var(--dur) var(--ease); }
+  /* 失败轮次状态行 */
+  .failstate{
+    margin:6px 0 0 36px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    font-size:12.5px; color:#b3352c;
+  }
+  .failstate .fsbtn{
+    border:none; background:#fdecea; color:#b3352c; border-radius:999px; cursor:pointer;
+    font-family:inherit; font-size:12.5px; padding:5px 12px;
+  }
+  .failstate .fsbtn:active{ transform:scale(.95); }
+  .queuetag{ font-size:11px; color:#96660d; background:var(--warn-bg); border-radius:999px; padding:2px 9px; }
+  /* 插话排队条 */
+  #queueBar{
+    display:none; align-items:center; gap:8px; margin:0 0 8px; padding:8px 12px;
+    background:var(--warn-bg); color:var(--warn-ink); border-radius:14px; font-size:12.5px;
+  }
+  #queueBar.show{ display:flex; animation:msgIn var(--dur) var(--ease); }
+  #queueBar .qstop{
+    margin-left:auto; border:none; background:rgba(255,255,255,.75); color:var(--warn-ink);
+    border-radius:999px; cursor:pointer; font-family:inherit; font-size:12.5px; padding:4px 12px; flex:none;
+  }
+  /* 权限 pill（DSH 式，悬在输入框上方） */
+  #permPill{
+    display:none; align-items:center; gap:6px; margin:0 0 8px; border:none; cursor:pointer;
+    font-family:inherit; font-size:12.5px; font-weight:600; border-radius:999px; padding:6px 13px;
+    background:#e9f7ee; color:#177245;
+  }
+  #permPill.show{ display:inline-flex; animation:msgIn var(--dur) var(--ease); }
+  #permPill.warn{ background:var(--warn-bg); color:var(--warn-ink); }
+  #permPill:active{ transform:scale(.96); }
+  /* 附件 chip */
+  #attRow{ display:none; margin:0 0 8px; }
+  #attRow.show{ display:block; }
+  .attchip{
+    display:inline-flex; align-items:center; gap:9px; background:var(--card); border-radius:14px;
+    box-shadow:var(--shadow-card); padding:8px 10px 8px 12px; max-width:100%;
+  }
+  .attchip .anic{ font-size:17px; }
+  .attchip .annm{ font-size:13px; font-weight:600; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:220px; }
+  .attchip .ansz{ font-size:11.5px; color:var(--muted); }
+  .attchip .anx{ border:none; background:#eef1f8; color:var(--muted); width:22px; height:22px; border-radius:50%; cursor:pointer; font-size:12px; flex:none; }
+  /* 全局 pill/chip 柔化：大圆角、淡色底、舒适内边距、无硬边框 */
+  .chip{
+    border:none; background:#eef1f8; color:var(--muted); padding:7px 13px; font-size:12.5px;
+    transition:background-color var(--dur) var(--ease), color var(--dur) var(--ease), transform var(--dur-fast) var(--ease);
+  }
+  .chip:active{ transform:scale(.95); }
+  .chip.on{ background:var(--accent); color:#fff; font-weight:600; }
+  .chip .chipn{ font-weight:700; }
+  .segbtn{
+    border:none; background:#eef1f8; padding:8px 15px;
+    transition:background-color var(--dur) var(--ease), color var(--dur) var(--ease), transform var(--dur-fast) var(--ease);
+  }
+  .segbtn:active{ transform:scale(.95); }
+  .segbtn.on{ background:var(--accent); color:#fff; }
+  .selwrap select{ border:none; background:#eef1f8; padding:6px 10px; transition:background-color var(--dur) var(--ease); }
+  .eqchip{ border:none; background:#eef1f8; padding:6px 12px; transition:background-color var(--dur) var(--ease), color var(--dur) var(--ease); }
+  .eqchip.on{ background:var(--accent); color:#fff; }
+  .pvtab{ border:none; background:#eef1f8; padding:8px 16px; transition:background-color var(--dur) var(--ease), color var(--dur) var(--ease); }
+  .pvtab.on{ background:var(--accent); color:#fff; }
+  .homechip{ border:none; background:#eef1f8; transition:background-color var(--dur) var(--ease); }
+  .tag{ padding:3px 9px; }
+  /* 开关：统一缓动 */
+  .switch i, .switch i:after{ transition:background-color var(--dur) var(--ease), transform var(--dur) var(--ease), opacity var(--dur) var(--ease); }
+  /* 全部功能宫格：柔和卡 + 扩散阴影 + 交错入场 + 按压反馈 */
+  .feathead{
+    display:flex; align-items:center; gap:10px; background:var(--accent-soft); border-radius:16px;
+    padding:12px 14px; margin-top:12px;
+  }
+  .feathead .fhk{ font-size:11.5px; color:var(--accent); font-weight:700; white-space:nowrap; }
+  .feathead .fht{ font-size:14.5px; font-weight:700; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .featgrid{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:14px; }
+  .featcard{
+    border:none; background:var(--card); border-radius:18px; box-shadow:var(--shadow-card);
+    padding:14px 4px 12px; cursor:pointer; font-family:inherit; font-size:12.5px; color:var(--ink); text-align:center;
+    animation:featIn var(--dur-slow) var(--ease) both; animation-delay:calc(var(--i,0)*34ms);
+    transition:transform var(--dur-fast) var(--ease), box-shadow var(--dur) var(--ease), background-color var(--dur) var(--ease);
+  }
+  @keyframes featIn{ from{ opacity:0; transform:translateY(10px) scale(.96); } to{ opacity:1; transform:none; } }
+  .featcard:active{ transform:scale(.94); background:var(--accent-soft); }
+  .featcard .fic{
+    width:42px; height:42px; margin:0 auto 7px; border-radius:14px; background:var(--accent-soft);
+    color:var(--accent); display:flex; align-items:center; justify-content:center;
+  }
+  .featcard .fic svg{ width:22px; height:22px; }
+  .featcard .fic .fem{ font-size:20px; }
+  /* 设置：卡片柔化 + 子页推入动画（进/退同曲线） */
+  .setcard, .homecard{ border:none; box-shadow:var(--shadow-card); border-radius:var(--r-lg); }
+  .skillcard, .memcard, .tplcard, .chcard, .mecard{ border:none; box-shadow:var(--shadow-card); border-radius:var(--r-md); }
+  .setpage.push-in, #setHome.push-in{ animation:setPush var(--dur) var(--ease); }
+  .setpage.push-back, #setHome.push-back{ animation:setPushBack var(--dur) var(--ease); }
+  @keyframes setPush{ from{ opacity:0; transform:translateX(16px); } to{ opacity:1; transform:none; } }
+  @keyframes setPushBack{ from{ opacity:0; transform:translateX(-16px); } to{ opacity:1; transform:none; } }
+  .setrow{ transition:background-color var(--dur-fast) var(--ease); border-radius:12px; }
+  /* 常用 chips（设置搜索下方） */
+  #commonChips{ display:flex; gap:7px; flex-wrap:wrap; padding:8px 0 0; }
+  /* 终端 sheet */
+  .termout{
+    background:#141b30; color:#d7e0f5; border-radius:14px; padding:12px 14px; min-height:180px; max-height:46dvh;
+    overflow-y:auto; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; line-height:1.65; white-space:pre-wrap; word-break:break-all;
+  }
+  .termrow{ display:flex; gap:8px; margin-top:10px; }
+  .termrow input{
+    flex:1; border:none; background:#eef1f8; border-radius:999px; padding:10px 15px;
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; outline:none; color:var(--ink);
+  }
+  /* 未读角标 */
+  .unreadbadge{
+    background:var(--danger); color:#fff; font-size:10.5px; font-weight:700; border-radius:999px;
+    min-width:18px; height:18px; padding:0 5px; display:inline-flex; align-items:center; justify-content:center; flex:none;
+  }
 </style>
 </head>
 <body>
@@ -511,10 +706,10 @@
     </div>
     <div id="allPane">
       <div class="chips" id="statusChips">
-        <button class="chip" data-sf="official">有真身回答</button>
-        <button class="chip" data-sf="blind">有盲评</button>
-        <button class="chip" data-sf="summary">已总结</button>
-        <button class="chip" data-sf="failed">API 失败</button>
+        <button class="chip on" data-sf="all">全部</button>
+        <button class="chip" data-sf="running">运行中</button>
+        <button class="chip" data-sf="pending">待确认</button>
+        <button class="chip" data-sf="unread">未读</button>
       </div>
       <div id="convList"></div>
     </div>
@@ -540,9 +735,14 @@
     <div id="personaNote">成员均为风格人设，并非官方模型本体</div>
     <div id="msgs"></div>
     <div id="notice"></div>
+    <button id="toBottomBtn" title="回到底部">↓</button>
     <div id="composer">
       <div class="stickerrow" id="stickerRow"><span class="sticker">✦ 群助手在岗 · 想到什么就问，大家一起帮你想</span></div>
+      <button id="permPill" title="文件权限档位"></button>
+      <div id="queueBar"><span id="queueText">插话排队中</span><button class="qstop" id="queueStopBtn">停止</button></div>
+      <div id="attRow"></div>
       <div id="pendingRow"></div>
+      <input type="file" id="attPick" style="display:none">
       <div id="acPanel"></div>
       <div class="inputcard">
         <div class="inputrow">
@@ -610,7 +810,14 @@
       <button class="setback" id="setBack" title="返回">←</button>
       <h2 id="setTitle">设置</h2>
     </div>
-    <div class="field" style="margin-top:4px"><input type="text" id="settingsSearch" placeholder="🔍 搜索设置"></div>
+    <div class="field" style="margin-top:4px"><input type="text" id="settingsSearch" placeholder="🔍 搜索设置">
+      <div id="commonChips">
+        <button class="chip" data-goto="theme">深色模式</button>
+        <button class="chip" data-goto="font">字号</button>
+        <button class="chip" data-goto="speak">权限</button>
+        <button class="chip" data-goto="background">后台运行</button>
+      </div>
+    </div>
 
     <div id="setHome">
       <div class="homecard">
@@ -622,7 +829,7 @@
         <div class="acctdiv"></div>
         <button class="acctmain" id="homeLocalMain">
           <span class="gdot"></span>
-          <span class="accttxt"><span class="acctname" id="homeLocalLine" style="font-weight:500;font-size:13.5px">本机 · 运行中 · 聚智 v2.7.1</span></span>
+          <span class="accttxt"><span class="acctname" id="homeLocalLine" style="font-weight:500;font-size:13.5px">本机 · 运行中 · 聚智 v2.8.0</span></span>
           <span class="chev">›</span>
         </button>
       </div>
@@ -672,7 +879,7 @@
         <button class="setrow" data-page="help"><span class="sic" style="background:#fdf3e0;color:#e0a32e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l1.7 4.6 4.8 1.4-4.8 1.4L12 16l-1.7-4.6L5.5 10l4.8-1.4z"/><path d="M18.6 15.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/></svg></span><span class="srn">使用帮助</span><span class="srv">问 AI</span><span class="chev">›</span></button>
         <button class="setrow" data-page="community"><span class="sic" style="background:#fdeaf1;color:#d6577a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c1.2-3 3.2-4.3 5.5-4.3s4.3 1.3 5.5 4.3"/><path d="M15.6 5.7a3.2 3.2 0 010 5.9M17.6 14.9c1.4.7 2.4 2 3 4.1"/></svg></span><span class="srn">社区</span><span class="srv"></span><span class="chev">›</span></button>
         <button class="setrow" data-page="diagnostics"><span class="sic" style="background:#fdeeee;color:#c2504d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5V9a4 4 0 008 0V3.5"/><path d="M10 16.8v.6a4.6 4.6 0 009.2 0v-2.2"/><circle cx="19.2" cy="12.4" r="1.9"/><path d="M4.2 3.5H6M14 3.5h1.8"/></svg></span><span class="srn">诊断</span><span class="srv"></span><span class="chev">›</span></button>
-        <button class="setrow" data-page="about"><span class="sic" style="background:#eef2f8;color:#7c8aa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="srn">关于聚智</span><span class="srv"></span><span class="newbadge" id="aboutVerBadge">v2.7.1</span><span class="chev">›</span></button>
+        <button class="setrow" data-page="about"><span class="sic" style="background:#eef2f8;color:#7c8aa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="srn">关于聚智</span><span class="srv"></span><span class="newbadge" id="aboutVerBadge">v2.8.0</span><span class="chev">›</span></button>
       </div>
 
       <div class="setwm">聚智</div>
@@ -1121,7 +1328,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v2.7.1";
+var PAGE_VERSION = "v2.8.0";
 function emptyDataset(){
   return {
     version: 2,
@@ -1133,6 +1340,7 @@ function emptyDataset(){
     equipped: {},
     memory: [],
     files: [],
+    produced: [],
     feedback: [],
     settings: {
       api: { base:"", key:"", models:{}, modelTags:{}},
@@ -1178,6 +1386,7 @@ function normalizeConv(c){
     apiFailed: !!c.apiFailed,
     projectId: (c.projectId === undefined)? null: c.projectId,
     commander: c.commander || "host",
+    unreadCount: (typeof c.unreadCount === "number" && c.unreadCount > 0)? Math.floor(c.unreadCount): 0,
     revealedRounds: Array.isArray(c.revealedRounds)? c.revealedRounds: [],
     goal: (typeof c.goal === "string")? c.goal: "",
     events: (Array.isArray(c.events)? c.events.filter(function(e){ return e && typeof e === "object" && e.type; }).map(function(e){ return { ts: e.ts || 0, type: String(e.type), text: String(e.text || "") }; }).slice(-300): [])
@@ -1196,6 +1405,8 @@ function normalizeConv(c){
       anonLabel: m.anonLabel || null,
       roundKey: m.roundKey || null,
       folded: !!m.folded,
+      failed: !!m.failed,
+      queued: !!m.queued,
       sources: (Array.isArray(m.sources) && m.sources.length)? m.sources.filter(function(x){ return x && x.url; }).map(function(x){ return { title: String(x.title || x.url), url: String(x.url), snippet: String(x.snippet || "") }; }): null,
       usage: (m.usage && typeof m.usage === "object")? { prompt: m.usage.prompt || 0, completion: m.usage.completion || 0, total: m.usage.total || 0 }: null,
       genMs: (typeof m.genMs === "number")? m.genMs: null,
@@ -1222,6 +1433,7 @@ function normalizeDataset(d){
   if (d.equipped && typeof d.equipped === "object") base.equipped = d.equipped;
   if (Array.isArray(d.memory)) base.memory = d.memory;
   if (Array.isArray(d.files)) base.files = d.files;
+  if (Array.isArray(d.produced)) base.produced = d.produced.filter(function(p){ return p && p.name; }).slice(0, 100);
   if (Array.isArray(d.feedback)) base.feedback = d.feedback;
   if (d.settings && typeof d.settings === "object"){
     if (d.settings.api) base.settings.api = {
@@ -1355,9 +1567,11 @@ function loadData(){
 function saveData(){
   var json = JSON.stringify(DB);
   try {
-    if (hasNativeBridge()){ window.AiStudioNative.setLocalData(json); return; }
-    localStorage.setItem(LS_KEY, json);
+    if (hasNativeBridge()){ window.AiStudioNative.setLocalData(json); }
+    else localStorage.setItem(LS_KEY, json);
   } catch(e){ toast("保存失败：" + e.message); }
+  /* 实时同步的脏标记：任何一次落盘都算本地有新变化，同步轮询会把合并结果推回主机 */
+  if (typeof syncState !== "undefined") syncState.dirty = true;
 }
 
 /* ================= 个性化 / 通知能力 / 渲染上限 / 注销请求（纯函数，可独立测试） ================= */
@@ -1670,8 +1884,15 @@ var showHome = true;
 var showAllMsgs = false;       // 渲染上限时「显示全部」的临时放行（切换会话即重置）
 var lastMsgConvId = null;
 var drawerTab = "all";         // 抽屉标签：all=全部 / models=模型
-var statusFilter = null;       // 状态筛选：official/blind/summary/failed，null=不过滤
+var statusFilter = null;       // 状态筛选：running/pending/unread，null=全部
 var projFilterValue = "__all"; // 项目筛选：__all=全部对话 / __none=未分组 / 项目 id
+/* v2.8.0 新增状态：实时同步 / 插话排队 / 未读 / 附件 */
+var syncState = { lastStamp: 0, dirty: false, lastSyncAt: 0, busy: false };
+var bargeQueue = [];           // [{convId, msgId}] 生成中排队的插话，轮次结束自动续发
+var activeConvs = {};          // convId -> true，正在生成/排队的会话（抽屉「运行中」语义）
+var pendingEditRemove = null;  // {convId, msgId}「编辑后重发」待替换的失败轮次
+var pendingAttachment = null;  // {name,size,kind,data} 输入框上方挂着的附件
+var termHistory = [];          // 终端 sheet 的命令历史（仅本页会话内）
 
 function uid(){ return "id" + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
 function fmtTime(ts){
@@ -1738,16 +1959,38 @@ function convDateLabel(ts){
   if (diff === 2) return "前天";
   return "更早";
 }
+function convHasPending(c){
+  return (c.messages || []).some(function(m){ return m.editCard && m.editCard.status === "pending"; });
+}
+function convIsRunning(c){
+  if (activeConvs[c.id]) return true;
+  return (c.messages || []).some(function(m){ return !!m.queued; });
+}
 function convMatchesStatus(c, sf){
-  if (!sf) return true;
-  if (sf === "official") return convHasOfficial(c);
-  if (sf === "blind") return convHasBlind(c);
-  if (sf === "summary") return convHasSummary(c);
-  if (sf === "failed") return !!c.apiFailed;
+  if (!sf || sf === "all") return true;
+  if (sf === "running") return convIsRunning(c);
+  if (sf === "pending") return convHasPending(c);
+  if (sf === "unread") return (c.unreadCount || 0) > 0;
   return true;
+}
+/* 抽屉状态 chips：文案带上真实计数（运行中/待确认/未读各有多少个会话） */
+function renderStatusChips(){
+  var counts = { running: 0, pending: 0, unread: 0 };
+  DB.conversations.forEach(function(c){
+    if (convIsRunning(c)) counts.running++;
+    if (convHasPending(c)) counts.pending++;
+    if ((c.unreadCount || 0) > 0) counts.unread++;
+  });
+  var labels = { all: "全部", running: "运行中", pending: "待确认", unread: "未读" };
+  document.querySelectorAll("#statusChips .chip").forEach(function(ch){
+    var k = ch.getAttribute("data-sf");
+    ch.classList.toggle("on", (statusFilter || "all") === k);
+    ch.innerHTML = labels[k] + (counts[k]? " <span class='chipn'>" + counts[k] + "</span>": "");
+  });
 }
 // END-CONVLIST
 function renderConvList(){
+renderStatusChips();
 var box = $("convList"); box.innerHTML = "";
 var q = searchQuery();
 var pf = projFilterValue;
@@ -1781,6 +2024,10 @@ var last = c.messages.length? c.messages[c.messages.length-1]: null;
 var preview = last? (memberById(last.memberId).name + "：" + last.content): "（暂无消息）";
 div.innerHTML = '<div class="ct"><span class="title"></span><button class="del" title="删除会话">✕</button></div><div class="cm"></div><div class="cmeta"></div>';
 div.querySelector(".title").textContent = c.title || "未命名会话";
+if ((c.unreadCount || 0) > 0){
+var ub = document.createElement("span"); ub.className = "unreadbadge"; ub.textContent = c.unreadCount;
+div.querySelector(".ct").appendChild(ub);
+}
 div.querySelector(".cm").textContent = preview.slice(0, 60);
 var meta = [];
 var modeNames = { independent:"各答各的", relay:"接龙", debate:"辩论", commander:"分工协作"};
@@ -1798,7 +2045,11 @@ if (q){
 var hn = document.createElement("span"); hn.className = "hitn"; hn.textContent = "命中 " + countHits(c, q) + " 处";
 metaBox.appendChild(document.createTextNode(" ")); metaBox.appendChild(hn);
 }
-div.addEventListener("click", function(){ currentId = c.id; showHome = false; renderAll(); closeDrawerMobile();});
+div.addEventListener("click", function(){
+currentId = c.id; showHome = false;
+if (c.unreadCount){ c.unreadCount = 0; saveData(); }   // 打开即已读
+renderAll(); closeDrawerMobile();
+});
 div.querySelector(".del").addEventListener("click", function(ev){
 ev.stopPropagation();
 if (!confirm("删除会话「" + (c.title||"未命名会话") + "」？此操作会从本机数据中移除它。")) return;
@@ -1824,11 +2075,80 @@ function isRoundRevealed(conv, msg){
 if (!msg.anonLabel) return true;
 return conv.revealedRounds.indexOf(msg.roundKey) >= 0;
 }
+/* ================= v2.8.0：轻量 Markdown 渲染（成员消息正文） =================
+   只做聊天里真正用得上的子集：代码块/行内代码、粗体、标题、列表、引用、链接。
+   先整体转义再套格式，代码段用占位符保护，避免成员输出把页面结构冲坏。 */
+function escFull(s){
+  return String(s === undefined || s === null? "": s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function mdInline(escaped){
+  var codes = [];
+  var s = escaped.replace(/`([^`\n]+)`/g, function(m, c){ codes.push(c); return "\u0003" + (codes.length - 1) + "\u0004"; });
+  s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/__([^_]+)__/g, "<strong>$1</strong>");
+  s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  s = s.replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, "<a href=\"$2\" target=\"_blank\" rel=\"noopener\">$1</a>");
+  s = s.replace(/\u0003(\d+)\u0004/g, function(m, i){ return "<code class=\"md-code\">" + codes[+i] + "</code>"; });
+  return s;
+}
+function renderMarkdown(src){
+  var text = String(src === undefined || src === null? "": src);
+  var blocks = [];
+  text = text.replace(/```[^\n]*\n?([\s\S]*?)(?:```|$)/g, function(m, code){
+    blocks.push(code.replace(/\n$/, ""));
+    return "\n\u0001" + (blocks.length - 1) + "\u0002\n";
+  });
+  var lines = text.split("\n");
+  var html = [], para = [], listType = null;
+  function flushPara(){
+    if (para.length){ html.push("<p>" + para.map(mdInline).join("<br>") + "</p>"); para = []; }
+  }
+  function flushList(){
+    if (listType){ html.push(listType === "ul"? "</ul>": "</ol>"); listType = null; }
+  }
+  lines.forEach(function(raw){
+    var line = raw.replace(/\s+$/, "");
+    var bm = line.match(/^\u0001(\d+)\u0002$/);
+    if (bm){
+      flushPara(); flushList();
+      html.push("<div class=\"md-pre\"><button class=\"md-copy\" type=\"button\">复制</button><pre>" + escFull(blocks[+bm[1]]) + "</pre></div>");
+      return;
+    }
+    var esc = escFull(line);
+    var h = esc.match(/^(#{1,4})\s+(.*)$/);
+    if (h){ flushPara(); flushList(); var lv = h[1].length + 1; html.push("<h" + lv + ">" + mdInline(h[2]) + "</h" + lv + ">"); return; }
+    if (/^\s*(-{3,}|\*{3,})\s*$/.test(line)){ flushPara(); flushList(); html.push("<hr>"); return; }
+    var q = esc.match(/^&gt;\s?(.*)$/);
+    if (q){ flushPara(); flushList(); html.push("<blockquote>" + mdInline(q[1]) + "</blockquote>"); return; }
+    var ul = esc.match(/^\s*[-*•]\s+(.*)$/);
+    var ol = esc.match(/^\s*\d+[.)]\s+(.*)$/);
+    if (ul || ol){
+      flushPara();
+      var t = ul? "ul": "ol";
+      if (listType !== t){ flushList(); html.push("<" + t + ">"); listType = t; }
+      html.push("<li>" + mdInline((ul || ol)[1]) + "</li>");
+      return;
+    }
+    flushList();
+    if (!esc.trim()){ flushPara(); return; }
+    para.push(esc);
+  });
+  flushPara(); flushList();
+  return html.join("");
+}
+
 function renderMsgs(){
-var box = $("msgs"); box.innerHTML = "";
+var box = $("msgs");
+/* 智能滚动：记住渲染前是不是贴在底部，贴底才跟随；用户在翻历史就原样保留位置，
+   改为亮出「回到底部」浮钮，不跟用户抢滚动条 */
+var prevScrollTop = box.scrollTop;
+var wasAtBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 80;
+var sameConv = (lastMsgConvId === (currentConv()? currentConv().id: null));
+box.innerHTML = "";
 renderStatLine();
 renderStatus();
 var conv = currentConv();
+if (conv && conv.unreadCount){ conv.unreadCount = 0; saveData(); }  // 正在看的会话不算未读
 if (conv){
 $("modeSel").value = conv.mode || "independent";
 $("depthSel").value = DB.settings.depth || "standard";
@@ -1867,9 +2187,21 @@ var sb = document.createElement("button"); sb.className = "ghostbtn"; sb.textCon
 sb.addEventListener("click", function(){ showAllMsgs = true; renderMsgs(); });
 rn.appendChild(sb); box.appendChild(rn);
 }
-vm.list.forEach(function(msg){ box.appendChild(renderOneMsg(conv, msg));});
-box.scrollTop = box.scrollHeight;
+vm.list.forEach(function(msg){
+var el = renderOneMsg(conv, msg);
+if (Date.now() - (msg.ts || 0) < 5000) el.classList.add("enter");
+box.appendChild(el);
+});
+if (!sameConv || wasAtBottom){ box.scrollTop = box.scrollHeight; }
+else { box.scrollTop = prevScrollTop; }
+updateToBottomBtn();
 updateCtlRow();
+}
+function updateToBottomBtn(){
+var box = $("msgs"), btn = $("toBottomBtn");
+if (!box || !btn) return;
+var away = (box.scrollHeight - box.scrollTop - box.clientHeight) > 140;
+btn.classList.toggle("show", away && !showHome);
 }
 function renderOneMsg(conv, msg){
 var m = memberById(msg.memberId);
@@ -1882,7 +2214,9 @@ var av = document.createElement("span"); av.className = "avatar";
 var nm = document.createElement("span"); nm.className = "nm";
 var persona = document.createElement("span"); persona.className = "persona";
 if (msg.memberId === "user"){
-av.style.background = "#5b7ba5"; av.textContent = userAvatarChar(); nm.textContent = userDisplayName();
+/* 自己的消息不再重复报身份：只留头像，名字标签隐藏（DSH 同款） */
+av.style.background = "#5b7ba5"; av.textContent = userAvatarChar();
+nm.style.display = "none"; persona.style.display = "none";
 } else if (blind){
 av.style.background = "#7c8aa5"; av.textContent = msg.anonLabel;
 nm.textContent = "成员 " + msg.anonLabel;
@@ -1903,10 +2237,16 @@ if (msg.kind === "compact"){ var t4 = document.createElement("span"); t4.classNa
 (msg.skillsUsed||[]).forEach(function(sn){
 var sb = document.createElement("span"); sb.className = "skillbadge"; sb.textContent = "✦ " + sn; who.appendChild(sb);
 });
+if (msg.queued){
+var qt = document.createElement("span"); qt.className = "queuetag"; qt.textContent = "插话排队中"; who.appendChild(qt);
+}
 var tm = document.createElement("span"); tm.className = "time"; tm.textContent = fmtTime(msg.ts); who.appendChild(tm);
 div.appendChild(who);
-var body = document.createElement("div"); body.className = "body"; body.textContent = msg.content;
+var body = document.createElement("div"); body.className = "body";
+if (msg.memberId === "user"){ body.textContent = msg.content; }
+else { body.classList.add("md"); body.innerHTML = renderMarkdown(msg.content); }
 div.appendChild(body);
+if (msg.failed && msg.memberId === "user") div.appendChild(buildFailState(conv, msg));
 if (msg.sources && msg.sources.length){
   var sl = document.createElement("div"); sl.className = "srcline";
   var shd = document.createElement("div"); shd.className = "srchd"; shd.textContent = "🌐 已联网搜索 · " + msg.sources.length + " 条来源";
@@ -2014,34 +2354,136 @@ toast("已批准并写入文件");
 saveData(); renderMsgs();
 } catch(e){ toast("无法连接主机：" + e.message); }
 }
+/* 失败轮次的状态行：不留死胡同——原样重试，或把内容放回输入框改完再发 */
+function buildFailState(conv, msg){
+var row = document.createElement("div"); row.className = "failstate";
+var t = document.createElement("span"); t.textContent = "未完成 · 已保留"; row.appendChild(t);
+var rb = document.createElement("button"); rb.className = "fsbtn"; rb.textContent = "重试";
+rb.addEventListener("click", async function(){
+if (generating){ toast("正在生成中，请稍候"); return; }
+msg.failed = false; saveData(); renderMsgs();
+await runUserTurn(conv, msg, msg.content);
+await drainQueue();
+});
+var eb = document.createElement("button"); eb.className = "fsbtn"; eb.textContent = "编辑后重发";
+eb.addEventListener("click", function(){
+pendingEditRemove = { convId: conv.id, msgId: msg.id };
+var inp = $("input"); inp.value = msg.content; autoGrow(); inp.focus();
+toast("已放回输入框，发送时将替换这条失败轮次");
+});
+row.appendChild(rb); row.appendChild(eb);
+return row;
+}
+function removeFailedRound(conv, msgId){
+var idx = -1;
+conv.messages.forEach(function(m, i){ if (m.id === msgId) idx = i; });
+if (idx < 0) return;
+var end = idx + 1;
+while (end < conv.messages.length && conv.messages[end].memberId !== "user") end++;
+conv.messages.splice(idx, end - idx);
+touchConv(conv); saveData();
+}
+/* 本轮（从最近一条用户消息算起）这条消息是第几步、整轮耗时多少，给动作行右侧的元信息用 */
+function roundMetaFor(conv, msg){
+var msgs = conv.messages, idx = msgs.indexOf(msg);
+if (idx < 0) return null;
+var start = idx;
+while (start >= 0 && msgs[start].memberId !== "user") start--;
+if (start < 0) return null;
+var steps = 0, isLast = true;
+for (var i = start + 1; i < msgs.length; i++){
+if (msgs[i].memberId === "user") break;
+steps++;
+if (msgs[i].id === msg.id && i !== msgs.length - 1 && msgs[i + 1] && msgs[i + 1].memberId !== "user") isLast = false;
+}
+if (!isLast) return null;
+var userMsg = msgs[start];
+var dur = (msg.ts && userMsg.ts && msg.ts > userMsg.ts)? (msg.ts - userMsg.ts): (msg.genMs || null);
+return { dur: dur, steps: steps };
+}
+function shareMsgText(conv, msg){
+var m = memberById(msg.memberId);
+var text = "【聚智 · " + (conv.title || "会话") + "】\n" + (msg.memberId === "user"? "我": m.name) + "：" + msg.content;
+if (navigator.share){
+navigator.share({ text: text }).catch(function(){});
+} else {
+copyText(text); toast("已复制，可粘贴分享");
+}
+}
+function speakMsg(msg){
+if (!("speechSynthesis" in window)){ toast("当前环境不支持朗读"); return; }
+try {
+window.speechSynthesis.cancel();
+var u = new SpeechSynthesisUtterance(String(msg.content || "").slice(0, 600));
+var vs = DB.settings.voice || {};
+u.rate = (typeof vs.rate === "number" && vs.rate > 0)? vs.rate: 1;
+window.speechSynthesis.speak(u);
+} catch(e){ toast("朗读失败：" + e.message); }
+}
+/* 接龙分支：以这条消息为界复制出一个新会话，原会话不动 */
+function branchFromMsg(conv, msg){
+var idx = conv.messages.indexOf(msg);
+if (idx < 0) return;
+var copied = conv.messages.slice(0, idx + 1).map(function(m){
+var c = JSON.parse(JSON.stringify(m)); c.id = uid(); return c;
+});
+var nc = { id: uid(), title: (conv.title || "会话") + " · 分支", members: conv.members.slice(),
+messages: copied, createdAt: Date.now(), updatedAt: Date.now(),
+mode: conv.mode, projectId: conv.projectId || null, commander: conv.commander || "host", revealedRounds: [],
+blind: false, autoSummary: false, verifyPreview: true, apiMode: true, apiFailed: false,
+goal: conv.goal || "", events: [], unreadCount: 0 };
+pushEvent(nc, "create", "由接龙分支创建（源会话：" + (conv.title || "会话") + "）");
+DB.conversations.unshift(nc); currentId = nc.id; showHome = false;
+saveData(); renderAll(); toast("已创建分支会话");
+}
 function buildActs(conv, msg, blind){
 var acts = document.createElement("div"); acts.className = "acts";
-function addBtn(label, cls, fn){
+if (msg.queued || msg.failed) return acts;   // 排队中/失败的消息不挂动作，状态行已经说清了
+function addBtn(glyph, title, cls, fn, count){
 var b = document.createElement("button"); b.className = "act" + (cls? " " + cls: "");
-b.textContent = label; b.addEventListener("click", function(){ fn(b);});
+b.title = title; b.setAttribute("aria-label", title);
+b.innerHTML = "<span>" + glyph + "</span>" + (count? "<span class='cnt'>" + count + "</span>": "");
+b.addEventListener("click", function(){ fn(b);});
 acts.appendChild(b); return b;
 }
 if (msg.memberId!== "user"){
-addBtn("👍 " + (msg.votes.like||0), msg.myVote==="like"? "on": "", function(){ voteMsg(conv, msg, "like");});
-addBtn("👎 " + (msg.votes.dislike||0), msg.myVote==="dislike"? "on": "", function(){ voteMsg(conv, msg, "dislike");});
-addBtn("★ 最佳" + (msg.votes.best? " " + msg.votes.best: ""), "best" + (msg.myVote==="best"? " on": ""), function(){
+addBtn("👍", "赞", msg.myVote==="like"? "on": "", function(){ voteMsg(conv, msg, "like");}, msg.votes.like||0);
+addBtn("👎", "踩", msg.myVote==="dislike"? "on": "", function(){ voteMsg(conv, msg, "dislike");}, msg.votes.dislike||0);
+addBtn("★", "最佳", "best" + (msg.myVote==="best"? " on": ""), function(){
 voteMsg(conv, msg, "best");
 if (msg.anonLabel && conv.revealedRounds.indexOf(msg.roundKey) < 0){
 conv.revealedRounds.push(msg.roundKey); saveData(); renderMsgs();
 toast("已揭晓本轮成员身份");
 }
-});
+}, msg.votes.best||0);
 if (blind){
-addBtn("揭晓身份", "", function(){
+addBtn("👁", "揭晓身份", "", function(){
 conv.revealedRounds.push(msg.roundKey); saveData(); renderMsgs();
 });
 }
 }
-addBtn("复制", "", function(){ copyText(msg.content); toast("已复制");});
-addBtn("引用点评", "", function(){ quoteMsg(msg);});
+addBtn("⧉", "复制", "", function(){ copyText(msg.content); toast("已复制");});
+addBtn("↗", "导出分享", "", function(){ shareMsgText(conv, msg); });
+if (msg.memberId !== "user"){
+addBtn("🔊", "朗读", "", function(){ speakMsg(msg); });
+}
+addBtn("💬", "引用点评", "", function(){ quoteMsg(msg);});
 if (msg.memberId !== "user" && !memberById(msg.memberId).official){
-addBtn("重答", "", function(){ rerunMsg(conv, msg);});
-addBtn("继续说", "", function(){ continueMsg(conv, msg);});
+addBtn("↻", "重答", "", function(){ rerunMsg(conv, msg);});
+addBtn("»", "继续说", "", function(){ continueMsg(conv, msg);});
+if (conv.mode === "relay"){
+addBtn("⑂", "接龙分支：从这条起开一个新会话", "", function(){ branchFromMsg(conv, msg); });
+}
+}
+if (msg.memberId !== "user"){
+var meta = roundMetaFor(conv, msg);
+if (meta){
+var ms = document.createElement("span"); ms.className = "actmeta";
+ms.textContent = (meta.dur? (fmtDur(meta.dur) + " · "): "") + meta.steps + " 步 ›";
+ms.title = "打开会话轨迹";
+ms.addEventListener("click", function(){ openTrajectory(); });
+acts.appendChild(ms);
+}
 }
 return acts;
 }
@@ -2198,6 +2640,7 @@ $("stickerRow").style.display = (DB.settings.ui && DB.settings.ui.assistantStick
 $("notice").style.display = "none";
 if (inChat){ renderMsgs();}
 renderPending(); renderStatus(); setDrawerTab(drawerTab);
+renderPermPill(); renderAttChip(); renderQueueBar();
 }
 
 
@@ -2295,12 +2738,37 @@ return { prompt: parts.join("\n\n"), skillsUsed: bundle.names.concat(pb.names)};
 var wsState = { ok: false, tier: null, checkedAt: 0 };
 var WS_CAPABILITY_TEXT = "你连接着用户电脑上的聚智主机工作区（电脑上的 juzhi-workspace 文件夹）。当确实需要查看或修改工作区里的文件时，你可以在回复中使用下面的指令块（每条回复最多一个）：\n请求读取文件内容：\n```juzhi-read path=\"相对或绝对路径\"```\n写入文件全文（新建或整体覆盖）：\n```juzhi-write path=\"相对或绝对路径\"\n（这里放文件的全部新内容）\n```\n规则：不要凭空编造文件内容，没读过就先读；指令块之外正常回答用户；写入是否真正生效由主机按当前权限档位决定，结果会以「文件编辑卡」的形式出现在对话里，你不要声称已经写入成功。";
 function wsCapsOn(){ return !!(DB.settings.remote && DB.settings.remote.token && wsState.ok); }
+/* v2.8.0 权限 pill：只有真连上可写工作区的远程主机才显示，本机模式坚决不挂假 pill。
+   档位与颜色：完全权限/自动审查是「能动文件」的档位，用琥珀色提醒；其余用绿色表示安全。 */
+var WS_TIER_LABELS = { view: "仅可查看", workspace: "工作区内修改", full: "完全权限", review: "自动审查" };
+function renderPermPill(){
+var pill = $("permPill"); if (!pill) return;
+if (!wsCapsOn() || !wsState.tier){ pill.className = ""; pill.style.display = "none"; return; }
+var warn = (wsState.tier === "full" || wsState.tier === "review");
+pill.style.display = "";
+pill.className = "show" + (warn? " warn": "");
+pill.textContent = (warn? "⚠ ": "✓ ") + (WS_TIER_LABELS[wsState.tier] || wsState.tier) + " ›";
+}
+function renderAttChip(){
+var row = $("attRow"); if (!row) return;
+row.innerHTML = "";
+if (!pendingAttachment){ row.className = ""; return; }
+row.className = "show";
+var chip = document.createElement("span"); chip.className = "attchip";
+chip.innerHTML = "<span class='anic'>" + (pendingAttachment.kind === "image"? "🖼": "📄") + "</span>" +
+"<span class='annm'></span><span class='ansz'>" + Math.max(1, Math.round(pendingAttachment.size / 1024)) + " KB</span>" +
+"<button class='anx' title='移除附件'>✕</button>";
+chip.querySelector(".annm").textContent = pendingAttachment.name;
+chip.querySelector(".anx").addEventListener("click", function(){ pendingAttachment = null; renderAttChip(); });
+row.appendChild(chip);
+}
 async function wsRefresh(){
 var r = DB.settings.remote;
 if (!r.address || !r.token){ wsState.ok = false; wsState.tier = null; return false; }
 try {
 var res = await fetch(r.address + "/api/status");
 var d = await res.json().catch(function(){ return null; });
+if (d && d.hostUpdate) window._hostUpdateInfo = d.hostUpdate;
 wsState.ok = !!(d && d.ws);
 wsState.checkedAt = Date.now();
 if (wsState.ok){
@@ -2308,6 +2776,7 @@ var ri = await fetch(r.address + "/api/ws/info", { headers: { "Authorization": "
 var di = await ri.json().catch(function(){ return null; });
 if (di && di.ok) wsState.tier = di.tier;
 }
+renderPermPill();
 } catch(e){ wsState.ok = false; }
 return wsState.ok;
 }
@@ -2447,6 +2916,95 @@ lastCallUsage = { prompt: uu.prompt_tokens || 0, completion: uu.completion_token
 }
 return content;
 }
+/* 流式解码器：优先用原生 TextDecoder；没有的环境（个别 WebView）手写一个，
+   按 UTF-8 序列边界切分，跨块的半截多字节字符留到下一块再拼 */
+function makeStreamDecoder(){
+if (typeof TextDecoder !== "undefined"){
+var td = new TextDecoder("utf-8");
+return { push: function(bytes){ return td.decode(bytes, { stream: true }); } };
+}
+var pending = [];
+return { push: function(bytes){
+for (var i = 0; i < bytes.length; i++) pending.push(bytes[i]);
+var end = pending.length, j = end - 1, cont = 0;
+while (j >= 0 && (pending[j] & 0xC0) === 0x80 && cont < 4){ j--; cont++; }
+if (j >= 0){
+var lead = pending[j];
+var need = lead < 0x80? 1: (lead & 0xE0) === 0xC0? 2: (lead & 0xF0) === 0xE0? 3: (lead & 0xF8) === 0xF0? 4: 1;
+if (end - j < need) end = j;
+}
+var slice = pending.slice(0, end); pending = pending.slice(end);
+var bin = "";
+slice.forEach(function(b){ bin += String.fromCharCode(b); });
+try { return decodeURIComponent(escape(bin)); } catch(e){ return bin; }
+} };
+}
+/* v2.8.0 流式版：同一接口加 stream:true。增量解析 SSE，token 边到边回调；
+   渠道拒绝流式（HTTP 错误）或回的不是 SSE，就抛错，由 genOne 透明退回普通 callChat。
+   usage 只认流里真实带回的那份（末包或 [DONE] 前的包），没带就是 null，绝不估算。 */
+async function callChatStream(memberId, systemPrompt, history, onPartial){
+var ep = resolveModel(DB.settings, memberId);
+if (!ep.base ||!ep.key) throw new Error("当前模型所在渠道未配置接口地址或 Key");
+var base = ep.base.replace(/\/+$/, "");
+var messages = [{ role:"system", content: systemPrompt}].concat(history);
+var body = { model: ep.model, messages: messages, temperature: modelParams().temperature, stream: true, stream_options: { include_usage: true } };
+var rb = reasoningBodyFor(modelParams().thinking, ep.model);
+Object.keys(rb).forEach(function(k){ body[k] = rb[k];});
+var t0 = Date.now();
+var res = await fetch(base + "/chat/completions", {
+method: "POST",
+headers: { "Content-Type":"application/json", "Authorization":"Bearer " + ep.key},
+body: JSON.stringify(body)
+});
+if (!res.ok){
+var txt = ""; try { txt = await res.text();} catch(e){}
+throw new Error("HTTP " + res.status + (txt? "：" + txt.slice(0,160): ""));
+}
+var ct = (res.headers && res.headers.get)? (res.headers.get("content-type") || ""): "";
+if (!res.body || typeof res.body.getReader !== "function" || ct.indexOf("event-stream") < 0){
+throw new Error("渠道未返回流式响应");
+}
+var reader = res.body.getReader();
+var decoder = makeStreamDecoder();
+var buf = "", acc = "", usage = null, lastPaint = 0;
+function handlePayload(payload){
+if (payload === "[DONE]") return;
+var json = null;
+try { json = JSON.parse(payload); } catch(e){ return; }
+if (!json) return;
+if (json.usage){
+usage = { prompt: json.usage.prompt_tokens || 0, completion: json.usage.completion_tokens || 0,
+total: json.usage.total_tokens || ((json.usage.prompt_tokens || 0) + (json.usage.completion_tokens || 0)) };
+}
+var ch = json.choices && json.choices[0];
+var delta = ch? (ch.delta || ch.message || {}): {};
+var piece = delta.content || "";
+if (piece){
+acc += piece;
+var now = Date.now();
+if (now - lastPaint > 90){ lastPaint = now; onPartial(acc); }
+}
+}
+while (true){
+var rd = await reader.read();
+if (rd.done) break;
+buf += decoder.push(rd.value);
+var parts = buf.split(/\r?\n/);
+buf = parts.pop();
+parts.forEach(function(line){
+line = line.trim();
+if (line.indexOf("data:") === 0) handlePayload(line.slice(5).trim());
+});
+}
+if (buf.trim().indexOf("data:") === 0) handlePayload(buf.trim().slice(5).trim());
+onPartial(acc);
+var content = acc.trim();
+if (!content) throw new Error("接口未返回内容");
+lastGenStat = { chars: content.length, ms: Math.max(1, Date.now() - t0) };
+lastCallMs = lastGenStat.ms;
+lastCallUsage = usage;
+return content;
+}
 function convHistory(conv, upto){
 var limit = modelParams().context || 20;
 var msgs = upto? conv.messages.slice(0, upto): conv.messages;
@@ -2487,18 +3045,52 @@ async function genOne(conv, member, history, userText, extra, opts){
 opts = opts || {};
 var sys = buildSystem(member, conv, userText, extra);
 var tip = typingTip(member.name + "（风格人设）正在输入…");
+/* 流式占位：首个 token 到达前是微光骨架，之后原地长出正文，不整页重排 */
+var streamEl = null, streamBody = null;
+function paintPartial(partial){
+if (!streamEl){
+tip.remove();
+streamEl = document.createElement("div");
+streamEl.className = "msg enter";
+streamEl.innerHTML = "<div class='who'><span class='avatar' style='background:" + member.color + "'>" + member.initial + "</span><span class='nm'>" + member.name + "</span></div>";
+streamBody = document.createElement("div"); streamBody.className = "body md";
+streamEl.appendChild(streamBody);
+$("msgs").appendChild(streamEl);
+if (($("msgs").scrollHeight - $("msgs").scrollTop - $("msgs").clientHeight) < 220) $("msgs").scrollTop = $("msgs").scrollHeight;
+}
+if (!partial){
+if (!streamBody.querySelector(".skel")){
+var sk = document.createElement("div"); sk.className = "skel"; sk.style.marginLeft = "0";
+streamBody.innerHTML = ""; streamBody.appendChild(sk);
+}
+return;
+}
+streamBody.innerHTML = renderMarkdown(partial);
+var box = $("msgs");
+if ((box.scrollHeight - box.scrollTop - box.clientHeight) < 220) box.scrollTop = box.scrollHeight;
+}
 try {
-var reply = await callChat(member.id, sys.prompt, history);
+var reply = null;
+paintPartial("");
+try {
+reply = await callChatStream(member.id, sys.prompt, history, paintPartial);
+} catch(streamErr){
+/* 流式走不通（渠道拒绝/非 SSE/中途断开）：扔掉半成品，透明退回普通请求 */
+if (streamEl){ streamEl.remove(); streamEl = null; }
+reply = await callChat(member.id, sys.prompt, history);
+}
 var usage = lastCallUsage, genMs = lastCallMs, editCard = null;
 var proc = await processWsBlocks(conv, reply, member, history, userText, extra, sys);
 if (proc){ reply = proc.text; editCard = proc.editCard; if (proc.usage){ usage = proc.usage; genMs = proc.genMs; } }
 tip.remove();
+if (streamEl){ streamEl.remove(); }
 var msg = pushMsg(conv, member.id, reply, { skillsUsed: sys.skillsUsed, kind: opts.kind || null, anonLabel: opts.anonLabel || null, roundKey: opts.roundKey || null, usage: usage, genMs: genMs, editCard: editCard});
 renderMsgs(); renderConvList();
 notifyDone(member.name + " 已回复");
 return msg;
 } catch(e){
 tip.remove();
+if (streamEl){ streamEl.remove(); }
 showNotice(member.name + " 回复生成失败：" + e.message, "err");
 return null;
 }
@@ -2616,26 +3208,74 @@ renderMsgs(); renderConvList();
 return true;
 } catch(e){ tip.remove(); showNotice("计划生成失败：" + e.message, "err"); return false;}
 }
+function renderQueueBar(){
+var bar = $("queueBar"); if (!bar) return;
+var n = bargeQueue.length;
+bar.classList.toggle("show", n > 0);
+if (n > 0) $("queueText").textContent = "插话排队中 · " + n + " 条，将在本轮结束后自动发送";
+}
+function stopQueue(){
+if (!bargeQueue.length) return;
+var n = bargeQueue.length;
+bargeQueue.forEach(function(item){
+var c = DB.conversations.filter(function(x){ return x.id === item.convId; })[0];
+if (c) c.messages = c.messages.filter(function(m){ return m.id !== item.msgId; });
+});
+bargeQueue = [];
+saveData(); renderQueueBar(); renderMsgs(); renderConvList();
+toast("已取消 " + n + " 条排队插话");
+}
 async function sendMessage(){
 var text = $("input").value.trim();
 if (!text) return;
-if (generating) return;
 var conv = currentConv();
 if (!conv){ conv = newConversation(true); }  // 主页直接提问：群聊自动建起来
-var userMsg = pushMsg(conv, "user", text);
+if (generating){
+/* 插话：生成中也收，消息先入群挂「插话排队中」，本轮结束自动续发 */
+var qm = pushMsg(conv, "user", text);
+qm.queued = true; saveData();
+bargeQueue.push({ convId: conv.id, msgId: qm.id });
+activeConvs[conv.id] = true;
+$("input").value = ""; autoGrow();
+renderMsgs(); renderQueueBar(); renderConvList();
+return;
+}
+/* 「编辑后重发」：发送的这一刻才真正替换掉原来的失败轮次 */
+if (pendingEditRemove && pendingEditRemove.convId === conv.id){
+removeFailedRound(conv, pendingEditRemove.msgId);
+pendingEditRemove = null;
+}
+var sendText = text;
+if (pendingAttachment){
+var att = pendingAttachment;
+if (att.kind === "text"){
+sendText = text + "\n\n【附件：" + att.name + "】\n" + att.data;
+} else {
+sendText = text + "\n（我附了一张本地图片「" + att.name + "」，当前文本接口无法直接看图，请结合我的文字描述回答。）";
+DB.files.push({ id: uid(), name: att.name, kind: "image", size: att.size, data: att.data, ts: Date.now(), convId: conv.id });
+}
+pendingAttachment = null; renderAttChip();
+}
+var userMsg = pushMsg(conv, "user", sendText);
 $("input").value = ""; autoGrow(); renderMsgs(); renderConvList();
+await runUserTurn(conv, userMsg, sendText);
+await drainQueue();
+}
+async function runUserTurn(conv, userMsg, text){
 if (conv.apiMode === false){
 showNotice("本群已关闭 API 模式，成员无法生成回复（你的消息已保存）。可在输入框左侧「＋ → 本群设置」中重新开启 API 模式。", "warn");
+userMsg.failed = true; saveData(); renderMsgs();
 pendingSkills = []; renderPending();
-return;
+return false;
 }
 if (!apiConfigured()){
 showNotice("本机未配置 API，无法生成回复。请点右上角 ⚙ 在「API 接入」里填你自己的接口地址和 Key 后再发送。你的消息已保存在本机。", "warn");
+userMsg.failed = true; saveData(); renderMsgs();
 pendingSkills = []; renderPending();
-return;
+return false;
 }
 showNotice("");
-generating = true; $("sendBtn").disabled = true;
+generating = true; activeConvs[conv.id] = true; renderConvList();
 if (DB.settings.remote.token) await wsRefresh(); // 生成前探一次主机工作区在不在，能力说明要靠它
 if (webSearchOn()){
   try {
@@ -2655,13 +3295,29 @@ else if (conv.mode === "commander") ok = await runCommander(conv, text);
 else ok = await runIndependent(conv, text, false);
 }
 conv.apiFailed = !ok;
+userMsg.failed = !ok;
 if (!ok) pushEvent(conv, "failed", "本轮有成员生成失败（API 调用未成功）");
-saveData(); renderConvList();
+if (ok && conv.id !== currentId){ conv.unreadCount = (conv.unreadCount || 0) + 1; }
+saveData(); renderMsgs(); renderConvList();
 if (ok && conv.autoSummary) await hostProduce("summary", true);
+return ok;
 } finally {
-generating = false; $("sendBtn").disabled = false;
-pendingSkills = []; renderPending();
+generating = false; delete activeConvs[conv.id];
+pendingSkills = []; renderPending(); renderConvList();
 }
+}
+async function drainQueue(){
+while (bargeQueue.length){
+var item = bargeQueue.shift();
+renderQueueBar();
+var c = DB.conversations.filter(function(x){ return x.id === item.convId; })[0];
+if (!c) continue;
+var m = c.messages.filter(function(x){ return x.id === item.msgId; })[0];
+if (!m) continue;
+m.queued = false; saveData(); renderMsgs();
+await runUserTurn(c, m, m.content);
+}
+renderQueueBar(); renderConvList();
 }
 
 /* ---- 单条操作：重答 / 继续说 ---- */
@@ -2941,6 +3597,7 @@ initWsPerm();
 $("modalBox").querySelectorAll("[data-lineup]").forEach(function(btn){
 btn.addEventListener("click", function(){
 if (!conv){ toast("先打开一个会话"); return;}
+if (isSoloConv(conv)){ toast("单聊会话不能套用阵容预设；需要多人讨论请新建群聊"); return; }
 conv.members = LINEUP_PRESETS[+btn.getAttribute("data-lineup")].members.slice();
 conv.updatedAt = Date.now(); saveData(); renderCommanderSel(); toast("阵容已切换");
 });
@@ -3191,11 +3848,20 @@ md += "---\n\n由聚智导出 · 成员均为风格人设，并非官方模型�
 return maskSensitive(md);
 }
 function downloadFile(name, content, type){
-var blob = new Blob([content], { type: type || "text/plain;charset=utf-8"});
+var blob = (typeof Blob !== "undefined" && content instanceof Blob)? content: new Blob([content], { type: type || "text/plain;charset=utf-8"});
 var a = document.createElement("a");
 a.href = URL.createObjectURL(blob); a.download = name;
 document.body.appendChild(a); a.click();
 setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove();}, 400);
+/* 产出登记：每次真实导出的文件都记一笔，「全部功能 → 产出的文件」靠它出列表 */
+try {
+if (typeof DB !== "undefined" && DB){
+if (!Array.isArray(DB.produced)) DB.produced = [];
+DB.produced.unshift({ name: String(name), size: blob.size || 0, ts: Date.now(), convId: (typeof currentId !== "undefined")? currentId: null });
+DB.produced = DB.produced.slice(0, 100);
+saveData();
+}
+} catch(e){ /* 登记失败不影响导出本身 */ }
 }
 function openDataMgmt(){
 var st = computeStats();
@@ -3242,6 +3908,8 @@ var FEATURES = [
 { key:"schedule", icon:"⏰", name:"定时任务", run:function(){ unsupportedPage("定时任务", "定时任务需要后台常驻进程在关页后继续运行，纯网页做不到。电脑主机端常驻后可承接此能力，网页版打开期间的提醒可用「通知」开关（设置 → 通知）。");}},
 { key:"files", icon:"🗂️", name:"文件管理", run:function(){ openFiles();}},
 { key:"ws", icon:"🗄️", name:"工作区", run:function(){ closeModal(); openWorkspace(); }},
+{ key:"produced", icon:"📦", name:"产出的文件", run:function(){ openProducedFiles(); }},
+{ key:"terminal", icon:"⌨️", name:"终端", run:function(){ openTerminal(); }},
 { key:"image", icon:"🎨", name:"图片生成", run:function(){ if (DB.settings.plugins.imagegen === false){ infoPage("图片生成", "图片生成插件当前已关闭。请到「插件」页开启后再使用。"); return;} openImageGen();}},
 { key:"video", icon:"🎥", name:"视频生成", run:function(){ unsupportedPage("视频生成", "视频生成依赖专用视频模型与较长算力，当前配置的文本接口渠道不提供。成员可以先帮你写好分镜脚本与绘图/视频提示词，再到专业工具生成。");}},
 { key:"skills", icon:"✦", name:"技能", run:function(){ openSkills();}},
@@ -3254,18 +3922,190 @@ var FEATURES = [
 { key:"voice", icon:"📞", name:"语音通话", run:function(){ openVoice();}},
 { key:"float", icon:"🪟", name:"悬浮窗", run:function(){ unsupportedPage("悬浮窗", "悬浮窗是操作系统级窗口，需要 App 端的悬浮窗权限，网页版无法实现。");}},
 { key:"data", icon:"💾", name:"数据管理", run:function(){ openDataMgmt();}},
+{ key:"exportlog", icon:"🗜️", name:"导出对话日志", run:function(){ exportConvZip(); }},
+{ key:"tasks", icon:"📋", name:"后台任务", run:function(){ openBgTasks(); }},
+{ key:"goals", icon:"🎯", name:"计划与目标", run:function(){ closeModal(); openProjects(); }},
 { key:"remote", icon:"🖥️", name:"远程连接", run:function(){ closeModal(); openSheet("sync");}},
 { key:"plugins", icon:"🧩", name:"插件市场", run:function(){ openPlugins();}}
 ];
 function openFeatures(){
-var html = "<h2>全部功能</h2><p class='hint'>按 DSH 式宫格组织。能真实落地的直接可用；网页版做不到的会打开说明页讲清原因，不放假开关。</p><div style='display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px'>";
+var conv = currentConv();
+var html = "<h2 style='font-size:21px'>全部功能</h2><p class='hint' style='font-size:13px;margin-top:2px'>网页版的功能，也都在这里</p>" +
+"<div class='feathead'><span class='fhk'>当前打开的对话</span><span class='fht'>" + (conv? escH(conv.title || "未命名会话"): "（尚未打开会话）") + "</span></div>" +
+"<div class='featgrid'>";
 FEATURES.forEach(function(f, i){
-html += "<button class='hcard' style='padding:13px 6px;text-align:center' data-feat='" + i + "'><div class='ic'>" + svgIcon(f.key) + "</div><div class='ht' style='font-size:13px'>" + f.name + "</div></button>";
+html += "<button class='featcard' style='--i:" + i + "' data-feat='" + i + "'><div class='fic'>" + svgIcon(f.key) + "</div><div>" + f.name + "</div></button>";
 });
-html += "</div><div class='btnrow'><button class='ghostbtn' onclick='closeModal()'>关闭</button></div>";
+html += "</div><p class='hint' style='margin-top:12px'>能真实落地的直接可用；当前环境做不到的会打开说明页讲清原因，不放假开关。</p><div class='btnrow'><button class='ghostbtn' onclick='closeModal()'>关闭</button></div>";
 openModal(html);
 $("modalBox").querySelectorAll("[data-feat]").forEach(function(b){
 b.addEventListener("click", function(){ FEATURES[+b.getAttribute("data-feat")].run();});
+});
+}
+
+/* ================= v2.8.0：产出的文件 / 终端 / 导出日志 ZIP / 后台任务 ================= */
+function openProducedFiles(){
+var conv = currentConv();
+var html = "<h2>产出的文件</h2><p class='hint'>" + (conv? "当前对话「" + escH(conv.title || "") + "」": "全部对话") + "里真实产生过的文件：成员改过的主机文件、本对话保存的附件、以及导出过的文件。</p>";
+var rows = [];
+if (conv){
+conv.messages.forEach(function(m){
+if (m.editCard) rows.push({ icon: "📄", name: m.editCard.path, meta: "主机文件改动 · " + (m.editCard.status === "pending"? "待审批": m.editCard.status === "applied"? "已应用": m.editCard.status) + " · +" + (m.editCard.add || 0) + "/−" + (m.editCard.del || 0), act: "traj" });
+});
+(DB.files || []).filter(function(f){ return f.convId === conv.id; }).forEach(function(f){
+rows.push({ icon: f.kind === "image"? "🖼": "📄", name: f.name, meta: "本地附件 · " + Math.round((f.size || 0) / 1024) + "KB", act: "files" });
+});
+}
+(DB.produced || []).filter(function(p){ return !conv || p.convId === conv.id; }).forEach(function(p){
+rows.push({ icon: "⤓", name: p.name, meta: "已导出 · " + Math.round((p.size || 0) / 1024) + "KB · " + (p.ts? new Date(p.ts).toLocaleString(): ""), act: "" });
+});
+if (!rows.length){
+html += "<div class='empty-note'>还没有产出。在对话里让成员改主机文件、保存附件，或导出一次会话，这里就会出现真实记录。</div>";
+} else {
+rows.forEach(function(r, i){
+html += "<div class='skillcard'><div class='sh'><span class='sn'>" + r.icon + " " + escH(r.name) + "</span></div><div class='sd'>" + escH(r.meta) + "</div>" +
+(r.act? "<div class='btnrow'><button class='ghostbtn' data-prod='" + r.act + "'>打开</button></div>": "") + "</div>";
+});
+}
+html += "<div class='btnrow'><button class='primarybtn' onclick='closeModal()'>完成</button></div>";
+openModal(html);
+$("modalBox").querySelectorAll("[data-prod]").forEach(function(b){
+b.addEventListener("click", function(){
+var act = b.getAttribute("data-prod");
+closeModal();
+if (act === "traj") openTrajectory();
+else if (act === "files") openFiles();
+});
+});
+}
+
+/* 终端：命令发到电脑主机的工作区里真跑（仅完全权限档位，主机端还会再验一次） */
+function openTerminal(){
+var ok = wsCapsOn() && wsState.tier === "full";
+var html = "<h2>终端</h2>";
+if (!ok){
+html += "<p class='hint'>终端要在电脑主机上执行命令，属于最高风险能力，因此只对「已登录远程主机 + 完全权限档位」开放。当前状态：" +
+(!DB.settings.remote.token? "未登录远程主机": "权限档位为「" + (WS_TIER_LABELS[wsState.tier] || "未知") + "」") +
+"。<br>到「成员与阵容 → 文件权限」把档位切到完全权限后，这里会变成真终端（命令在主机工作区目录内执行，30 秒超时，输出截断 64KB，每条命令都会记入改动流水）。</p>" +
+"<div class='btnrow'><button class='primarybtn' onclick='closeModal()'>知道了</button></div>";
+openModal(html);
+return;
+}
+html += "<p class='hint'>命令在电脑主机的工作区目录内执行（30 秒超时 · 输出上限 64KB · 每条记入改动流水）。</p>" +
+"<div class='termout' id='termOut'>（就绪。输入命令后点「运行」或按回车。）</div>" +
+"<div class='termrow'><input id='termInput' placeholder='例如：dir 或 ls -la' autocomplete='off'><button class='primarybtn' id='termRun'>运行</button></div>" +
+"<div class='btnrow'><button class='ghostbtn' onclick='closeModal()'>关闭</button></div>";
+openModal(html);
+var out = $("termOut"), inp = $("termInput");
+function print(text){ out.textContent += "\n" + text; out.scrollTop = out.scrollHeight; }
+async function runCmd(){
+var cmd = inp.value.trim(); if (!cmd) return;
+termHistory.push(cmd);
+print("\n$ " + cmd);
+inp.value = ""; inp.disabled = true; $("termRun").disabled = true;
+try {
+var r = DB.settings.remote;
+var res = await fetch(r.address + "/api/ws/exec", { method: "POST", headers: wsAuthHeaders(), body: JSON.stringify({ command: cmd, convId: currentId || undefined }) });
+var d = await res.json().catch(function(){ return null; });
+if (!res.ok || !d || !d.ok){ print("（执行失败：HTTP " + res.status + (d && d.error? " · " + d.error: "") + "）"); }
+else {
+if (d.stdout) print(d.stdout.replace(/\n$/, ""));
+if (d.stderr) print("[stderr] " + d.stderr.replace(/\n$/, ""));
+print("（退出码 " + (d.code === null? "—": d.code) + (d.timedOut? " · 已超时被终止": "") + " · " + d.ms + "ms）");
+}
+} catch(e){ print("（无法连接主机：" + e.message + "）"); }
+inp.disabled = false; $("termRun").disabled = false; inp.focus();
+}
+$("termRun").addEventListener("click", runCmd);
+inp.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); runCmd(); } });
+inp.focus();
+}
+
+/* ---- 极简 ZIP 写入器（STORE 不压缩 + CRC32）：导出对话日志用，产物是标准 zip ---- */
+// BEGIN-ZIP
+function utf8Bytes(str){
+  if (typeof TextEncoder !== "undefined") return new TextEncoder().encode(str);
+  var bin = unescape(encodeURIComponent(str));
+  var out = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i) & 0xFF;
+  return out;
+}
+var CRC_TABLE = null;
+function crc32(bytes){
+if (!CRC_TABLE){
+CRC_TABLE = [];
+for (var n = 0; n < 256; n++){
+var c = n;
+for (var k = 0; k < 8; k++) c = (c & 1)? (0xEDB88320 ^ (c >>> 1)): (c >>> 1);
+CRC_TABLE[n] = c >>> 0;
+}
+}
+var crc = 0xFFFFFFFF;
+for (var i = 0; i < bytes.length; i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+function buildZipBlob(entries){
+var chunks = [], central = [], offset = 0;
+function u16(v){ return [v & 0xFF, (v >>> 8) & 0xFF]; }
+function u32(v){ return [v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF]; }
+function push(arr){ var b = new Uint8Array(arr); chunks.push(b); offset += b.length; }
+entries.forEach(function(e){
+var nameBytes = utf8Bytes(e.name);
+var data = (typeof e.data === "string")? utf8Bytes(e.data): e.data;
+var crc = crc32(data);
+var local = [].concat(u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21),
+u32(crc), u32(data.length), u32(data.length), u16(nameBytes.length), u16(0));
+central.push({ nameBytes: nameBytes, crc: crc, size: data.length, offset: offset, localLen: local.length });
+push(local); push(nameBytes); push(data);
+});
+var cdStart = offset;
+central.forEach(function(c){
+var rec = [].concat(u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21),
+u32(c.crc), u32(c.size), u32(c.size), u16(c.nameBytes.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(c.offset));
+push(rec); push(c.nameBytes);
+});
+var cdSize = offset - cdStart;
+push([].concat(u32(0x06054b50), u16(0), u16(0), u16(central.length), u16(central.length), u32(cdSize), u32(cdStart), u16(0)));
+return new Blob(chunks, { type: "application/zip" });
+}
+// END-ZIP
+function exportConvZip(){
+var conv = currentConv();
+if (!conv){ toast("先打开一个会话"); return; }
+if (!guardExport()) return;
+var zip = buildZipBlob([
+{ name: "conversation.md", data: maskSensitive(exportMarkdown(conv)) },
+{ name: "session-log.json", data: maskSensitive(JSON.stringify(buildSessionLog(conv), null, 2)) }
+]);
+downloadFile((conv.title || "conversation") + "-log.zip", zip, "application/zip");
+toast("已导出对话日志 ZIP（Markdown + Session 日志）");
+}
+
+/* 后台任务：只聚合真实状态——待审批的主机改动、已暂存的主机更新、同步状态、排队插话 */
+function openBgTasks(){
+var rows = [];
+var pendCount = 0;
+DB.conversations.forEach(function(c){ if (convHasPending(c)) pendCount++; });
+rows.push({ icon: "✍️", name: "文件改动待审批", meta: pendCount? (pendCount + " 个会话有待审批的改动"): "当前没有待审批的改动", act: pendCount? "traj": "" });
+var hu = window._hostUpdateInfo;
+rows.push({ icon: "⬆️", name: "主机更新", meta: hu? ("当前 " + (hu.current || "?") + (hu.exeStaged? " · 新版已暂存，重启主机后生效": hu.latest? (" · 最新 " + hu.latest): "")): "尚未读取主机更新状态（打开设置里的远程主机页会刷新）", act: "remote" });
+rows.push({ icon: "🔄", name: "实时同步", meta: !DB.settings.remote.token? "未登录远程主机，同步未开启": (syncState.lastSyncAt? ("上次同步 " + new Date(syncState.lastSyncAt).toLocaleTimeString() + (syncState.dirty? " · 本地有未推送的变化": " · 已是最新")): "已登录，等待首次同步"), act: "remote" });
+rows.push({ icon: "💬", name: "插话排队", meta: bargeQueue.length? (bargeQueue.length + " 条插话排队中"): "当前没有排队中的插话", act: bargeQueue.length? "composer": "" });
+var html = "<h2>后台任务</h2><p class='hint'>这里只列真实存在、可核对的状态，不放占位条目。</p>";
+rows.forEach(function(r, i){
+html += "<div class='skillcard'><div class='sh'><span class='sn'>" + r.icon + " " + r.name + "</span></div><div class='sd'>" + escH(r.meta) + "</div>" +
+(r.act? "<div class='btnrow'><button class='ghostbtn' data-task='" + r.act + "'>前往查看</button></div>": "") + "</div>";
+});
+html += "<div class='btnrow'><button class='primarybtn' onclick='closeModal()'>完成</button></div>";
+openModal(html);
+$("modalBox").querySelectorAll("[data-task]").forEach(function(b){
+b.addEventListener("click", function(){
+var act = b.getAttribute("data-task");
+closeModal();
+if (act === "traj") openTrajectory();
+else if (act === "remote") openSheet("sync");
+else if (act === "composer"){ var i2 = $("input"); if (i2) i2.focus(); }
+});
 });
 }
 
@@ -3439,7 +4279,7 @@ function renderStats(){
    每套主题是一组完整的 CSS 变量（背景三段渐变 / 表面 / 我的气泡 / 对方气泡 /
    强调色 / 主文字 / 次文字 / 边框），经 #dynStyle 注入并全应用生效。 */
 var THEMES = {
-  mist:   { name:"雾蓝", vars:{ "--bg1":"#d7e5f6", "--bg2":"#e9f1fa", "--bg3":"#f2f6fb", "--card":"#ffffff", "--bubown":"#e3ebfd", "--bubown-ink":"#17233b", "--buboth":"#f5f8ff", "--accent":"#1f4fd8", "--accent-soft":"#e3ebfd", "--ink":"#17233b", "--muted":"#7c8aa5", "--line":"#e6ecf5" } },
+  mist:   { name:"雾蓝", vars:{ "--bg1":"#dde5f5", "--bg2":"#e9edf8", "--bg3":"#f4f6fc", "--card":"#ffffff", "--bubown":"#d9e2fb", "--bubown-ink":"#16213e", "--buboth":"#ffffff", "--accent":"#2456c8", "--accent-soft":"#e2e9fb", "--ink":"#16213e", "--muted":"#8a93a6", "--line":"#e3e8f4" } },
   night:  { name:"深夜", vars:{ "--bg1":"#0d1526", "--bg2":"#111c33", "--bg3":"#16233d", "--card":"#1b2947", "--bubown":"#2f6bff", "--bubown-ink":"#ffffff", "--buboth":"#22335c", "--accent":"#5b8cff", "--accent-soft":"#22335c", "--ink":"#e8eefb", "--muted":"#9db1d8", "--line":"#2c3f66" } },
   paper:  { name:"纸白", vars:{ "--bg1":"#f4f4f2", "--bg2":"#fafaf9", "--bg3":"#ffffff", "--card":"#ffffff", "--bubown":"#e8effe", "--bubown-ink":"#1c1e21", "--buboth":"#f2f2f0", "--accent":"#2f6bff", "--accent-soft":"#e8effe", "--ink":"#1c1e21", "--muted":"#8a8f98", "--line":"#e8e8e6" } },
   forest: { name:"墨绿", vars:{ "--bg1":"#dcebe2", "--bg2":"#eaf4ee", "--bg3":"#f3f8f5", "--card":"#ffffff", "--bubown":"#d9efe2", "--bubown-ink":"#152a20", "--buboth":"#eef6f1", "--accent":"#177a4c", "--accent-soft":"#d9efe2", "--ink":"#152a20", "--muted":"#6d8577", "--line":"#dce9e0" } },
@@ -3729,6 +4569,9 @@ async function doSync(){
       setSyncStatus("回传失败：HTTP " + res2.status + "（本机已完成合并）", "bad");
       renderAll(); return;
     }
+    syncState.lastStamp = payload2.updatedAt || payload.updatedAt || syncState.lastStamp;
+    syncState.dirty = false;
+    syncState.lastSyncAt = Date.now();
     if (!currentConv() && DB.conversations.length){ currentId = DB.conversations[0].id; showHome = false; }
     var scc = currentConv();
     if (scc){ pushEvent(scc, "sync", "与主机同步完成（共 " + DB.conversations.length + " 个会话）"); saveData(); }
@@ -3737,6 +4580,78 @@ async function doSync(){
     var hhmm = (d.getHours()<10?"0":"") + d.getHours() + ":" + (d.getMinutes()<10?"0":"") + d.getMinutes();
     setSyncStatus("已同步 " + hhmm + (compact? "（精简）": "") + "，共 " + DB.conversations.length + " 个会话", "ok");
   } catch(e){ setSyncStatus("同步失败：" + e.message, "bad"); }
+}
+
+/* ================= v2.8.0：实时同步（一个账号，手机/网页/电脑随时切换） =================
+   已登录远程主机时每 5 秒轮询（切回前台/窗口聚焦时立即补一轮）：
+   主机上的同步戳比本地新 → 拉下来按会话合并（较新的赢）；本地有未推的变化 → 把合并结果推回去。
+   正在生成时不往「当前打开的会话」里灌远程变化（其他会话照常合并），等这轮结束下一轮再补。
+   已知边界（如实记录）：两端同时改同一个会话时，按会话整场「后写者胜」，不做逐条合并。 */
+async function liveSyncTick(){
+  var r = DB.settings.remote;
+  if (!r.address || !r.token) return;
+  if (syncState.busy) return;
+  if (typeof document !== "undefined" && document.hidden) return;
+  syncState.busy = true;
+  try {
+    var res = await fetch(r.address + "/api/sync", { headers: { "Authorization": "Bearer " + r.token } });
+    var payload = await res.json().catch(function(){ return null; });
+    if (!res.ok || !payload || payload.ok !== true) return;
+    var remoteStamp = payload.updatedAt || 0;
+    var wasDirty = syncState.dirty;
+    var pulled = false;
+    if (payload.data && remoteStamp && remoteStamp !== syncState.lastStamp){
+      var remoteDs = normalizeDataset(payload.data);
+      var before = {};
+      DB.conversations.forEach(function(c){ before[c.id] = { u: c.updatedAt || 0, n: (c.messages || []).length }; });
+      var merged = mergeDatasets(DB, remoteDs);
+      merged.settings = DB.settings;
+      if (generating){
+        var open = currentConv();
+        if (open){
+          var localOpen = DB.conversations.filter(function(c){ return c.id === open.id; })[0];
+          merged.conversations = merged.conversations.map(function(c){ return c.id === open.id && localOpen? localOpen: c; });
+        }
+      }
+      DB = merged;
+      DB.conversations.forEach(function(c){
+        if (c.id === currentId) return;
+        var b = before[c.id];
+        if (b && (c.updatedAt || 0) > b.u && (c.messages || []).length > b.n){
+          c.unreadCount = (c.unreadCount || 0) + 1;   // 别的设备在这个会话里说了新话
+        } else if (!b && (c.messages || []).length){
+          c.unreadCount = 1;                            // 别的设备新建的会话，第一次见到就算未读
+        }
+      });
+      pulled = true;
+    }
+    if (wasDirty){
+      var body = JSON.stringify({ data: compactSyncEnabled()? compactDatasetForSync(DB): DB });
+      var res2 = await fetch(r.address + "/api/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + r.token },
+        body: body
+      });
+      var payload2 = await res2.json().catch(function(){ return null; });
+      if (res2.ok && payload2 && payload2.ok){
+        syncState.lastStamp = payload2.updatedAt || remoteStamp || syncState.lastStamp;
+        syncState.dirty = false;
+        syncState.lastSyncAt = Date.now();
+      }
+    } else if (pulled){
+      syncState.lastStamp = remoteStamp;
+    }
+    if (pulled){
+      syncState.lastSyncAt = Date.now();
+      saveData();
+      syncState.dirty = false;   /* 合并结果已落盘且与主机对齐；渲染期的微小本地标记不值得再推一轮 */
+      renderAll();
+      /* E16：轨迹的「改动」页/工作区开着的时候，拉到新东西要跟着刷新 */
+      if (pageViewKind === "trajectory" && trajTab === "changes") renderTrajectory();
+      else if (pageViewKind === "workspace") renderWorkspace();
+    }
+  } catch(e){ /* 网络抖动不打扰用户，下一轮再试 */ }
+  finally { syncState.busy = false; }
 }
 
 /* ================= 余额查询（DeepSeek 官方接口，纯函数可独立测试） ================= */
@@ -4274,6 +5189,13 @@ var OFFICIAL_URLS = { chatgpt:"https://chatgpt.com/", claude:"https://claude.ai/
 function openSoloChat(memberId){
   var conv = null;
   DB.conversations.forEach(function(c){ if (!conv && c.members.length === 1 && c.members[0] === memberId) conv = c; });
+  if (conv){
+    /* 单聊的定义就是「一位成员 + 各答各的」：复用旧会话时强制对齐，
+       防止它以前被改过模式后带着「分工协作 · N 位成员」之类的错乱状态回来 */
+    if (conv.mode !== "independent" || conv.blind){
+      conv.mode = "independent"; conv.blind = false; conv.updatedAt = Date.now();
+    }
+  }
   if (!conv){
     conv = { id: uid(), title: "与 " + memberById(memberId).name + " 单聊", members: [memberId],
       messages: [], createdAt: Date.now(), updatedAt: Date.now(),
@@ -4400,7 +5322,7 @@ function openMore(){
   var conv = currentConv();
   if (!conv){ toast("先新建或选择一个会话"); return; }
   var apiOff = !apiConfigured();
-  var cells = [["tpl","📚","提示词库"],["skills","✦","技能货架"],["md","⤓","导出 MD"],["img","🖼","导出长图"],["verify","✓","真身复核"]];
+  var cells = [["tpl","📚","提示词库"],["skills","✦","技能货架"],["attach","📎","附件"],["md","⤓","导出 MD"],["img","🖼","导出长图"],["verify","✓","真身复核"]];
   var html = "<h2>更多</h2><div class='moregrid'>" + cells.map(function(c){
     return "<button class='morecell' data-act='" + c[0] + "'><div class='ic'>" + c[1] + "</div><div>" + c[2] + "</div></button>";
   }).join("") + "</div>" +
@@ -4424,6 +5346,7 @@ function openMore(){
       var act = b.getAttribute("data-act");
       if (act === "tpl") openTemplates();
       else if (act === "skills") openSkills();
+      else if (act === "attach"){ closeModal(); $("attPick").click(); }
       else if (act === "md"){ if (!guardExport()) return; downloadFile((conv.title || "aistudio") + ".md", exportMarkdown(conv), "text/markdown;charset=utf-8"); toast("已导出 Markdown"); }
       else if (act === "img") exportLongImage(conv);
       else if (act === "verify"){ if (conv.verifyPreview === false) openVerifyDirect(conv); else openVerify(); }
@@ -4928,8 +5851,10 @@ return;
 }
 var html = "";
 d.changes.forEach(function(c){
-html += "<div class='skillcard'><div class='sh'><span class='sn'>📄 " + escH(c.path) + "</span><span class='tag gray'>" + (c.via === "approved"? "审批通过": "直接写入") + "</span></div>" +
-"<div class='sd'><span style='color:#1a9e54'>+" + (c.add || 0) + "</span> <span style='color:#d33'>−" + (c.del || 0) + "</span> · " + (c.kind === "create"? "新建": "修改") + " · " + (c.ts? new Date(c.ts).toLocaleString(): "") + "</div></div>";
+html += "<div class='skillcard'><div class='sh'><span class='sn'>" + (c.kind === "exec"? "⌨️ ": "📄 ") + escH(c.path) + "</span><span class='tag gray'>" + (c.kind === "exec"? "终端命令": (c.via === "approved"? "审批通过": "直接写入")) + "</span></div>" +
+(c.kind === "exec"
+? "<div class='sd'>在主机工作区执行 · " + (c.ts? new Date(c.ts).toLocaleString(): "") + "</div></div>"
+: "<div class='sd'><span style='color:#1a9e54'>+" + (c.add || 0) + "</span> <span style='color:#d33'>−" + (c.del || 0) + "</span> · " + (c.kind === "create"? "新建": "修改") + " · " + (c.ts? new Date(c.ts).toLocaleString(): "") + "</div></div>");
 });
 box.innerHTML = html;
 } catch(e){
@@ -5200,10 +6125,7 @@ $("statusChips").addEventListener("click", function(e){
   var b = (e.target && e.target.closest)? e.target.closest("[data-sf]"): null;
   if (!b) return;
   var k = b.getAttribute("data-sf");
-  statusFilter = (statusFilter === k)? null: k;
-  document.querySelectorAll("#statusChips .chip").forEach(function(ch){
-    ch.classList.toggle("on", ch.getAttribute("data-sf") === statusFilter);
-  });
+  statusFilter = (k === "all")? null: k;
   renderConvList();
 });
 $("footHostSeg").addEventListener("click", function(){
@@ -5229,6 +6151,11 @@ $("exportBtn").addEventListener("click", function(){
 });
 $("modeSel").addEventListener("change", function(){
   var conv = currentConv(); if (!conv) return;
+  if (isSoloConv(conv) && $("modeSel").value !== "independent"){
+    $("modeSel").value = "independent";
+    toast("单聊固定为「各答各的」，多人模式请在群聊里使用");
+    return;
+  }
   conv.mode = $("modeSel").value; conv.updatedAt = Date.now();
   pushEvent(conv, "mode", "切换模式为「" + (MODE_LABELS[conv.mode] || conv.mode) + "」");
   saveData(); renderCommanderSel(); renderConvList(); updateCtlRow();
@@ -5360,11 +6287,18 @@ language:"语言", notify:"通知", voice:"语音", perf:"性能", background:"�
 privacy:"隐私与分享", engine:"本机引擎", remotehost:"远程主机", engineparams:"引擎参数", help:"使用帮助",
 community:"社区", diagnostics:"诊断", about:"关于聚智", themeedit:"自定义主题"};
 var setView = "home";
-function showSetView(name){
+function showSetView(name, back){
 setView = name || "home";
 var home = $("setHome");
 if (home) home.hidden = (setView!== "home");
 document.querySelectorAll("#sheet .setpage").forEach(function(p){ p.hidden = (p.id!== "sp-" + setView);});
+/* 子页推入动画：进与退走同一条曲线反向位移，不再瞬间换页 */
+var target = (setView === "home")? home: $("sp-" + setView);
+if (target){
+  document.querySelectorAll("#sheet .push-in, #sheet .push-back").forEach(function(p){ p.classList.remove("push-in", "push-back"); });
+  void target.offsetWidth;
+  target.classList.add(back? "push-back": "push-in");
+}
 var t = $("setTitle"); if (t) t.textContent = SET_TITLES[setView] || "设置";
 var f = $("setFooter"); if (f) f.style.display = (setView === "home")? "none": "";
 var sb = $("settingsSearch"); if (sb && sb.parentElement) sb.parentElement.style.display = (setView === "home")? "": "none";
@@ -5602,7 +6536,7 @@ row.addEventListener("click", function(){ showSetView(row.getAttribute("data-pag
 $("homeAcctMain").addEventListener("click", function(){ showSetView("account");});
 $("homeLocalMain").addEventListener("click", function(){ showSetView("engine");});
 $("setBack").addEventListener("click", function(){
-if (setView!== "home") showSetView("home"); else closeSheet();
+if (setView!== "home") showSetView("home", true); else closeSheet();
 });
 var iv = $("ivImgBtn"); if (iv) iv.addEventListener("click", function(){ openImageGen();});
 var ivp = $("ivPluginBtn"); if (ivp) ivp.addEventListener("click", function(){ openPlugins();});
@@ -5634,6 +6568,11 @@ voice:"<path d='M5.2 4h3.8l1.4 4.3-2.3 1.6a12.5 12.5 0 005.9 5.9l1.7-2.3L20 15v3
 float:"<path d='M12 3.5l9 5-9 5-9-5z'/><path d='M3.6 13.4L12 18l8.4-4.6'/>",
 data:"<ellipse cx='12' cy='5.6' rx='7.4' ry='2.7'/><path d='M4.6 5.6v12.8c0 1.5 3.3 2.7 7.4 2.7s7.4-1.2 7.4-2.7V5.6'/><path d='M4.6 12c0 1.5 3.3 2.7 7.4 2.7s7.4-1.2 7.4-2.7'/>",
 remote:"<rect x='3' y='4.5' width='18' height='12' rx='2'/><path d='M9.5 20h5M12 16.5V20'/>",
+produced:"<path d='M12 3l8 4.2v9.6L12 21l-8-4.2V7.2z'/><path d='M4 7.2l8 4.2 8-4.2M12 11.4V21'/>",
+terminal:"<rect x='3' y='4.5' width='18' height='15' rx='2'/><path d='M6.5 9l3 3-3 3M12.5 15.5H18'/>",
+exportlog:"<path d='M12 4v10M8 10.5l4 4 4-4'/><path d='M4.5 19.5h15'/>",
+tasks:"<path d='M8.5 6.5h11M8.5 12h11M8.5 17.5h11'/><path d='M4 6.2l1.2 1.2L7.6 5M4 11.7l1.2 1.2 2.4-2.4M4 17.2l1.2 1.2 2.4-2.4'/>",
+goals:"<circle cx='12' cy='12' r='8.5'/><circle cx='12' cy='12' r='4.8'/><circle cx='12' cy='12' r='1.2' fill='currentColor'/>",
 plugins:"<path d='M10 3.8a2.3 2.3 0 014.6 0V6h3.9a1.5 1.5 0 011.5 1.5V10a2.3 2.3 0 100 4.6h.5v3.9a1.5 1.5 0 01-1.5 1.5h-3.4a2.3 2.3 0 10-4.6 0H7.2A1.5 1.5 0 015.7 18.5v-3.9A2.3 2.3 0 103.4 10V7.5A1.5 1.5 0 014.9 6H10z' transform='translate(0.5,0.5) scale(0.94)'/>"
 };
 var inner = P[key] || "<circle cx='12' cy='12' r='8'/>";
@@ -5700,6 +6639,55 @@ el.textContent =!ws.key? "状态：未配置 Key，联网搜索不可用（开�
 (ws.enabled? "状态：已开启，生成前会先联网检索并标注来源。": "状态：已配置 Key，当前未开启。");
 }
 
+/* ================= v2.8.0 事件接线 ================= */
+$("permPill").addEventListener("click", function(){
+  openMembers();
+  setTimeout(function(){
+    var sel = $("wsPermSel");
+    if (sel){ try { sel.scrollIntoView({ block: "center" }); } catch(e){} sel.focus(); }
+  }, 60);
+});
+$("queueStopBtn").addEventListener("click", stopQueue);
+$("toBottomBtn").addEventListener("click", function(){
+  var box = $("msgs"); box.scrollTo({ top: box.scrollHeight, behavior: "smooth" });
+});
+$("msgs").addEventListener("scroll", function(){
+  updateToBottomBtn();
+  var hdr = document.querySelector("header");
+  if (hdr) hdr.classList.toggle("scrolled", $("msgs").scrollTop > 8);
+});
+$("pvBody").addEventListener("scroll", function(){
+  var ph = document.querySelector(".pv-head");
+  if (ph) ph.classList.toggle("scrolled", $("pvBody").scrollTop > 8);
+});
+$("msgs").addEventListener("click", function(e){
+  var b = (e.target && e.target.closest)? e.target.closest(".md-copy"): null;
+  if (!b) return;
+  var pre = b.parentElement? b.parentElement.querySelector("pre"): null;
+  if (pre){ copyText(pre.textContent); toast("代码已复制"); }
+});
+$("attPick").addEventListener("change", function(ev){
+  var file = ev.target.files[0]; ev.target.value = "";
+  if (!file) return;
+  var isImg = file.type.indexOf("image/") === 0;
+  if (isImg && file.size > 800 * 1024){ toast("图片超过 800KB 上限"); return; }
+  if (!isImg && file.size > 200 * 1024){ toast("文本附件超过 200KB 上限"); return; }
+  var reader = new FileReader();
+  reader.onload = function(){
+    pendingAttachment = { name: file.name, size: file.size, kind: isImg? "image": "text", data: String(reader.result) };
+    renderAttChip();
+    toast("附件已挂到输入框上方，发送时一并带上");
+  };
+  if (isImg) reader.readAsDataURL(file); else reader.readAsText(file);
+});
+document.querySelectorAll("#commonChips [data-goto]").forEach(function(ch){
+  ch.addEventListener("click", function(){ showSetView(ch.getAttribute("data-goto")); });
+});
+/* 实时同步轮询：5 秒一轮，回前台/聚焦立即补一轮 */
+setInterval(liveSyncTick, 5000);
+document.addEventListener("visibilitychange", function(){ if (!document.hidden) liveSyncTick(); });
+window.addEventListener("focus", liveSyncTick);
+
 /* ================= 初始化 ================= */
 applyProfile();
 ensureCompanion();
@@ -5709,6 +6697,7 @@ applyAppearance();
 renderAll();
 renderDrawerHost();
 if (DB.settings.wakeLock) applyWakeLock(true);
+liveSyncTick();
 </script>
 </body>
 </html>
