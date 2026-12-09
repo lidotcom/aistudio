@@ -1,4 +1,4 @@
-<!-- aistudio-page v3.1.0 -->
+<!-- aistudio-page v3.2.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -599,6 +599,74 @@
   #permPill.show{ display:inline-flex; animation:msgIn var(--dur) var(--ease); }
   #permPill.warn{ background:var(--warn-bg); color:var(--warn-ink); }
   #permPill:active{ transform:scale(.96); }
+  /* 上下文圆环（工具条左侧；窗口大小未知时整块隐藏） */
+  #ctxRing{ display:none; align-items:center; gap:5px; flex:none; }
+  #ctxRing.show{ display:inline-flex; }
+  #ctxRing svg{ display:block; transform:rotate(-90deg); }
+  #ctxRing .crbg{ fill:none; stroke:var(--line); stroke-width:2.6; }
+  #ctxRing .crfg{ fill:none; stroke:var(--accent); stroke-width:2.6; stroke-linecap:round; stroke-dasharray:59.7; stroke-dashoffset:59.7; transition:stroke-dashoffset var(--dur) var(--ease); }
+  #ctxRing.full .crfg{ stroke:#d9534f; }
+  #ctxRingTxt{ font-size:11px; color:var(--muted); white-space:nowrap; }
+  /* 上下文快满的一键压缩提醒（只提醒，永远等用户点） */
+  #compactHint{
+    display:none; align-items:center; gap:8px; margin:0 0 8px; padding:8px 12px;
+    background:var(--accent-soft); color:var(--ink); border-radius:14px; font-size:12.5px;
+  }
+  #compactHint.show{ display:flex; animation:msgIn var(--dur) var(--ease); }
+  #compactHint .chgo{
+    margin-left:auto; border:none; background:var(--accent); color:#fff; border-radius:999px;
+    cursor:pointer; font-family:inherit; font-size:12.5px; font-weight:600; padding:4px 14px; flex:none;
+  }
+  #compactHint .chx{
+    border:none; background:rgba(255,255,255,.7); color:var(--muted); border-radius:999px;
+    cursor:pointer; font-family:inherit; font-size:12px; width:24px; height:24px; flex:none; line-height:1;
+  }
+  /* 小聚探头（普通对话里她的小头像 + 一句话气泡；压缩时同一处变进度 pill） */
+  #cpPeek{ display:none; align-items:flex-end; gap:8px; margin:0 0 8px; }
+  #cpPeek.show{ display:flex; animation:msgIn var(--dur) var(--ease); }
+  #cpPeek .pk-ava{
+    width:38px; height:38px; border-radius:50%; border:2px solid #fff; padding:0; flex:none; cursor:pointer;
+    background:linear-gradient(180deg,var(--cp-bg1,#0e2a4a),var(--cp-bg2,#14506e)); overflow:hidden;
+    box-shadow:0 4px 12px rgba(10,30,60,.22);
+  }
+  #cpPeek .pk-ava svg{ width:100%; height:100%; display:block; }
+  #cpPeek .pk-bub{
+    border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:14px; border-bottom-left-radius:4px;
+    padding:8px 12px; font-family:inherit; font-size:12.5px; line-height:1.5; text-align:left; cursor:pointer;
+    box-shadow:var(--shadow-card); max-width:78%;
+  }
+  #cpPeek .pk-time{ display:none; font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; padding-bottom:9px; }
+  #cpPeek.compress .pk-time{ display:inline; }
+  #cpPeek .pk-x{
+    border:none; background:none; color:var(--muted); cursor:pointer; font-family:inherit;
+    font-size:13px; padding:4px 6px 8px; flex:none;
+  }
+  #cpPeek.compress .pk-x{ display:none; }
+  /* 思考折叠块（接口真返回了 reasoning 才出现） */
+  .think{ margin:0 0 6px 36px; max-width:100%; }
+  .think-hd{
+    display:flex; align-items:center; gap:6px; width:100%; border:none; cursor:pointer; text-align:left;
+    background:var(--accent-soft); color:var(--muted); border-radius:10px; padding:6px 10px;
+    font-family:inherit; font-size:12px;
+  }
+  .think-hd .tk-pv{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .think-hd .tk-ch{ flex:none; transition:transform var(--dur-fast) var(--ease); }
+  .think.open .think-hd .tk-ch{ transform:rotate(180deg); }
+  .think-body{
+    margin-top:4px; padding:8px 11px; border-left:2px solid var(--accent-soft);
+    color:var(--muted); font-size:12.5px; line-height:1.65; white-space:pre-wrap; word-break:break-word;
+  }
+  /* 已停止状态行 */
+  .stoppedline{
+    display:inline-flex; align-items:center; gap:6px; margin:6px 0 2px 36px; padding:4px 11px;
+    background:#eef1f6; color:var(--muted); border-radius:999px; font-size:12px;
+  }
+  .stoppedline svg{ display:block; }
+  /* 压缩摘要的原文存档（折叠消息点开可看，只读） */
+  .archivebox{ margin:4px 0 2px 36px; border:1px dashed var(--line); border-radius:12px; padding:8px 10px; background:rgba(127,140,165,.05); }
+  .archivebox .msg{ opacity:.75; }
+  .archivebox .msg:last-child{ margin-bottom:2px; }
+  #sendBtn.stop{ font-size:14px; }
   /* 附件 chip */
   #attRow{ display:none; margin:0 0 8px; }
   #attRow.show{ display:block; }
@@ -740,6 +808,8 @@
       <div class="stickerrow" id="stickerRow"><span class="sticker">✦ 群助手在岗 · 想到什么就问，大家一起帮你想</span></div>
       <button id="permPill" title="文件权限档位"></button>
       <div id="queueBar"><span id="queueText">插话排队中</span><button class="qstop" id="queueStopBtn">停止</button></div>
+      <div id="compactHint"><span id="compactHintText">上下文快满了，压缩一下？</span><button class="chgo" id="compactHintGo">压缩</button><button class="chx" id="compactHintX" title="先不压缩">✕</button></div>
+      <div id="cpPeek"><button class="pk-ava" id="cpPeekAva" title="打开伙伴小屋"></button><button class="pk-bub" id="cpPeekText"></button><span class="pk-time" id="cpPeekTime"></span><button class="pk-x" id="cpPeekX" title="收起">✕</button></div>
       <div id="attRow"></div>
       <div id="pendingRow"></div>
       <input type="file" id="attPick" style="display:none">
@@ -751,6 +821,7 @@
           <button id="sendBtn" title="发送">↑</button>
         </div>
         <div id="toolBar">
+          <span id="ctxRing"><svg width="24" height="24" viewBox="0 0 24 24"><circle class="crbg" cx="12" cy="12" r="9.5"/><circle id="ctxRingFg" class="crfg" cx="12" cy="12" r="9.5"/></svg><span id="ctxRingTxt"></span></span>
           <span id="statLine"></span>
           <button class="modelbtn" id="modelBtn" title="选择模型">模型 · <span id="modelBtnName">—</span> ▾</button>
           <span class="selwrap">推理
@@ -829,7 +900,7 @@
         <div class="acctdiv"></div>
         <button class="acctmain" id="homeLocalMain">
           <span class="gdot"></span>
-          <span class="accttxt"><span class="acctname" id="homeLocalLine" style="font-weight:500;font-size:13.5px">本机 · 运行中 · 聚智 v3.1.0</span></span>
+          <span class="accttxt"><span class="acctname" id="homeLocalLine" style="font-weight:500;font-size:13.5px">本机 · 运行中 · 聚智 v3.2.0</span></span>
           <span class="chev">›</span>
         </button>
       </div>
@@ -880,7 +951,7 @@
         <button class="setrow" data-page="help"><span class="sic" style="background:#fdf3e0;color:#e0a32e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l1.7 4.6 4.8 1.4-4.8 1.4L12 16l-1.7-4.6L5.5 10l4.8-1.4z"/><path d="M18.6 15.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/></svg></span><span class="srn">使用帮助</span><span class="srv">问 AI</span><span class="chev">›</span></button>
         <button class="setrow" data-page="community"><span class="sic" style="background:#fdeaf1;color:#d6577a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c1.2-3 3.2-4.3 5.5-4.3s4.3 1.3 5.5 4.3"/><path d="M15.6 5.7a3.2 3.2 0 010 5.9M17.6 14.9c1.4.7 2.4 2 3 4.1"/></svg></span><span class="srn">社区</span><span class="srv"></span><span class="chev">›</span></button>
         <button class="setrow" data-page="diagnostics"><span class="sic" style="background:#fdeeee;color:#c2504d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5V9a4 4 0 008 0V3.5"/><path d="M10 16.8v.6a4.6 4.6 0 009.2 0v-2.2"/><circle cx="19.2" cy="12.4" r="1.9"/><path d="M4.2 3.5H6M14 3.5h1.8"/></svg></span><span class="srn">诊断</span><span class="srv"></span><span class="chev">›</span></button>
-        <button class="setrow" data-page="about"><span class="sic" style="background:#eef2f8;color:#7c8aa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="srn">关于聚智</span><span class="srv"></span><span class="newbadge" id="aboutVerBadge">v3.1.0</span><span class="chev">›</span></button>
+        <button class="setrow" data-page="about"><span class="sic" style="background:#eef2f8;color:#7c8aa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="srn">关于聚智</span><span class="srv"></span><span class="newbadge" id="aboutVerBadge">v3.2.0</span><span class="chev">›</span></button>
       </div>
 
       <div class="setwm">聚智</div>
@@ -1081,6 +1152,7 @@
       </div>
       <div class="field"><label>上下文长度（每次请求携带的历史条数）</label>
         <select id="paramContext"><option value="10">10 条</option><option value="20">20 条</option><option value="40">40 条</option><option value="80">80 条</option></select></div>
+      <div class="field"><label>上下文窗口大小（tokens；用于输入区圆环与「快满」提醒）</label><input id="paramContextWindow" type="number" min="0" step="1000" placeholder="留空 = 按模型自动识别（DeepSeek 128000 / GPT-4o 128000 / Claude 200000 / Gemini 1048576）"></div>
       <div class="field"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="paramPlan" style="width:auto"> 计划模式（发送前先由主持人列计划）</label></div>
     </div>
 
@@ -1338,7 +1410,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v3.1.0";
+var PAGE_VERSION = "v3.2.0";
 function emptyDataset(){
   return {
     version: 2,
@@ -1355,7 +1427,7 @@ function emptyDataset(){
     companionHome: defaultCompanionHome(),
     tavern: { cards: [], chats: [] },
     settings: {
-      api: { base:"", key:"", models:{}, modelTags:{}},
+      api: { base:"", key:"", models:{}, modelTags:{}, contextWindow: 0},
       remote: { address:"", token:"", username:""},
       depth: "standard",
       speakPermission: "all",
@@ -1423,6 +1495,8 @@ function normalizeConv(c){
       folded: !!m.folded,
       failed: !!m.failed,
       queued: !!m.queued,
+      stopped: !!m.stopped,
+      reasoning: (typeof m.reasoning === "string" && m.reasoning)? m.reasoning.slice(0, 20000): null,
       sources: (Array.isArray(m.sources) && m.sources.length)? m.sources.filter(function(x){ return x && x.url; }).map(function(x){ return { title: String(x.title || x.url), url: String(x.url), snippet: String(x.snippet || "") }; }): null,
       usage: (m.usage && typeof m.usage === "object")? { prompt: m.usage.prompt || 0, completion: m.usage.completion || 0, total: m.usage.total || 0 }: null,
       genMs: (typeof m.genMs === "number")? m.genMs: null,
@@ -1458,7 +1532,8 @@ function normalizeDataset(d){
       base: d.settings.api.base || "",
       key: d.settings.api.key || "",
       models: (d.settings.api.models && typeof d.settings.api.models === "object")? d.settings.api.models: {},
-      modelTags: (d.settings.api.modelTags && typeof d.settings.api.modelTags === "object")? d.settings.api.modelTags: {}
+      modelTags: (d.settings.api.modelTags && typeof d.settings.api.modelTags === "object")? d.settings.api.modelTags: {},
+      contextWindow: (typeof d.settings.api.contextWindow === "number" && d.settings.api.contextWindow > 0)? Math.floor(d.settings.api.contextWindow): 0
     };
     if (d.settings.remote) base.settings.remote = {
       address: d.settings.remote.address || "",
@@ -1907,9 +1982,56 @@ var ctxPct = Math.min(100, Math.round(estimateTokens(histChars) / 128000 * 1000)
 return { rounds: rounds, steps: steps, chars: chars, speed: speed, ctxPct: ctxPct, tokTotal: tokTotal, tokCount: tokCount};
 }
 // END-STATLINE
+
+/* ================= 上下文窗口与占用（纯函数，可独立测试） =================
+   窗口大小的来源只有两个：用户在「API 接入」里填的 contextWindow，
+   或下表里公开的模型规格（各厂商文档数据）。两者都没有 → 圆环不显示，
+   绝不编一个百分比出来。占用优先用最近一次调用接口真实返回的
+   usage.prompt（那正是上一轮发出去的上下文大小），没有才按字数估算并标注。 */
+// BEGIN-CTXRING
+var KNOWN_CONTEXT_WINDOWS = [
+  ["gemini", 1048576], ["gpt-4.1", 1048576], ["gpt-5", 400000],
+  ["gpt-4o", 128000], ["gpt-4-turbo", 128000], ["gpt-4", 128000],
+  ["claude", 200000], ["o1", 200000], ["o3", 200000], ["o4", 200000],
+  ["deepseek", 128000], ["qwen", 128000], ["tongyi", 128000],
+  ["kimi", 128000], ["moonshot", 128000], ["glm", 128000],
+  ["doubao", 128000], ["llama", 128000], ["mistral", 128000],
+  ["mixtral", 32000]
+];
+function knownContextWindow(model){
+  var m = String(model || "").toLowerCase();
+  if (!m) return 0;
+  for (var i = 0; i < KNOWN_CONTEXT_WINDOWS.length; i++){
+    if (m.indexOf(KNOWN_CONTEXT_WINDOWS[i][0]) >= 0) return KNOWN_CONTEXT_WINDOWS[i][1];
+  }
+  return 0;
+}
+function contextWindowFor(api, model){
+  if (api && typeof api.contextWindow === "number" && api.contextWindow > 0) return { size: Math.floor(api.contextWindow), source: "config" };
+  var k = knownContextWindow(model);
+  if (k > 0) return { size: k, source: "known" };
+  return null;
+}
+function contextUsage(conv, ctxCount){
+  var msgs = conv? (conv.messages || []): [];
+  for (var i = msgs.length - 1; i >= 0; i--){
+    var u = msgs[i].usage;
+    if (!msgs[i].folded && u && u.prompt > 0) return { used: u.prompt, estimated: false };
+  }
+  var live = msgs.filter(function(m){ return !m.folded; });
+  var hist = ctxCount? live.slice(-ctxCount): live;
+  var chars = 0;
+  hist.forEach(function(m){ chars += (m.content || "").length; });
+  return { used: estimateTokens(chars), estimated: true };
+}
+// END-CTXRING
 var lastGenStat = null; // 最近一次生成的 {chars, ms}，用于速度估算
 var lastCallUsage = null; // 最近一次 API 调用由接口真实返回的 usage（{prompt,completion,total}），接口没给就是 null，绝不估算冒充
 var lastCallMs = 0; // 最近一次 API 调用的真实耗时（毫秒），与 lastCallUsage 配套算真实速度
+var lastCallReasoning = null; // 最近一次调用接口返回的 reasoning_content（思考过程），没返回就是 null，绝不编造
+var lastCallStopped = false; // 最近一次调用是被用户中途停下的（流式时保留已生成的半截内容）
+var activeAbort = null; // 当前进行中的 fetch 的 AbortController，停止键用
+var stopRequested = false; // 用户点了停止：编排层在成员之间/阶段之间看到它就收尾
 
 var DB = loadData();
 var currentId = null;
@@ -2277,10 +2399,28 @@ var qt = document.createElement("span"); qt.className = "queuetag"; qt.textConte
 }
 var tm = document.createElement("span"); tm.className = "time"; tm.textContent = fmtTime(msg.ts); who.appendChild(tm);
 div.appendChild(who);
+if (msg.reasoning && msg.memberId !== "user") div.appendChild(buildThinkBlock(msg));
 var body = document.createElement("div"); body.className = "body";
 if (msg.memberId === "user"){ body.textContent = msg.content; }
 else { body.classList.add("md"); body.innerHTML = renderMarkdown(msg.content); }
 div.appendChild(body);
+if (msg.stopped) div.appendChild(buildStoppedLine());
+if (msg.kind === "compact"){
+var arch = archiveFor(conv, msg);
+if (arch.length){
+var atg = document.createElement("button"); atg.className = "act"; atg.textContent = "原文存档 · " + arch.length + " 条 ▾";
+var abox = document.createElement("div"); abox.className = "archivebox"; abox.style.display = expandedArchives[msg.id]? "": "none";
+if (expandedArchives[msg.id]) fillArchive(conv, arch, abox);
+atg.addEventListener("click", function(){
+var show = abox.style.display === "none";
+if (show && !abox.innerHTML) fillArchive(conv, arch, abox);
+abox.style.display = show? "": "none";
+expandedArchives[msg.id] = show;
+atg.textContent = "原文存档 · " + arch.length + " 条 " + (show? "▴": "▾");
+});
+div.appendChild(atg); div.appendChild(abox);
+}
+}
 if (msg.failed && msg.memberId === "user") div.appendChild(buildFailState(conv, msg));
 if (msg.sources && msg.sources.length){
   var sl = document.createElement("div"); sl.className = "srcline";
@@ -2314,6 +2454,45 @@ div.appendChild(ul);
 }
 div.appendChild(buildActs(conv, msg, blind));
 return div;
+}
+/* 思考折叠块：标题只露思考的第一行，点开看全文（接口原文，灰字） */
+var expandedThink = {};
+function buildThinkBlock(msg){
+var box = document.createElement("div"); box.className = "think" + (expandedThink[msg.id]? " open": "");
+var hd = document.createElement("button"); hd.className = "think-hd";
+var ic = document.createElement("span"); ic.innerHTML = "<svg width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M7 8.5C4.9 8.5 3.5 10 3.5 12S4.9 15.5 7 15.5h3.2L17 8.5c2.1 0 3.5 1.5 3.5 3.5S19.1 15.5 17 15.5h-3.2'/><path d='M13.8 15.5L7 8.5' opacity='.55'/></svg>";
+var pv = document.createElement("span"); pv.className = "tk-pv";
+var firstLine = String(msg.reasoning).split("\n").filter(function(x){ return x.trim(); })[0] || "";
+pv.textContent = "思考 · " + firstLine.slice(0, 60);
+var ch2 = document.createElement("span"); ch2.className = "tk-ch"; ch2.textContent = "▾";
+hd.appendChild(ic); hd.appendChild(pv); hd.appendChild(ch2);
+var bd = document.createElement("div"); bd.className = "think-body"; bd.textContent = msg.reasoning;
+bd.style.display = expandedThink[msg.id]? "": "none";
+hd.addEventListener("click", function(){
+var show = bd.style.display === "none";
+bd.style.display = show? "": "none";
+box.classList.toggle("open", show);
+expandedThink[msg.id] = show;
+});
+box.appendChild(hd); box.appendChild(bd);
+return box;
+}
+function buildStoppedLine(){
+var row = document.createElement("div"); row.className = "stoppedline";
+row.innerHTML = "<svg width='10' height='10' viewBox='0 0 10 10'><rect x='1' y='1' width='8' height='8' rx='1.5' fill='currentColor'/></svg><span>已停止</span>";
+return row;
+}
+/* 压缩摘要的存档 = 它前面紧挨着的那段已折叠消息 */
+function archiveFor(conv, msg){
+var idx = conv.messages.indexOf(msg);
+if (idx < 0) return [];
+var out = [];
+for (var i = idx - 1; i >= 0 && conv.messages[i].folded; i--) out.unshift(conv.messages[i]);
+return out;
+}
+var expandedArchives = {};
+function fillArchive(conv, arch, box){
+arch.forEach(function(m){ box.appendChild(renderOneMsg(conv, m)); });
 }
 function diffRowsHtml(oldText, newText){
 var a = (oldText === null || oldText === undefined)? []: String(oldText).split("\n");
@@ -2867,7 +3046,7 @@ var WS_WRITE_RE = /```juzhi-write\s+path="([^"]+)"[ \t]*\n([\s\S]*?)```/;
 var WS_READ_RE = /```juzhi-read\s+path="([^"]+)"[ \t]*```/;
 async function processWsBlocks(conv, reply, member, history, userText, extra, sys){
 if (!wsCapsOn()) return null;
-var out = { text: reply, editCard: null, usage: null, genMs: null };
+var out = { text: reply, editCard: null, usage: null, genMs: null, reasoning: lastCallReasoning };
 var rm = reply.match(WS_READ_RE);
 if (rm){
 // 最多读一次：读完把内容喂回去再生成一次，第二次回复里不再处理 read，杜绝来回打转
@@ -2877,7 +3056,7 @@ var note = rd.ok
 : ("读取文件 " + rm[1] + " 失败（" + rd.error + "），请如实告诉用户读不到，不要编造内容。");
 var sys2 = buildSystem(member, conv, userText, (extra? (extra + "\n\n"): "") + note);
 out.text = await callChat(member.id, sys2.prompt, history);
-out.usage = lastCallUsage; out.genMs = lastCallMs;
+out.usage = lastCallUsage; out.genMs = lastCallMs; out.reasoning = lastCallReasoning;
 }
 var wm = out.text.match(WS_WRITE_RE);
 if (wm){
@@ -2928,19 +3107,33 @@ var body = { model: ep.model, messages: messages, temperature: modelParams().tem
 var rb = reasoningBodyFor(modelParams().thinking, ep.model);
 Object.keys(rb).forEach(function(k){ body[k] = rb[k];});
 var t0 = Date.now();
-var res = await fetch(base + "/chat/completions", {
+lastCallReasoning = null; lastCallStopped = false;
+var ctl = (typeof AbortController !== "undefined")? new AbortController(): null;
+if (ctl) activeAbort = ctl;
+var res;
+try {
+res = await fetch(base + "/chat/completions", {
 method: "POST",
 headers: { "Content-Type":"application/json", "Authorization":"Bearer " + ep.key},
-body: JSON.stringify(body)
+body: JSON.stringify(body),
+signal: ctl? ctl.signal: undefined
 });
+} catch(fe){
+if (ctl && activeAbort === ctl) activeAbort = null;
+if (fe && fe.name === "AbortError"){ lastCallStopped = true; var se = new Error("已停止"); se.stopped = true; throw se; }
+throw fe;
+}
+if (ctl && activeAbort === ctl) activeAbort = null;
 if (!res.ok){
 var txt = ""; try { txt = await res.text();} catch(e){}
 throw new Error("HTTP " + res.status + (txt? "：" + txt.slice(0,160): ""));
 }
 var data = await res.json();
-var content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+var rmsg = data && data.choices && data.choices[0] && data.choices[0].message;
+var content = rmsg && rmsg.content;
 if (!content) throw new Error("接口未返回内容");
 content = content.trim();
+if (rmsg && (rmsg.reasoning_content || rmsg.reasoning)) lastCallReasoning = String(rmsg.reasoning_content || rmsg.reasoning);
 lastGenStat = { chars: content.length, ms: Math.max(1, Date.now() - t0)};
 // 真实 tokens：接口在响应里给了 usage 就原样记下来，没给就保持 null，显示层会退回字数统计
 lastCallMs = lastGenStat.ms;
@@ -2986,10 +3179,24 @@ var body = { model: ep.model, messages: messages, temperature: modelParams().tem
 var rb = reasoningBodyFor(modelParams().thinking, ep.model);
 Object.keys(rb).forEach(function(k){ body[k] = rb[k];});
 var t0 = Date.now();
+lastCallReasoning = null; lastCallStopped = false;
+var ctl2 = (typeof AbortController !== "undefined")? new AbortController(): null;
+if (ctl2) activeAbort = ctl2;
+var buf = "", acc = "", racc = "", usage = null, lastPaint = 0;
+function finalizeStats(){
+var content = acc.trim();
+lastGenStat = { chars: content.length, ms: Math.max(1, Date.now() - t0) };
+lastCallMs = lastGenStat.ms;
+lastCallUsage = usage;
+lastCallReasoning = racc? racc: null;
+return content;
+}
+try {
 var res = await fetch(base + "/chat/completions", {
 method: "POST",
 headers: { "Content-Type":"application/json", "Authorization":"Bearer " + ep.key},
-body: JSON.stringify(body)
+body: JSON.stringify(body),
+signal: ctl2? ctl2.signal: undefined
 });
 if (!res.ok){
 var txt = ""; try { txt = await res.text();} catch(e){}
@@ -3001,7 +3208,6 @@ throw new Error("渠道未返回流式响应");
 }
 var reader = res.body.getReader();
 var decoder = makeStreamDecoder();
-var buf = "", acc = "", usage = null, lastPaint = 0;
 function handlePayload(payload){
 if (payload === "[DONE]") return;
 var json = null;
@@ -3013,6 +3219,8 @@ total: json.usage.total_tokens || ((json.usage.prompt_tokens || 0) + (json.usage
 }
 var ch = json.choices && json.choices[0];
 var delta = ch? (ch.delta || ch.message || {}): {};
+var rpiece = delta.reasoning_content || delta.reasoning || "";
+if (rpiece) racc += rpiece;
 var piece = delta.content || "";
 if (piece){
 acc += piece;
@@ -3032,12 +3240,20 @@ if (line.indexOf("data:") === 0) handlePayload(line.slice(5).trim());
 });
 }
 if (buf.trim().indexOf("data:") === 0) handlePayload(buf.trim().slice(5).trim());
+} catch(ae){
+if (ctl2 && activeAbort === ctl2) activeAbort = null;
+if (ae && ae.name === "AbortError"){
+/* 用户中途停止：不算失败——把已流出的半截内容原样交回去，并打上「已停止」 */
+lastCallStopped = true;
 onPartial(acc);
-var content = acc.trim();
+return finalizeStats();
+}
+throw ae;
+}
+if (ctl2 && activeAbort === ctl2) activeAbort = null;
+onPartial(acc);
+var content = finalizeStats();
 if (!content) throw new Error("接口未返回内容");
-lastGenStat = { chars: content.length, ms: Math.max(1, Date.now() - t0) };
-lastCallMs = lastGenStat.ms;
-lastCallUsage = usage;
 return content;
 }
 function convHistory(conv, upto){
@@ -3064,7 +3280,8 @@ var msg = { id: uid(), memberId: memberId, content: content, ts: Date.now(),
 votes: { like:0, dislike:0, best:0}, myVote: null,
 skillsUsed: opts.skillsUsed || [], kind: opts.kind || null, sources: opts.sources || null,
 anonLabel: opts.anonLabel || null, roundKey: opts.roundKey || null,
-usage: opts.usage || null, genMs: opts.genMs || null, editCard: opts.editCard || null};
+usage: opts.usage || null, genMs: opts.genMs || null, editCard: opts.editCard || null,
+reasoning: opts.reasoning || null, stopped: !!opts.stopped};
 conv.messages.push(msg);
 touchConv(conv); saveData();
 return msg;
@@ -3115,17 +3332,26 @@ if (streamEl){ streamEl.remove(); streamEl = null; }
 reply = await callChat(member.id, sys.prompt, history);
 }
 var usage = lastCallUsage, genMs = lastCallMs, editCard = null;
+var stopped = lastCallStopped, reasoning = lastCallReasoning;
+if (!stopped){
 var proc = await processWsBlocks(conv, reply, member, history, userText, extra, sys);
-if (proc){ reply = proc.text; editCard = proc.editCard; if (proc.usage){ usage = proc.usage; genMs = proc.genMs; } }
+if (proc){ reply = proc.text; editCard = proc.editCard; reasoning = proc.reasoning; if (proc.usage){ usage = proc.usage; genMs = proc.genMs; } }
+}
 tip.remove();
 if (streamEl){ streamEl.remove(); }
-var msg = pushMsg(conv, member.id, reply, { skillsUsed: sys.skillsUsed, kind: opts.kind || null, anonLabel: opts.anonLabel || null, roundKey: opts.roundKey || null, usage: usage, genMs: genMs, editCard: editCard});
+var msg = pushMsg(conv, member.id, reply, { skillsUsed: sys.skillsUsed, kind: opts.kind || null, anonLabel: opts.anonLabel || null, roundKey: opts.roundKey || null, usage: usage, genMs: genMs, editCard: editCard, reasoning: reasoning, stopped: stopped});
 renderMsgs(); renderConvList();
-notifyDone(member.name + " 已回复");
+if (!stopped) notifyDone(member.name + " 已回复");
 return msg;
 } catch(e){
 tip.remove();
 if (streamEl){ streamEl.remove(); }
+if ((e && e.stopped) || stopRequested){
+/* 普通请求等待中被停下：没有半截内容，就留一条带「已停止」标记的空消息把这一轮收住 */
+var smsg2 = pushMsg(conv, member.id, "", { skillsUsed: sys.skillsUsed, kind: opts.kind || null, anonLabel: opts.anonLabel || null, roundKey: opts.roundKey || null, stopped: true, reasoning: lastCallReasoning});
+renderMsgs(); renderConvList();
+return smsg2;
+}
 showNotice(member.name + " 回复生成失败：" + e.message, "err");
 return null;
 }
@@ -3159,6 +3385,7 @@ var roundKey = conv.messages.filter(function(m){ return m.memberId==="user";}).s
 roundKey = roundKey? roundKey.id: uid();
 for (var i = 0; i < targets.length; i++){
 var ok = await genOne(conv, targets[i], history, userText, "", { anonLabel: labels? labels[targets[i].id]: null, roundKey: blind? roundKey: null});
+if (stopRequested) return "stopped";
 if (!ok) return false;
 }
 return true;
@@ -3176,6 +3403,7 @@ extra = "你的立场是" + stance + "。请先用一两句明确回应/反驳�
 extra = "请先引用或点评上一位成员的最新发言（同意要说明理由，反对要给出反驳），再补充你的新观点，避免重复前面已说过的内容。";
 }
 var ok = await genOne(conv, targets[i], convHistory(conv), userText, extra);
+if (stopRequested) return "stopped";
 if (!ok) return false;
 }
 if (debate){
@@ -3184,9 +3412,9 @@ var tip = typingTip("主持人正在裁决…");
 try {
 var verdict = await callChat("host", sys.prompt, convHistory(conv));
 tip.remove();
-pushMsg(conv, "host", verdict, { kind: "verdict", skillsUsed: sys.skillsUsed});
+pushMsg(conv, "host", verdict, { kind: "verdict", skillsUsed: sys.skillsUsed, reasoning: lastCallReasoning, stopped: lastCallStopped});
 renderMsgs(); renderConvList();
-} catch(e){ tip.remove(); showNotice("主持裁决生成失败：" + e.message, "err"); return false;}
+} catch(e){ tip.remove(); if (stopRequested) return "stopped"; showNotice("主持裁决生成失败：" + e.message, "err"); return false;}
 }
 return true;
 }
@@ -3200,9 +3428,9 @@ candidates.map(function(m){ return m.name;}).join("、") + "。只给被点名�
 var tip = typingTip(cmdMember.name + " 正在制定分工计划…");
 var plan;
 try { plan = await callChat(cmdMember.id, planSys.prompt, convHistory(conv));}
-catch(e){ tip.remove(); showNotice("分工计划生成失败：" + e.message, "err"); return false;}
+catch(e){ tip.remove(); if (stopRequested) return "stopped"; showNotice("分工计划生成失败：" + e.message, "err"); return false;}
 tip.remove();
-pushMsg(conv, cmdMember.id, plan, { kind: "plan", skillsUsed: planSys.skillsUsed});
+pushMsg(conv, cmdMember.id, plan, { kind: "plan", skillsUsed: planSys.skillsUsed, reasoning: lastCallReasoning, stopped: lastCallStopped});
 renderMsgs(); renderConvList();
 var assignments = parseAssignments(plan, candidates);
 var fallback = false;
@@ -3215,6 +3443,7 @@ for (var i = 0; i < assignments.length; i++){
 var mem = memberById(assignments[i].memberId);
 var extra = "总指挥给你的分工是：「" + assignments[i].task + "」。请先以「我负责：" + assignments[i].task + "」开头，再给出你的完整产出。";
 var msg = await genOne(conv, mem, convHistory(conv), userText, extra);
+if (stopRequested) return "stopped";
 if (!msg) return false;
 outputs.push(mem.name + "：" + msg.content);
 }
@@ -3226,9 +3455,9 @@ var finHist = convHistory(conv);
 finHist.push({ role:"user", content:"请现在输出整合后的最终交付。"});
 var fin = await callChat(cmdMember.id, finSys.prompt, finHist);
 tip2.remove();
-pushMsg(conv, cmdMember.id, fin, { kind: "final", skillsUsed: finSys.skillsUsed});
+pushMsg(conv, cmdMember.id, fin, { kind: "final", skillsUsed: finSys.skillsUsed, reasoning: lastCallReasoning, stopped: lastCallStopped});
 renderMsgs(); renderConvList();
-} catch(e){ tip2.remove(); showNotice("整合交付生成失败：" + e.message, "err"); return false;}
+} catch(e){ tip2.remove(); if (stopRequested) return "stopped"; showNotice("整合交付生成失败：" + e.message, "err"); return false;}
 return true;
 }
 async function runPlanFirst(conv, userText){
@@ -3238,10 +3467,21 @@ var tip = typingTip("主持人正在列计划…");
 try {
 var plan = await callChat("host", sys.prompt, convHistory(conv));
 tip.remove();
-pushMsg(conv, "host", plan, { kind: "plan", skillsUsed: sys.skillsUsed});
+pushMsg(conv, "host", plan, { kind: "plan", skillsUsed: sys.skillsUsed, reasoning: lastCallReasoning, stopped: lastCallStopped});
 renderMsgs(); renderConvList();
 return true;
-} catch(e){ tip.remove(); showNotice("计划生成失败：" + e.message, "err"); return false;}
+} catch(e){ tip.remove(); if (stopRequested) return "stopped"; showNotice("计划生成失败：" + e.message, "err"); return false;}
+}
+/* 发送键形态：生成中变停止键（■）。生成中想插话仍可按 Enter 发送（走排队逻辑）。 */
+function updateSendBtn(){
+var b = $("sendBtn"); if (!b) return;
+if (generating){ b.textContent = "■"; b.classList.add("stop"); b.title = "停止生成"; }
+else { b.textContent = "↑"; b.classList.remove("stop"); b.title = "发送"; }
+}
+function requestStop(){
+if (!generating && !activeAbort) return;
+stopRequested = true;
+if (activeAbort){ try { activeAbort.abort(); } catch(e){} }
 }
 function renderQueueBar(){
 var bar = $("queueBar"); if (!bar) return;
@@ -3301,16 +3541,19 @@ if (conv.apiMode === false){
 showNotice("本群已关闭 API 模式，成员无法生成回复（你的消息已保存）。可在输入框左侧「＋ → 本群设置」中重新开启 API 模式。", "warn");
 userMsg.failed = true; saveData(); renderMsgs();
 pendingSkills = []; renderPending();
+notifyRoundEvent(conv, false);
 return false;
 }
 if (!apiConfigured()){
 showNotice("本机未配置 API，无法生成回复。请点右上角 ⚙ 在「API 接入」里填你自己的接口地址和 Key 后再发送。你的消息已保存在本机。", "warn");
 userMsg.failed = true; saveData(); renderMsgs();
 pendingSkills = []; renderPending();
+notifyRoundEvent(conv, false);
 return false;
 }
 showNotice("");
-generating = true; activeConvs[conv.id] = true; renderConvList();
+stopRequested = false;
+generating = true; activeConvs[conv.id] = true; renderConvList(); updateSendBtn();
 if (DB.settings.remote.token) await wsRefresh(); // 生成前探一次主机工作区在不在，能力说明要靠它
 if (webSearchOn()){
   try {
@@ -3322,23 +3565,28 @@ if (webSearchOn()){
 var ok = true;
 try {
 if (DB.settings.planMode) ok = await runPlanFirst(conv, text);
-if (ok){
+if (ok === true){
 if (conv.blind) ok = await runIndependent(conv, text, true);
 else if (conv.mode === "relay") ok = await runRelay(conv, text, false);
 else if (conv.mode === "debate") ok = await runRelay(conv, text, true);
 else if (conv.mode === "commander") ok = await runCommander(conv, text);
 else ok = await runIndependent(conv, text, false);
 }
+if (ok === "stopped"){
+/* 用户主动停止：不算失败，不打失败标记，已生成的内容都保留 */
+} else {
 conv.apiFailed = !ok;
 userMsg.failed = !ok;
 if (!ok) pushEvent(conv, "failed", "本轮有成员生成失败（API 调用未成功）");
 if (ok && conv.id !== currentId){ conv.unreadCount = (conv.unreadCount || 0) + 1; }
+}
 saveData(); renderMsgs(); renderConvList();
-if (ok && conv.autoSummary) await hostProduce("summary", true);
+notifyRoundEvent(conv, ok);
+if (ok === true && conv.autoSummary) await hostProduce("summary", true);
 return ok;
 } finally {
 generating = false; delete activeConvs[conv.id];
-pendingSkills = []; renderPending(); renderConvList();
+pendingSkills = []; renderPending(); renderConvList(); updateSendBtn(); renderStatLine();
 }
 }
 async function drainQueue(){
@@ -3361,7 +3609,7 @@ if (generating) return;
 if (!apiConfigured()){ showNotice("本机未配置 API，无法重答。", "warn"); return;}
 var idx = conv.messages.indexOf(msg);
 var member = memberById(msg.memberId);
-generating = true;
+generating = true; stopRequested = false; updateSendBtn();
 var tip = typingTip(member.name + " 正在重新回答…");
 try {
 var sys = buildSystem(member, conv, lastUserText(conv), "请换一个角度重新回答，不要重复你之前的说法。");
@@ -3369,22 +3617,23 @@ var reply = await callChat(member.id, sys.prompt, convHistory(conv, idx));
 tip.remove();
 msg.content = reply; msg.ts = Date.now();
 msg.usage = lastCallUsage; msg.genMs = lastCallMs;
+msg.reasoning = lastCallReasoning; msg.stopped = lastCallStopped;
 msg.votes = { like:0, dislike:0, best:0}; msg.myVote = null;
 msg.skillsUsed = sys.skillsUsed;
 touchConv(conv); saveData(); renderMsgs(); renderConvList();
-} catch(e){ tip.remove(); showNotice("重答失败：" + e.message, "err");}
-finally { generating = false;}
+} catch(e){ tip.remove(); if (!stopRequested) showNotice("重答失败：" + e.message, "err");}
+finally { generating = false; updateSendBtn();}
 }
 async function continueMsg(conv, msg){
 if (generating) return;
 if (!apiConfigured()){ showNotice("本机未配置 API，无法继续。", "warn"); return;}
 var member = memberById(msg.memberId);
-generating = true;
+generating = true; stopRequested = false; updateSendBtn();
 try {
 var extra = "请接着你上一条回答继续展开：补充之前没讲完或没讲透的部分，不要重复已说过的内容。";
 var ok = await genOne(conv, member, convHistory(conv), lastUserText(conv), extra, { kind: "continue"});
 if (!ok) return;
-} finally { generating = false;}
+} finally { generating = false; updateSendBtn();}
 }
 
 /* ---- 主持人：总结 / 综合成稿 ---- */
@@ -3408,7 +3657,7 @@ var conv = currentConv();
 if (!conv ||!conv.messages.length){ toast("当前会话还没有可处理的内容"); return;}
 if (!apiConfigured()){ showNotice("本机未配置 API，无法生成。请先在设置里配置你自己的 API。", "warn"); return;}
 if (generating && !internal) return;
-generating = true;
+generating = true; stopRequested = false; updateSendBtn();
 var isSummary = kind === "summary";
 var tip = typingTip(isSummary? (hostDisplayName() + " 正在整理总结…"): (hostDisplayName() + " 正在综合成稿…"));
 try {
@@ -3428,15 +3677,16 @@ history.push({ role:"user", content: extra});
 var reply = await callChat("host", sys.prompt, history);
 tip.remove();
 if (isSummary) reply += "\n\n—— " + hostDisplayName() + "（主持人总结）";
-pushMsg(conv, "host", reply, { kind: isSummary? "summary": "merged", skillsUsed: sys.skillsUsed, sources: srSources, usage: lastCallUsage, genMs: lastCallMs});
+pushMsg(conv, "host", reply, { kind: isSummary? "summary": "merged", skillsUsed: sys.skillsUsed, sources: srSources, usage: lastCallUsage, genMs: lastCallMs, reasoning: lastCallReasoning, stopped: lastCallStopped});
 pushEvent(conv, isSummary? "summary": "merged", isSummary? "生成主持人总结": "综合成稿");
 saveData();
 renderMsgs(); renderConvList();
 } catch(e){
 tip.remove();
+if (stopRequested){ saveData(); return; }
 conv.apiFailed = true; pushEvent(conv, "failed", (isSummary? "主持人总结": "综合成稿") + "生成失败"); saveData(); renderConvList();
 showNotice((isSummary? "主持人总结": "综合成稿") + "生成失败：" + e.message, "err");
-} finally { if (!internal) generating = false;}
+} finally { if (!internal) generating = false; updateSendBtn();}
 }
 
 /* ---- 提问优化 ---- */
@@ -3446,7 +3696,7 @@ var text = $("input").value.trim();
 if (!text){ toast("先在输入框写下你的问题草稿"); return;}
 if (!apiConfigured()){ showNotice("本机未配置 API，无法优化提问。", "warn"); return;}
 if (generating) return;
-generating = true; toast("正在优化提问…");
+generating = true; stopRequested = false; updateSendBtn(); toast("正在优化提问…");
 try {
 var sys = "你是提问优化专家。把用户的问题草稿改写成结构化提示：补齐角色、背景、目标、输出格式与约束，只输出改写后的问题正文，不要解释。";
 var reply = await callChat("host", sys, [{ role:"user", content: text}]);
@@ -3458,8 +3708,8 @@ openModal(
 $("optText").value = reply;
 $("optOk").addEventListener("click", function(){ $("input").value = $("optText").value; autoGrow(); closeModal(); $("input").focus();});
 $("optCancel").addEventListener("click", closeModal);
-} catch(e){ showNotice("提问优化失败：" + e.message, "err");}
-finally { generating = false;}
+} catch(e){ if (!stopRequested) showNotice("提问优化失败：" + e.message, "err");}
+finally { generating = false; updateSendBtn();}
 }
 
 
@@ -5183,6 +5433,7 @@ function openSheet(focus){
   $("paramTemp").value = mp.temperature;
   $("paramThinking").value = mp.thinking || "high";
   $("paramContext").value = String(mp.context || 20);
+  var pcw = $("paramContextWindow"); if (pcw) pcw.value = a.contextWindow? String(a.contextWindow): "";
   $("paramPlan").checked = !!DB.settings.planMode;
   $("appTheme").value = ap.theme || "mist";
   $("appFont").value = String(ap.fontSize || 15);
@@ -5240,7 +5491,8 @@ function saveSettings(){
   if (DB.settings.api.models && DB.settings.api.models.image) models.image = DB.settings.api.models.image;
   var modelTags = {};
   parseChannelModels($("mainModelTags").value).forEach(function(mm){ modelTags[mm.name] = mm.tags; });
-  DB.settings.api = { base: $("apiBase").value.trim(), key: $("apiKey").value.trim(), models: models, modelTags: modelTags };
+  var cwIn = $("paramContextWindow");
+  DB.settings.api = { base: $("apiBase").value.trim(), key: $("apiKey").value.trim(), models: models, modelTags: modelTags, contextWindow: cwIn? (parseInt(cwIn.value, 10) || 0): 0 };
   var chans = [];
   $("channelsBox").querySelectorAll(".chcard").forEach(function(card){
     var nm = card.querySelector(".ch-name").value.trim();
@@ -5746,10 +5998,114 @@ else if (cmd === "feedback") openFeedback();
 function renderStatLine(){
 var el = $("statLine"); if (!el) return;
 var conv = currentConv();
-if (!conv || showHome){ el.textContent = ""; return; }
+if (!conv || showHome){ el.textContent = ""; renderCtxRing(null); return; }
 var s = convStatLine(conv, lastGenStat, modelParams().context || 20);
 el.textContent = "轮 " + s.rounds + " · 步 " + s.steps + " · 累计 " + s.chars + " 字" +
 (s.tokCount? (" · 真实 tokens " + s.tokTotal): "");
+renderCtxRing(conv);
+}
+/* 上下文圆环 + 快满提醒。窗口未知 → 圆环不显示；占用估算时如实标注「估算」。 */
+var compactHintMark = {}; // convId -> 在哪个占用率（%）时被关掉过，避免反复打扰
+function renderCtxRing(conv){
+var ring = $("ctxRing"), hint = $("compactHint");
+if (!ring) return;
+var win = null, pct = 0, usage = null, ringModel = "";
+if (conv && !showHome){
+var fm = (conv.members || []).filter(function(id){ return id !== "host"; })[0];
+ringModel = resolveModel(DB.settings, fm || null).model;
+win = contextWindowFor(DB.settings.api, ringModel);
+if (win){
+usage = contextUsage(conv, modelParams().context || 20);
+pct = Math.max(0, Math.min(100, usage.used / win.size * 100));
+}
+}
+if (!win){
+ring.classList.remove("show"); ring.removeAttribute("title");
+if (hint) hint.classList.remove("show");
+return;
+}
+ring.classList.add("show");
+ring.classList.toggle("full", pct >= 85);
+var C = 59.7;
+$("ctxRingFg").style.strokeDashoffset = String(C * (1 - pct / 100));
+$("ctxRingTxt").textContent = (pct < 10? pct.toFixed(1): Math.round(pct)) + "%" + (usage.estimated? " 估算": "");
+ring.title = "上下文占用 " + Math.round(pct) + "%（" + usage.used + " / " + win.size + " tokens" +
+(usage.estimated? "，按字数估算": "，来自接口真实 usage") +
+(win.source === "config"? "；窗口为设置中填写值": "；窗口为 " + ringModel + " 的公开规格") + "）";
+/* 快满提醒：到 85% 才出现；关掉后要再涨 10 个百分点才再提醒；生成/压缩中不打扰 */
+var showHint = pct >= 85 && !generating && apiConfigured() && !!planCompact(conv.messages, 6) &&
+(compactHintMark[conv.id] === undefined || pct >= compactHintMark[conv.id] + 10);
+if (hint) hint.classList.toggle("show", !!showHint);
+if (hint && showHint) hint.setAttribute("data-pct", String(Math.round(pct)));
+}
+/* ---------- 小聚探头（普通对话） ---------- */
+var peekTimer = null, compressTimer = null, compressStart = 0;
+function companionSpaceOpen(){ var v = $("cpView"); return !!(v && v.classList.contains("open")); }
+function setPeekAvatar(){
+var ava = $("cpPeekAva"); if (!ava) return;
+var art = null;
+try { art = window.__juzhiCompanionArt? window.__juzhiCompanionArt(): null; } catch(e){}
+if (art && art.svg){
+var pal = art.palette || {};
+ava.style.setProperty("--cp-bg1", pal.bg1 || "#0e2a4a"); ava.style.setProperty("--cp-bg2", pal.bg2 || "#14506e");
+ava.style.setProperty("--cp-skin", pal.skin || "#ffd9c4"); ava.style.setProperty("--cp-hair", pal.hair || "#2b4a67");
+ava.style.setProperty("--cp-primary", pal.primary || "#ff7a6b"); ava.style.setProperty("--cp-accent", pal.accent || "#ff7a6b");
+ava.style.setProperty("--cp-cheek", pal.cheek || "#ffb3a0");
+ava.innerHTML = art.svg.replace("viewBox='0 0 320 300'", "viewBox='100 24 120 122'");
+} else {
+ava.innerHTML = "<span style='display:flex;align-items:center;justify-content:center;height:100%;color:#fff;font-size:17px;font-weight:700'>聚</span>";
+}
+}
+function showPeek(text){
+var pk = $("cpPeek"); if (!pk || companionSpaceOpen()) return;
+setPeekAvatar();
+$("cpPeekText").textContent = text;
+pk.classList.remove("compress"); pk.classList.add("show");
+if (peekTimer) clearTimeout(peekTimer);
+peekTimer = setTimeout(hidePeek, 7000);
+}
+function hidePeek(){
+var pk = $("cpPeek");
+if (pk && !pk.classList.contains("compress")) pk.classList.remove("show");
+if (peekTimer){ clearTimeout(peekTimer); peekTimer = null; }
+}
+/* 一轮结束（完成/出错/被停下）→ 她按「留意别的对话」的开关探头说一句（本地模板） */
+function notifyRoundEvent(conv, ok){
+try {
+if (!conv) return;
+var c = DB.companionHome || {}; if (!c.mentions || !c.mentions.others) return;
+if (conv.members && conv.members.length === 1 && conv.members[0] === COMPANION_ID) return;
+if (companionSpaceOpen()) return;
+var lines;
+if (ok === true) lines = [
+"「" + conv.title + "」这一轮聊完啦，回答都在上面了。",
+"「" + conv.title + "」刚有了新回复，慢慢看，不着急。"];
+else if (ok === "stopped") lines = [
+"停好啦，「" + conv.title + "」这一轮已经收住了。"];
+else lines = [
+"「" + conv.title + "」刚才那一轮出了点问题，消息都保留着，可以重试。"];
+showPeek(lines[Math.floor(Math.random() * lines.length)]);
+} catch(e){}
+}
+/* 压缩进行中：探头变进度 pill（小头像 + 文案 + 计时） */
+function showCompressPill(){
+var pk = $("cpPeek"); if (!pk) return;
+setPeekAvatar();
+$("cpPeekText").textContent = "压缩上下文 · 腾地方中";
+pk.classList.add("compress"); pk.classList.add("show");
+compressStart = Date.now();
+$("cpPeekTime").textContent = "00:00";
+if (compressTimer) clearInterval(compressTimer);
+compressTimer = setInterval(function(){
+var s = Math.floor((Date.now() - compressStart) / 1000);
+var p = function(n){ return (n < 10? "0": "") + n; };
+var el = $("cpPeekTime"); if (el) el.textContent = p(Math.floor(s / 60)) + ":" + p(s % 60);
+}, 500);
+}
+function hideCompressPill(){
+if (compressTimer){ clearInterval(compressTimer); compressTimer = null; }
+var pk = $("cpPeek");
+if (pk){ pk.classList.remove("compress"); pk.classList.remove("show"); }
 }
 function updateCtlRow(){
 var nameEl = $("modelBtnName"); if (!nameEl) return;
@@ -5823,7 +6179,8 @@ if (generating) return;
 if (!apiConfigured()){ showNotice("本机未配置 API，无法压缩上下文。", "warn"); return; }
 var plan = planCompact(conv.messages, 6);
 if (!plan){ showNotice("消息还不多，或早期消息已经压缩过，暂无可折叠内容。", "warn"); return; }
-generating = true;
+generating = true; stopRequested = false; updateSendBtn();
+showCompressPill();
 try {
 var text = plan.fold.map(function(m){ return memberById(m.memberId).name + "：" + m.content; }).join("\n");
 var sys = "你是上下文压缩器。把给定的对话片段压缩成一段准确摘要：保留关键事实、结论、未决问题与重要细节，删除寒暄与重复。只输出摘要正文。";
@@ -5833,13 +6190,16 @@ var lastFold = plan.fold[plan.fold.length - 1];
 var idx = conv.messages.indexOf(lastFold);
 var smsg = { id: uid(), memberId: "host", content: summary, ts: Date.now(),
 votes: { like:0, dislike:0, best:0 }, myVote: null, skillsUsed: [], kind: "compact",
-anonLabel: null, roundKey: null, folded: false };
+anonLabel: null, roundKey: null, folded: false, usage: lastCallUsage, genMs: lastCallMs };
 conv.messages.splice(idx + 1, 0, smsg);
-pushEvent(conv, "compact", "压缩上下文：折叠 " + plan.fold.length + " 条早期消息为一条摘要");
+pushEvent(conv, "compact", "压缩上下文：折叠 " + plan.fold.length + " 条早期消息为一条摘要（原文保留在摘要下方的存档里）");
 touchConv(conv); saveData(); renderMsgs(); renderConvList();
-toast("已压缩：折叠 " + plan.fold.length + " 条早期消息");
-} catch(e){ showNotice("压缩失败：" + e.message, "err"); }
-finally { generating = false; }
+toast("已压缩：折叠 " + plan.fold.length + " 条早期消息（原文在摘要下方存档可看）");
+} catch(e){
+if (stopRequested) toast("已停止压缩（原消息未做任何改动）");
+else showNotice("压缩失败：" + e.message, "err");
+}
+finally { generating = false; updateSendBtn(); hideCompressPill(); renderStatLine(); }
 }
 
 function openFeedback(){
@@ -6370,7 +6730,7 @@ $("footHostSeg").addEventListener("click", function(){
 $("footGridBtn").addEventListener("click", openFeatures);
 $("footGearBtn").addEventListener("click", function(){ openSheet(); });
 $("moreBtn").addEventListener("click", openMore);
-$("sendBtn").addEventListener("click", sendMessage);
+$("sendBtn").addEventListener("click", function(){ if (generating) requestStop(); else sendMessage(); });
 $("summaryBtn").addEventListener("click", function(){ hostProduce("summary"); });
 $("mergeBtn").addEventListener("click", function(){ hostProduce("merged"); });
 $("verifyBtn").addEventListener("click", function(){ openVerify(); });
@@ -6940,6 +7300,15 @@ $("permPill").addEventListener("click", function(){
   }, 60);
 });
 $("queueStopBtn").addEventListener("click", stopQueue);
+$("cpPeekAva").addEventListener("click", function(){ hidePeek(); if (window.__aistudioOpenCompanion) window.__aistudioOpenCompanion(); });
+$("cpPeekText").addEventListener("click", function(){ var pk = $("cpPeek"); if (pk && pk.classList.contains("compress")) return; hidePeek(); if (window.__aistudioOpenCompanion) window.__aistudioOpenCompanion(); });
+$("cpPeekX").addEventListener("click", hidePeek);
+$("compactHintGo").addEventListener("click", function(){ $("compactHint").classList.remove("show"); runCompact(); });
+$("compactHintX").addEventListener("click", function(){
+var hint = $("compactHint"); hint.classList.remove("show");
+var conv = currentConv();
+if (conv) compactHintMark[conv.id] = parseFloat(hint.getAttribute("data-pct") || "85");
+});
 $("toBottomBtn").addEventListener("click", function(){
   var box = $("msgs"); box.scrollTo({ top: box.scrollHeight, behavior: "smooth" });
 });
@@ -8858,8 +9227,12 @@ var fF = feat("float"); if (fF) fF.run = function(){ closeModal(); openOverlay()
     pin.addEventListener("click", function(){ openCompanionSpace(); if (window.innerWidth <= 760) closeDrawerMobile(); });
   }
   window.__aistudioOpenCompanion = function(){ openCompanionSpace(); };
+  /* 主脚本的「小聚探头」需要她的头像原图与当前配色（IIFE 内部函数不外露，这里开一个只读口） */
+  window.__juzhiCompanionArt = function(){ return { svg: companionSVG(), palette: effectivePalette() }; };
 /* v3.1.0 测试钩子：主动规则/关系等级是纯函数，暴露出来供 jsdom 套件精确断言 */
-window.__juzhiTest = { proactiveGate: proactiveGate, relationship: relationship, companionStats: companionStats, exprList: exprList, dayPeriod: dayPeriod };
+window.__juzhiTest = { proactiveGate: proactiveGate, relationship: relationship, companionStats: companionStats, exprList: exprList, dayPeriod: dayPeriod,
+  contextWindowFor: contextWindowFor, contextUsage: contextUsage, knownContextWindow: knownContextWindow,
+  notifyRoundEvent: notifyRoundEvent, requestStop: requestStop, runCompact: runCompact };
   window.__juzhiSyncNow = function(){ try { liveSyncTick(); } catch(e){} consumeNativeRuns(); };
   document.addEventListener("visibilitychange", function(){ if (!document.hidden) consumeNativeRuns(); });
   /* 设置：界面语言 + 视频配置 */
