@@ -1,4 +1,4 @@
-<!-- aistudio-page v3.3.0 -->
+<!-- aistudio-page v3.3.2 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -1087,7 +1087,7 @@
         <button class="setrow" data-page="help"><span class="sic" style="background:#fdf3e0;color:#e0a32e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l1.7 4.6 4.8 1.4-4.8 1.4L12 16l-1.7-4.6L5.5 10l4.8-1.4z"/><path d="M18.6 15.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/></svg></span><span class="srn">使用帮助</span><span class="srv">问 AI</span><span class="chev">›</span></button>
         <button class="setrow" data-page="community"><span class="sic" style="background:#fdeaf1;color:#d6577a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c1.2-3 3.2-4.3 5.5-4.3s4.3 1.3 5.5 4.3"/><path d="M15.6 5.7a3.2 3.2 0 010 5.9M17.6 14.9c1.4.7 2.4 2 3 4.1"/></svg></span><span class="srn">社区</span><span class="srv"></span><span class="chev">›</span></button>
         <button class="setrow" data-page="diagnostics"><span class="sic" style="background:#fdeeee;color:#c2504d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5V9a4 4 0 008 0V3.5"/><path d="M10 16.8v.6a4.6 4.6 0 009.2 0v-2.2"/><circle cx="19.2" cy="12.4" r="1.9"/><path d="M4.2 3.5H6M14 3.5h1.8"/></svg></span><span class="srn">诊断</span><span class="srv"></span><span class="chev">›</span></button>
-        <button class="setrow" data-page="about"><span class="sic" style="background:#eef2f8;color:#7c8aa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="srn">关于聚智</span><span class="srv"></span><span class="newbadge" id="aboutVerBadge">v3.3.0</span><span class="chev">›</span></button>
+        <button class="setrow" data-page="about"><span class="sic" style="background:#eef2f8;color:#7c8aa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="srn">关于聚智</span><span class="srv"></span><span class="newbadge" id="aboutVerBadge">v3.3.2</span><span class="chev">›</span></button>
       </div>
 
       <div class="setwm">聚智</div>
@@ -1269,13 +1269,19 @@
           <option value="https://api.deepseek.com/v1">DeepSeek 官方直连</option>
           <option value="https://api.siliconflow.cn/v1">硅基流动</option>
           <option value="https://ark.cn-beijing.volces.com/api/v3">火山引擎 · 方舟</option>
-          <option value="https://openrouter.ai/api/v1">OpenRouter</option>
+          <option value="https://openrouter.ai/api/v1">OpenRouter 免费模型（免费额度 · 需自备 key · 有速率限制）</option>
+          <option value="https://generativelanguage.googleapis.com/v1beta/openai/">Gemini 免费通道（免费额度 · 需自备 key · 有速率限制）</option>
+          <option value="https://api.groq.com/openai/v1">Groq 免费通道（免费额度 · 需自备 key · 有速率限制）</option>
         </select>
       </div>
+      <p class="hint" id="apiPresetHint"></p>
       <div class="field"><label>接口地址 Base（如 https://api.deepseek.com/v1）</label><input id="apiBase" placeholder="https://api.openai.com/v1"></div>
       <div class="field"><label>API Key</label><input id="apiKey" type="password" placeholder="sk-..."></div>
       <div class="field"><label>默认模型（成员未单独指定时用）</label><input id="apiModelDefault" placeholder="gpt-4o-mini"></div>
+      <div class="btnrow"><button class="ghostbtn" id="apiTestBtn" type="button">测试连通性</button></div>
+      <div class="statline" id="apiTestResult"></div>
       <div class="grid2" id="apiModelsGrid"></div>
+      <p class="hint">省钱玩法：用 OpenRouter 做主渠道时，一个 Key 就能让不同成员用不同真实模型——在上方给每个成员填各自的模型名（如给 ChatGPT 填 openai/gpt-4o、给 Claude 填 anthropic/claude-sonnet-4），生成时按各自的模型调用。</p>
       <div class="cathead">渠道与模型清单（输入区「模型选择」的数据来源）</div>
       <p class="hint">主渠道的模型来自上方默认模型与各成员模型；下面可给主渠道模型加标签（每行：模型名 | 标签1,标签2，标签如实填写，如 免费、推荐、可能429），也可以添加更多渠道——渠道里的模型同样会出现在输入区的模型选择里，选中后按该渠道的地址与 Key 生成。</p>
       <div class="field"><label>主渠道模型标签（每行：模型名 | 标签1,标签2）</label><textarea id="mainModelTags" style="min-height:58px" placeholder="deepseek-chat | 推荐,快速"></textarea></div>
@@ -1546,7 +1552,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v3.3.1";
+var PAGE_VERSION = "v3.3.2";
 function emptyDataset(){
   return {
     version: 2,
@@ -1671,7 +1677,8 @@ function normalizeDataset(d){
       key: d.settings.api.key || "",
       models: (d.settings.api.models && typeof d.settings.api.models === "object")? d.settings.api.models: {},
       modelTags: (d.settings.api.modelTags && typeof d.settings.api.modelTags === "object")? d.settings.api.modelTags: {},
-      contextWindow: (typeof d.settings.api.contextWindow === "number" && d.settings.api.contextWindow > 0)? Math.floor(d.settings.api.contextWindow): 0
+      contextWindow: (typeof d.settings.api.contextWindow === "number" && d.settings.api.contextWindow > 0)? Math.floor(d.settings.api.contextWindow): 0,
+      lastTest: sanitizeApiTest(d.settings.api.lastTest)
     };
     if (d.settings.remote) base.settings.remote = {
       address: d.settings.remote.address || "",
@@ -1770,6 +1777,7 @@ function normalizeDataset(d){
     if (Array.isArray(d.settings.channels)){
       base.settings.channels = d.settings.channels.filter(function(ch){ return ch && typeof ch === "object" && ch.name; }).map(function(ch){
         return { id: ch.id || uid(), name: String(ch.name), base: String(ch.base || ""), key: String(ch.key || ""),
+          lastTest: sanitizeApiTest(ch.lastTest),
           models: (Array.isArray(ch.models)? ch.models.filter(function(mm){ return mm && mm.name; }).map(function(mm){ return { name: String(mm.name), tags: (Array.isArray(mm.tags)? mm.tags.map(function(t){ return String(t); }): []) }; }): []) };
       });
     }
@@ -5424,6 +5432,89 @@ async function liveSyncTick(){
   finally { syncState.busy = false; }
 }
 
+/* ================= 渠道预设 + 连通性测试（v3.3.2，纯函数可独立测试） ================= */
+// BEGIN-APITEST
+var FREE_TIER_LABEL = "免费额度 · 需自备 key · 有速率限制";
+var API_PRESETS = [
+  { base: "https://api.openai.com/v1", label: "OpenAI 官方直连", free: false, models: [], note: "" },
+  { base: "https://api.deepseek.com/v1", label: "DeepSeek 官方直连", free: false, models: [], note: "" },
+  { base: "https://api.siliconflow.cn/v1", label: "硅基流动", free: false, models: [], note: "" },
+  { base: "https://ark.cn-beijing.volces.com/api/v3", label: "火山引擎 · 方舟", free: false, models: [], note: "" },
+  { base: "https://openrouter.ai/api/v1", label: "OpenRouter 免费模型", free: true,
+    models: ["deepseek/deepseek-chat-v3-0324:free", "meta-llama/llama-3.3-70b-instruct:free", "google/gemini-2.0-flash-exp:free"],
+    note: "免费模型清单会不时变动，模型名可自行修改（带 :free 后缀的为免费模型）" },
+  { base: "https://generativelanguage.googleapis.com/v1beta/openai/", label: "Gemini 免费通道", free: true,
+    models: ["gemini-2.5-flash", "gemini-2.5-flash-lite"],
+    note: "Key 在 Google AI Studio 免费申请；免费层有速率与每日额度限制" },
+  { base: "https://api.groq.com/openai/v1", label: "Groq 免费通道", free: true,
+    models: ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"],
+    note: "Key 在 Groq 控制台免费申请；免费层有速率限制" }
+];
+function apiPresetFor(base){
+  var b = String(base || "").replace(/\/+$/, "");
+  if (!b) return null;
+  for (var i = 0; i < API_PRESETS.length; i++){
+    if (API_PRESETS[i].base.replace(/\/+$/, "") === b) return API_PRESETS[i];
+  }
+  return null;
+}
+function buildPingRequest(base, key, model){
+  var b = String(base || "").replace(/\/+$/, "");
+  return {
+    url: b + "/chat/completions",
+    init: {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key },
+      body: JSON.stringify({ model: model, messages: [{ role: "user", content: "ping" }], max_tokens: 8 })
+    }
+  };
+}
+function describePingResult(ok, status, bodyText, ms){
+  if (ok){
+    var model = "";
+    try { var d = JSON.parse(bodyText || ""); if (d && d.model) model = String(d.model); } catch(e){}
+    return { ok: true, ms: ms, model: model, status: status || 200, error: "" };
+  }
+  return { ok: false, ms: ms, model: "", status: status || 0, error: String(bodyText || "").slice(0, 300) };
+}
+function formatApiTestResult(r){
+  if (!r) return "";
+  if (r.ok) return "✅ 连通成功 · 延迟 " + r.ms + " ms" + (r.model? " · 返回模型：" + r.model: "");
+  var s = "❌ 连接失败";
+  if (r.status) s += " · HTTP " + r.status;
+  if (r.error) s += " · " + r.error;
+  return s;
+}
+function sanitizeApiTest(raw){
+  if (!raw || typeof raw !== "object") return null;
+  return { ok: !!raw.ok, ms: Math.max(0, Math.floor(+raw.ms || 0)), model: String(raw.model || ""),
+    status: Math.floor(+raw.status || 0), error: String(raw.error || "").slice(0, 300), ts: Math.floor(+raw.ts || 0) };
+}
+async function runApiPing(cfg){
+  var req = buildPingRequest(cfg.base, cfg.key, cfg.model);
+  var t0 = Date.now();
+  var ctl = (typeof AbortController !== "undefined")? new AbortController(): null;
+  var timer = null;
+  if (ctl) timer = setTimeout(function(){ try { ctl.abort(); } catch(e){} }, 20000);
+  try {
+    var init = req.init;
+    if (ctl) init.signal = ctl.signal;
+    var res = await fetch(req.url, init);
+    var txt = ""; try { txt = await res.text(); } catch(e){}
+    if (timer) clearTimeout(timer);
+    var r = describePingResult(res.ok, res.status, txt, Math.max(1, Date.now() - t0));
+    r.ts = Date.now();
+    return r;
+  } catch(e){
+    if (timer) clearTimeout(timer);
+    var msg = (e && e.name === "AbortError")? "请求超时（20 秒）": ("网络错误：" + ((e && e.message) || String(e)));
+    var r2 = describePingResult(false, 0, msg, Math.max(1, Date.now() - t0));
+    r2.ts = Date.now();
+    return r2;
+  }
+}
+// END-APITEST
+
 /* ================= 余额查询（DeepSeek 官方接口，纯函数可独立测试） ================= */
 // BEGIN-BALANCE
 var CHANNEL_NAMES = [
@@ -5431,7 +5522,9 @@ var CHANNEL_NAMES = [
   ["https://api.deepseek.com/v1", "DeepSeek 官方直连"],
   ["https://api.siliconflow.cn/v1", "硅基流动"],
   ["https://ark.cn-beijing.volces.com/api/v3", "火山引擎 · 方舟"],
-  ["https://openrouter.ai/api/v1", "OpenRouter"]
+  ["https://openrouter.ai/api/v1", "OpenRouter 免费模型"],
+  ["https://generativelanguage.googleapis.com/v1beta/openai", "Gemini 免费通道"],
+  ["https://api.groq.com/openai/v1", "Groq 免费通道"]
 ];
 function isDeepSeekBase(base){
   return String(base || "").toLowerCase().indexOf("api.deepseek.com") >= 0;
@@ -5915,13 +6008,15 @@ window.__aistudioOpenCompanion = function(){ openCompanionChat(); };
 function openSheet(focus){
   var a = DB.settings.api, r = DB.settings.remote, mp = modelParams(), ap = DB.settings.appearance || {};
   $("apiPreset").value = "";
-  var presetHit = false;
-  ["https://api.openai.com/v1","https://api.deepseek.com/v1","https://api.siliconflow.cn/v1","https://ark.cn-beijing.volces.com/api/v3","https://openrouter.ai/api/v1"].forEach(function(u){
-    if ((a.base || "").replace(/\/+$/,"") === u) presetHit = u;
+  var presetHit = "";
+  Array.prototype.forEach.call($("apiPreset").options, function(op){
+    if (op.value && (a.base || "").replace(/\/+$/,"") === op.value.replace(/\/+$/,"")) presetHit = op.value;
   });
   if (presetHit) $("apiPreset").value = presetHit;
+  updateApiPresetHint();
   $("apiBase").value = a.base || "";
   $("apiKey").value = a.key || "";
+  var atr = $("apiTestResult"); if (atr) atr.textContent = formatApiTestResult(sanitizeApiTest(a.lastTest));
   $("apiModelDefault").value = (a.models && a.models["default"]) || "";
   var grid = $("apiModelsGrid"); grid.innerHTML = "";
   MEMBERS.concat([HOST]).forEach(function(m){
@@ -6000,7 +6095,9 @@ function saveSettings(){
   var modelTags = {};
   parseChannelModels($("mainModelTags").value).forEach(function(mm){ modelTags[mm.name] = mm.tags; });
   var cwIn = $("paramContextWindow");
-  DB.settings.api = { base: $("apiBase").value.trim(), key: $("apiKey").value.trim(), models: models, modelTags: modelTags, contextWindow: cwIn? (parseInt(cwIn.value, 10) || 0): 0 };
+  DB.settings.api = { base: $("apiBase").value.trim(), key: $("apiKey").value.trim(), models: models, modelTags: modelTags, contextWindow: cwIn? (parseInt(cwIn.value, 10) || 0): 0, lastTest: sanitizeApiTest((DB.settings.api || {}).lastTest) };
+  var oldChById = {};
+  (DB.settings.channels || []).forEach(function(c){ oldChById[c.id] = c; });
   var chans = [];
   $("channelsBox").querySelectorAll(".chcard").forEach(function(card){
     var nm = card.querySelector(".ch-name").value.trim();
@@ -6008,7 +6105,11 @@ function saveSettings(){
     var ky = card.querySelector(".ch-key").value.trim();
     var ms = parseChannelModels(card.querySelector(".ch-models").value);
     if (!nm && !bs && !ms.length) return;
-    chans.push({ id: card.getAttribute("data-chid") || uid(), name: nm || "未命名渠道", base: bs, key: ky, models: ms });
+    var cid = card.getAttribute("data-chid") || uid();
+    var chObj = { id: cid, name: nm || "未命名渠道", base: bs, key: ky, models: ms };
+    var lt = sanitizeApiTest(card._lastTest) || (oldChById[cid]? sanitizeApiTest(oldChById[cid].lastTest): null);
+    if (lt) chObj.lastTest = lt;
+    chans.push(chObj);
   });
   DB.settings.channels = chans;
   var temp = parseFloat($("paramTemp").value);
@@ -7283,12 +7384,31 @@ card.innerHTML = "<div class='grid2'>" +
 "<div class='field'><label>接口地址 Base</label><input class='ch-base' placeholder='https://…/v1'></div>" +
 "<div class='field'><label>API Key（留空则用主渠道 Key）</label><input class='ch-key' type='password' placeholder='sk-...'></div>" +
 "<div class='field'><label>模型清单（每行：模型名 | 标签1,标签2）</label><textarea class='ch-models' style='min-height:52px' placeholder='model-a | 推荐'></textarea></div>" +
-"</div><div class='btnrow'><button class='ghostbtn ch-del' style='color:var(--danger)'>删除此渠道</button></div>";
+"</div><div class='btnrow'><button class='ghostbtn ch-test' type='button'>测试连通性</button><button class='ghostbtn ch-del' style='color:var(--danger)'>删除此渠道</button></div>" +
+"<div class='statline ch-test-result'></div>";
 card.querySelector(".ch-name").value = ch.name || "";
 card.querySelector(".ch-base").value = ch.base || "";
 card.querySelector(".ch-key").value = ch.key || "";
 card.querySelector(".ch-models").value = channelModelsToText(ch.models || []);
 card.querySelector(".ch-del").addEventListener("click", function(){ card.remove(); });
+var testBox = card.querySelector(".ch-test-result");
+if (ch.lastTest){ card._lastTest = sanitizeApiTest(ch.lastTest); testBox.textContent = formatApiTestResult(card._lastTest); }
+card.querySelector(".ch-test").addEventListener("click", async function(){
+  var base = card.querySelector(".ch-base").value.trim();
+  var key = card.querySelector(".ch-key").value.trim() || $("apiKey").value.trim();
+  var ms = parseChannelModels(card.querySelector(".ch-models").value);
+  var model = ms.length? ms[0].name: "";
+  if (!key){ testBox.textContent = "请先填写 API Key（此渠道或主渠道）再测试"; return; }
+  if (!base){ testBox.textContent = "请先填写接口地址 Base 再测试"; return; }
+  if (!model){ testBox.textContent = "请先在模型清单里填写至少一个模型再测试"; return; }
+  testBox.textContent = "正在测试连通性…";
+  var r = await runApiPing({ base: base, key: key, model: model });
+  card._lastTest = r;
+  var cid = card.getAttribute("data-chid");
+  (DB.settings.channels || []).forEach(function(c){ if (c.id === cid) c.lastTest = r; });
+  saveData();
+  testBox.textContent = formatApiTestResult(r);
+});
 box.appendChild(card);
 }
 function renderChannelsEditor(){
@@ -7378,8 +7498,47 @@ $("closeSheetBtn").addEventListener("click", closeSheet);
 $("saveSettingsBtn").addEventListener("click", saveSettings);
 $("sheetWrap").addEventListener("click", function(e){ if (e.target === $("sheetWrap")) closeSheet(); });
 $("modalWrap").addEventListener("click", function(e){ if (e.target === $("modalWrap")) closeModal(); });
+function updateApiPresetHint(){
+  var hint = $("apiPresetHint"); if (!hint) return;
+  var sel = $("apiPreset");
+  var p = apiPresetFor(sel && sel.value? sel.value: $("apiBase").value);
+  if (!p || !p.free){ hint.innerHTML = ""; return; }
+  var chips = p.models.map(function(m){
+    return "<button class='ghostbtn' type='button' data-pmodel='" + escH(m) + "' style='margin:2px 4px 2px 0'>" + escH(m) + "</button>";
+  }).join("");
+  hint.innerHTML = "<b>" + escH(p.label) + "</b>：" + FREE_TIER_LABEL + "。预设只填地址与模型建议，Key 需你自己申请后填入，不会预置任何 Key。<br>推荐模型（点一下填入默认模型）：" + chips +
+    (p.note? "<br>" + escH(p.note): "");
+}
+$("apiPresetHint").addEventListener("click", function(e){
+  var b = (e.target && e.target.closest)? e.target.closest("[data-pmodel]"): null;
+  if (!b) return;
+  $("apiModelDefault").value = b.getAttribute("data-pmodel");
+});
 $("apiPreset").addEventListener("change", function(){
   if ($("apiPreset").value) $("apiBase").value = $("apiPreset").value;
+  var p = apiPresetFor($("apiPreset").value);
+  if (p && p.free && p.models.length && !$("apiModelDefault").value.trim()) $("apiModelDefault").value = p.models[0];
+  updateApiPresetHint();
+});
+$("apiTestBtn").addEventListener("click", async function(){
+  var box = $("apiTestResult");
+  var key = $("apiKey").value.trim();
+  var base = $("apiBase").value.trim();
+  var model = $("apiModelDefault").value.trim();
+  if (!model){
+    MEMBERS.concat([HOST]).some(function(m){
+      var inp = $("model_" + m.id);
+      if (inp && inp.value.trim()){ model = inp.value.trim(); return true; }
+      return false;
+    });
+  }
+  if (!key){ box.textContent = "请先填写 API Key 再测试"; return; }
+  if (!base){ box.textContent = "请先填写接口地址 Base 再测试"; return; }
+  if (!model){ box.textContent = "请先填写默认模型再测试"; return; }
+  box.textContent = "正在测试连通性…";
+  var r = await runApiPing({ base: base, key: key, model: model });
+  DB.settings.api.lastTest = r; saveData();
+  box.textContent = formatApiTestResult(r);
 });
 $("remoteLoginBtn").addEventListener("click", remoteLogin);
 $("syncBtn").addEventListener("click", doSync);
