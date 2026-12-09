@@ -1,4 +1,4 @@
-<!-- aistudio-page v3.3.2 -->
+<!-- aistudio-page v3.6.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -8,57 +8,70 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   :root{
-    --accent:#2456c8; --accent-soft:#e2e9fb; --ink:#16213e; --muted:#8a93a6;
-    --line:#e3e8f4; --line-soft:#f1f4fa; --card:#ffffff; --danger:#d83a3a; --gold:#e8a013; --ok:#1c7c3c;
+    /* v3.4.0 设计令牌：DSH Go 源码规格（ui-spec.md）—— accent #4B67B4 / ink #1E232E /
+       灰阶 #4F5562·#646974·#A1A5AC / 发丝线 #DCE0E8 / 玻璃阴影只给悬浮 chrome，内容零投影 */
+    --accent:#4B67B4; --accent-soft:#DEE8FF; --ink:#1E232E; --muted:#4F5562;
+    --muted2:#646974; --muted3:#A1A5AC; --shadow-ink:#0B152D; --glass:rgba(255,255,255,.70);
+    --line:#DCE0E8; --line-soft:#EEF1F5; --card:#ffffff; --danger:#d83a3a; --gold:#e8a013; --ok:#1c7c3c;
     /* v3.3.0 尺寸令牌：一比一复刻的柔和版 —— 标签整体小一号（测试会断言这些值） */
     --sz-cap-title:15px; --sz-cap-sub:11px; --sz-hbtn:38px; --sz-stat:10.5px; --sz-chip:12px; --sz-sticker:11.5px;
     --warn-bg:#fdf3e0; --warn-ink:#96660d;
-    --ease:cubic-bezier(0.22,1,0.36,1); --dur-fast:120ms; --dur:240ms; --dur-slow:380ms;
-    --shadow-card:0 8px 28px rgba(28,42,88,.09),0 2px 8px rgba(28,42,88,.05);
-    --shadow-pop:0 18px 50px rgba(28,42,88,.20);
+    /* 动效：M3 标准曲线族（规格 §1.7），替代旧的过冲曲线 */
+    --ease:cubic-bezier(.4,0,.2,1); --dur-fast:120ms; --dur:240ms; --dur-slow:380ms;
+    --shadow-card:0 8px 24px rgba(11,21,45,.08),0 1px 3px rgba(11,21,45,.05);
+    --shadow-pop:0 8px 32px rgba(11,21,45,.10);
     --r-lg:20px; --r-md:16px;
   }
   html,body{ height:100%; }
   body{
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
-    background:linear-gradient(180deg,#dde5f5 0%,#e9edf8 55%,#f4f6fc 100%);
+    background:linear-gradient(180deg,#EBF1FE 0%,#F0F4FD 55%,#F6F7FC 100%);
     color:var(--ink); display:flex; flex-direction:column; height:100dvh; overflow:hidden;
   }
-  header{ display:flex; align-items:center; gap:10px; padding:12px 14px 8px; }
+  header{ display:flex; align-items:center; gap:10px; padding:10px 12px 6px; }
   .brand{ display:flex; align-items:center; gap:9px; flex:none; }
   .brand .logo{
     width:34px; height:34px; border-radius:11px; flex:none;
-    background:linear-gradient(135deg,#2f6bff,#173fa0); color:#fff;
+    background:linear-gradient(135deg,#4B67B4,#3D569D); color:#fff;
     display:flex; align-items:center; justify-content:center; font-weight:700; font-size:15px;
   }
   .brand .name{ font-size:19px; font-weight:700; letter-spacing:.5px; white-space:nowrap; }
   .capsule{
     flex:1; min-width:0; cursor:pointer;
-    background:rgba(255,255,255,.75); border:1px solid var(--line); border-radius:999px;
+    background:var(--glass); border:1px solid rgba(11,21,45,.08); border-radius:999px;
     padding:5px 14px; overflow:hidden;
+    box-shadow:0 8px 24px rgba(11,21,45,.08),0 1px 3px rgba(11,21,45,.05);
+    backdrop-filter:blur(18px) saturate(1.3); -webkit-backdrop-filter:blur(18px) saturate(1.3);
   }
   .capsule:active{ background:var(--accent-soft); }
   #capTitle{
-    display:block; font-size:13.5px; font-weight:700; color:var(--ink); line-height:1.35;
+    display:block; font-size:15px; font-weight:600; color:var(--ink); line-height:1.3;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
   #capSub{
-    display:block; font-size:11px; color:var(--muted); line-height:1.35;
+    display:block; font-size:11px; color:var(--muted2); line-height:1.25;
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   }
+  /* 状态行前 6px 状态点（规格：6px 点 + 5px 间距） */
+  #capSub::before{
+    content:""; display:inline-block; width:6px; height:6px; border-radius:50%;
+    background:#35b558; margin-right:5px; vertical-align:1px;
+  }
   .roundbtn{
-    width:38px; height:38px; border-radius:50%; border:1px solid var(--line); flex:none;
-    background:rgba(255,255,255,.9); color:var(--ink); font-size:17px; cursor:pointer;
+    width:38px; height:38px; border-radius:50%; border:1px solid rgba(11,21,45,.08); flex:none;
+    background:var(--glass); color:var(--ink); font-size:17px; cursor:pointer;
     display:flex; align-items:center; justify-content:center;
+    box-shadow:0 8px 24px rgba(11,21,45,.08),0 1px 3px rgba(11,21,45,.05);
   }
   .roundbtn:active{ background:var(--accent-soft); }
   main{ flex:1; display:flex; gap:12px; padding:4px 14px 12px; min-height:0; }
   /* ---------- drawer ---------- */
   #drawer{
-    width:296px; flex:none; background:var(--card); border-radius:20px; border:1px solid var(--line);
+    /* v3.5.0 规格 §2.2：抽屉宽 320（宽屏即固定侧栏）；手机浮层在 mq 里以 82vw/320 上限呈现 */
+    width:320px; flex:none; background:var(--card); border-radius:20px; border:1px solid var(--line);
     display:flex; flex-direction:column; overflow:hidden;
   }
-  #drawer .d-head{ padding:14px 14px 8px; display:flex; align-items:center; gap:8px; }
+  #drawer .d-head{ padding:14px 16px 8px; display:flex; align-items:center; gap:8px; }
   #drawer .d-head .t{ font-size:15px; font-weight:700; }
   .newbtn{
     margin-left:auto; background:var(--accent); color:#fff; border:none; cursor:pointer;
@@ -69,7 +82,7 @@
     background:#fff; border:1px solid var(--line); color:var(--ink); cursor:pointer;
     border-radius:999px; padding:7px 12px; font-size:13px;
   }
-  .d-tools{ padding:0 14px 10px; display:flex; flex-direction:column; gap:8px; }
+  .d-tools{ padding:0 16px 10px; display:flex; flex-direction:column; gap:8px; }
   .d-tools input[type=text], .d-tools select{
     width:100%; border:1px solid var(--line); border-radius:12px; padding:8px 11px;
     font-size:13px; outline:none; font-family:inherit; background:#fff;
@@ -82,11 +95,13 @@
     padding:6px 11px; font-size:12.5px; color:var(--ink); white-space:nowrap;
   }
   .smallbtn:active{ background:var(--accent-soft); }
-  #convList{ flex:1; overflow-y:auto; padding:2px 8px 10px; }
+  #convList{ flex:1; overflow-y:auto; padding:2px 10px 12px; }
+  /* 规格 §2.2 会话行：横内边距 10、标题 15/1.4，当前行 w600、其余 w400 */
   .conv{ padding:10px 10px; border-radius:14px; cursor:pointer; margin-bottom:2px; }
   .conv:hover{ background:#f3f7fd; }
   .conv.active{ background:var(--accent-soft); }
-  .conv .ct{ font-size:14px; font-weight:600; display:flex; align-items:center; gap:6px; }
+  .conv .ct{ font-size:15px; line-height:1.4; font-weight:400; display:flex; align-items:center; gap:6px; }
+  .conv.active .ct{ font-weight:600; }
   .conv .ct .title{ flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .conv .del{
     border:none; background:none; color:var(--muted); cursor:pointer; font-size:14px;
@@ -96,11 +111,13 @@
   .conv .cm{ font-size:12px; color:var(--muted); margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .conv .cmeta{ font-size:11px; color:var(--muted); margin-top:2px; display:flex; gap:6px; flex-wrap:wrap; }
   .projtag{ color:var(--accent); background:var(--accent-soft); border-radius:6px; padding:0 5px; }
+  .projtag svg{ vertical-align:-1px; }
   .hitn{ color:var(--gold); }
   .empty-note{ padding:22px 14px; color:var(--muted); font-size:13px; text-align:center; line-height:1.7; }
   /* ---------- chat panel ---------- */
+  /* v3.4.0：聊天区不再是白色卡片 —— 透明落在页面雾蓝渐变上（规格 §2.1） */
   #chat{
-    flex:1; background:var(--card); border-radius:20px; border:1px solid var(--line);
+    flex:1; background:transparent; border:none; border-radius:0;
     display:flex; flex-direction:column; overflow:hidden; min-width:0;
   }
   #personaNote{
@@ -123,23 +140,36 @@
     width:24px; height:24px; border-radius:50%; flex:none; color:#fff;
     display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700;
   }
-  #msgs{ flex:1; overflow-y:auto; padding:14px 18px 8px; }
-  .msg{ margin-bottom:18px; }
+  #msgs{ flex:1; overflow-y:auto; padding:14px 16px 8px; }
+  /* 节奏：轮间 24（规格 betweenTurns），紧凑模式见 body.compact */
+  .msg{ margin-bottom:24px; }
+  /* v3.6.0 轮内节奏（规格 inTurn 8）：renderMsgs 给「后面还有同轮消息」的条目加 .inturn */
+  .msg.inturn{ margin-bottom:8px; }
   .msg .who{ display:flex; align-items:center; gap:8px; margin-bottom:5px; flex-wrap:wrap; }
   .msg .who .avatar{ width:28px; height:28px; font-size:12px; }
   .msg .who .nm{ font-size:13.5px; font-weight:700; }
   .msg .who .persona{ font-size:11px; color:var(--muted); }
   .msg .who .time{ margin-left:auto; font-size:11px; color:var(--muted); }
-  .msg .body{ font-size:14.5px; line-height:1.75; white-space:pre-wrap; word-break:break-word; padding-left:36px; }
+  .msg .body{ font-size:16px; line-height:1.65; white-space:pre-wrap; word-break:break-word; padding-left:36px; }
+  .msg.user .who{ justify-content:flex-end; }
+  .msg.user .who .time{ margin-left:8px; }
+  .msg.user .acts{ justify-content:flex-end; padding-left:0; }
   .msg.user .who .nm{ color:var(--accent); }
-  .msg.hostmsg .body{ background:#f5f8ff; border:1px solid var(--accent-soft); border-radius:14px; padding:10px 14px; margin-left:36px; }
+  /* 自己的气泡：右对齐贴合内容，#D9E4FD / 圆角 20 / 内边距 16·8 / 最大宽 82%（规格 §2.1） */
+  .msg.user .body{
+    background:var(--bubown); color:var(--bubown-ink); border-radius:20px;
+    padding:8px 16px; width:fit-content; max-width:82%; margin-left:auto;
+  }
+  .msg.hostmsg .body{ background:var(--accent-soft); border:1px solid var(--accent-soft); border-radius:14px; padding:10px 14px; margin-left:36px; }
   .skillbadge{
     font-size:10.5px; color:#5b5fc7; background:#ececf8; border-radius:6px; padding:1px 6px;
   }
-  .acts{ display:flex; gap:2px; flex-wrap:wrap; padding-left:36px; margin-top:5px; }
+  /* 动作行：36px 按钮、间距 0、顶部 4、三级灰 #646974（规格 §2.1） */
+  .acts{ display:flex; gap:0; flex-wrap:wrap; padding-left:36px; margin-top:4px; }
   .act{
-    border:none; background:none; cursor:pointer; font-size:12px; color:var(--muted);
-    padding:3px 8px; border-radius:8px; font-family:inherit;
+    border:none; background:none; cursor:pointer; font-size:15px; color:var(--muted2);
+    min-width:36px; height:36px; padding:0 7px; border-radius:999px; font-family:inherit;
+    display:inline-flex; align-items:center; justify-content:center;
   }
   .act:hover{ background:#f3f7fd; color:var(--ink); }
   .act.on{ color:var(--accent); font-weight:700; }
@@ -156,7 +186,8 @@
     text-align:left; font-family:inherit;
   }
   .hcard:hover{ border-color:var(--accent); }
-  .hcard .ic{ font-size:22px; margin-bottom:8px; }
+  /* v3.5.0：首页卡图标 = 36px 圆盘 + 19px 线性字形（与宫格 §2.4 同一节奏），不再用 emoji */
+  .hcard .ic{ width:36px; height:36px; border-radius:50%; background:var(--accent-soft); color:var(--accent); display:flex; align-items:center; justify-content:center; margin-bottom:8px; }
   .hcard .ht{ font-size:15px; font-weight:700; color:var(--ink); margin-bottom:4px; }
   .hcard .hd{ font-size:12.5px; color:var(--muted); line-height:1.6; }
   .homeusage{ margin-top:22px; font-size:12.5px; color:var(--muted); line-height:1.8; max-width:640px; }
@@ -190,19 +221,22 @@
   .acitem:hover{ background:#f3f7fd; }
   .acitem .an{ font-size:13.5px; font-weight:600; }
   .acitem .ad{ font-size:12px; color:var(--muted); margin-top:1px; line-height:1.5; }
+  /* 输入框：玻璃 chrome —— 圆角 28、单行总高 48（36 键 + 上下 6）、文字 15/1.45（规格 §2.1） */
   .inputcard{
-    border:1.5px solid var(--line); border-radius:20px; padding:10px 10px 8px 16px;
-    background:#fff;
+    border:1px solid rgba(11,21,45,.08); border-radius:28px; padding:6px;
+    background:var(--glass);
+    box-shadow:0 8px 24px rgba(11,21,45,.08),0 1px 3px rgba(11,21,45,.05);
+    backdrop-filter:blur(18px) saturate(1.3); -webkit-backdrop-filter:blur(18px) saturate(1.3);
   }
   .inputcard:focus-within{ border-color:var(--accent); }
-  .inputrow{ display:flex; align-items:flex-end; gap:10px; }
+  .inputrow{ display:flex; align-items:center; gap:6px; }
   #input{
-    flex:1; border:none; outline:none; resize:none; font-size:15px; line-height:1.5;
-    max-height:110px; font-family:inherit; background:none;
+    flex:1; border:none; outline:none; resize:none; font-size:15px; line-height:1.45;
+    max-height:110px; font-family:inherit; background:none; color:var(--ink);
   }
   #sendBtn{
-    width:40px; height:40px; border-radius:50%; border:none; cursor:pointer; flex:none;
-    background:var(--accent); color:#fff; font-size:17px;
+    width:36px; height:36px; border-radius:50%; border:none; cursor:pointer; flex:none;
+    background:var(--accent); color:#fff; font-size:16px;
     display:flex; align-items:center; justify-content:center;
   }
   #sendBtn:disabled{ background:#b9c8e8; cursor:default; }
@@ -212,20 +246,22 @@
   .sethead h2{ margin:0; font-size:19px; }
   .setback{ width:34px; height:34px; border-radius:50%; border:1px solid var(--line); background:#fff; font-size:16px; cursor:pointer; font-family:inherit; color:var(--ink); flex:none; }
   .setpage[hidden], #setHome[hidden]{ display:none; }
-  .homecard{ background:#fff; border:1px solid var(--line); border-radius:18px; padding:6px 14px; margin-top:12px; }
+  .homecard{ background:#fff; border:1px solid var(--line); border-radius:20px; padding:6px 16px; margin-top:12px; }
   .acctmain{ display:flex; align-items:center; gap:12px; width:100%; background:none; border:none; padding:10px 0; cursor:pointer; font-family:inherit; text-align:left; color:var(--ink); }
   .accttxt{ flex:1; display:flex; flex-direction:column; gap:2px; min-width:0; }
   .acctname{ font-weight:700; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .acctbal{ font-size:13px; color:var(--muted); }
   .acctdiv{ border-top:1px solid #eef2f8; margin:2px 0; }
   .gdot{ width:9px; height:9px; border-radius:50%; background:#35b558; flex:none; margin:0 6px 0 8px; }
-  .setgrp{ font-size:12.5px; color:var(--muted); font-weight:700; letter-spacing:.5px; margin:18px 2px 7px; }
-  .setcard{ background:#fff; border:1px solid var(--line); border-radius:18px; padding:2px 14px; }
-  .setrow{ display:flex; align-items:center; gap:12px; width:100%; background:none; border:none; border-bottom:1px solid #f0f4fa; padding:11px 0; cursor:pointer; font-family:inherit; color:var(--ink); text-align:left; }
+  /* v3.5.0 规格 §2.3：分组间距 24、组卡圆角 20、行内边距 16、行高 52（单行）/64（双行） */
+  .setgrp{ font-size:12.5px; color:var(--muted); font-weight:700; letter-spacing:.5px; margin:24px 2px 8px; }
+  .setcard{ background:#fff; border:1px solid var(--line); border-radius:20px; padding:6px 16px; }
+  .setrow{ display:flex; align-items:center; gap:12px; width:100%; background:none; border:none; border-bottom:1px solid var(--line-soft); padding:10px 0; min-height:52px; cursor:pointer; font-family:inherit; color:var(--ink); text-align:left; }
+  .setrow.twol{ min-height:64px; }
   .setrow:last-child{ border-bottom:none; }
-  .sic{ width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none; }
-  .sic svg{ width:19px; height:19px; }
-  .srn{ flex:1; font-size:14.5px; }
+  .sic{ width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none; }
+  .sic svg{ width:18px; height:18px; }
+  .srn{ flex:1; font-size:15px; line-height:1.4; }
   .srv{ font-size:13px; color:var(--muted); white-space:nowrap; }
   .chev{ color:#b9c4d6; font-size:17px; flex:none; }
   .runbadge{ background:#e4f6ec; color:#1e9e4f; font-size:12px; font-weight:600; border-radius:999px; padding:3px 10px; display:flex; align-items:center; gap:5px; }
@@ -262,6 +298,14 @@
   .srcline{ margin-top:8px; border-top:1px dashed var(--line); padding-top:7px; font-size:12.5px; }
   .srcline .srchd{ color:#2e9e6b; font-weight:600; margin-bottom:4px; }
   .srcline a{ color:var(--accent); text-decoration:none; display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.7; }
+  /* v3.6.0 工具化搜索步骤：标题行可点开/收起；每步一行「词 · N 条」+ 来源链接 */
+  .srcline .ss-hd{ background:none; border:none; padding:0; font:inherit; color:#2e9e6b; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:6px; }
+  .srcline .ss-hd .ss-ch{ transition:transform var(--dur-fast) var(--ease); font-size:11px; }
+  .srcline.open .ss-hd .ss-ch{ transform:rotate(180deg); }
+  .ss-step{ margin-top:5px; }
+  .ss-q{ color:var(--ink); font-weight:600; }
+  .ss-n{ color:var(--muted); }
+  .ss-note{ color:var(--muted); font-size:12px; margin-top:2px; }
   .usageline{ margin-top:6px; font-size:11.5px; color:var(--muted); }
   .editcard{ margin-top:9px; border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#f7fafd; max-width:640px; }
   .ec-head{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
@@ -281,7 +325,7 @@
   .wscrumb{ display:flex; flex-wrap:wrap; gap:4px; align-items:center; margin-bottom:6px; font-size:13.5px; }
   .wscrumb button{ background:none; border:none; color:var(--accent); cursor:pointer; font-size:13.5px; padding:2px 2px; }
   .wsfilebody{ white-space:pre-wrap; word-break:break-all; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; line-height:1.6; }
-  .hcard .ic svg{ width:24px; height:24px; color:#5b7ba5; }
+  .hcard .ic svg{ width:19px; height:19px; }
 
   /* ---------- drawer v2.3（双标签/项目切换/状态 chips/底栏） ---------- */
   .dmergerow{ display:flex; align-items:center; gap:20px; padding:2px 16px 10px; }
@@ -289,12 +333,13 @@
   .dseg svg{ width:17px; height:17px; flex:none; }
   .dseg.on{ color:var(--ink); font-weight:700; }
   .dseg .dsegcaret{ font-size:11px; font-weight:400; color:var(--muted); }
-  .chips{ display:flex; gap:6px; flex-wrap:wrap; padding:0 14px 8px; }
+  .chips{ display:flex; gap:6px; flex-wrap:wrap; padding:0 16px 8px; }
   .chip{ border:1px solid var(--line); background:#fff; color:var(--muted); border-radius:999px; padding:4px 10px; font-size:12px; cursor:pointer; font-family:inherit; }
   .chip.on{ background:var(--accent-soft); color:var(--accent); border-color:var(--accent); font-weight:600; }
   #allPane{ display:flex; flex-direction:column; flex:1; min-height:0; }
   #modelPane{ flex:1; overflow-y:auto; min-height:0; padding:2px 8px 10px; }
-  .grouphead{ font-size:11.5px; color:var(--muted); font-weight:700; letter-spacing:.6px; padding:10px 10px 4px; }
+  /* 规格 §2.2 分组头内边距 (10,16,10,6) = 左10 上16 右10 下6 */
+  .grouphead{ font-size:11.5px; color:var(--muted); font-weight:700; letter-spacing:.6px; padding:16px 10px 6px; }
   .modelrow{ display:flex; align-items:center; gap:10px; padding:10px; border-radius:14px; cursor:pointer; }
   .modelrow:hover{ background:#f3f7fd; }
   .modelrow .minfo{ flex:1; min-width:0; }
@@ -302,7 +347,7 @@
   .modelrow .mc2{ font-size:11.5px; color:var(--muted); margin-top:1px; }
   .offbtn{ border:1px solid var(--line); background:#fff; border-radius:50%; width:30px; height:30px; cursor:pointer; font-size:14px; color:var(--accent); flex:none; }
   .modelnote{ font-size:12px; color:var(--muted); line-height:1.7; padding:12px 12px 4px; }
-  .dfoot{ display:flex; align-items:center; gap:8px; padding:10px 14px; border-top:1px solid var(--line); flex:none; }
+  .dfoot{ display:flex; align-items:center; gap:8px; padding:10px 16px; border-top:1px solid var(--line); flex:none; }
   .dfoot .hostseg{ display:flex; align-items:center; gap:9px; cursor:pointer; flex:1; min-width:0; border:none; background:none; font-family:inherit; text-align:left; padding:0; }
   .dfoot .hostseg:active{ opacity:.75; }
   .dfoot .hosttxt{ flex:1; min-width:0; display:flex; flex-direction:column; }
@@ -319,8 +364,9 @@
   .segctl{ display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 4px; }
   .segbtn{ border:1px solid var(--line); background:#fff; border-radius:999px; padding:6px 13px; font-size:12.5px; cursor:pointer; font-family:inherit; color:var(--ink); }
   .segbtn.on{ background:var(--accent); color:#fff; border-color:var(--accent); font-weight:600; }
-  .switchrow{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid #f0f4fa; font-size:13.5px; cursor:pointer; }
-  .switchrow .hintline{ font-size:11px; color:var(--muted); margin-top:2px; line-height:1.5; }
+  /* v3.6.0：旧式开关行并入 .setrow 节奏（行高 52、内边距 10/0、标题 15/1.4、发丝线 var(--line-soft)） */
+  .switchrow{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; min-height:52px; border-bottom:1px solid var(--line-soft); font-size:15px; line-height:1.4; cursor:pointer; }
+  .switchrow .hintline{ display:block; font-size:12px; font-weight:400; color:var(--muted); margin-top:2px; line-height:1.5; }
   .switch{ position:relative; width:44px; height:24px; flex:none; display:inline-block; }
   .switch input{ display:none; }
   .switch i{ position:absolute; inset:0; background:#cfd9ea; border-radius:999px; transition:.2s; }
@@ -328,9 +374,11 @@
   .switch input:checked + i{ background:var(--accent); }
   .switch input:checked + i:after{ transform:translateX(20px); }
   .switch input:disabled + i{ opacity:.45; }
-  .kvrow{ display:flex; justify-content:space-between; gap:10px; padding:8px 0; font-size:13.5px; border-bottom:1px solid #f0f4fa; }
+  /* v3.6.0：旧式键值行并入 .setrow 节奏（同上）；.k 为 15 号三级灰标签，值为正文色 */
+  .kvrow{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0; min-height:52px; font-size:15px; line-height:1.4; border-bottom:1px solid var(--line-soft); }
   .kvrow .k{ color:var(--muted); }
-  .mecard{ display:flex; gap:11px; align-items:center; border:1px solid var(--line); border-radius:16px; padding:12px 14px; }
+  /* v3.6.0：账号卡圆角并入 .setcard 的 lg=20 一步 */
+  .mecard{ display:flex; gap:11px; align-items:center; border:1px solid var(--line); border-radius:20px; padding:12px 14px; }
   .mecard .menm{ font-weight:700; font-size:15px; }
   .mecard .mesub{ font-size:12px; color:var(--muted); margin-top:2px; line-height:1.6; }
   .stickerrow{ margin-bottom:8px; }
@@ -371,7 +419,7 @@
   /* ---------- 全页覆盖视图（会话轨迹 / 团队） ---------- */
   #pageView{
     position:fixed; inset:0; z-index:45; display:none; flex-direction:column;
-    background:linear-gradient(180deg,#dde5f5 0%,#e9edf8 55%,#f4f6fc 100%);
+    background:linear-gradient(180deg,#EBF1FE 0%,#F0F4FD 55%,#F6F7FC 100%);
   }
   #pageView.open{ display:flex; }
   .pv-head{ display:flex; align-items:center; gap:10px; padding:12px 14px 6px; }
@@ -427,7 +475,8 @@
   #sheetWrap.open, #modalWrap.open{ display:flex; }
   #sheet, #modalBox{
     background:#fff; width:100%; max-width:640px; max-height:88dvh; overflow-y:auto;
-    border-radius:24px 24px 0 0; padding:18px 18px 26px;
+    /* 规格 §2.6 弹层顶圆角 28 ✓；§2.3 设置页横向内边距 16 */
+    border-radius:28px 28px 0 0; padding:18px 16px 26px;
   }
   #sheet h2, #modalBox h2{ font-size:17px; margin-bottom:4px; }
   #sheet h3, #modalBox h3{ font-size:14px; margin:20px 0 8px; color:var(--ink); }
@@ -435,7 +484,7 @@
   .field{ margin-bottom:10px; }
   .field label{ display:block; font-size:12.5px; color:var(--muted); margin-bottom:4px; }
   .field input, .field textarea, .field select{
-    width:100%; border:1px solid var(--line); border-radius:12px; padding:9px 12px;
+    width:100%; border:1px solid var(--line); border-radius:14px; padding:9px 12px;
     font-size:14px; outline:none; font-family:inherit; background:#fff;
   }
   .field textarea{ min-height:74px; resize:vertical; line-height:1.6; }
@@ -485,8 +534,9 @@
     #drawer.open{ transform:none; }
     #drawerBtn{ display:flex; }
     main{ padding:4px 10px 10px; }
-    #msgs{ padding:12px 13px 6px; }
+    #msgs{ padding:12px 16px 6px; }
     .msg .body{ padding-left:0; }
+    .msg.user .body{ padding:8px 16px; }
     .msg.hostmsg .body{ margin-left:0; }
     .acts{ padding-left:0; }
     .typing{ padding-left:0; }
@@ -526,17 +576,18 @@
     background:var(--accent-soft); border-radius:0 12px 12px 0; color:var(--ink);
   }
   .body.md a{ color:var(--accent); }
+  /* 代码面：规格 code well —— 底 #EDF0F6 / 边 #DBDEE5 / 圆角 14（行内码 6） */
   .md-code{
-    background:#eef1f8; color:#33406b; border-radius:7px; padding:1.5px 6px;
+    background:#EDF0F6; color:var(--ink); border-radius:6px; padding:1.5px 6px;
     font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.88em; word-break:break-all;
   }
   .md-pre{
-    position:relative; background:#f2f4fa; border-radius:14px; padding:12px 14px; margin:8px 0 10px;
-    box-shadow:inset 0 0 0 1px rgba(28,42,88,.05);
+    position:relative; background:#EDF0F6; border-radius:14px; padding:12px 14px; margin:8px 0 10px;
+    box-shadow:inset 0 0 0 1px #DBDEE5;
   }
   .md-pre pre{
     font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12.5px; line-height:1.6;
-    overflow-x:auto; white-space:pre; color:#263254;
+    overflow-x:auto; white-space:pre; color:var(--ink);
   }
   .md-copy{
     position:absolute; top:8px; right:8px; border:none; cursor:pointer; font-family:inherit;
@@ -546,7 +597,7 @@
   /* 动作行：图标按钮 + 右侧轮次元信息 */
   .acts{ align-items:center; }
   .act{
-    min-width:30px; height:30px; padding:0 7px; border-radius:999px; font-size:13.5px;
+    min-width:36px; height:36px; padding:0 7px; border-radius:999px; font-size:15px;
     display:inline-flex; align-items:center; justify-content:center; gap:3px;
     transition:background-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
   }
@@ -726,8 +777,8 @@
   .featcard .fic svg{ width:22px; height:22px; }
   .featcard .fic .fem{ font-size:20px; }
   /* 设置：卡片柔化 + 子页推入动画（进/退同曲线） */
-  .setcard, .homecard{ border:none; box-shadow:var(--shadow-card); border-radius:var(--r-lg); }
-  .skillcard, .memcard, .tplcard, .chcard, .mecard{ border:none; box-shadow:var(--shadow-card); border-radius:var(--r-md); }
+  .setcard, .homecard, .mecard{ border:none; box-shadow:var(--shadow-card); border-radius:var(--r-lg); }
+  .skillcard, .memcard, .tplcard, .chcard{ border:none; box-shadow:var(--shadow-card); border-radius:var(--r-md); }
   .setpage.push-in, #setHome.push-in{ animation:setPush var(--dur) var(--ease); }
   .setpage.push-back, #setHome.push-back{ animation:setPushBack var(--dur) var(--ease); }
   @keyframes setPush{ from{ opacity:0; transform:translateX(16px); } to{ opacity:1; transform:none; } }
@@ -753,15 +804,15 @@
   /* ================= v3.3.0 一比一复刻 · 柔和版 =================
      A 输入框单行化 / B 尺寸与柔和度 / C 抽屉 / D 宫格与插件 / F 伙伴顶栏 / G 表格 */
   /* B：顶栏更小更柔 */
-  header{ padding:10px 14px 6px; gap:8px; }
-  .capsule{ padding:4px 13px; border-color:var(--line-soft); box-shadow:0 4px 14px rgba(28,42,88,.05); }
+  header{ padding:10px 12px 6px; gap:10px; }
+  .capsule{ padding:4px 13px; border-color:rgba(11,21,45,.08); box-shadow:0 8px 24px rgba(11,21,45,.08),0 1px 3px rgba(11,21,45,.05); }
   #capTitle{ font-size:var(--sz-cap-title); font-weight:600; }
   #capSub{ font-size:var(--sz-cap-sub); }
-  .roundbtn{ width:var(--sz-hbtn); height:var(--sz-hbtn); border-color:var(--line-soft); font-size:16px; box-shadow:0 4px 14px rgba(28,42,88,.05); }
+  .roundbtn{ width:var(--sz-hbtn); height:var(--sz-hbtn); border-color:rgba(11,21,45,.08); font-size:16px; box-shadow:0 8px 24px rgba(11,21,45,.08),0 1px 3px rgba(11,21,45,.05); }
   /* B：各处标签小一号、边框更淡、阴影更散 */
   .chip{ font-size:var(--sz-chip); padding:6px 12px; }
   .sticker{ font-size:var(--sz-sticker); padding:3px 10px; }
-  .act{ min-width:28px; height:28px; font-size:13px; border-radius:9px; }
+  .act{ min-width:36px; height:36px; font-size:15px; border-radius:999px; }
   .homechip{ font-size:12.5px; padding:6px 12px; }
   .dseg{ font-size:13.5px; }
   .conv{ border-bottom-color:var(--line-soft); }
@@ -771,12 +822,12 @@
   #statBar{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:1px 10px 5px; }
   #statLine{ font-size:var(--sz-stat); color:var(--muted); white-space:nowrap; }
   #statModel{ font-size:var(--sz-stat); color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:52%; }
-  /* A：输入卡 —— 圆角 24、柔和阴影、无硬边框、单行 */
-  .inputcard{ border:none; border-radius:24px; padding:7px 7px 7px 9px; box-shadow:0 12px 32px rgba(28,42,88,.10),0 2px 8px rgba(28,42,88,.05); }
-  .inputrow{ align-items:flex-end; }
+  /* A：输入卡 —— v3.4.0 按源码规格：圆角 28、玻璃发丝边、玻璃阴影对、单行 48 */
+  .inputcard{ border:1px solid rgba(11,21,45,.08); border-radius:28px; padding:6px; box-shadow:0 8px 24px rgba(11,21,45,.08),0 1px 3px rgba(11,21,45,.05); }
+  .inputrow{ align-items:center; }
   #moreBtn{ width:36px; height:36px; font-size:19px; }
   .micbtn{
-    width:40px; height:40px; border-radius:50%; border:none; flex:none; cursor:pointer;
+    width:36px; height:36px; border-radius:50%; border:none; flex:none; cursor:pointer;
     background:var(--accent-soft); color:var(--accent); font-size:16px;
     display:flex; align-items:center; justify-content:center;
   }
@@ -788,7 +839,7 @@
   .dlogo{
     width:30px; height:30px; border-radius:9px; flex:none; background:var(--accent); color:#fff;
     display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:700;
-    box-shadow:0 4px 10px rgba(36,86,200,.25);
+    box-shadow:0 4px 10px rgba(75,103,180,.25);
   }
   .diconbtn{
     width:34px; height:34px; border-radius:10px; flex:none; cursor:pointer;
@@ -822,23 +873,25 @@
     font-size:13px; cursor:pointer; color:var(--muted); font-family:inherit;
   }
   .startseg button.on{ background:var(--card); color:var(--ink); font-weight:600; box-shadow:0 2px 6px rgba(28,42,88,.10); }
-  /* D：全部功能宫格 —— 分区 + 两列带副标题的软卡 */
+  /* D：全部功能宫格 —— 分区 + 两列带副标题的软卡
+     v3.5.0 规格 §2.4：2 列、间距 12、卡内边距 14、图标 36 圆（字形 19）、标题 15/1.35、副标 12/1.45 */
   .featsec{ font-size:12.5px; font-weight:700; color:var(--muted); margin:16px 2px 8px; }
-  .featgrid{ grid-template-columns:1fr 1fr; gap:10px; }
+  .featgrid{ grid-template-columns:1fr 1fr; gap:12px; }
   .featcard{
     flex-direction:column; align-items:flex-start; justify-content:flex-start; gap:4px;
-    padding:13px 14px; border-radius:16px; border-color:var(--line-soft); text-align:left; min-height:0;
+    padding:14px; border-radius:14px; border-color:var(--line-soft); text-align:left; min-height:0;
   }
-  .featcard .fic{ width:30px; height:30px; border-radius:9px; }
-  .featcard .fic svg{ width:17px; height:17px; }
-  .featcard .fname{ font-size:14px; font-weight:600; }
-  .featcard .fsub{ font-size:11.5px; color:var(--muted); line-height:1.45; font-weight:400; }
+  .featcard .fic{ width:36px; height:36px; border-radius:50%; margin:0 0 2px; }
+  .featcard .fic svg{ width:19px; height:19px; }
+  .featcard .fname{ font-size:15px; font-weight:600; line-height:1.35; }
+  .featcard .fsub{ font-size:12px; color:var(--muted); line-height:1.45; font-weight:400; }
   .featallrow{
     display:flex; align-items:center; gap:10px; width:100%; margin-top:16px; cursor:pointer;
     padding:13px 14px; border:1px solid var(--line-soft); border-radius:14px; background:var(--card);
     color:var(--ink); font-size:14px; font-weight:600; text-align:left;
   }
   .featallrow .chev{ margin-left:auto; }
+  .featallrow .fic-sm{ display:flex; align-items:center; color:var(--muted2); }
   /* D2：插件页（页签 + 分组开关行） */
   .plgtabs{ display:flex; background:#eef1f8; border-radius:999px; padding:3px; gap:2px; margin-bottom:12px; }
   .plgtab{ flex:1; border:none; background:transparent; padding:8px 0; border-radius:999px; font-size:13.5px; cursor:pointer; color:var(--muted); font-family:inherit; }
@@ -890,15 +943,317 @@
   .cp-ev .ek{ font-size:16px; flex:none; }
   .cp-ev .et{ font-size:13.5px; line-height:1.55; }
   .cp-ev .etime{ font-size:11px; color:var(--muted); margin-top:2px; }
+  /* ============ v3.4.1 图标系统：线性 SVG 尺寸与按压反馈 ============
+     .ic = 描边 1.8 / 圆头圆角 / fill none / stroke currentColor；各处 chrome 统一光学尺寸，
+     按钮按压 scale(.96) + 底色位移（M3 曲线），不再是僵硬的 emoji 圆钮。 */
+  .ic{
+    fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;
+    flex:none; display:block;
+  }
+  .roundbtn .ic{ width:20px; height:20px; }
+  #drawerBtn .ic{ width:21px; height:21px; }
+  #moreBtn .ic{ width:20px; height:20px; }
+  .micbtn .ic{ width:19px; height:19px; }
+  #sendBtn .ic{ width:18px; height:18px; }
+  #sendBtn.stop .ic{ width:14px; height:14px; }
+  .act .ic{ width:19px; height:19px; }
+  .diconbtn .ic{ width:18px; height:18px; }
+  .dmorebtn .ic{ width:18px; height:18px; }
+  .hostswap{ display:inline-flex; align-items:center; }
+  .hostswap .ic{ width:15px; height:15px; }
+  #toBottomBtn .ic{ width:19px; height:19px; }
+  .newbtn{ display:inline-flex; align-items:center; gap:5px; }
+  .newbtn .ic{ width:14px; height:14px; }
+  .morecell .ic svg{ width:22px; height:22px; margin:0 auto; }
+  .ghostbtn .ic{ width:15px; height:15px; display:inline-block; vertical-align:-3px; margin-right:3px; }
+  .primarybtn .ic{ width:15px; height:15px; display:inline-block; vertical-align:-3px; margin-right:3px; }
+  .sticker .ic{ width:12px; height:12px; display:inline-block; vertical-align:-2px; margin-right:4px; }
+  .conv .del{ display:inline-flex; align-items:center; justify-content:center; }
+  .conv .del .ic{ width:12px; height:12px; }
+  .pendchip button{ display:inline-flex; align-items:center; }
+  .pendchip button .ic{ width:11px; height:11px; }
+  .attchip .anx{ display:inline-flex; align-items:center; justify-content:center; }
+  .attchip .anx .ic{ width:11px; height:11px; }
+  #compactHint .chx{ display:inline-flex; align-items:center; justify-content:center; }
+  #compactHint .chx .ic{ width:12px; height:12px; }
+  #cpPeek .pk-x .ic{ width:13px; height:13px; }
+  /* 按压反馈：缩放 + 底色位移，统一 M3 曲线（--ease / --dur-fast） */
+  .roundbtn{ transition:transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease); }
+  .roundbtn:active{ transform:scale(.96); }
+  #moreBtn{ transition:transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease); }
+  #moreBtn:active{ transform:scale(.96); background:var(--accent-soft); }
+  #sendBtn{ transition:transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease); }
+  #sendBtn:active{ transform:scale(.96); }
+  .micbtn{ transition:transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease); }
+  .micbtn:active{ transform:scale(.96); background:#d6e2fb; }
+  .diconbtn{ transition:transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease); }
+  .diconbtn:active{ transform:scale(.96); background:var(--accent-soft); }
+  .dmorebtn{ transition:transform var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease); }
+  .dmorebtn:active{ transform:scale(.96); background:var(--accent-soft); }
+</style>
+<style>
+/* ================= v3.5.0 桌面三栏（≥1024px） =================
+   自 aistudio-redesign 分叉并回主源，并按 v3.4.x 令牌层重基线：
+   页面底 = 令牌雾蓝渐变；左栏 320 全高侧边（规格 §2.2）、发丝线分隔；
+   中栏无卡片边框，内容列宽 = 规格 readingWidth 720 居中，成员回答纯文本流、
+   自己消息淡蓝气泡；右栏半透明白，会话信息 / 她的小世界。
+   伙伴舞台按源码规格 §2.5 的深海五段渐变（#8fd3e6→#0d2f55），不用提亮稿。
+   窄屏（<1024）不启用，本块以外的既有布局原样保留。 */
+#sidePane, #spReopen{ display:none; }
+#dModePop, #dHostCpRow, #dStage, #dHerHost{ display:none; }
+@media (min-width:1024px){
+  body{ background:linear-gradient(180deg,#EBF1FE 0%,#F0F4FD 55%,#F6F7FC 100%); }
+  main{ padding:0; gap:0; position:relative; }
+  /* 左栏：全高侧边（规格 §2.2 宽 320） */
+  #drawer{
+    width:320px; border:none; border-right:1px solid var(--line); border-radius:0;
+    background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.30));
+    transform:none !important; box-shadow:none !important;
+  }
+  #drawer .d-head{ padding:18px 16px 10px; }
+  #drawer .d-head .t{ font-size:17px; }
+  #convList{ padding:2px 10px 12px; }
+  /* 顶栏被移入中栏后成为会话标题栏（规格 §2.1：高 56、横边距 12） */
+  #chat > header{
+    display:flex; align-items:center; gap:10px; flex:none;
+    padding:10px 12px; border-bottom:1px solid var(--line-soft);
+    background:rgba(255,255,255,.55);
+  }
+  #chat > header #drawerBtn{ display:none; }
+  #chat > header .capsule{ background:var(--card); border-color:var(--line-soft); box-shadow:var(--shadow-card); }
+  /* 中栏：无卡片边框，浮在雾蓝底上；内容列 = readingWidth 720 */
+  #chat{ border:none; border-radius:0; background:transparent; }
+  #msgs{ padding:22px 30px 10px; }
+  #msgs > *{ max-width:720px; margin-left:auto; margin-right:auto; }
+  #personaNote{ padding-top:12px; }
+  #composer{ width:min(720px,100%); align-self:center; padding:4px 6px 18px; }
+  #notice{ max-width:720px; margin-left:auto; margin-right:auto; width:100%; }
+  /* 右栏：会话信息 */
+  #sidePane{
+    display:flex; flex-direction:column; width:302px; flex:none; overflow:hidden;
+    background:rgba(255,255,255,.78); border-left:1px solid var(--line);
+  }
+  body.sp-collapsed #sidePane{ display:none; }
+  .sp-head{
+    display:flex; align-items:center; justify-content:space-between; flex:none;
+    padding:13px 16px; border-bottom:1px solid var(--line-soft);
+  }
+  .sp-title{ font-size:13px; font-weight:700; letter-spacing:.4px; }
+  #spCollapse{
+    width:26px; height:26px; border-radius:50%; border:1px solid var(--line);
+    background:var(--card); color:var(--muted); font-size:15px; cursor:pointer; line-height:1;
+  }
+  #spCollapse:hover{ color:var(--ink); background:var(--line-soft); }
+  .sp-body{ flex:1; overflow-y:auto; padding:14px 14px 18px; }
+  .sp-sec{ font-size:11.5px; font-weight:700; letter-spacing:.8px; color:var(--muted); margin:16px 2px 8px; }
+  .sp-sec:first-child{ margin-top:0; }
+  .sp-mrow{
+    display:flex; align-items:center; gap:10px; width:100%; text-align:left;
+    background:none; border:none; border-radius:10px; padding:8px 8px; cursor:pointer; font-family:inherit; color:var(--ink);
+  }
+  .sp-mrow:hover{ background:var(--line-soft); }
+  .sp-mrow .avatar{ width:30px; height:30px; font-size:13px; }
+  .sp-mrow .sp-mn{ flex:1; min-width:0; }
+  .sp-mrow .sp-mn b{ display:block; font-size:13.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sp-mrow .sp-mn span{ display:block; font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sp-mrow .sp-mc{ font-size:11px; color:var(--muted); flex:none; }
+  .sp-stats{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .sp-stat{ background:var(--line-soft); border:1px solid var(--line-soft); border-radius:14px; padding:9px 12px; }
+  .sp-stat b{ display:block; font-size:16px; font-weight:700; }
+  .sp-stat span{ font-size:11px; color:var(--muted); }
+  .sp-round{ padding:8px 10px; border-radius:10px; font-size:12px; line-height:1.55; color:var(--ink); }
+  .sp-round:nth-child(odd){ background:#F6F9FE; }
+  .sp-round .sp-rp{ color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sp-actions{ display:flex; gap:8px; margin-top:14px; }
+  .sp-actions button{
+    flex:1; border:1px solid var(--line); background:var(--card); border-radius:999px;
+    padding:7px 0; font-size:12.5px; cursor:pointer; font-family:inherit; color:var(--ink);
+  }
+  .sp-actions button:hover{ background:var(--line-soft); }
+  .sp-empty{ color:var(--muted); font-size:12.5px; line-height:1.7; padding:6px 2px; }
+  #spReopen{
+    display:none; position:absolute; right:10px; top:76px; z-index:30;
+    width:28px; height:44px; border-radius:10px; border:1px solid var(--line);
+    background:var(--card); color:var(--muted); font-size:16px; cursor:pointer; box-shadow:var(--shadow-card);
+  }
+  body.sp-collapsed #spReopen{ display:block; }
+  /* ===== 伙伴小屋 = 模式级空间（桌面层） =====
+     模式切换按 DSH 的安排回到品牌头：图层键打开模式弹层（工作台 / 伙伴小屋 /
+     酒馆 单选行 + 启动时进入分段），左栏导航里不放伙伴入口；⇅ 切换主机的
+     落点页里另有一行伙伴小屋。 */
+  #cpPin{ display:none !important; }
+  /* 模式弹层：锚在品牌头图层键下方的小浮层，非居中模态 */
+  #dModePop{
+    display:block; position:fixed; left:12px; top:64px; z-index:55; width:302px;
+    background:var(--card); border:1px solid var(--line); border-radius:20px;
+    box-shadow:var(--shadow-pop); padding:14px 14px 12px;
+    opacity:0; transform:translateY(-6px) scale(.98); transform-origin:top left;
+    pointer-events:none; transition:opacity .18s var(--ease), transform .18s var(--ease);
+  }
+  #dModePop.open{ opacity:1; transform:none; pointer-events:auto; }
+  #dModePop .dmp-title{ font-size:12px; font-weight:700; letter-spacing:.8px; color:var(--muted); margin:0 2px 10px; }
+  #dModePop .field{ margin-top:12px; }
+  #dModePop .field label{ display:block; font-size:12px; color:var(--muted); margin-bottom:6px; }
+  /* 切换主机落点页（远程主机）顶部的伙伴小屋行 */
+  #dHostCpRow{
+    display:flex; align-items:center; gap:11px; width:100%; text-align:left; cursor:pointer;
+    border:1px solid var(--line-soft); background:var(--line-soft); border-radius:14px;
+    padding:10px 12px; margin-bottom:14px; font-family:inherit; color:var(--ink);
+  }
+  #dHostCpRow:hover{ background:var(--accent-soft); }
+  #dHostCpRow .mn-ava{
+    width:34px; height:34px; flex:none; border-radius:50%; overflow:hidden;
+    background:linear-gradient(180deg,#cfe7f2,#e8f4f2);
+    display:flex; align-items:flex-start; justify-content:center;
+  }
+  #dHostCpRow .mn-ava .cp-char{ width:29px; margin-top:3px; }
+  #dHostCpRow .mn-tx{ flex:1; min-width:0; }
+  #dHostCpRow .mn-tx b{ display:block; font-size:14px; font-weight:600; }
+  #dHostCpRow .mn-tx span{ display:block; font-size:11px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px; }
+  #dHostCpRow .mn-dot{ width:8px; height:8px; border-radius:50%; background:#c3cad9; flex:none; }
+  #dHostCpRow .mn-dot.on{ background:#2fbf71; box-shadow:0 0 0 3px rgba(47,191,113,.18); }
+  #dHostCpRow .chev{ color:var(--muted); flex:none; }
+  /* 伙伴模式下左栏只留品牌头（模式切换走图层键弹层） */
+  body.dmode-companion #drawer .d-tools, body.dmode-companion #drawer .dmergerow,
+  body.dmode-companion #allPane, body.dmode-companion #modelPane,
+  body.dmode-companion #drawer .dfoot{ display:none; }
+  /* 中栏：舞台 */
+  body.dmode-companion #dStage{ display:flex; flex-direction:column; flex:1; min-height:0; }
+  body.dmode-companion #homeView, body.dmode-companion #personaNote, body.dmode-companion #msgs,
+  body.dmode-companion #notice, body.dmode-companion #composer, body.dmode-companion #toBottomBtn,
+  body.dmode-companion #chat > header{ display:none !important; }
+  #dStageInner{
+    flex:1; min-height:0; margin:16px 18px 0; border-radius:20px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+  }
+  #dStageChar{ width:min(560px,88%); cursor:pointer; }
+  /* 桌面舞台按源码规格 §2.5：深海五段水色 + 顶部日光晕 + 暗角（不用提亮稿）。
+     背景以 !important 盖掉 renderDStage() 按伙伴包配色写进来的 --cp-bg1/--cp-bg2 渐变；
+     角色 SVG 本体只占 viewBox 中央约 40% 宽，容器 560px 时视觉约 245px 才够醒目。 */
+  body.dmode-companion #dStageInner{
+    background:
+      radial-gradient(ellipse 60% 34% at 50% -6%, rgba(255,255,244,.55), rgba(255,255,244,0) 70%),
+      linear-gradient(180deg,#8fd3e6 0%,#4aa6cb 18%,#2a78a8 44%,#164c7c 72%,#0d2f55 100%) !important;
+    box-shadow:inset 0 0 120px rgba(4,20,40,.45);
+  }
+  body.dmode-companion #dStageInner .cp-deco{ height:120px; }
+  .dstage-bar{ flex:none; display:flex; justify-content:center; padding:12px 18px 16px; }
+  .dstage-inputbar{
+    width:min(720px,100%); border:1px solid var(--line); border-radius:999px;
+    padding:8px 10px; box-shadow:var(--shadow-card);
+  }
+  .dstage-inputbar input{ border:none; }
+  /* 舞台输入条三键用线性图标（替代分叉里的 emoji 字形），42px 圆钮内 20px 字形居中 */
+  #dStage .cp-icbtn, #dStage .cp-sendbtn{ display:flex; align-items:center; justify-content:center; }
+  #dStage .cp-icbtn .ic, #dStage .cp-sendbtn .ic{ width:20px; height:20px; }
+  /* 「她」被选中时：现有伙伴空间视图移入中栏 #dHerHost */
+  body.dmode-companion.dher-open #dStage{ display:none; }
+  body.dmode-companion.dher-open #dHerHost{ display:block; flex:1; min-height:0; position:relative; }
+  body.dmode-companion #dHerHost #cpView{
+    position:absolute; inset:12px 18px 16px; border-radius:20px; overflow:hidden;
+    box-shadow:var(--shadow-pop);
+  }
+  /* 右栏：她的小世界 */
+  #spHeadCp, #spTabs, #dcpBody{ display:none; }
+  body.dmode-companion #spHeadWork, body.dmode-companion #spBody{ display:none; }
+  body.dmode-companion #spHeadCp{ display:flex; }
+  body.dmode-companion #spTabs{ display:flex; gap:6px; padding:10px 14px 2px; flex:none; }
+  body.dmode-companion #dcpBody{ display:block; }
+  #spCollapseCp{
+    width:26px; height:26px; border-radius:50%; border:1px solid var(--line);
+    background:var(--card); color:var(--muted); font-size:15px; cursor:pointer; line-height:1;
+  }
+  #spCollapseCp:hover{ color:var(--ink); background:var(--line-soft); }
+  #spTabs button{
+    flex:1; border:1px solid var(--line); background:var(--card); border-radius:999px;
+    padding:6px 0; font-size:12.5px; cursor:pointer; font-family:inherit; color:var(--muted);
+  }
+  #spTabs button.on{ background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  #dcpBody .cp-card{ box-shadow:none; border:1px solid var(--line-soft); }
+  #dcpBody .cp-form input[type='text'], #dcpBody .cp-form textarea{ width:100%; box-sizing:border-box; }
+  /* 回到底部浮钮：固定定位需避开右栏 */
+  #toBottomBtn{ right:320px; }
+  body.sp-collapsed #toBottomBtn{ right:22px; }
+  /* 自己消息气泡：桌面端按内容宽度收紧并靠右 */
+  #msgs .msg.user .body{ width:fit-content; max-width:78%; margin-left:auto !important; }
+  /* v3.4.0 起生成层已在全端发出纯文本流规则；这里仅作桌面双保险，不再改缩进 */
+  body.desktop #chat{ background:transparent !important; }
+  body.desktop #drawer{ background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.30)) !important; }
+  body.desktop #msgs .msg:not(.user):not(.hostmsg) .body{
+    background:transparent !important; border:none !important; border-radius:0 !important;
+    box-shadow:none !important; margin-left:0 !important;
+  }
+  /* 首页（新建对话落地）在桌面上放宽 */
+  #homeView{ padding:40px 30px; }
+  #homeView > *{ max-width:720px; margin-left:auto; margin-right:auto; }
+  .cards{ max-width:720px; grid-template-columns:repeat(3,1fr); }
+  .homeusage{ max-width:720px; }
+}
 </style>
 </head>
 <body>
+<!-- v3.4.1 线性图标系统：stroke 1.8 / 圆头圆角 / fill none / currentColor，JS 侧用 icon(name,size) 引用 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.4"/><path d="M3.5 19.5c.7-3.2 2.9-4.8 5.5-4.8s4.8 1.6 5.5 4.8"/><path d="M15.5 5.1a3.4 3.4 0 0 1 0 6.1"/><path d="M17.6 14.9c1.6.7 2.6 2.2 2.9 4.6"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><path d="M2.8 8.3A2.3 2.3 0 0 1 5.1 6h8.3a2.3 2.3 0 0 1 2.3 2.3v7.4a2.3 2.3 0 0 1-2.3 2.3H5.1a2.3 2.3 0 0 1-2.3-2.3z"/><path d="M15.7 10.6l5.8-3.4v9.6l-5.8-3.4"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6"/><path d="M18.2 2.8a2.12 2.12 0 0 1 3 3L11 16l-3.8.8L8 13z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="M5 12h14"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2.8a3 3 0 0 1 3 3v5.4a3 3 0 0 1-6 0V5.8a3 3 0 0 1 3-3z"/><path d="M5.2 11.2a6.8 6.8 0 0 0 13.6 0"/><path d="M12 18v3.2"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19.5v-14"/><path d="M5.5 11.5L12 5l6.5 6.5"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M7 17L17 7"/><path d="M8.5 7H17v8.5"/></symbol>
+    <symbol id="i-comment" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3.5V9h-5.5"/></symbol>
+    <symbol id="i-thumbs-up" viewBox="0 0 24 24"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.3a2 2 0 0 0 2-1.7l1.2-9a2 2 0 0 0-2-2.3z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></symbol>
+    <symbol id="i-thumbs-down" viewBox="0 0 24 24"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H6.7a2 2 0 0 0-2 1.7l-1.2 9a2 2 0 0 0 2 2.3z"/><path d="M17 2h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.6l-5.8 3.1 1.1-6.5L2.6 9.6l6.5-.9z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 7"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5L16.7 16.7"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3.2l9.2 5L12 13.2 2.8 8.2z"/><path d="M3.4 13.2L12 17.8l8.6-4.6"/><path d="M3.4 17.2L12 21.8l8.6-4.6" stroke-opacity=".45"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M8 3.8v12.4"/><path d="M4.8 7L8 3.8 11.2 7"/><path d="M16 20.2V7.8"/><path d="M12.8 17L16 20.2l3.2-3.2"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h6.8v6.8H4z"/><path d="M13.2 4H20v6.8h-6.8z"/><path d="M4 13.2h6.8V20H4z"/><path d="M13.2 13.2H20V20h-6.8z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M13.5 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M13.5 3v5.5H19"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.2 2"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2.5L4 14h6.5L9.3 21.5 19.5 10H13z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/></symbol>
+    <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M10 3.6a2.35 2.35 0 0 1 4 0V5h3.3A2.7 2.7 0 0 1 20 7.7V11a2.35 2.35 0 1 0 0 4h-2.5v2.8a2.7 2.7 0 0 1-2.7 2.7H8a2.7 2.7 0 0 1-2.7-2.7V15H3.6a2.35 2.35 0 1 1 0-4V7.7A2.7 2.7 0 0 1 6.3 5H10z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 6.8h16"/><path d="M9.5 6.5V4.8A1.3 1.3 0 0 1 10.8 3.5h2.4a1.3 1.3 0 0 1 1.3 1.3v1.7"/><path d="M6.3 6.8l.9 12.4a2 2 0 0 0 2 1.8h5.6a2 2 0 0 0 2-1.8l.9-12.4"/><path d="M10 11v5.5"/><path d="M14 11v5.5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.8v10.7"/><path d="M6.8 10.2L12 15.4l5.2-5.2"/><path d="M4.5 20h15"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M4 9.6v4.8h3.4L12 18.6V5.4L7.4 9.6z"/><path d="M15.3 9.7a3.4 3.4 0 0 1 0 4.6"/><path d="M17.8 7.2a7 7 0 0 1 0 9.6"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.8 12S6.2 5.4 12 5.4 21.2 12 21.2 12 17.8 18.6 12 18.6 2.8 12 2.8 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-branch" viewBox="0 0 24 24"><circle cx="6" cy="5.5" r="2.3"/><circle cx="6" cy="18.5" r="2.3"/><circle cx="18" cy="7" r="2.3"/><path d="M6 7.8v8.4"/><path d="M18 9.3c0 4.8-5.2 4.9-9.2 6.4"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 8h9.5"/><path d="M17.5 8H20"/><path d="M4 16h3.5"/><path d="M11.5 16H20"/><circle cx="15.5" cy="8" r="2.1"/><circle cx="9.5" cy="16" r="2.1"/></symbol>
+    <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="M21.2 11.2l-9 9a6 6 0 0 1-8.5-8.5l8.6-8.6a4 4 0 0 1 5.7 5.7l-8.6 8.6a2 2 0 0 1-2.9-2.9l8.2-8.2"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.3v13.4L18.8 12z"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M11 3.2c.7 4.9 2.1 6.8 7 7.5-4.9.7-6.3 2.6-7 7.5-.7-4.9-2.1-6.8-7-7.5 4.9-.7 6.3-2.6 7-7.5z"/><path d="M18.6 15.4c.3 2 .9 2.8 2.9 3.1-2 .3-2.6 1.1-2.9 3.1-.3-2-.9-2.8-2.9-3.1 2-.3 2.6-1.1 2.9-3.1z"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5A1.8 1.8 0 0 1 5.3 5.7h3.9l2.1 2.6h7.4a1.8 1.8 0 0 1 1.8 1.8V17a1.8 1.8 0 0 1-1.8 1.8H5.3A1.8 1.8 0 0 1 3.5 17z"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M6.5 9l3 3-3 3M12.5 15.5H18"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8.5 6.5h11M8.5 12h11M8.5 17.5h11"/><path d="M4 6.2l1.2 1.2L7.6 5M4 11.7l1.2 1.2 2.4-2.4M4 17.2l1.2 1.2 2.4-2.4"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5s1.2-6.2 3.6-8.5z"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M9.5 20h5M12 16.5V20"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.7.5 1 1.2 1 2.1h5c0-.9.3-1.6 1-2.1A6 6 0 0 0 12 3z"/></symbol>
+    <symbol id="i-smartphone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17.8h2"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.6" rx="7.4" ry="2.7"/><path d="M4.6 5.6v12.8c0 1.5 3.3 2.7 7.4 2.7s7.4-1.2 7.4-2.7V5.6"/><path d="M4.6 12c0 1.5 3.3 2.7 7.4 2.7s7.4-1.2 7.4-2.7"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.5l6.5 2.6v5.1c0 4.3-2.8 7.3-6.5 8.8-3.7-1.5-6.5-4.5-6.5-8.8V6.1z"/><path d="M9.2 11.8l2.1 2.1 3.9-4.1"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 3.5V8M15 3.5V8M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0z"/><path d="M12 17v3.5"/></symbol>
+  </defs>
+</svg>
 <header>
-  <button class="roundbtn" id="drawerBtn" title="会话列表">☰</button>
+  <button class="roundbtn" id="drawerBtn" title="会话列表"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-menu"/></svg></button>
   <div class="capsule" id="statusCapsule" title="会话轨迹"><span id="capTitle">聚智 · 新对话</span><span id="capSub">本机数据 · 风格人设群聊</span></div>
-  <button class="roundbtn" id="teamBtn" title="团队">👥</button>
-  <button class="roundbtn" id="callBtn" title="通话">📞</button>
-  <button class="roundbtn" id="newBtn" title="新对话">✏️</button>
+  <button class="roundbtn" id="teamBtn" title="团队"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-users"/></svg></button>
+  <button class="roundbtn" id="callBtn" title="通话"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-phone"/></svg></button>
+  <button class="roundbtn" id="newBtn" title="新对话"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-edit"/></svg></button>
 </header>
 
 <main>
@@ -907,17 +1262,17 @@
       <span class="dlogo">聚</span>
       <div class="t">聚智</div>
       <span style="flex:1"></span>
-      <button class="diconbtn" id="drawerModeBtn" title="模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l9 5-9 5-9-5z"/><path d="M3.6 13.4L12 17.9l8.4-4.5"/><path d="M3.6 17.4L12 21.9l8.4-4.5" opacity=".45"/></svg></button>
-      <button class="diconbtn" id="drawerSwapBtn" title="切换主机"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v12.5M8 4L4.8 7.2M8 4l3.2 3.2"/><path d="M16 20V7.5M16 20l3.2-3.2M16 20l-3.2-3.2"/></svg></button>
-      <button class="newbtn" id="newConvBtn">＋ 新对话</button>
+      <button class="diconbtn" id="drawerModeBtn" title="模式"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-layers"/></svg></button>
+      <button class="diconbtn" id="drawerSwapBtn" title="切换主机"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-swap"/></svg></button>
+      <button class="newbtn" id="newConvBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg>新对话</button>
     </div>
     <div class="d-tools">
-      <input type="text" id="searchInput" placeholder="🔍 搜索对话…">
+      <input type="text" id="searchInput" placeholder="搜索对话…">
     </div>
     <div class="dmergerow">
       <button class="dseg on" id="tabAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span id="projSwitchLabel">全部对话</span><span class="dsegcaret">∨</span></button>
       <button class="dseg" id="tabModels">模型</button>
-      <button class="dmorebtn" id="tabAllMore" title="对话列表更多操作">···</button>
+      <button class="dmorebtn" id="tabAllMore" title="对话列表更多操作"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-more"/></svg></button>
     </div>
     <div id="allPane">
       <div class="chips" id="statusChips">
@@ -933,30 +1288,50 @@
     </div>
     <div class="dfoot">
       <button class="hostseg" id="footHostSeg" title="切换主机">
-        <span class="avatar" id="footHostAvatar" style="background:#dce7fb;color:#2456c8">本</span>
+        <span class="avatar" id="footHostAvatar" style="background:#DEE8FF;color:#4B67B4">本</span>
         <span class="hosttxt">
           <span class="hostname" id="footHostName">本机</span>
           <span class="hoststatus" id="footHostStatusWrap"><span class="hostdot" id="footHostDot"></span><span id="footHostStatus">运行中</span></span>
         </span>
-        <span class="hostswap">⇅</span>
+        <span class="hostswap"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-swap"/></svg></span>
       </button>
-      <button class="roundbtn" id="footGridBtn" title="全部功能">▦</button>
-      <button class="roundbtn" id="footGearBtn" title="设置">⚙</button>
+      <button class="roundbtn" id="footGridBtn" title="全部功能"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-grid"/></svg></button>
+      <button class="roundbtn" id="footGearBtn" title="设置"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-gear"/></svg></button>
     </div>
   </aside>
+  <!-- 模式弹层（桌面层）：品牌头图层键打开；三模式单选 + 启动时进入，内容由桌面脚本渲染 -->
+  <div id="dModePop" role="dialog" aria-label="模式切换"></div>
 
   <section id="chat">
+    <!-- 伙伴模式中栏（桌面层）：她的舞台 + 她的输入条；「她」设置时现有伙伴空间视图移入 #dHerHost -->
+    <div id="dStage">
+      <div class="cp-stage" id="dStageInner">
+        <div class="cp-status" id="dStageStatus">伙伴 • 在发呆</div>
+        <div class="cp-bubble" id="dStageBubble"></div>
+        <div class="cp-char gst" id="dStageChar" data-state="idle"></div>
+        <svg class="cp-deco" viewBox="0 0 320 60" aria-hidden="true"><path class="cp-kelp k1" d="M18 60 C10 40 26 30 18 8 C30 28 22 44 30 60 Z"/><path class="cp-kelp k2" d="M44 60 C38 46 50 36 44 20 C54 36 48 48 54 60 Z"/><path class="cp-kelp k3" d="M286 60 C278 38 296 28 288 4 C302 26 292 44 300 60 Z"/><g class="cp-shell"><path d="M236 60 a15 12 0 0 1 30 0 Z"/><path d="M243 60 l3 -9 M251 60 v-11 M259 60 l-3 -9"/></g><ellipse class="cp-sand" cx="160" cy="60" rx="170" ry="7"/></svg>
+      </div>
+      <div class="dstage-bar">
+        <div class="cp-inputbar dstage-inputbar">
+          <button class="cp-icbtn" id="dcpVoiceCall" title="语音通话"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-phone"/></svg></button>
+          <input id="dcpInput" placeholder="和她说点什么">
+          <button class="cp-icbtn" id="dcpMic" title="语音输入"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-mic"/></svg></button>
+          <button class="cp-sendbtn" id="dcpSend" title="发送"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-send"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div id="dHerHost"></div>
     <div id="homeView"></div>
     <div id="personaNote">成员均为风格人设，并非官方模型本体</div>
     <div id="msgs"></div>
     <div id="notice"></div>
-    <button id="toBottomBtn" title="回到底部">↓</button>
+    <button id="toBottomBtn" title="回到底部"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
     <div id="composer">
-      <div class="stickerrow" id="stickerRow"><span class="sticker">✦ 群助手在岗 · 想到什么就问，大家一起帮你想</span></div>
+      <div class="stickerrow" id="stickerRow"><span class="sticker"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkle"/></svg>群助手在岗 · 想到什么就问，大家一起帮你想</span></div>
       <button id="permPill" title="文件权限档位"></button>
       <div id="queueBar"><span id="queueText">插话排队中</span><button class="qstop" id="queueStopBtn">停止</button></div>
-      <div id="compactHint"><span id="compactHintText">上下文快满了，压缩一下？</span><button class="chgo" id="compactHintGo">压缩</button><button class="chx" id="compactHintX" title="先不压缩">✕</button></div>
-      <div id="cpPeek"><button class="pk-ava" id="cpPeekAva" title="打开伙伴小屋"></button><button class="pk-bub" id="cpPeekText"></button><span class="pk-time" id="cpPeekTime"></span><button class="pk-x" id="cpPeekX" title="收起">✕</button></div>
+      <div id="compactHint"><span id="compactHintText">上下文快满了，压缩一下？</span><button class="chgo" id="compactHintGo">压缩</button><button class="chx" id="compactHintX" title="先不压缩"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <div id="cpPeek"><button class="pk-ava" id="cpPeekAva" title="打开伙伴小屋"></button><button class="pk-bub" id="cpPeekText"></button><span class="pk-time" id="cpPeekTime"></span><button class="pk-x" id="cpPeekX" title="收起"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-x"/></svg></button></div>
       <div id="attRow"></div>
       <div id="pendingRow"></div>
       <input type="file" id="attPick" style="display:none">
@@ -964,15 +1339,29 @@
       <div id="statBar"><span id="statLine"></span><span id="statModel"></span></div>
       <div class="inputcard">
         <div class="inputrow">
-          <button id="moreBtn" title="更多">＋</button>
+          <button id="moreBtn" title="更多"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg></button>
           <textarea id="input" rows="1" placeholder="输入消息… 打 / 用模板、$ 点名技能、@ 指定成员"></textarea>
           <span id="ctxRing"><svg width="24" height="24" viewBox="0 0 24 24"><circle class="crbg" cx="12" cy="12" r="9.5"/><circle id="ctxRingFg" class="crfg" cx="12" cy="12" r="9.5"/></svg><span id="ctxRingTxt"></span></span>
-          <button id="micBtn" class="micbtn" title="语音输入">🎤</button>
-          <button id="sendBtn" title="发送">↑</button>
+          <button id="micBtn" class="micbtn" title="语音输入"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-mic"/></svg></button>
+          <button id="sendBtn" title="发送"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-send"/></svg></button>
         </div>
       </div>
     </div>
   </section>
+  <!-- 桌面三栏（≥1024px）右栏：会话信息（阵容 + 轨迹摘要），由桌面层渲染；窄屏不显示 -->
+  <aside id="sidePane">
+    <div class="sp-head" id="spHeadWork"><span class="sp-title">会话信息</span><button id="spCollapse" title="收起右栏">›</button></div>
+    <div class="sp-body" id="spBody"></div>
+    <!-- 伙伴模式右栏：她的小世界（记忆 / 交代 / 她），由桌面伙伴层渲染 -->
+    <div class="sp-head" id="spHeadCp"><span class="sp-title">她的小世界</span><button id="spCollapseCp" title="收起右栏">›</button></div>
+    <div id="spTabs">
+      <button data-dtab="memory" class="on">记忆</button>
+      <button data-dtab="errands">交代</button>
+      <button data-dtab="her">她</button>
+    </div>
+    <div class="sp-body" id="dcpBody"></div>
+  </aside>
+  <button id="spReopen" title="展开会话信息">‹</button>
 </main>
 
 <!-- 停放区：本群设置四下拉（打开成员与阵容弹层时移入 #lineupCtlSlot）与快捷操作五按钮（打开更多弹层时移入 #moreActSlot）；弹层关闭/重绘前由 rescueParked() 移回，避免被 innerHTML 清空销毁 -->
@@ -1003,11 +1392,11 @@
 </div>
 <div id="actPark" style="display:none">
   <div id="sumActions">
-    <button class="ghostbtn" id="summaryBtn">✦ 主持人总结</button>
-    <button class="ghostbtn" id="mergeBtn">✎ 综合成稿</button>
-    <button class="ghostbtn" id="verifyBtn">✓ 真本体通道</button>
-    <button class="ghostbtn" id="optimizeBtn">✧ 优化提问</button>
-    <button class="ghostbtn" id="exportBtn">⤓ 导出 MD</button>
+    <button class="ghostbtn" id="summaryBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-sparkle"/></svg>主持人总结</button>
+    <button class="ghostbtn" id="mergeBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-edit"/></svg>综合成稿</button>
+    <button class="ghostbtn" id="verifyBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg>真本体通道</button>
+    <button class="ghostbtn" id="optimizeBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-zap"/></svg>优化提问</button>
+    <button class="ghostbtn" id="exportBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-download"/></svg>导出 MD</button>
   </div>
 </div>
 
@@ -1017,7 +1406,7 @@
       <button class="setback" id="setBack" title="返回">←</button>
       <h2 id="setTitle">设置</h2>
     </div>
-    <div class="field" style="margin-top:4px"><input type="text" id="settingsSearch" placeholder="🔍 搜索设置">
+    <div class="field" style="margin-top:4px"><input type="text" id="settingsSearch" placeholder="搜索设置">
       <div id="commonChips">
         <button class="chip" data-goto="theme">深色模式</button>
         <button class="chip" data-goto="font">字号</button>
@@ -1036,7 +1425,7 @@
         <div class="acctdiv"></div>
         <button class="acctmain" id="homeLocalMain">
           <span class="gdot"></span>
-          <span class="accttxt"><span class="acctname" id="homeLocalLine" style="font-weight:500;font-size:13.5px">本机 · 运行中 · 聚智 v3.2.0</span></span>
+          <span class="accttxt"><span class="acctname" id="homeLocalLine" style="font-weight:500;font-size:13.5px">本机 · 运行中 · 聚智 v3.6.0</span></span>
           <span class="chev">›</span>
         </button>
       </div>
@@ -1072,6 +1461,7 @@
         <button class="setrow" data-page="perf"><span class="sic" style="background:#eef2f8;color:#5b7ba5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 15.5a8 8 0 1115 0"/><path d="M12 15.2l4.2-5.4"/><circle cx="12" cy="15.2" r="1.3" fill="currentColor" stroke="none"/><path d="M4 19.5h16"/></svg></span><span class="srn">性能</span><span class="srv"></span><span class="chev">›</span></button>
         <button class="setrow" data-page="background"><span class="sic" style="background:#e9f7ea;color:#58a05c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="8" width="15.5" height="8.5" rx="2"/><path d="M21.2 11v2.5"/><rect x="5.3" y="10.6" width="7.5" height="3.3" rx="1" fill="currentColor" stroke="none"/></svg></span><span class="srn">后台运行</span><span class="srv" id="rowValBg"></span><span class="chev">›</span></button>
         <button class="setrow" data-page="sysperm"><span class="sic" style="background:#e6f6ec;color:#3f8f5f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l6.5 2.6v5.1c0 4.3-2.8 7.3-6.5 8.8-3.7-1.5-6.5-4.5-6.5-8.8V6.1z"/><path d="M9.2 11.8l2.1 2.1 3.9-4.1"/></svg></span><span class="srn">系统权限</span><span class="srv"></span><span class="chev">›</span></button>
+        <button class="setrow" data-page="perms"><span class="sic" style="background:#e6f6ec;color:#3f8f5f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15.5" r="4.2"/><path d="M11.2 12.3L19.5 4M16.5 6l2.5 2.5M13.7 8.7l2.1 2.1"/></svg></span><span class="srn">权限中心</span><span class="srv" id="rowValPerms"></span><span class="chev">›</span></button>
         <button class="setrow" data-page="privacy"><span class="sic" style="background:#edf1f7;color:#6b7a90"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 017 0v2.5"/><circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/></svg></span><span class="srn">隐私与分享</span><span class="srv"></span><span class="chev">›</span></button>
       </div>
 
@@ -1087,7 +1477,7 @@
         <button class="setrow" data-page="help"><span class="sic" style="background:#fdf3e0;color:#e0a32e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l1.7 4.6 4.8 1.4-4.8 1.4L12 16l-1.7-4.6L5.5 10l4.8-1.4z"/><path d="M18.6 15.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/></svg></span><span class="srn">使用帮助</span><span class="srv">问 AI</span><span class="chev">›</span></button>
         <button class="setrow" data-page="community"><span class="sic" style="background:#fdeaf1;color:#d6577a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c1.2-3 3.2-4.3 5.5-4.3s4.3 1.3 5.5 4.3"/><path d="M15.6 5.7a3.2 3.2 0 010 5.9M17.6 14.9c1.4.7 2.4 2 3 4.1"/></svg></span><span class="srn">社区</span><span class="srv"></span><span class="chev">›</span></button>
         <button class="setrow" data-page="diagnostics"><span class="sic" style="background:#fdeeee;color:#c2504d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5V9a4 4 0 008 0V3.5"/><path d="M10 16.8v.6a4.6 4.6 0 009.2 0v-2.2"/><circle cx="19.2" cy="12.4" r="1.9"/><path d="M4.2 3.5H6M14 3.5h1.8"/></svg></span><span class="srn">诊断</span><span class="srv"></span><span class="chev">›</span></button>
-        <button class="setrow" data-page="about"><span class="sic" style="background:#eef2f8;color:#7c8aa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="srn">关于聚智</span><span class="srv"></span><span class="newbadge" id="aboutVerBadge">v3.3.2</span><span class="chev">›</span></button>
+        <button class="setrow" data-page="about"><span class="sic" style="background:#eef2f8;color:#7c8aa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="srn">关于聚智</span><span class="srv"></span><span class="newbadge" id="aboutVerBadge">v3.4.0</span><span class="chev">›</span></button>
       </div>
 
       <div class="setwm">聚智</div>
@@ -1107,11 +1497,12 @@
     </div>
     <div class="setpage" id="sp-persona" hidden></div>
     <div class="setpage" id="sp-phone" hidden>
+      <!-- ===== Phase 4（v3.6.0）：手机操控真面板。状态/规划/日志逻辑在文件末尾的
+           Phase 4 脚本块（__pcFill 等），本页只留容器与硬性安全规则。 ===== -->
       <div class="statline" id="phoneStateBox"></div>
-      <p class="hint">手机操控指让 AI 代为点按屏幕、打开其他 App 等操作。它依赖 聚智 App 原生层的无障碍/设备权限与真引擎执行，网页版本身无法点按你的手机。本页只如实显示当前环境状态，不提供假开关。</p>
-      <p class="hint">如需此能力，需等 聚智 App 原生层的操控引擎建成后才能在 App 中使用；当前 App 与网页版本均未建成该引擎，均不可用。</p>
-      <div class="cathead">若启用，必须遵守的安全规则</div>
-      <p class="hint">① 密码、支付、验证码等敏感操作一律交还你本人完成，AI 不代填、不代付；<br>② 银行、支付类应用默认不碰；<br>③ 每次操作设超时，长时间没有新指令会自动停止；<br>④ 操作全程显示状态，你可随时接管或叫停。<br>以上为该能力的硬性约束，当前版本尚未实现手机操控，本页只如实说明，不提供开关。</p>
+      <div id="phonePanel"></div>
+      <div class="cathead">安全规则（硬性，引擎内强制执行）</div>
+      <p class="hint">① 密码、验证码一律交还你本人：遇到密码输入框立即停，AI 不代填、不代付；<br>② 银行、支付类应用默认不碰：试图打开或停留在其中立即停止；<br>③ 单次会话最长 5 分钟、最多 60 步，息屏自动停止；<br>④ 执行全程有悬浮控制条（需悬浮窗授权）与实时日志，你可随时叫停。</p>
     </div>
     <div class="setpage" id="sp-search" hidden>
       <div class="field"><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="wsEnabled" style="width:auto"> 开启联网搜索（生成前先联网检索，再带着来源回答）</label></div>
@@ -1124,7 +1515,7 @@
       </div>
       <div class="field"><label>搜索服务 Key</label><input id="wsKey" type="password" placeholder="填入所选服务商的 API Key"></div>
       <div class="statline" id="wsState"></div>
-      <p class="hint">开启且填好 Key 后：发送消息与主持人总结在生成前会先调用所选搜索服务取前 5 条结果（标题+摘要+链接）注入上下文，带来源的回答下方会标注「已联网搜索 · N 条来源」并列出来源。搜索失败时会如实报错并继续未联网生成。Key 只保存在本机。</p>
+      <p class="hint">开启且填好 Key 后：成员生成时会拿到 web_search 工具，由模型自己决定搜什么、搜几次（每条回复最多 3 次），搜索步骤与来源会显示在回答下方；若渠道不支持工具调用，则自动改回生成前预检索并如实标注。主持人总结仍使用生成前预检索。搜索失败会如实报错并继续未联网生成。Key 只保存在本机。</p>
     </div>
     <div class="setpage" id="sp-imagevideo" hidden>
       <div class="cathead">图片生成</div>
@@ -1176,7 +1567,13 @@
     </div>
     <div class="setpage" id="sp-sysperm" hidden>
       <div class="statline" id="syspermBox"></div>
-      <p class="hint">以上为当前环境可真实检测的状态。App 原生权限（无障碍、悬浮窗等）不在网页可检测范围内，如实标注为需在 App 中查看。</p>
+      <p class="hint">以上为当前环境可真实检测的状态。App 原生权限（无障碍、悬浮窗等）不在网页可检测范围内，如实标注为需在 App 中查看。原生权限的集中查看与一键跳转在「权限中心」。</p>
+    </div>
+    <!-- ===== Phase 4（v3.6.0）：权限中心。行与状态由文件末尾 Phase 4 脚本块
+         的 __fillPerms 经桥 permStatus() 实时渲染，网页环境显示兜底文案。 ===== -->
+    <div class="setpage" id="sp-perms" hidden>
+      <div id="permCenterBox"></div>
+      <p class="hint">状态来自系统 API 的实时检测，点每一行右侧按钮可直接跳到对应的系统设置页授权。授权后返回本页会自动刷新。</p>
     </div>
     <div class="setpage" id="sp-privacy" hidden>
       <div class="btnrow"><button class="ghostbtn" id="privPolicyBtn">隐私政策</button><button class="ghostbtn" id="privComplianceBtn">商店合规自检清单</button></div>
@@ -1315,7 +1712,7 @@
       </div>
       <div class="btnrow">
         <button class="ghostbtn" id="remoteLoginBtn">登录主机</button>
-        <button class="primarybtn" id="syncBtn">⇅ 同步</button>
+        <button class="primarybtn" id="syncBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-swap"/></svg>同步</button>
         <span id="syncStatus"></span>
       </div>
       <label class="switchrow"><span>精简历史<span class="hintline" id="compactSyncHint">同步到主机时不推送会话动态日志（本机数据不受影响）</span></span><span class="switch"><input type="checkbox" id="compactSyncChk"><i></i></span></label>
@@ -1327,7 +1724,7 @@
         <div class="field"><label>主题</label>
           <select id="appTheme"><option value="mist">雾蓝</option><option value="night">深夜</option><option value="paper">纸白</option><option value="forest">墨绿</option><option value="sunset">暖橙</option><option value="custom">自定义</option><option value="system">跟随系统</option></select></div>
         <div class="field"><label>对话字号</label>
-          <select id="appFont"><option value="14">小 (14)</option><option value="15">标准 (15)</option><option value="17">大 (17)</option><option value="19">特大 (19)</option></select></div>
+          <select id="appFont"><option value="14">小 (14)</option><option value="16">标准 (16)</option><option value="18">大 (18)</option><option value="20">特大 (20)</option></select></div>
       </div>
       <label class="switchrow"><span>完成后收起过程<span class="hintline">生成完成后，分工计划等过程消息默认收起，可点开查看</span></span><span class="switch"><input type="checkbox" id="uiCollapse"><i></i></span></label>
       <label class="switchrow"><span>群助手形象<span class="hintline">在输入框上方显示群助手小贴纸</span></span><span class="switch"><input type="checkbox" id="uiSticker"><i></i></span></label>
@@ -1552,7 +1949,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v3.3.2";
+var PAGE_VERSION = "v3.6.0";
 function emptyDataset(){
   return {
     version: 2,
@@ -1578,7 +1975,7 @@ function emptyDataset(){
       wakeLock: false,
       webSearch: { enabled: false, provider: "tavily", key: "" },
       model: { temperature: 0.7, thinking: "high", context: 20, v25: true },
-      appearance: { theme: "mist", fontSize: 15 },
+      appearance: { theme: "mist", fontSize: 16 },
       customTheme: null,
       profile: { userName: "", hostName: "", avatarChar: "", greeting: "" },
       glossary: "",
@@ -1642,6 +2039,8 @@ function normalizeConv(c){
       reasoning: (typeof m.reasoning === "string" && m.reasoning)? m.reasoning.slice(0, 20000): null,
       reasoningZh: (typeof m.reasoningZh === "string" && m.reasoningZh)? m.reasoningZh.slice(0, 20000): null,
       sources: (Array.isArray(m.sources) && m.sources.length)? m.sources.filter(function(x){ return x && x.url; }).map(function(x){ return { title: String(x.title || x.url), url: String(x.url), snippet: String(x.snippet || "") }; }): null,
+      searchSteps: (Array.isArray(m.searchSteps) && m.searchSteps.length)? m.searchSteps.slice(0, 5).map(function(s){ if (!s || typeof s !== "object") return null; return { query: String(s.query || "").slice(0, 200), count: (typeof s.count === "number")? s.count: 0, sources: (Array.isArray(s.sources))? s.sources.filter(function(x){ return x && x.url; }).slice(0, 5).map(function(x){ return { title: String(x.title || x.url), url: String(x.url), snippet: String(x.snippet || "") }; }): [] }; }).filter(Boolean): null,
+      searchMode: (m.searchMode === "tool" || m.searchMode === "pre")? m.searchMode: null,
       usage: (m.usage && typeof m.usage === "object")? { prompt: m.usage.prompt || 0, completion: m.usage.completion || 0, total: m.usage.total || 0 }: null,
       genMs: (typeof m.genMs === "number")? m.genMs: null,
       editCard: (m.editCard && typeof m.editCard === "object")? { path: String(m.editCard.path || ""), add: m.editCard.add || 0, del: m.editCard.del || 0, status: String(m.editCard.status || "applied"), pendingId: m.editCard.pendingId || null, via: m.editCard.via || null, reason: m.editCard.reason || null, old: (typeof m.editCard.old === "string")? m.editCard.old: null, "new": (typeof m.editCard["new"] === "string")? m.editCard["new"]: null }: null
@@ -1708,7 +2107,7 @@ function normalizeDataset(d){
       };
     }
     if (d.settings.appearance && typeof d.settings.appearance === "object"){
-      base.settings.appearance = { theme: d.settings.appearance.theme || "mist", fontSize: d.settings.appearance.fontSize || 15 };
+      base.settings.appearance = { theme: d.settings.appearance.theme || "mist", fontSize: d.settings.appearance.fontSize || 16 };
     }
     if (d.settings.profile && typeof d.settings.profile === "object"){
       base.settings.profile = {
@@ -2176,6 +2575,7 @@ var lastGenStat = null; // 最近一次生成的 {chars, ms}，用于速度估�
 var lastCallUsage = null; // 最近一次 API 调用由接口真实返回的 usage（{prompt,completion,total}），接口没给就是 null，绝不估算冒充
 var lastCallMs = 0; // 最近一次 API 调用的真实耗时（毫秒），与 lastCallUsage 配套算真实速度
 var lastCallReasoning = null; // 最近一次调用接口返回的 reasoning_content（思考过程），没返回就是 null，绝不编造
+var lastCallSearchSteps = null; // v3.6.0：最近一次工具化搜索的实际步骤（[{query,count,sources}]），没走工具路径就是 null
 var lastCallStopped = false; // 最近一次调用是被用户中途停下的（流式时保留已生成的半截内容）
 var activeAbort = null; // 当前进行中的 fetch 的 AbortController，停止键用
 var stopRequested = false; // 用户点了停止：编排层在成员之间/阶段之间看到它就收尾
@@ -2332,7 +2732,7 @@ var div = document.createElement("div");
 div.className = "conv" + (c.id===currentId &&!showHome? " active": "");
 var last = c.messages.length? c.messages[c.messages.length-1]: null;
 var preview = last? (memberById(last.memberId).name + "：" + last.content): "（暂无消息）";
-div.innerHTML = '<div class="ct"><span class="title"></span><button class="del" title="删除会话">✕</button></div><div class="cm"></div><div class="cmeta"></div>';
+div.innerHTML = '<div class="ct"><span class="title"></span><button class="del" title="删除会话">' + icon("x", 12) + '</button></div><div class="cm"></div><div class="cmeta"></div>';
 div.querySelector(".title").textContent = c.title || "未命名会话";
 if ((c.unreadCount || 0) > 0){
 var ub = document.createElement("span"); ub.className = "unreadbadge"; ub.textContent = c.unreadCount;
@@ -2348,7 +2748,7 @@ var proj = c.projectId? projectById(c.projectId): null;
 var metaBox = div.querySelector(".cmeta");
 metaBox.textContent = meta.join(" · ");
 if (proj){
-var pt = document.createElement("span"); pt.className = "projtag"; pt.textContent = "📁 " + proj.name;
+var pt = document.createElement("span"); pt.className = "projtag"; pt.innerHTML = icon("folder", 11) + " " + escH(proj.name);
 metaBox.appendChild(document.createTextNode(" ")); metaBox.appendChild(pt);
 }
 if (q){
@@ -2523,8 +2923,12 @@ var sb = document.createElement("button"); sb.className = "ghostbtn"; sb.textCon
 sb.addEventListener("click", function(){ showAllMsgs = true; renderMsgs(); });
 rn.appendChild(sb); box.appendChild(rn);
 }
-vm.list.forEach(function(msg){
+vm.list.forEach(function(msg, i){
 var el = renderOneMsg(conv, msg);
+/* 轮分组：一轮 = 一条用户消息 + 其后到下一条用户消息前的全部回复。
+   本条后面紧跟同轮消息（下一条不是用户消息）→ 轮内间距 8；否则轮尾 → 保持 24。 */
+var nextMsg = vm.list[i + 1];
+if (nextMsg && nextMsg.memberId !== "user") el.classList.add("inturn");
 if (Date.now() - (msg.ts || 0) < 5000) el.classList.add("enter");
 box.appendChild(el);
 });
@@ -2610,8 +3014,14 @@ if (msg.sources && msg.sources.length){
     a.textContent = "· " + r.title;
     sl.appendChild(a);
   });
+  if (msg.searchMode === "pre"){
+    var pn = document.createElement("div"); pn.className = "ss-note";
+    pn.textContent = "渠道不支持工具调用，本条改用生成前预检索。";
+    sl.appendChild(pn);
+  }
   div.appendChild(sl);
 }
+if (msg.searchSteps && msg.searchSteps.length) div.appendChild(buildSearchSteps(msg));
 if (msg.kind === "plan"){
 div.classList.add("process");
 if (DB.settings.ui && DB.settings.ui.collapseProcess){
@@ -2633,6 +3043,41 @@ div.appendChild(ul);
 }
 div.appendChild(buildActs(conv, msg, blind));
 return div;
+}
+/* v3.6.0 工具化搜索步骤块：默认收起，标题汇总次数与来源数，点开看每步的词与来源 */
+var expandedSearch = {};
+function buildSearchSteps(msg){
+var box = document.createElement("div");
+box.className = "srcline searchsteps" + (expandedSearch[msg.id]? " open": "");
+var totalSrc = 0;
+msg.searchSteps.forEach(function(s){ totalSrc += (s.sources? s.sources.length: 0); });
+var hd = document.createElement("button"); hd.className = "ss-hd"; hd.type = "button";
+var hdT = document.createElement("span"); hdT.textContent = "🔍 模型联网搜索 " + msg.searchSteps.length + " 次 · " + totalSrc + " 条来源";
+var hdC = document.createElement("span"); hdC.className = "ss-ch"; hdC.textContent = "▾";
+hd.appendChild(hdT); hd.appendChild(hdC);
+var bd = document.createElement("div"); bd.className = "ss-body";
+bd.style.display = expandedSearch[msg.id]? "": "none";
+msg.searchSteps.forEach(function(s){
+var st = document.createElement("div"); st.className = "ss-step";
+var q = document.createElement("div");
+var qs = document.createElement("span"); qs.className = "ss-q"; qs.textContent = "「" + s.query + "」";
+var ns = document.createElement("span"); ns.className = "ss-n"; ns.textContent = " · " + s.count + " 条结果";
+q.appendChild(qs); q.appendChild(ns); st.appendChild(q);
+(s.sources || []).forEach(function(r){
+var a = document.createElement("a"); a.href = r.url; a.target = "_blank"; a.rel = "noopener";
+a.textContent = "· " + r.title;
+st.appendChild(a);
+});
+bd.appendChild(st);
+});
+hd.addEventListener("click", function(){
+var show = bd.style.display === "none";
+bd.style.display = show? "": "none";
+box.classList.toggle("open", show);
+expandedSearch[msg.id] = show;
+});
+box.appendChild(hd); box.appendChild(bd);
+return box;
 }
 /* 思考折叠块：标题只露思考的第一行，点开看全文（接口原文，灰字） */
 var expandedThink = {};
@@ -2878,20 +3323,31 @@ pushEvent(nc, "create", "由接龙分支创建（源会话：" + (conv.title || 
 DB.conversations.unshift(nc); currentId = nc.id; showHome = false;
 saveData(); renderAll(); toast("已创建分支会话");
 }
+/* v3.4.1 线性图标：引用 body 顶部 sprite 的 <symbol>；未知图标名回退到 more */
+var ICON_NAMES = { menu:1, users:1, phone:1, video:1, edit:1, plus:1, mic:1, send:1, stop:1, copy:1, share:1,
+comment:1, refresh:1, "thumbs-up":1, "thumbs-down":1, star:1, check:1, x:1, "chevron-down":1, search:1, gear:1,
+layers:1, swap:1, grid:1, file:1, clock:1, zap:1, book:1, puzzle:1, trash:1, download:1, volume:1, more:1,
+eye:1, branch:1, sliders:1, paperclip:1, image:1, play:1, sparkle:1,
+folder:1, terminal:1, list:1, target:1, globe:1, monitor:1, bulb:1, smartphone:1, database:1, shield:1, plug:1 };
+function icon(name, size){
+if (!ICON_NAMES[name]) name = "more";
+var s = size || 20;
+return "<svg class='ic' width='" + s + "' height='" + s + "' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><use href='#i-" + name + "'/></svg>";
+}
 function buildActs(conv, msg, blind){
 var acts = document.createElement("div"); acts.className = "acts";
 if (msg.queued || msg.failed) return acts;   // 排队中/失败的消息不挂动作，状态行已经说清了
-function addBtn(glyph, title, cls, fn, count){
+function addBtn(iconName, title, cls, fn, count){
 var b = document.createElement("button"); b.className = "act" + (cls? " " + cls: "");
 b.title = title; b.setAttribute("aria-label", title);
-b.innerHTML = "<span>" + glyph + "</span>" + (count? "<span class='cnt'>" + count + "</span>": "");
+b.innerHTML = icon(iconName, 19) + (count? "<span class='cnt'>" + count + "</span>": "");
 b.addEventListener("click", function(){ fn(b);});
 acts.appendChild(b); return b;
 }
 if (msg.memberId!== "user"){
-addBtn("👍", "赞", msg.myVote==="like"? "on": "", function(){ voteMsg(conv, msg, "like");}, msg.votes.like||0);
-addBtn("👎", "踩", msg.myVote==="dislike"? "on": "", function(){ voteMsg(conv, msg, "dislike");}, msg.votes.dislike||0);
-addBtn("★", "最佳", "best" + (msg.myVote==="best"? " on": ""), function(){
+addBtn("thumbs-up", "赞", msg.myVote==="like"? "on": "", function(){ voteMsg(conv, msg, "like");}, msg.votes.like||0);
+addBtn("thumbs-down", "踩", msg.myVote==="dislike"? "on": "", function(){ voteMsg(conv, msg, "dislike");}, msg.votes.dislike||0);
+addBtn("star", "最佳", "best" + (msg.myVote==="best"? " on": ""), function(){
 voteMsg(conv, msg, "best");
 if (msg.anonLabel && conv.revealedRounds.indexOf(msg.roundKey) < 0){
 conv.revealedRounds.push(msg.roundKey); saveData(); renderMsgs();
@@ -2899,22 +3355,22 @@ toast("已揭晓本轮成员身份");
 }
 }, msg.votes.best||0);
 if (blind){
-addBtn("👁", "揭晓身份", "", function(){
+addBtn("eye", "揭晓身份", "", function(){
 conv.revealedRounds.push(msg.roundKey); saveData(); renderMsgs();
 });
 }
 }
-addBtn("⧉", "复制", "", function(){ copyText(msg.content); toast("已复制");});
-addBtn("↗", "导出分享", "", function(){ shareMsgText(conv, msg); });
+addBtn("copy", "复制", "", function(){ copyText(msg.content); toast("已复制");});
+addBtn("share", "导出分享", "", function(){ shareMsgText(conv, msg); });
 if (msg.memberId !== "user"){
-addBtn("🔊", "朗读", "", function(){ speakMsg(msg); });
+addBtn("volume", "朗读", "", function(){ speakMsg(msg); });
 }
-addBtn("💬", "引用点评", "", function(){ quoteMsg(msg);});
+addBtn("comment", "引用点评", "", function(){ quoteMsg(msg);});
 if (msg.memberId !== "user" && !memberById(msg.memberId).official){
-addBtn("↻", "重答", "", function(){ rerunMsg(conv, msg);});
-addBtn("»", "继续说", "", function(){ continueMsg(conv, msg);});
+addBtn("refresh", "重答", "", function(){ rerunMsg(conv, msg);});
+addBtn("play", "继续说", "", function(){ continueMsg(conv, msg);});
 if (conv.mode === "relay"){
-addBtn("⑂", "接龙分支：从这条起开一个新会话", "", function(){ branchFromMsg(conv, msg); });
+addBtn("branch", "接龙分支：从这条起开一个新会话", "", function(){ branchFromMsg(conv, msg); });
 }
 }
 if (msg.memberId !== "user"){
@@ -2961,7 +3417,7 @@ row.id = "pendingRow";
 pendingSkills.forEach(function(sid){
 var sk = findSkill(sid); if (!sk) return;
 var chip = document.createElement("span"); chip.className = "pendchip";
-chip.innerHTML = "<span></span><button>✕</button>";
+chip.innerHTML = "<span></span><button>" + icon("x", 11) + "</button>";
 chip.querySelector("span").textContent = "$ " + sk.name + "（下一条生效）";
 chip.querySelector("button").addEventListener("click", function(){
 pendingSkills = pendingSkills.filter(function(x){ return x!== sid;}); renderPending();
@@ -2979,14 +3435,14 @@ var st = computeStats();
 var homeProjName = projFilterValue === "__all"? "全部对话": projFilterValue === "__none"? "未分组对话": ((projectById(projFilterValue) || {}).name || "全部对话");
 var customGreet = (DB.settings.profile && DB.settings.profile.greeting || "").trim();
 hv.innerHTML =
-'<div class="greet">' + (customGreet? customGreet.replace(/</g,"&lt;"): (greet + (DB.settings.profile && DB.settings.profile.userName? '，' + DB.settings.profile.userName.replace(/</g,"&lt;"): '') + ' 👋')) + '</div>' +
+'<div class="greet">' + (customGreet? customGreet.replace(/</g,"&lt;"): (greet + (DB.settings.profile && DB.settings.profile.userName? '，' + DB.settings.profile.userName.replace(/</g,"&lt;"): ''))) + '</div>' +
 '<div class="gsub">想让大家讨论点什么？五位风格人设成员已经就位，选一张卡片直接开始，或从左侧打开已有会话。</div>' +
 '<div class="homechips"><button class="homechip" id="homeProjChip">在『' + homeProjName.replace(/</g,"&lt;") + '』中 ∨</button></div>' +
 '<div class="cards">' +
-'<button class="hcard" data-card="check"><div class="ic">🔍</div><div class="ht">多方核查</div><div class="hd">多位成员交叉核对一件事，附可核查断言清单</div></button>' +
-'<button class="hcard" data-card="video"><div class="ic">🎬</div><div class="ht">策划视频</div><div class="hd">从选题、结构到分镜，多方帮你把视频策划出来</div></button>' +
-'<button class="hcard" data-card="decide"><div class="ic">⚖️</div><div class="ht">帮我做决定</div><div class="hd">结构化评分对比，给出明确推荐与翻盘条件</div></button>' +
-'<button class="hcard" data-card="grill"><div class="ic">🔥</div><div class="ht">拷问我的想法</div><div class="hd">用 grill-me 决策树逐轮拷问，直到没有未定假设</div></button>' +
+'<button class="hcard" data-card="check"><div class="ic">' + icon("search", 19) + '</div><div class="ht">多方核查</div><div class="hd">多位成员交叉核对一件事，附可核查断言清单</div></button>' +
+'<button class="hcard" data-card="video"><div class="ic">' + icon("video", 19) + '</div><div class="ht">策划视频</div><div class="hd">从选题、结构到分镜，多方帮你把视频策划出来</div></button>' +
+'<button class="hcard" data-card="decide"><div class="ic">' + icon("sliders", 19) + '</div><div class="ht">帮我做决定</div><div class="hd">结构化评分对比，给出明确推荐与翻盘条件</div></button>' +
+'<button class="hcard" data-card="grill"><div class="ic">' + icon("zap", 19) + '</div><div class="ht">拷问我的想法</div><div class="hd">用 grill-me 决策树逐轮拷问，直到没有未定假设</div></button>' +
 '</div>' +
 '<div class="homeusage">本机已有 ' + st.convCount + ' 个会话 · ' + st.rounds + ' 轮提问 · 累计 ' + st.totalChars + ' 字（本地真实记录）</div>';
 hv.querySelectorAll(".hcard").forEach(function(card){
@@ -3199,7 +3655,7 @@ row.className = "show";
 var chip = document.createElement("span"); chip.className = "attchip";
 chip.innerHTML = "<span class='anic'>" + (pendingAttachment.kind === "image"? "🖼": "📄") + "</span>" +
 "<span class='annm'></span><span class='ansz'>" + Math.max(1, Math.round(pendingAttachment.size / 1024)) + " KB</span>" +
-"<button class='anx' title='移除附件'>✕</button>";
+"<button class='anx' title='移除附件'>" + icon("x", 11) + "</button>";
 chip.querySelector(".annm").textContent = pendingAttachment.name;
 chip.querySelector(".anx").addEventListener("click", function(){ pendingAttachment = null; renderAttChip(); });
 row.appendChild(chip);
@@ -3488,6 +3944,134 @@ var content = finalizeStats();
 if (!content) throw new Error("接口未返回内容");
 return content;
 }
+/* ================= v3.6.0 工具化联网搜索（DSH 形态） =================
+   联网开关开 + 已配搜索 Key 时，生成不再一律「先搜后答」，而是把 web_search
+   作为 function tool 交给模型：模型自己决定搜什么、搜几次（每条回复上限
+   MAX_TOOL_SEARCHES 次），每次搜索的真实结果以 tool 消息回填，步骤
+   （词/条数/来源）记在消息的 searchSteps 上渲染。
+   工具轮次固定走非流式：流式下 tool_calls 是增量碎片，多数渠道拼装不稳定，
+   非流式拿完整 message 更可靠（mock 测试覆盖工具路径与回退路径）。
+   渠道在首个带 tools 的请求上以 400/404/422 拒绝 → 抛错并打 toolRejected 标记，
+   由 genOne 透明退回「生成前预检索」旧路径，消息标注 searchMode:"pre"。 */
+var WEB_SEARCH_TOOL = {
+type: "function",
+function: {
+name: "web_search",
+description: "联网搜索最新信息。需要查证事实、获取最新动态或对内容不确定时调用，返回标题、摘要与来源链接。",
+parameters: { type: "object", properties: { query: { type: "string", description: "搜索关键词" } }, required: ["query"] }
+}
+};
+var MAX_TOOL_SEARCHES = 3;
+function toolSearchOn(){
+/* 前提与预检索相同（开关 + Key）。本应用的渠道都是 OpenAI 兼容形态，
+   真正不支持 tools 的渠道靠首请求拒绝来识别并回退，不预先猜测名单。 */
+return webSearchOn();
+}
+async function callChatTools(memberId, systemPrompt, history, userText){
+var ep = resolveModel(DB.settings, memberId);
+if (!ep.base || !ep.key) throw new Error("当前模型所在渠道未配置接口地址或 Key");
+var base = ep.base.replace(/\/+$/, "");
+var sys = systemPrompt + "\n\n你可以使用 web_search 工具联网检索：问题涉及最新信息、事实核查或你不确定的内容时，先调用工具搜索（可多次、换关键词），再基于搜索结果回答，并在引用处标注来源序号。";
+var messages = [{ role: "system", content: sys }].concat(history);
+var rb = reasoningBodyFor(modelParams().thinking, ep.model);
+var t0 = Date.now();
+lastCallReasoning = null; lastCallStopped = false; lastCallSearchSteps = null;
+var ctl = (typeof AbortController !== "undefined")? new AbortController(): null;
+if (ctl) activeAbort = ctl;
+var steps = [];
+var searches = 0;
+var usageSum = null;
+var firstRequest = true;
+async function postChat(withTools){
+var body = { model: ep.model, messages: messages, temperature: modelParams().temperature };
+if (withTools){ body.tools = [WEB_SEARCH_TOOL]; body.tool_choice = "auto"; }
+Object.keys(rb).forEach(function(k){ body[k] = rb[k]; });
+var res;
+try {
+res = await fetch(base + "/chat/completions", {
+method: "POST",
+headers: { "Content-Type": "application/json", "Authorization": "Bearer " + ep.key },
+body: JSON.stringify(body),
+signal: ctl? ctl.signal: undefined
+});
+} catch(fe){
+if (fe && fe.name === "AbortError"){ lastCallStopped = true; var se = new Error("已停止"); se.stopped = true; throw se; }
+throw fe;
+}
+if (!res.ok){
+var txt = ""; try { txt = await res.text(); } catch(e){}
+if (firstRequest && withTools && (res.status === 400 || res.status === 404 || res.status === 422)){
+var rj = new Error("渠道拒绝 tools 参数（HTTP " + res.status + (txt? "：" + txt.slice(0, 120): "") + "）");
+rj.toolRejected = true;
+throw rj;
+}
+throw new Error("HTTP " + res.status + (txt? "：" + txt.slice(0, 160): ""));
+}
+firstRequest = false;
+var data = await res.json();
+if (data && data.usage){
+var uu = data.usage;
+if (!usageSum) usageSum = { prompt: 0, completion: 0, total: 0 };
+usageSum.prompt += uu.prompt_tokens || 0;
+usageSum.completion += uu.completion_tokens || 0;
+usageSum.total += uu.total_tokens || ((uu.prompt_tokens || 0) + (uu.completion_tokens || 0));
+}
+var rmsg = data && data.choices && data.choices[0] && data.choices[0].message;
+if (!rmsg) throw new Error("接口未返回内容");
+if (rmsg.reasoning_content || rmsg.reasoning) lastCallReasoning = String(rmsg.reasoning_content || rmsg.reasoning);
+return rmsg;
+}
+function finishWith(content){
+lastCallSearchSteps = steps;
+lastGenStat = { chars: content.length, ms: Math.max(1, Date.now() - t0) };
+lastCallMs = lastGenStat.ms;
+lastCallUsage = usageSum;
+if (ctl && activeAbort === ctl) activeAbort = null;
+return content;
+}
+try {
+for (var round = 0; round < 8; round++){
+var allowTools = searches < MAX_TOOL_SEARCHES;
+var rmsg = await postChat(allowTools);
+var calls = (rmsg.tool_calls || []).filter(function(tc){ return tc && tc.function; });
+if (!calls.length || !allowTools){
+var content = (rmsg.content || "").trim();
+if (!content) throw new Error("接口未返回内容");
+return finishWith(content);
+}
+/* 模型要用工具：把它的 tool_calls 原样回填，逐个执行，结果以 tool 消息续上 */
+messages.push(rmsg);
+for (var ci = 0; ci < calls.length; ci++){
+var tc = calls[ci];
+var toolContent;
+if (tc.function.name === "web_search" && searches < MAX_TOOL_SEARCHES){
+var args = {};
+try { args = JSON.parse(tc.function.arguments || "{}"); } catch(e){}
+var query = String((args && args.query) || userText || "").slice(0, 200);
+searches++;
+var results = null, searchErr = "";
+try { results = await runWebSearch(query); } catch(se2){ searchErr = (se2 && se2.message) || "搜索失败"; }
+if (!results) results = [];
+steps.push({ query: query, count: results.length, sources: results });
+toolContent = results.length? formatSearchContext(results): ("联网搜索未返回结果" + (searchErr? ("（" + searchErr + "）"): "") + "，请基于已有知识回答并说明未查到。");
+} else if (tc.function.name === "web_search"){
+toolContent = "已达到本条回复的搜索次数上限（" + MAX_TOOL_SEARCHES + " 次），请基于已有搜索结果直接回答。";
+} else {
+toolContent = "工具 " + tc.function.name + " 不可用。";
+}
+messages.push({ role: "tool", tool_call_id: tc.id || ("call_" + ci), content: toolContent });
+}
+}
+/* 模型反复要工具、轮次用尽：最后强制无工具收尾一次 */
+var tail = await postChat(false);
+var tailContent = (tail.content || "").trim();
+if (!tailContent) throw new Error("接口未返回内容");
+return finishWith(tailContent);
+} catch(e){
+if (ctl && activeAbort === ctl) activeAbort = null;
+throw e;
+}
+}
 function convHistory(conv, upto){
 var limit = modelParams().context || 20;
 var msgs = upto? conv.messages.slice(0, upto): conv.messages;
@@ -3511,6 +4095,7 @@ opts = opts || {};
 var msg = { id: uid(), memberId: memberId, content: content, ts: Date.now(),
 votes: { like:0, dislike:0, best:0}, myVote: null,
 skillsUsed: opts.skillsUsed || [], kind: opts.kind || null, sources: opts.sources || null,
+searchSteps: opts.searchSteps || null, searchMode: opts.searchMode || null,
 anonLabel: opts.anonLabel || null, roundKey: opts.roundKey || null,
 usage: opts.usage || null, genMs: opts.genMs || null, editCard: opts.editCard || null,
 reasoning: opts.reasoning || null, stopped: !!opts.stopped};
@@ -3555,13 +4140,30 @@ if ((box.scrollHeight - box.scrollTop - box.clientHeight) < 220) box.scrollTop =
 }
 try {
 var reply = null;
+var searchSteps = null, searchMode = null, fbSources = null;
 paintPartial("");
+if (toolSearchOn()){
+/* 工具化搜索轮次：非流式多请求循环（理由见 callChatTools 注释） */
+try {
+reply = await callChatTools(member.id, sys.prompt, history, userText);
+searchSteps = lastCallSearchSteps; searchMode = "tool";
+} catch(toolErr){
+if (!(toolErr && toolErr.toolRejected)) throw toolErr;
+/* 渠道拒绝 tools：透明退回生成前预检索（旧行为），来源与标注如实落在消息上 */
+try { var psr = await runWebSearch(userText); if (psr && psr.length) fbSources = psr; } catch(se){}
+var histPre = history.slice();
+if (fbSources) histPre.push({ role: "user", content: formatSearchContext(fbSources) });
+reply = await callChat(member.id, sys.prompt, histPre);
+searchMode = "pre";
+}
+} else {
 try {
 reply = await callChatStream(member.id, sys.prompt, history, paintPartial);
 } catch(streamErr){
 /* 流式走不通（渠道拒绝/非 SSE/中途断开）：扔掉半成品，透明退回普通请求 */
 if (streamEl){ streamEl.remove(); streamEl = null; }
 reply = await callChat(member.id, sys.prompt, history);
+}
 }
 var usage = lastCallUsage, genMs = lastCallMs, editCard = null;
 var stopped = lastCallStopped, reasoning = lastCallReasoning;
@@ -3571,7 +4173,7 @@ if (proc){ reply = proc.text; editCard = proc.editCard; reasoning = proc.reasoni
 }
 tip.remove();
 if (streamEl){ streamEl.remove(); }
-var msg = pushMsg(conv, member.id, reply, { skillsUsed: sys.skillsUsed, kind: opts.kind || null, anonLabel: opts.anonLabel || null, roundKey: opts.roundKey || null, usage: usage, genMs: genMs, editCard: editCard, reasoning: reasoning, stopped: stopped});
+var msg = pushMsg(conv, member.id, reply, { skillsUsed: sys.skillsUsed, kind: opts.kind || null, anonLabel: opts.anonLabel || null, roundKey: opts.roundKey || null, usage: usage, genMs: genMs, editCard: editCard, reasoning: reasoning, stopped: stopped, searchSteps: searchSteps, searchMode: searchMode, sources: fbSources});
 renderMsgs(); renderConvList();
 if (!stopped) notifyDone(member.name + " 已回复");
 return msg;
@@ -3704,12 +4306,13 @@ renderMsgs(); renderConvList();
 return true;
 } catch(e){ tip.remove(); if (stopRequested) return "stopped"; showNotice("计划生成失败：" + e.message, "err"); return false;}
 }
-/* 发送键形态：生成中变停止键（■）。生成中想插话仍可按 Enter 发送（走排队逻辑）。
-   v3.3.0 单行输入框：空输入时显示麦克风，有内容/生成中显示发送（或停止）键 —— 与 DSH 一致。 */
+/* 发送键形态：生成中变停止键（实心方块图标）。生成中想插话仍可按 Enter 发送（走排队逻辑）。
+   v3.3.0 单行输入框：空输入时显示麦克风，有内容/生成中显示发送（或停止）键 —— 与 DSH 一致。
+   v3.4.1：字形换成线性图标 icon("send") / icon("stop")，不再用 ↑ / ■ 文本字形。 */
 function updateSendBtn(){
 var b = $("sendBtn"); if (!b) return;
-if (generating){ b.textContent = "■"; b.classList.add("stop"); b.title = "停止生成"; }
-else { b.textContent = "↑"; b.classList.remove("stop"); b.title = "发送"; }
+if (generating){ b.innerHTML = icon("stop", 14); b.classList.add("stop"); b.title = "停止生成"; }
+else { b.innerHTML = icon("send", 18); b.classList.remove("stop"); b.title = "发送"; }
 updateMicSend();
 }
 function updateMicSend(){
@@ -3787,7 +4390,7 @@ notifyRoundEvent(conv, false);
 return false;
 }
 if (!apiConfigured()){
-showNotice("本机未配置 API，无法生成回复。请点右上角 ⚙ 在「API 接入」里填你自己的接口地址和 Key 后再发送。你的消息已保存在本机。", "warn");
+showNotice("本机未配置 API，无法生成回复。请到「设置 → API 接入」里填你自己的接口地址和 Key 后再发送。你的消息已保存在本机。", "warn");
 userMsg.failed = true; saveData(); renderMsgs();
 pendingSkills = []; renderPending();
 notifyRoundEvent(conv, false);
@@ -3797,7 +4400,9 @@ showNotice("");
 stopRequested = false;
 generating = true; activeConvs[conv.id] = true; renderConvList(); updateSendBtn();
 if (DB.settings.remote.token) await wsRefresh(); // 生成前探一次主机工作区在不在，能力说明要靠它
-if (webSearchOn()){
+/* v3.6.0：工具化搜索开启时不在此处统一预检索，改由每个成员生成时按需调用
+   web_search 工具（渠道拒绝 tools 时 genOne 内部回退预检索）。 */
+if (webSearchOn() && !toolSearchOn()){
   try {
     var sr0 = await runWebSearch(text);
     if (sr0.length){ userMsg.sources = sr0; saveData(); renderMsgs(); }
@@ -4303,7 +4908,7 @@ var html = "<h2>阅读模式 · " + (conv.title || "未命名会话").replace(/<
 conv.messages.forEach(function(m){
 var who = m.memberId === "user"? "我": memberById(m.memberId).name + (memberById(m.memberId).official? "（官方真身）": "");
 html += "<div style='margin-bottom:18px'><div style='font-weight:700;font-size:14px;margin-bottom:4px'>" + who + "</div>" +
-"<div style='font-size:" + ((DB.settings.appearance||{}).fontSize || 15) + "px;line-height:1.9;white-space:pre-wrap'>" + m.content.replace(/</g,"&lt;") + "</div></div>";
+"<div style='font-size:" + ((DB.settings.appearance||{}).fontSize || 16) + "px;line-height:1.9;white-space:pre-wrap'>" + m.content.replace(/</g,"&lt;") + "</div></div>";
 });
 html += "</div><div class='btnrow'><button class='primarybtn' onclick='closeModal()'>退出阅读</button></div>";
 openModal(html);
@@ -4472,7 +5077,7 @@ var FEATURES = [
 { key:"convsearch", sec:"工具", name:"搜索对话", sub:"按标题和正文查找", run:function(){ closeModal(); setDrawerTab("all"); var d = $("drawer"); if (window.innerWidth <= 760) d.classList.add("open"); var si = $("searchInput"); if (si) si.focus(); }},
 { key:"ws", sec:"工具", name:"工作区", sub:"添加与切换目录", run:function(){ closeModal(); openWorkspace(); }},
 { key:"webconsole", sec:"工具", name:"网页版", sub:"在浏览器打开主机控制台", run:function(){ openWebConsole(); }},
-{ key:"search", sec:"工具", name:"联网搜索", sub:"生成前真实联网检索并标注来源", run:function(){ closeModal(); openSheet(); showSetView("search"); }},
+{ key:"search", sec:"工具", name:"联网搜索", sub:"模型按需调用搜索工具并标注来源", run:function(){ closeModal(); openSheet(); showSetView("search"); }},
 { key:"memory", sec:"工具", name:"记忆", sub:"成员与伙伴记住的事", run:function(){ openMemory();}},
 { key:"quick", sec:"工具", name:"快捷指令", sub:"提示词库，输入 / 也能唤起", run:function(){ openTemplates();}},
 { key:"mcp", sec:"工具", name:"MCP 工具", sub:"连接主机上的工具服务", run:function(){ unsupportedPage("MCP 工具", "MCP 需要在本机或主机端运行 MCP 服务器进程并做工具调用协议，纯网页页内无法真实接入。主机端后续版本可承接。");}},
@@ -4489,6 +5094,12 @@ var FEATURES = [
 { key:"phone", sec:"设置", name:"手机操控", sub:"看屏幕、帮你点按", run:function(){ closeModal(); openSheet(); showSetView("phone"); }},
 { key:"remote", sec:"设置", name:"远程主机", sub:"连接电脑或服务器（远程连接）", run:function(){ closeModal(); openSheet("sync");}}
 ];
+/* v3.5.0：宫格图标统一走 icon() 线性图标系统（原 svgIcon 私有路径集退役） */
+var FEAT_ICONS = { detail:"comment", produced:"file", files:"folder", terminal:"terminal", exportlog:"download",
+tasks:"list", goals:"target", skills:"sparkle", agents:"users", refs:"paperclip", schedule:"clock", plan:"edit",
+plugins:"puzzle", convsearch:"search", ws:"grid", webconsole:"share", search:"globe", memory:"book", quick:"zap",
+mcp:"plug", video:"video", float:"layers", image:"image", reading:"eye", voice:"phone", data:"database",
+modelset:"sliders", perm:"shield", thinking:"bulb", phone:"smartphone", remote:"monitor" };
 function openFeatures(){
 var conv = currentConv();
 var html = "<h2 style='font-size:21px'>全部功能</h2>" +
@@ -4499,11 +5110,11 @@ secs.forEach(function(sec){
   html += "<div class='featsec'>" + sec + "</div><div class='featgrid'>";
   FEATURES.forEach(function(f, i){
     if (f.sec !== sec) return;
-    html += "<button class='featcard' style='--i:" + i + "' data-feat='" + i + "'><span class='fic'>" + svgIcon(f.key) + "</span><span class='fname'>" + f.name + "</span><span class='fsub'>" + f.sub + "</span></button>";
+    html += "<button class='featcard' style='--i:" + i + "' data-feat='" + i + "'><span class='fic'>" + icon(FEAT_ICONS[f.key] || "more", 19) + "</span><span class='fname'>" + f.name + "</span><span class='fsub'>" + f.sub + "</span></button>";
   });
   html += "</div>";
 });
-html += "<button class='featallrow' id='featAllSettings'><span>⚙</span><span>全部设置</span><span class='chev'>›</span></button>" +
+html += "<button class='featallrow' id='featAllSettings'><span class='fic-sm'>" + icon("gear", 18) + "</span><span>全部设置</span><span class='chev'>›</span></button>" +
 "<p class='hint' style='margin-top:12px'>能真实落地的直接可用；当前环境做不到的会打开说明页讲清原因，不放假开关。</p>";
 openModal(html);
 $("modalBox").querySelectorAll("[data-feat]").forEach(function(b){
@@ -4752,7 +5363,7 @@ function pluginDefs(){
   var p = DB.settings.plugins || {};
   return [
     { id:"devtools", name:"开发工具", official:true, desc:"主机文件读写与终端的总闸；关闭后终端打不开、API 的文件写入会被拒", on:function(){ return p.devtools !== false; }, set:function(v){ DB.settings.plugins.devtools = v; } },
-    { id:"websearch", name:"联网搜索", official:true, desc:"生成前联网检索并标注来源（需先在设置里配置搜索服务商 Key）", on:function(){ return webSearchOn(); }, set:function(v){ DB.settings.webSearch.enabled = v; } },
+    { id:"websearch", name:"联网搜索", official:true, desc:"模型按需调用 web_search 工具联网检索并标注来源（需先在设置里配置搜索服务商 Key）", on:function(){ return webSearchOn(); }, set:function(v){ DB.settings.webSearch.enabled = v; } },
     { id:"voiceinput", name:"语音输入", official:true, desc: SR? "输入框麦克风，把说话转成文字" : "当前环境不支持语音识别，开关不会生效", on:function(){ return p.voiceInput !== false; }, set:function(v){ DB.settings.plugins.voiceInput = v; } },
     { id:"convsearch", name:"会话搜索", official:true, desc:"抽屉顶部的对话搜索框；关闭后搜索框禁用", on:function(){ return p.convSearch !== false; }, set:function(v){ DB.settings.plugins.convSearch = v; syncConvSearchGate(); } },
     { id:"autotitle", name:"随对话更新的标题", official:false, desc:"新对话聊完第一轮后，用 API 生成一个短标题（默认关）", on:function(){ return !!p.autoTitle; }, set:function(v){ DB.settings.plugins.autoTitle = v; } },
@@ -4766,7 +5377,7 @@ function syncConvSearchGate(){
   var si = $("searchInput"); if (!si) return;
   var off = DB.settings.plugins && DB.settings.plugins.convSearch === false;
   si.disabled = !!off;
-  si.placeholder = off? "会话搜索已在插件页关闭": "🔍 搜索对话…";
+  si.placeholder = off? "会话搜索已在插件页关闭": "搜索对话…";
 }
 function openPlugins(tab){
   var remote = !!(DB.settings.remote && DB.settings.remote.token);
@@ -5055,11 +5666,12 @@ function renderStats(){
    每套主题是一组完整的 CSS 变量（背景三段渐变 / 表面 / 我的气泡 / 对方气泡 /
    强调色 / 主文字 / 次文字 / 边框），经 #dynStyle 注入并全应用生效。 */
 var THEMES = {
-  mist:   { name:"雾蓝", vars:{ "--bg1":"#dde5f5", "--bg2":"#e9edf8", "--bg3":"#f4f6fc", "--card":"#ffffff", "--bubown":"#d9e2fb", "--bubown-ink":"#16213e", "--buboth":"#ffffff", "--accent":"#2456c8", "--accent-soft":"#e2e9fb", "--ink":"#16213e", "--muted":"#8a93a6", "--line":"#e3e8f4" } },
-  night:  { name:"深夜", vars:{ "--bg1":"#0d1526", "--bg2":"#111c33", "--bg3":"#16233d", "--card":"#1b2947", "--bubown":"#2f6bff", "--bubown-ink":"#ffffff", "--buboth":"#22335c", "--accent":"#5b8cff", "--accent-soft":"#22335c", "--ink":"#e8eefb", "--muted":"#9db1d8", "--line":"#2c3f66" } },
-  paper:  { name:"纸白", vars:{ "--bg1":"#f4f4f2", "--bg2":"#fafaf9", "--bg3":"#ffffff", "--card":"#ffffff", "--bubown":"#e8effe", "--bubown-ink":"#1c1e21", "--buboth":"#f2f2f0", "--accent":"#2f6bff", "--accent-soft":"#e8effe", "--ink":"#1c1e21", "--muted":"#8a8f98", "--line":"#e8e8e6" } },
-  forest: { name:"墨绿", vars:{ "--bg1":"#dcebe2", "--bg2":"#eaf4ee", "--bg3":"#f3f8f5", "--card":"#ffffff", "--bubown":"#d9efe2", "--bubown-ink":"#152a20", "--buboth":"#eef6f1", "--accent":"#177a4c", "--accent-soft":"#d9efe2", "--ink":"#152a20", "--muted":"#6d8577", "--line":"#dce9e0" } },
-  sunset: { name:"暖橙", vars:{ "--bg1":"#fbe8d8", "--bg2":"#fdf0e3", "--bg3":"#fdf7ef", "--card":"#ffffff", "--bubown":"#fde8d7", "--bubown-ink":"#33231a", "--buboth":"#fdf1e6", "--accent":"#e06a1b", "--accent-soft":"#fde8d7", "--ink":"#33231a", "--muted":"#a08068", "--line":"#f3e2d2" } }
+  /* v3.4.0：雾蓝 = DSH Go 源码 mist 规格（ui-spec.md §1.1/§1.2）；其余主题补齐灰阶两档 */
+  mist:   { name:"雾蓝", vars:{ "--bg1":"#EBF1FE", "--bg2":"#F0F4FD", "--bg3":"#F6F7FC", "--card":"#ffffff", "--bubown":"#D9E4FD", "--bubown-ink":"#1E232E", "--buboth":"#EEF1F9", "--accent":"#4B67B4", "--accent-soft":"#DEE8FF", "--ink":"#1E232E", "--muted":"#4F5562", "--muted2":"#646974", "--muted3":"#A1A5AC", "--line":"#DCE0E8" } },
+  night:  { name:"深夜", vars:{ "--bg1":"#0d1526", "--bg2":"#111c33", "--bg3":"#16233d", "--card":"#1b2947", "--bubown":"#2f6bff", "--bubown-ink":"#ffffff", "--buboth":"#22335c", "--accent":"#5b8cff", "--accent-soft":"#22335c", "--ink":"#e8eefb", "--muted":"#9db1d8", "--muted2":"#9A9EA9", "--muted3":"#656971", "--line":"#2c3f66" } },
+  paper:  { name:"纸白", vars:{ "--bg1":"#f4f4f2", "--bg2":"#fafaf9", "--bg3":"#ffffff", "--card":"#ffffff", "--bubown":"#e8effe", "--bubown-ink":"#1c1e21", "--buboth":"#f2f2f0", "--accent":"#2f6bff", "--accent-soft":"#e8effe", "--ink":"#1c1e21", "--muted":"#8a8f98", "--muted2":"#71767E", "--muted3":"#B0B3B8", "--line":"#e8e8e6" } },
+  forest: { name:"墨绿", vars:{ "--bg1":"#dcebe2", "--bg2":"#eaf4ee", "--bg3":"#f3f8f5", "--card":"#ffffff", "--bubown":"#d9efe2", "--bubown-ink":"#152a20", "--buboth":"#eef6f1", "--accent":"#177a4c", "--accent-soft":"#d9efe2", "--ink":"#152a20", "--muted":"#6d8577", "--muted2":"#556F60", "--muted3":"#9DB4A6", "--line":"#dce9e0" } },
+  sunset: { name:"暖橙", vars:{ "--bg1":"#fbe8d8", "--bg2":"#fdf0e3", "--bg3":"#fdf7ef", "--card":"#ffffff", "--bubown":"#fde8d7", "--bubown-ink":"#33231a", "--buboth":"#fdf1e6", "--accent":"#e06a1b", "--accent-soft":"#fde8d7", "--ink":"#33231a", "--muted":"#a08068", "--muted2":"#86644A", "--muted3":"#BFA48C", "--line":"#f3e2d2" } }
 };
 var THEME_ORDER = ["mist", "night", "paper", "forest", "sunset"];
 function isHex6(s){ return typeof s === "string" && /^#[0-9a-fA-F]{6}$/.test(s); }
@@ -5073,6 +5685,10 @@ function lumInk(hex){
   var r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
   return ((0.299*r + 0.587*g + 0.114*b) / 255 > 0.62)? "#17233b": "#ffffff";
 }
+function hexToRgba(hex, a){
+  var r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return "rgba(" + r + "," + g + "," + b + "," + a + ")";
+}
 function themeVarsFor(key){
   var base = THEMES.mist.vars, out = {}, k;
   if (key === "system"){
@@ -5083,16 +5699,20 @@ function themeVarsFor(key){
     if (DB.settings.customTheme && DB.settings.customTheme.vars){
       for (k in base) out[k] = isHex6(DB.settings.customTheme.vars[k])? DB.settings.customTheme.vars[k]: base[k];
       out["--line-soft"] = mixHex(out["--line"], out["--card"], 0.5); /* 边框取线条色与卡面色各半 —— 50% 淡化 */
+      out["--glass"] = hexToRgba(out["--card"], 0.70); /* 玻璃 chrome = 卡面色 α.70（规格 §1.6） */
+      out["--shadow-ink"] = "#0B152D";
       return out;
     }
     base = THEMES.mist.vars;
   } else if (THEMES[key]) base = THEMES[key].vars;
   for (k in base) out[k] = base[k];
   out["--line-soft"] = mixHex(out["--line"], out["--card"], 0.5);
+  out["--glass"] = hexToRgba(out["--card"], 0.70); /* 玻璃 chrome = 卡面色 α.70（规格 §1.6） */
+  out["--shadow-ink"] = "#0B152D";
   return out;
 }
 function applyAppearance(){
-  var ap = DB.settings.appearance || { theme:"mist", fontSize:15 };
+  var ap = DB.settings.appearance || { theme:"mist", fontSize:16 };
   var st = document.getElementById("dynStyle");
   if (!st){ st = document.createElement("style"); st.id = "dynStyle"; document.head.appendChild(st); }
   var vars = themeVarsFor(ap.theme || "mist");
@@ -5100,13 +5720,17 @@ function applyAppearance(){
   Object.keys(vars).forEach(function(k){ css += k + ":" + vars[k] + ";"; });
   css += "}\n";
   css += "body{background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 55%,var(--bg3) 100%)!important;color:var(--ink)!important}\n";
-  css += "#chat,#drawer,#sheet,#modalBox,.inputcard,.hcard,.skillcard,.memcard,.tplcard,.pvtab,.editcard,.trow,.setcard,.homecard,.themecard{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}\n";
-  css += ".capsule,.roundbtn,.setback{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line-soft)!important}\n";
+  /* v3.4.0 根源修复：#chat 与 .inputcard 不再被强制套卡面 —— 聊天区透明落底、
+     输入框走玻璃 chrome；本层只给真正的卡片类元素上卡面色 */
+  css += "#drawer,#sheet,#modalBox,.hcard,.skillcard,.memcard,.tplcard,.pvtab,.editcard,.trow,.setcard,.homecard,.themecard{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}\n";
+  css += ".capsule,.roundbtn,.setback{background:var(--glass)!important;color:var(--ink)!important;border-color:rgba(11,21,45,.08)!important}\n";
   css += "input,select,textarea{background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}\n";
-  css += ".msg.user .body{background:var(--bubown)!important;color:var(--bubown-ink)!important;border-radius:14px;padding:10px 14px!important;margin-left:36px}\n";
-  css += ".msg:not(.user):not(.hostmsg) .body{background:var(--buboth)!important;border:1px solid var(--line);border-radius:14px;padding:10px 14px!important;margin-left:36px}\n";
+  css += "#input{background:transparent!important}\n";
+  /* 成员回答 = 纯文本流（规格 §2.1 plain）：本层显式压平背景/边框/圆角/外边距，
+     不再生成白色气泡卡；padding-left 留给静态层（与头像行对齐的 36px 缩进） */
+  css += ".msg:not(.user):not(.hostmsg) .body{background:transparent!important;border:none!important;border-radius:0!important;padding-top:0!important;padding-right:0!important;padding-bottom:0!important;margin-left:0!important}\n";
   css += ".msg.hostmsg .body{background:var(--accent-soft)!important;border-color:var(--accent-soft)!important;color:var(--ink)!important}\n";
-  css += ".msg .body{font-size:" + (ap.fontSize || 15) + "px!important}";
+  css += ".msg .body{font-size:" + (ap.fontSize || 16) + "px!important}";
   if (DB.settings.perf && DB.settings.perf.animations === false) css += "\n*{transition:none!important;animation:none!important}";
   st.textContent = css;
   var ui = DB.settings.ui || {};
@@ -6039,7 +6663,7 @@ function openSheet(focus){
   var pcw = $("paramContextWindow"); if (pcw) pcw.value = a.contextWindow? String(a.contextWindow): "";
   $("paramPlan").checked = !!DB.settings.planMode;
   $("appTheme").value = ap.theme || "mist";
-  $("appFont").value = String(ap.fontSize || 15);
+  $("appFont").value = String(ap.fontSize || 16);
   var pf = DB.settings.profile || {};
   $("profileUser").value = pf.userName || "";
   $("profileHost").value = pf.hostName || "";
@@ -6119,7 +6743,7 @@ function saveSettings(){
     context: parseInt($("paramContext").value, 10) || 20
   };
   DB.settings.planMode = $("paramPlan").checked;
-  DB.settings.appearance = { theme: $("appTheme").value, fontSize: parseInt($("appFont").value, 10) || 15 };
+  DB.settings.appearance = { theme: $("appTheme").value, fontSize: parseInt($("appFont").value, 10) || 16 };
   DB.settings.profile = { userName: $("profileUser").value.trim(), hostName: $("profileHost").value.trim(),
     avatarChar: $("profileAvatar").value.trim(), greeting: $("profileGreeting").value.trim() };
   applyProfile();
@@ -6502,12 +7126,12 @@ function openMore(){
   var conv = currentConv();
   if (!conv){ toast("先新建或选择一个会话"); return; }
   var apiOff = !apiConfigured();
-  var cells = [["modelctl","🎛","模型与推理"],["tpl","📚","提示词库"],["skills","✦","技能货架"],["attach","📎","附件"],["md","⤓","导出 MD"],["img","🖼","导出长图"],["verify","✓","真身复核"]];
+  var cells = [["modelctl","sliders","模型与推理"],["tpl","book","提示词库"],["skills","zap","技能货架"],["attach","paperclip","附件"],["md","download","导出 MD"],["img","image","导出长图"],["verify","check","真身复核"]];
   var html = "<h2>更多</h2><div class='moregrid'>" + cells.map(function(c){
-    return "<button class='morecell' data-act='" + c[0] + "'><div class='ic'>" + c[1] + "</div><div>" + c[2] + "</div></button>";
+    return "<button class='morecell' data-act='" + c[0] + "'><div class='ic'>" + icon(c[1], 22) + "</div><div>" + c[2] + "</div></button>";
   }).join("") + "</div>" +
   "<h3>快捷操作</h3><div id='moreActSlot'></div>" +
-  "<h3>通话</h3><div class='btnrow'><button class='ghostbtn' id='moreVideo'>📹 视频通话</button><button class='ghostbtn' id='moreVoice'>📞 语音通话</button></div>" +
+  "<h3>通话</h3><div class='btnrow'><button class='ghostbtn' id='moreVideo'>" + icon("video", 15) + "视频通话</button><button class='ghostbtn' id='moreVoice'>" + icon("phone", 15) + "语音通话</button></div>" +
   "<h3>本群设置</h3><div class='hint' style='margin-bottom:2px'>发言模式</div><div class='segctl'>" +
   [["independent","各答各的"],["relay","接龙讨论"],["debate","辩论模式"],["commander","分工协作"]].map(function(m){
     return "<button class='segbtn" + (conv.mode === m[0]? " on": "") + "' data-mode='" + m[0] + "'>" + m[1] + "</button>";
@@ -6534,7 +7158,20 @@ function openMore(){
     });
   });
   $("moreVideo").addEventListener("click", function(){
-    unsupportedPage("视频通话", "网页版暂不支持视频通话（与网页版聚智 一致）。语音通话可正常使用。");
+    /* Phase 4（v3.6.0）：App 内走原生视频通话页（相机+舞台+语音环）；
+       网页版没有相机原生层，如实说明。 */
+    if (bridgeHas("openVideoCall")){
+      var art = null;
+      try { art = window.__juzhiCompanionArt? window.__juzhiCompanionArt(): null; } catch(e){}
+      var nm = "小聚";
+      try { var CP = window.__juzhiCompanion; if (CP && CP.activePack) nm = CP.activePack().charName || nm; } catch(e){}
+      closeModal();
+      var ok = false;
+      try { ok = window.AiStudioNative.openVideoCall(JSON.stringify({ name: nm, svg: art? art.svg: "" })); } catch(e){}
+      if (!ok) toast("视频通话打开失败");
+      return;
+    }
+    unsupportedPage("视频通话", "网页版暂不支持视频通话：相机与语音环由 聚智 App 原生层提供，请在 App 内使用。语音通话可正常使用。");
   });
   $("moreCopyMd").addEventListener("click", function(){
     if (!guardExport()) return;
@@ -7632,7 +8269,7 @@ var _tam = $("tabAllMore"); if (_tam) _tam.addEventListener("click", function(){
 /* ================= v2.6：设置主页导航 / 宫格 SVG 图标 / 联网搜索 / 诊断 ================= */
 var SET_TITLES = { home:"设置", account:"账号", model:"模型", speak:"权限", persona:"个性化", phone:"手机操控",
 search:"联网搜索", imagevideo:"图像与视频", plugins:"插件", theme:"主题", font:"字号大小", ui:"界面设置",
-language:"语言", notify:"通知", voice:"语音", perf:"性能", background:"后台运行", sysperm:"系统权限",
+language:"语言", notify:"通知", voice:"语音", perf:"性能", background:"后台运行", sysperm:"系统权限", perms:"权限中心",
 privacy:"隐私与分享", engine:"本机引擎", remotehost:"远程主机", engineparams:"引擎参数", help:"使用帮助",
 community:"社区", diagnostics:"诊断", about:"关于聚智", themeedit:"自定义主题", appmode:"模式"};
 var setView = "home";
@@ -7656,6 +8293,7 @@ if (setView === "diagnostics") runDiagnostics();
 if (setView === "sysperm") fillSysperm();
 if (setView === "background") fillBackground();
 if (setView === "phone") fillPhone();
+if (setView === "perms" && window.__fillPerms) window.__fillPerms();
 if (setView === "theme") renderThemeGallery();
 if (setView === "engine") fillEngine();
 if (setView === "privacy") fillPrivacy();
@@ -7720,7 +8358,7 @@ var th = $("rowValTheme");
 if (th){ var thm = { mist:"雾蓝", night:"深夜", paper:"纸白", forest:"墨绿", sunset:"暖橙", system:"跟随系统"};
 th.textContent = ((DB.settings.appearance || {}).theme === "custom")? ((DB.settings.customTheme || {}).name || "自定义"): (thm[(DB.settings.appearance || {}).theme || "mist"] || "");}
 var ft = $("rowValFont");
-if (ft) ft.textContent = ((DB.settings.appearance || {}).fontSize || 15) + "";
+if (ft) ft.textContent = ((DB.settings.appearance || {}).fontSize || 16) + "";
 var rm = $("rowValRemote");
 if (rm) rm.textContent = r.address? (r.token? "已登录": "已配置"): "未配置";
 var pm = $("rowValParams");
@@ -7739,13 +8377,9 @@ function pluginCount(){
   return n + mkt;
 }
 function fillPhone(){
-var el = $("phoneStateBox"); if (!el) return;
-if (inApp()){
-el.innerHTML = "当前环境：聚智 App · 原生桥已连接<br>状态：手机操控引擎尚未在 App 原生层建成（仍在排队实现中），当前不可用。本页不提供假开关。";
-} else {
-el.innerHTML = "当前环境：网页浏览器（无原生桥，操控能力不可用）<br>状态：不可用";
-}
-var rv = $("rowValPhone"); if (rv) rv.textContent = inApp()? "引擎未建成": "不可用";
+/* Phase 4（v3.6.0）：真面板逻辑在文件末尾的 Phase 4 脚本块（window.__pcFill），此处只委托 */
+if (window.__pcFill){ window.__pcFill(); return; }
+var el = $("phoneStateBox"); if (el) el.textContent = "面板脚本未加载";
 }
 function fillEngine(){
 var pg = $("sp-engine"); if (!pg) return;
@@ -8379,11 +9013,12 @@ css.textContent = [
 "#cpView.open{display:flex;animation:cpIn var(--dur) var(--ease)}",
 "@keyframes cpIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}",
 ".cp-top{display:flex;align-items:center;gap:10px;padding:12px 14px 6px}",
-".cp-top .cp-title{font-size:19px;font-weight:700}",
+".cp-top .cp-title{font-size:20px;font-weight:700;line-height:1.35}",
 ".cp-top .cp-sub{font-size:12px;color:var(--muted)}",
 ".cp-back{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:16px;cursor:pointer}",
 ".cp-body2{flex:1;overflow-y:auto;padding:6px 14px 12px}",
-".cp-stage{position:relative;border-radius:24px;overflow:hidden;padding:16px 12px 4px;background:linear-gradient(180deg,var(--cp-bg1),var(--cp-bg2));box-shadow:var(--shadow-card)}",
+"/* v3.6.0 手机舞台与桌面舞台同规格（源码 §2.5）：深海五段渐变 + 顶部日光晕 + 内暗角；伙伴包的 --cp-bg1/--cp-bg2 不再决定舞台底色（仍用于角色配色与小头像） */",
+".cp-stage{position:relative;border-radius:24px;overflow:hidden;padding:16px 12px 4px;background:radial-gradient(ellipse 60% 34% at 50% -6%,rgba(255,255,244,.55),rgba(255,255,244,0) 70%),linear-gradient(180deg,#8fd3e6 0%,#4aa6cb 18%,#2a78a8 44%,#164c7c 72%,#0d2f55 100%);box-shadow:var(--shadow-card),inset 0 0 90px rgba(4,20,40,.45)}",
 ".cp-status{position:absolute;top:12px;left:12px;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(4px);padding:5px 12px;border-radius:999px;font-size:12.5px;z-index:3}",
 ".cp-stagebtns{position:absolute;top:10px;right:10px;display:flex;gap:8px;z-index:3}",
 ".cp-stagebtn{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.16);backdrop-filter:blur(4px);color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}",
@@ -9453,13 +10088,13 @@ var tvCss = document.createElement("style");
 tvCss.textContent = [
 "#tvView{position:fixed;inset:0;z-index:38;display:none;flex-direction:column;background:linear-gradient(180deg,#f3ead9,#faf5ea)}",
 "#tvView.open{display:flex;animation:cpIn var(--dur) var(--ease)}",
-".tv-story{font-family:Georgia,'Songti SC','SimSun',serif;font-size:15.5px;line-height:1.95}",
+".tv-story{font-family:Georgia,'Songti SC','SimSun',serif;font-size:16px;line-height:1.65}",
 ".tv-block{margin-bottom:16px;animation:cpIn var(--dur) var(--ease)}",
-".tv-name{font-size:12.5px;color:#9a7b4f;font-weight:700;letter-spacing:.06em;margin-bottom:3px}",
+".tv-name{font-size:12px;color:#9a7b4f;font-weight:700;letter-spacing:.06em;margin-bottom:3px}",
 ".tv-text{white-space:pre-wrap;word-break:break-word}",
 ".tv-block.char .tv-text{background:rgba(255,255,255,.75);border-left:3px solid #d9b36c;padding:10px 14px;border-radius:0 14px 14px 14px;box-shadow:0 3px 10px rgba(90,64,20,.07)}",
 ".tv-block.me .tv-text{background:#fdf6e0;padding:10px 14px;border-radius:14px 0 14px 14px;box-shadow:0 3px 10px rgba(90,64,20,.07)}",
-".tv-block.sys .tv-text{color:var(--muted);font-size:13.5px;text-align:center}"
+".tv-block.sys .tv-text{color:var(--muted);font-size:12px;text-align:center}"
 ].join("\n");
 document.head.appendChild(tvCss);
 var tvChatId = null, tvGenerating = false;
@@ -10050,7 +10685,7 @@ function translateAll(target){
       if (map[trimmed]) n.nodeValue = raw.replace(trimmed, map[trimmed]);
     });
   });
-  var si = $("searchInput"); if (si) si.placeholder = (target === "en")? "🔍 Search chats…" : "🔍 搜索对话…";
+  var si = $("searchInput"); if (si) si.placeholder = (target === "en")? "Search chats…" : "搜索对话…";
   var inp = $("input"); if (inp) inp.placeholder = (target === "en")? "Type a message… / for templates, $ to mention" : "输入消息… 打 / 用模板、$ 点名指定成员";
 }
 window.__applyLang = function(){ translateAll(DB.settings.uiLang || "zh"); };
@@ -10091,6 +10726,17 @@ var fF = feat("float"); if (fF) fF.run = function(){ closeModal(); openOverlay()
   window.__aistudioOpenCompanion = function(){ openCompanionSpace(); };
   /* 主脚本的「小聚探头」需要她的头像原图与当前配色（IIFE 内部函数不外露，这里开一个只读口） */
   window.__juzhiCompanionArt = function(){ return { svg: companionSVG(), palette: effectivePalette() }; };
+  /* v3.5.0 桌面层专用口：伙伴小屋升为模式级空间后，桌面层（品牌头模式弹层、
+     中栏舞台、右栏小世界）需要复用伙伴数据与操作。只暴露这一组，不散开口子。 */
+  window.__juzhiCompanion = {
+    data: ch, touch: touchCH, activePack: activePack, palette: effectivePalette,
+    svg: companionSVG, greeting: cachedGreeting, conv: companionConv,
+    send: sendCompanionChat, open: openCompanionSpace, close: closeCompanionSpace,
+    setTab: function(t){ cpTab = t; renderCompanion(); },
+    openMemoryMenu: openMemoryMenu, openErrandDetail: openErrandDetail,
+    runErrand: runErrand, runPendingErrands: runPendingErrands,
+    exprEnabled: exprEnabled, errandStatusLabel: errandStatusLabel
+  };
 /* v3.1.0 测试钩子：主动规则/关系等级是纯函数，暴露出来供 jsdom 套件精确断言 */
 window.__juzhiTest = { proactiveGate: proactiveGate, relationship: relationship, companionStats: companionStats, exprList: exprList, dayPeriod: dayPeriod,
   contextWindowFor: contextWindowFor, contextUsage: contextUsage, knownContextWindow: knownContextWindow,
@@ -10121,5 +10767,642 @@ window.__juzhiTest = { proactiveGate: proactiveGate, relationship: relationship,
 })();
 })();
 </script>
+<script>
+/* ================= v3.5.0 桌面三栏逻辑（≥1024px 启用） ================= */
+(function(){
+  var mq = window.matchMedia("(min-width:1024px)");
+  var headerEl = document.querySelector("header");
+  var chatEl = document.getElementById("chat");
+  var bodyHome = document.body;
+  var headerNext = headerEl ? headerEl.nextSibling : null;
+
+  function applyBreakpoint(){
+    if (!headerEl || !chatEl) return;
+    if (mq.matches){
+      if (headerEl.parentNode !== chatEl) chatEl.insertBefore(headerEl, chatEl.firstChild);
+      document.body.classList.add("desktop");
+    } else {
+      if (headerEl.parentNode !== bodyHome) bodyHome.insertBefore(headerEl, headerNext);
+      document.body.classList.remove("desktop");
+    }
+    renderSidePane();
+  }
+
+  function renderSidePane(){
+    var box = document.getElementById("spBody");
+    if (!box || !mq.matches) return;
+    var conv = (typeof currentConv === "function") ? currentConv() : null;
+    if (!conv){
+      box.innerHTML = "<div class='sp-empty'>从左侧选择一个会话，这里会显示它的阵容与轨迹摘要。</div>";
+      return;
+    }
+    var per = (typeof memberConvStats === "function") ? memberConvStats(conv) : {};
+    var ids = (typeof lineupIds === "function") ? lineupIds(conv) : (conv.members || []);
+    var html = "<div class='sp-sec'>阵容 · " + ids.length + " 位成员</div>";
+    if (!ids.length) html += "<div class='sp-empty'>本会话还没有成员。</div>";
+    ids.forEach(function(id){
+      var m = memberById(id);
+      var cnt = per[id] ? per[id].count : 0;
+      html += "<button class='sp-mrow' data-spmember='" + escH(id) + "'>"
+        + "<span class='avatar' style='background:" + escH(m.color || "#7c8aa5") + "'>" + escH(m.initial || "?") + "</span>"
+        + "<span class='sp-mn'><b>" + escH(m.name || id) + "</b><span>" + escH(m.caps || "") + "</span></span>"
+        + "<span class='sp-mc'>" + (cnt ? cnt + " 条" : "待命") + "</span></button>";
+    });
+    /* 轨迹摘要：与完整轨迹页同口径统计 */
+    var rounds = (typeof splitRounds === "function") ? splitRounds(conv) : [];
+    var userRounds = rounds.filter(function(r){ return !!r.user; }).length;
+    var totalChars = 0, totalSteps = 0, totalDur = 0, hasDur = false;
+    (conv.messages || []).forEach(function(m){
+      totalChars += (m.content || "").length;
+      if (m.memberId !== "user") totalSteps++;
+    });
+    rounds.forEach(function(r){ if (r.dur){ totalDur += r.dur; hasDur = true; } });
+    var durTxt = "—";
+    if (hasDur) durTxt = fmtDur(totalDur);
+    else {
+      var tss = (conv.messages || []).map(function(m){ return m.ts || 0; }).filter(function(x){ return x > 0; });
+      if (tss.length >= 2) durTxt = fmtDur(Math.max.apply(null, tss) - Math.min.apply(null, tss));
+    }
+    html += "<div class='sp-sec'>轨迹摘要</div>"
+      + "<div class='sp-stats'>"
+      + "<div class='sp-stat'><b>" + userRounds + "</b><span>轮次</span></div>"
+      + "<div class='sp-stat'><b>" + totalSteps + "</b><span>成员发言</span></div>"
+      + "<div class='sp-stat'><b>" + totalChars + "</b><span>累计字数</span></div>"
+      + "<div class='sp-stat'><b>" + durTxt + "</b><span>" + (hasDur ? "总用时" : "对话跨度") + "</span></div>"
+      + "</div>";
+    var recent = rounds.slice(-4).reverse();
+    if (recent.length){
+      html += "<div class='sp-sec'>最近轮次</div>";
+      recent.forEach(function(r){
+        html += "<div class='sp-round'><b>第" + r.num + "轮</b> · " + (r.dur ? fmtDur(r.dur) : "—")
+          + (r.user ? "<div class='sp-rp'>" + escH(r.user.content.slice(0, 60)) + "</div>" : "")
+          + "</div>";
+      });
+    }
+    html += "<div class='sp-actions'><button id='spTraj'>完整轨迹</button><button id='spTeam'>团队页</button></div>";
+    box.innerHTML = html;
+    box.querySelectorAll("[data-spmember]").forEach(function(b){
+      b.addEventListener("click", function(){ openSoloChat(b.getAttribute("data-spmember")); });
+    });
+    var bt = document.getElementById("spTraj");
+    if (bt) bt.addEventListener("click", function(){ openTrajectory(); });
+    var bm = document.getElementById("spTeam");
+    if (bm) bm.addEventListener("click", function(){ openTeam(); });
+  }
+
+  var collapseBtn = document.getElementById("spCollapse");
+  if (collapseBtn) collapseBtn.addEventListener("click", function(){ document.body.classList.add("sp-collapsed"); });
+  var reopenBtn = document.getElementById("spReopen");
+  if (reopenBtn) reopenBtn.addEventListener("click", function(){ document.body.classList.remove("sp-collapsed"); });
+
+  if (typeof renderAll === "function"){
+    var _renderAll = renderAll;
+    renderAll = function(){ _renderAll(); renderSidePane(); };
+  }
+  if (typeof renderMsgs === "function"){
+    var _renderMsgs = renderMsgs;
+    renderMsgs = function(){ _renderMsgs(); renderSidePane(); };
+  }
+  if (mq.addEventListener) mq.addEventListener("change", applyBreakpoint);
+  else if (mq.addListener) mq.addListener(applyBreakpoint);
+  applyBreakpoint();
+})();
+</script>
+<script>
+/* ================= v3.5.0 伙伴小屋 = 模式级空间（桌面层，≥1024px） =================
+   模式切换按 DSH 的安排：品牌头图层键打开模式弹层（工作台 / 伙伴小屋 / 酒馆
+   单选 + 启动时进入），左栏导航不放伙伴入口；⇅ 切换主机的落点页里也有一行
+   伙伴小屋。进入伙伴小屋：中栏变她的舞台（复用伙伴空间小屋视图的舞台标记/样式：
+   大 SVG、状态胶囊、气泡、她的输入条），右栏变她的小世界（记忆/交代/她）。
+   伙伴数据与操作全部走 IIFE 暴露的 __juzhiCompanion 口：记忆与交代把真实列表
+   渲染进右栏；「她」把现有伙伴空间视图（#cpView）整体移入中栏并打开到她页签
+   —— 设置表单过长且与 IIFE 内部状态强绑定，不在窄栏另抄一份。
+   回工作台只切换显隐，中栏会话 DOM 与滚动位置原样保留。窄屏完全不启用。 */
+(function(){
+  var CP = window.__juzhiCompanion;
+  if (!CP) return;
+  var mq = window.matchMedia("(min-width:1024px)");
+  var dMode = "work", dTab = "memory";
+  var cpViewEl = document.getElementById("cpView");
+  var cpViewHomeParent = cpViewEl ? cpViewEl.parentNode : null;
+  var cpViewHomeNext = cpViewEl ? cpViewEl.nextSibling : null;
+  function $(id){ return document.getElementById(id); }
+  function localId(){ return "d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  /* ---------- 切换主机落点页里的伙伴小屋行 ---------- */
+  function fillHostRow(){
+    var ava = $("dHostCpAva");
+    if (ava && !ava.innerHTML){
+      var pal = CP.palette(), p = CP.activePack();
+      ava.innerHTML = "<span class='cp-char cp-outfit-" + p.outfit + "' style='display:block;width:29px;"
+        + "--cp-hair:" + pal.hair + ";--cp-primary:" + pal.primary + ";--cp-accent:" + pal.accent
+        + ";--cp-skin:" + pal.skin + ";--cp-cheek:" + pal.cheek + "'>" + CP.svg() + "</span>";
+    }
+    var pres = $("dHostCpPresence");
+    if (pres) pres.textContent = CP.activePack().charName + (CP.data().alwaysOn ? " 一直都在陪着你" : " 在小屋里等你");
+    var dot = $("dHostCpDot");
+    if (dot) dot.classList.toggle("on", !!CP.data().alwaysOn);
+  }
+  /* ⇅ 切换主机在页面内的落点是远程主机设置页（openHostSwitch -> openSheet("sync")）；
+     把伙伴小屋行插到该页顶部，点它关弹层并切到伙伴模式 —— DSH 同款安排。
+     行的显隐由桌面层 CSS 控制（窄屏不显示，手机布局不动）。 */
+  (function injectHostRow(){
+    var rh = $("sp-remotehost");
+    if (!rh || $("dHostCpRow")) return;
+    var row = document.createElement("button");
+    row.id = "dHostCpRow"; row.type = "button";
+    row.innerHTML = "<span class='mn-ava' id='dHostCpAva'></span>"
+      + "<span class='mn-tx'><b>伙伴小屋</b><span id='dHostCpPresence'>在小屋里等你</span></span>"
+      + "<span class='mn-dot' id='dHostCpDot'></span><span class='chev'>›</span>";
+    rh.insertBefore(row, rh.firstChild);
+    row.addEventListener("click", function(){
+      if (typeof closeSheet === "function") closeSheet();
+      selectMode("companion");
+    });
+  })();
+
+  /* ---------- 中栏舞台 ---------- */
+  function renderDStage(){
+    var p = CP.activePack(), pal = CP.palette();
+    var inner = $("dStageInner");
+    inner.style.setProperty("--cp-bg1", pal.bg1);
+    inner.style.setProperty("--cp-bg2", pal.bg2);
+    var chr = $("dStageChar");
+    chr.innerHTML = CP.svg();
+    chr.className = "cp-char gst cp-outfit-" + p.outfit;
+    chr.style.setProperty("--cp-hair", pal.hair);
+    chr.style.setProperty("--cp-primary", pal.primary);
+    chr.style.setProperty("--cp-accent", pal.accent);
+    chr.style.setProperty("--cp-skin", pal.skin);
+    chr.style.setProperty("--cp-cheek", pal.cheek);
+    chr.setAttribute("data-state", "idle");
+    $("dStageStatus").textContent = p.charName + " • 在发呆";
+    $("dStageBubble").textContent = CP.greeting();
+    $("dcpInput").placeholder = "和" + p.charName + "说点什么";
+  }
+  $("dStageChar").addEventListener("click", function(){
+    var states = ["happy", "shy", "surprise", "wave", "nod"].filter(CP.exprEnabled);
+    if (!states.length) states = ["idle"];
+    var s = states[Math.floor(Math.random() * states.length)];
+    var chr = $("dStageChar");
+    chr.setAttribute("data-state", s);
+    var lines = ["嘿嘿，被你发现啦。", "我在呢我在呢。", "戳我干嘛，想我啦？", "陪你一会儿，不着急。", "今天也要好好的。"];
+    $("dStageBubble").textContent = lines[Math.floor(Math.random() * lines.length)];
+    setTimeout(function(){ chr.setAttribute("data-state", "idle"); }, 2400);
+  });
+  async function dSend(){
+    var inp = $("dcpInput"); if (!inp) return;
+    var text = inp.value.trim(); if (!text) return;
+    inp.value = "";
+    var chr = $("dStageChar");
+    chr.setAttribute("data-state", "think");
+    $("dStageStatus").textContent = CP.activePack().charName + " • 在思考";
+    try { await CP.send(text); } catch(e){}
+    var conv = CP.conv(), last = null;
+    for (var i = conv.messages.length - 1; i >= 0; i--){
+      if (conv.messages[i].memberId === "companion_cabin"){ last = conv.messages[i]; break; }
+    }
+    if (last) $("dStageBubble").textContent = last.content;
+    chr.setAttribute("data-state", "idle");
+    $("dStageStatus").textContent = CP.activePack().charName + " • 在发呆";
+    dRenderPane();
+  }
+  $("dcpSend").addEventListener("click", dSend);
+  $("dcpInput").addEventListener("keydown", function(e){ if (e.key === "Enter") dSend(); });
+  $("dcpVoiceCall").addEventListener("click", function(){ if (typeof openVoice === "function") openVoice(); });
+  $("dcpMic").addEventListener("click", function(){
+    if (DB.settings.plugins && DB.settings.plugins.voiceInput === false){ toast("语音输入插件已关闭（全部功能 → 插件）"); return; }
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR){ toast("当前环境不支持语音输入"); return; }
+    var rec = new SR(); rec.lang = "zh-CN"; rec.interimResults = false;
+    toast("正在聆听…");
+    rec.onresult = function(ev){ var inp = $("dcpInput"); if (inp){ inp.value += ev.results[0][0].transcript; inp.focus(); } };
+    rec.onerror = function(ev){ toast("识别失败：" + ev.error); };
+    rec.start();
+  });
+
+  /* ---------- 右栏：她的小世界 ---------- */
+  function dRenderPane(){
+    if (!mq.matches || dMode !== "companion") return;
+    document.querySelectorAll("#spTabs button").forEach(function(b){
+      b.classList.toggle("on", b.getAttribute("data-dtab") === dTab);
+    });
+    if (dTab === "memory") dRenderMemory();
+    else if (dTab === "errands") dRenderErrands();
+    else dRenderHer();
+  }
+  /* 记忆：与伙伴空间记忆页同一份数据（CP.data().memory）、同一 ⋮ 菜单 */
+  function dRenderMemory(){
+    var c = CP.data();
+    var html = "<div class='cp-card'><h3>她记得的事</h3><p class='hint'>保存在本机，两种模式（伙伴 / 助理）共用。你可以随时改或忘。</p>";
+    if (!c.memory.length) html += "<div class='cp-empty'>还什么都没记住。<br>在小屋聊天时说「我喜欢……」「我叫……」，她就会记下来。</div>";
+    var sorted = c.memory.slice().sort(function(a, b){ return (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || (b.ts || 0) - (a.ts || 0); });
+    sorted.forEach(function(m){
+      html += "<div class='cp-mem'><div class='mt'>" + (m.pinned ? "📌 " : "") + escH(m.text) + "</div><div class='mm'><span>" + escH(m.source || "") + " · " + (m.ts ? new Date(m.ts).toLocaleDateString() : "") + "</span><button class='cp-del' style='color:var(--muted)' data-dmemmenu='" + m.id + "'>⋮</button></div></div>";
+    });
+    html += "</div><div class='cp-card cp-form'><h3>手动记一条</h3><input type='text' id='dcpMemNew' placeholder='例如：我喜欢睡前听雨声'><div class='btnrow'><button class='primarybtn' id='dcpMemAdd'>记下来</button></div></div>";
+    $("dcpBody").innerHTML = html;
+    $("dcpBody").querySelectorAll("[data-dmemmenu]").forEach(function(b){
+      b.addEventListener("click", function(){ CP.openMemoryMenu(b.getAttribute("data-dmemmenu")); });
+    });
+    $("dcpMemAdd").addEventListener("click", function(){
+      var v = $("dcpMemNew").value.trim(); if (!v) return;
+      c.memory.unshift({ id: localId(), text: v, source: "手动添加", convId: null, ts: Date.now(), pinned: false });
+      CP.touch(); dRenderMemory(); toast("记好了");
+    });
+  }
+  /* 交代：同一份数据（CP.data().errands）、同一种状态标签、详情走原弹窗 */
+  function dRenderErrands(){
+    var c = CP.data();
+    var html = "<div class='cp-card cp-form'><h3>交代她去办</h3><p class='hint'>写下要查或要办的事，她会真的去做：配了搜索 Key 就联网查并附出处；只有 API 就凭模型知识答（会标注未联网）；都没有就留着待处理并写明原因。</p>"
+      + "<textarea id='dcpErrNew' rows='2' placeholder='例如：查一下明天下午会不会下雨'></textarea><div class='btnrow'><button class='primarybtn' id='dcpErrAdd'>交给她</button><button class='ghostbtn' id='dcpErrRefresh'>↻ 刷新待处理</button></div></div>";
+    if (!c.errands.length) html += "<div class='cp-empty'>还没有交代过事情。</div>";
+    c.errands.forEach(function(e){
+      html += "<div class='cp-card cp-errand' data-derr='" + e.id + "' style='cursor:pointer'><div style='display:flex;gap:8px;align-items:flex-start'><div style='flex:1;font-size:14.5px;line-height:1.5'>" + escH(e.text) + "</div><span class='st " + e.status + "'>" + CP.errandStatusLabel(e.status) + "</span></div>"
+        + "<div style='font-size:11.5px;color:var(--muted);margin-top:4px'>" + new Date(e.ts).toLocaleString() + (e.note ? " · " + escH(e.note) : "") + "</div></div>";
+    });
+    $("dcpBody").innerHTML = html;
+    $("dcpErrAdd").addEventListener("click", function(){
+      var v = $("dcpErrNew").value.trim(); if (!v) return;
+      var e = { id: localId(), text: v, status: "pending", result: "", sources: [], note: "", ts: Date.now(), doneAt: 0 };
+      CP.data().errands.unshift(e); CP.touch(); dRenderErrands();
+      CP.runErrand(e.id).then(function(){ dRenderPane(); });
+    });
+    $("dcpErrRefresh").addEventListener("click", function(){
+      CP.runPendingErrands().then(function(){ dRenderPane(); });
+      toast("正在处理待办…");
+    });
+    $("dcpBody").querySelectorAll("[data-derr]").forEach(function(el){
+      el.addEventListener("click", function(){ CP.openErrandDetail(el.getAttribute("data-derr")); });
+    });
+  }
+  /* 她：完整设置不进窄栏 —— 现有伙伴空间视图移入中栏，打开到「她」页 */
+  function dRenderHer(){
+    $("dcpBody").innerHTML = "<div class='cp-card'><h3>她的设置</h3><p class='hint'>名字、人设、声音、陪伴、模式等完整设置已在中间打开（就是伙伴空间里那一页）。</p><div class='btnrow'><button class='primarybtn' id='dcpOpenHer'>重新打开设置</button></div></div>";
+    $("dcpOpenHer").addEventListener("click", openHerSettings);
+  }
+  function openHerSettings(){
+    if (!cpViewEl) return;
+    document.body.classList.add("dher-open");
+    var host = $("dHerHost");
+    if (cpViewEl.parentNode !== host) host.appendChild(cpViewEl);
+    CP.open();
+    CP.setTab("her");
+  }
+  function leaveHerSettings(){
+    if (cpViewEl && cpViewEl.parentNode === $("dHerHost")){
+      try { CP.close(); } catch(e){}
+      if (cpViewHomeParent) cpViewHomeParent.insertBefore(cpViewEl, cpViewHomeNext);
+    }
+    document.body.classList.remove("dher-open");
+  }
+  document.querySelectorAll("#spTabs button").forEach(function(b){
+    b.addEventListener("click", function(){
+      var t = b.getAttribute("data-dtab");
+      if (t !== "her") leaveHerSettings();
+      dTab = t;
+      dRenderPane();
+      if (t === "her") openHerSettings();
+    });
+  });
+  var collapseCp = $("spCollapseCp");
+  if (collapseCp) collapseCp.addEventListener("click", function(){ document.body.classList.add("sp-collapsed"); });
+
+  /* ---------- 模式弹层（品牌头图层键）与模式切换 ---------- */
+  var popSel = null; /* 弹层选中项（酒馆是覆盖层状态，不落在 dMode 里，单独记） */
+  function popMode(){
+    if (popSel) return popSel;
+    var tv = document.getElementById("tvView");
+    if (tv && tv.classList.contains("open")) return "tavern";
+    return dMode === "companion" ? "companion" : "work";
+  }
+  function renderModePop(){
+    var pop = $("dModePop"); if (!pop) return;
+    var cur = popMode();
+    var labels = { work: "工作台", companion: APP_MODE_LABELS.companion, tavern: APP_MODE_LABELS.tavern };
+    var html = "<div class='dmp-title'>模式</div>" + ["work", "companion", "tavern"].map(function(k){
+      return "<button class='moderow" + (cur === k ? " on" : "") + "' data-dmode='" + k + "'><span><span class='mt'>" + labels[k] + "</span><div class='ms'>" + APP_MODE_SUBS[k] + "</div></span>" + (cur === k ? "<span class='mcheck'>✓</span>" : "") + "</button>";
+    }).join("");
+    var startup = getStartupModeNative() || DB.settings.startupMode || "work";
+    html += "<div class='field'><label>启动时进入</label><div class='startseg' id='dStartupSeg'>"
+      + ["work", "companion", "tavern"].map(function(k){ return "<button data-dstartup='" + k + "'" + (startup === k ? " class='on'" : "") + ">" + labels[k] + "</button>"; }).join("")
+      + "</div></div>";
+    pop.innerHTML = html;
+    pop.querySelectorAll("[data-dmode]").forEach(function(b){
+      b.addEventListener("click", function(){ closeModePop(); selectMode(b.getAttribute("data-dmode")); });
+    });
+    pop.querySelectorAll("[data-dstartup]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var v = b.getAttribute("data-dstartup");
+        DB.settings.startupMode = v; saveData(); setStartupModeNative(v);
+        pop.querySelectorAll("[data-dstartup]").forEach(function(x){ x.classList.toggle("on", x === b); });
+        toast("启动时进入：" + (v === "work" ? "工作台" : APP_MODE_LABELS[v]));
+      });
+    });
+  }
+  function openModePop(){ renderModePop(); var pop = $("dModePop"); if (pop) pop.classList.add("open"); }
+  function closeModePop(){ var pop = $("dModePop"); if (pop) pop.classList.remove("open"); }
+  document.addEventListener("click", function(e){
+    var pop = $("dModePop");
+    if (!pop || !pop.classList.contains("open")) return;
+    if (pop.contains(e.target)) return;
+    var btn = $("drawerModeBtn");
+    if (btn && btn.contains(e.target)) return; /* 图层键自己负责开关 */
+    closeModePop();
+  });
+  document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeModePop(); });
+  function selectMode(k){
+    popSel = k;
+    if (k === "tavern"){ setDesktopMode("work"); enterAppMode("tavern"); return; }
+    var tv = document.getElementById("tvView");
+    if (tv) tv.classList.remove("open");
+    DB.settings.appMode = k; saveData();
+    setDesktopMode(k);
+  }
+  /* 图层键（及设置里指向同一弹层的入口）在桌面宽度改开锚定弹层；窄屏保持原居中弹层 */
+  if (typeof openAppModeSheet === "function"){
+    var _openAppModeSheet = openAppModeSheet;
+    openAppModeSheet = function(){
+      if (mq.matches){
+        var pop = $("dModePop");
+        if (pop && pop.classList.contains("open")) closeModePop(); else openModePop();
+      } else _openAppModeSheet();
+    };
+  }
+
+  /* ---------- 模式切换 ---------- */
+  function setDesktopMode(mode){
+    if (mode !== "companion") leaveHerSettings();
+    dMode = mode;
+    var on = (mode === "companion") && mq.matches;
+    document.body.classList.toggle("dmode-companion", on);
+    if (on){ fillHostRow(); renderDStage(); dRenderPane(); }
+    else if (typeof renderAll === "function") renderAll();
+  }
+  if (mq.addEventListener) mq.addEventListener("change", function(){ setDesktopMode(dMode); });
+  else if (mq.addListener) mq.addListener(function(){ setDesktopMode(dMode); });
+  window.__dSetMode = setDesktopMode;
+
+  /* 数据变化后同步右栏：原 renderAll 之后补刷；记忆菜单关弹窗时也补刷 */
+  if (typeof renderAll === "function"){
+    var _ra = renderAll;
+    renderAll = function(){ _ra(); dRenderPane(); };
+  }
+  if (typeof closeModal === "function"){
+    var _cm = closeModal;
+    closeModal = function(){ _cm(); dRenderPane(); };
+  }
+  fillHostRow();
+})();
+</script>
+
+<script>
+/* ================================================================
+   Phase 4（v3.6.0）：手机操控面板 / 权限中心 / 视频通话页面钩子
+   与原生 PhoneControlService、permStatus 桥、VideoCallActivity 对接。
+   本块自包含：桥调用走 pcBridge()；只复用主脚本全局
+   （apiConfigured / callChat / DB / toast）。状态全部来自真实桥数据，
+   桥不存在（网页版）时如实显示不可用，不造假状态。
+   ================================================================ */
+(function(){
+"use strict";
+function $(id){ return document.getElementById(id); }
+function pcBridge(name, arg){
+  try {
+    if (!window.AiStudioNative || typeof window.AiStudioNative[name] !== "function") return null;
+    var r = (arg === undefined)? window.AiStudioNative[name]() : window.AiStudioNative[name](arg);
+    return (typeof r === "string")? JSON.parse(r || "null") : r;
+  } catch(e){ return null; }
+}
+function pcHas(name){ return !!(window.AiStudioNative && typeof window.AiStudioNative[name] === "function"); }
+function esc(s){ return String(s == null? "": s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+/* ---------- 视频通话：原生通话页借本管线生成她的回复 ---------- */
+window.__juzhiCallApiReady = function(){ try { return apiConfigured(); } catch(e){ return false; } };
+window.__juzhiCallSay = function(text){
+  var CP = window.__juzhiCompanion;
+  if (!CP || typeof CP.send !== "function") return Promise.reject(new Error("伙伴管线不可用"));
+  /* 通话期间关掉页面侧自动朗读，避免与通话页的原生 TTS 双声；结束即恢复 */
+  if (!DB.settings.voice) DB.settings.voice = {};
+  var v = DB.settings.voice;
+  var prevAuto = v.autoRead;
+  var prevPlugin = DB.settings.plugins? DB.settings.plugins.tts: undefined;
+  v.autoRead = false;
+  if (DB.settings.plugins) DB.settings.plugins.tts = false;
+  function restore(){
+    v.autoRead = prevAuto;
+    if (DB.settings.plugins) DB.settings.plugins.tts = prevPlugin;
+  }
+  return CP.send(String(text)).then(function(){
+    restore();
+    var conv = CP.conv(), msgs = (conv && conv.messages) || [];
+    for (var i = msgs.length - 1; i >= 0; i--){
+      if (msgs[i].memberId !== "user") return msgs[i].content || "";
+    }
+    return "";
+  }, function(err){ restore(); throw err; });
+};
+
+/* ---------- 手机操控面板 ---------- */
+var pcPollTimer = null;
+var pcPlanning = false;
+
+function pcStopPoll(){ if (pcPollTimer){ clearInterval(pcPollTimer); pcPollTimer = null; } }
+function pcStartPoll(){ pcStopPoll(); pcPollTimer = setInterval(pcRenderLog, 800); pcRenderLog(); }
+
+function pcStateText(st){
+  if (!st) return "不可用";
+  return st.enabled? (st.running? "执行中": "已就绪"): "未开启无障碍";
+}
+
+function pcRenderLog(){
+  var box = $("pcLog"); if (!box) return;
+  var lg = pcBridge("phoneControlLog");
+  if (!lg) return;
+  box.innerHTML = (lg.lines || []).map(function(l){ return "<div>" + esc(l) + "</div>"; }).join("");
+  box.scrollTop = box.scrollHeight;
+  var st = $("pcRunState");
+  if (st) st.textContent = lg.running
+    ? ("执行中 · 第 " + lg.stepIndex + "/" + lg.stepTotal + " 步 " + (lg.currentAction || ""))
+    : (lg.blocked? "已停止（安全规则拦截）": "未运行");
+  var rv = $("rowValPhone");
+  if (rv && !lg.running) rv.textContent = pcStateText(pcBridge("phoneControlState"));
+  if (!lg.running && !pcPlanning) pcStopPoll();
+}
+
+window.__pcFill = function(){
+  var stateBox = $("phoneStateBox"), panel = $("phonePanel");
+  if (!stateBox || !panel) return;
+  var rv = $("rowValPhone");
+  if (!pcHas("phoneControlState")){
+    stateBox.innerHTML = "当前环境：网页浏览器（无原生桥）<br>状态：手机操控只能在 聚智 App 内使用";
+    panel.innerHTML = "";
+    if (rv) rv.textContent = "不可用";
+    return;
+  }
+  var st = pcBridge("phoneControlState") || {};
+  if (!st.enabled){
+    stateBox.innerHTML = "当前环境：聚智 App · 原生桥已连接<br>状态：无障碍服务未开启，引擎待命。开启后才能真执行点按 / 滑动 / 输入。";
+    panel.innerHTML = "<div class='btnrow'><button class='primarybtn' id='pcEnableBtn'>去开启无障碍服务</button></div>"
+      + "<p class='hint'>将跳到系统无障碍设置，找到「聚智手机操控」打开即可。开启是系统级授权，必须由你亲手完成，我们无法代开。</p>";
+    if (rv) rv.textContent = "未开启无障碍";
+    var eb = $("pcEnableBtn");
+    if (eb) eb.addEventListener("click", function(){ pcBridge("openPermSetting", "accessibility"); });
+    return;
+  }
+  stateBox.innerHTML = "当前环境：聚智 App · 无障碍已开启<br>状态：" + (st.running? "执行中": "已就绪")
+    + (st.overlayGranted? " · 悬浮控制条可用": " · 未授悬浮窗（执行时无悬浮停止条）");
+  if (rv) rv.textContent = st.running? "执行中": "已就绪";
+  panel.innerHTML =
+    "<div class='field'><label>给她一个指令（模型规划并逐步执行，需已配置 API）</label>"
+    + "<textarea id='pcInstruction' rows='2' placeholder='例如：打开微信，给文件传输助手发一句你好'></textarea></div>"
+    + "<div class='btnrow'><button class='primarybtn' id='pcPlanBtn'>开始执行</button>"
+    + "<button class='ghostbtn' id='pcStopBtn'>停止</button></div>"
+    + "<div class='statline' id='pcRunState'>" + (st.running? "执行中": "未运行") + "</div>"
+    + "<details style='margin-top:10px'><summary style='cursor:pointer;font-size:14px'>手动 DSL（直接执行，不经模型）</summary>"
+    + "<div class='field' style='margin-top:8px'><label>步骤 JSON 数组</label><textarea id='pcDsl' rows='4' placeholder='[{\"action\":\"launch\",\"package\":\"com.tencent.mm\"},{\"action\":\"wait\",\"ms\":1200}]'></textarea></div>"
+    + "<div class='btnrow'><button class='ghostbtn' id='pcDslBtn'>直接执行 DSL</button></div></details>"
+    + "<div class='cathead'>执行日志</div>"
+    + "<div id='pcLog' style='max-height:260px;overflow:auto;font-size:12.5px;line-height:1.7;background:var(--card);border:1px solid var(--line-soft);border-radius:12px;padding:10px 12px'></div>";
+  $("pcStopBtn").addEventListener("click", function(){
+    pcPlanning = false;
+    pcBridge("phoneControlStop");
+    pcRenderLog();
+  });
+  $("pcPlanBtn").addEventListener("click", function(){ pcPlanStart(); });
+  $("pcDslBtn").addEventListener("click", function(){
+    var txt = $("pcDsl").value.trim();
+    if (!txt){ toast("先填 DSL"); return; }
+    var r = pcBridge("phoneControlRun", txt);
+    if (r && r.error){ toast("启动失败：" + r.error); return; }
+    pcStartPoll();
+  });
+  pcRenderLog();
+  if (st.running) pcStartPoll();
+};
+
+/* 模型规划环：读屏 → 模型出 JSON 步骤 → 原生执行 → 再读屏，最多 8 轮 */
+var PC_PLAN_SYS = "你是一个手机操控规划器。根据用户的指令和当前屏幕信息，输出下一步要执行的动作序列。\n"
+  + "只能输出一个 JSON 对象，不要输出任何解释文字或代码围栏。格式：{\"done\":false,\"say\":\"一句话说明\",\"steps\":[...]}\n"
+  + "可用动作：\n"
+  + "{\"action\":\"tap\",\"x\":像素,\"y\":像素}\n"
+  + "{\"action\":\"swipe\",\"x1\":像素,\"y1\":像素,\"x2\":像素,\"y2\":像素,\"ms\":300}\n"
+  + "{\"action\":\"key\",\"key\":\"back|home|recents\"}\n"
+  + "{\"action\":\"type\",\"text\":\"要输入的文字\"}\n"
+  + "{\"action\":\"launch\",\"package\":\"应用包名\"}\n"
+  + "{\"action\":\"wait\",\"ms\":毫秒}\n"
+  + "坐标是屏幕像素（宽高见屏幕信息）。要点击某个元素时，用它 bounds 的中心点。每轮最多 6 步，点击后通常跟一个 wait 800 等界面稳定。\n"
+  + "目标已完成时输出 {\"done\":true,\"say\":\"完成说明\",\"steps\":[]}。\n"
+  + "硬性禁止：输入密码/验证码、进行任何支付、打开银行或支付类应用。遇到登录、密码、支付界面，输出 {\"done\":true,\"say\":\"这一步需要你本人完成\",\"steps\":[]} 并停下。";
+
+function pcExtractJson(text){
+  if (!text) return null;
+  var t = String(text).replace(/```json/gi, "").replace(/```/g, "");
+  var a = t.indexOf("{"), b = t.lastIndexOf("}");
+  if (a < 0 || b <= a) return null;
+  try { return JSON.parse(t.slice(a, b + 1)); } catch(e){ return null; }
+}
+
+function pcWaitIdle(timeoutMs){
+  var t0 = Date.now();
+  return new Promise(function(resolve){
+    (function check(){
+      var lg = pcBridge("phoneControlLog");
+      if (!lg || !lg.running) return resolve(lg);
+      if (!pcPlanning) return resolve(lg);
+      if (Date.now() - t0 > timeoutMs){ pcBridge("phoneControlStop"); return resolve(lg); }
+      setTimeout(check, 700);
+    })();
+  });
+}
+
+async function pcPlanStart(){
+  if (pcPlanning) return;
+  var insEl = $("pcInstruction");
+  var ins = insEl? insEl.value.trim(): "";
+  if (!ins){ toast("先写一个指令"); return; }
+  if (!apiConfigured()){ toast("先在 设置 → 模型 里配置 API，规划需要模型"); return; }
+  var st = pcBridge("phoneControlState");
+  if (!st || !st.enabled){ toast("无障碍服务未开启"); return; }
+  pcPlanning = true;
+  pcStartPoll();
+  var history = [];
+  try {
+    for (var round = 1; round <= 8 && pcPlanning; round++){
+      var info = pcBridge("phoneControlScreenInfo");
+      if (!info || info.error) throw new Error("读取屏幕失败：" + ((info && info.error) || "无桥"));
+      history.push({ role: "user", content: "第" + round + "轮。指令：" + ins + "\n当前屏幕信息（JSON）：" + JSON.stringify(info).slice(0, 6000) });
+      var raw = await callChat("chatgpt", PC_PLAN_SYS, history);
+      history.push({ role: "assistant", content: raw });
+      var plan = pcExtractJson(raw);
+      if (!plan) throw new Error("模型没有返回合法的 JSON 计划");
+      var steps = Array.isArray(plan.steps)? plan.steps.slice(0, 6): [];
+      if (plan.done || steps.length === 0){
+        toast(plan.say || "已完成");
+        break;
+      }
+      var r = pcBridge("phoneControlRun", JSON.stringify(steps));
+      if (r && r.error) throw new Error("执行启动失败：" + r.error);
+      var lg = await pcWaitIdle(5 * 60 * 1000 + 15000);
+      if (lg && lg.blocked){ toast("已被安全规则拦截并停止"); break; }
+      if (!pcPlanning) break;
+    }
+    if (round > 8) toast("已达 8 轮上限，停下");
+  } catch(e){
+    toast("规划执行出错：" + e.message);
+  } finally {
+    pcPlanning = false;
+    pcRenderLog();
+  }
+}
+
+/* ---------- 权限中心 ---------- */
+var PERM_ROWS = [
+  { kind: "accessibility", name: "无障碍服务（手机操控）", desc: "手机操控引擎的执行前提", key: "accessibility" },
+  { kind: "notifAccess", name: "通知读取", desc: "她留意你的通知的前提", key: "notifAccess" },
+  { kind: "overlay", name: "悬浮窗", desc: "悬浮气泡与操控控制条", key: "overlay" },
+  { kind: "camera", name: "相机", desc: "视频通话与扫码加主机", key: "camera", isState: true },
+  { kind: "mic", name: "麦克风", desc: "视频通话与语音对话", key: "mic", isState: true },
+  { kind: "exactAlarm", name: "精确闹钟", desc: "定时任务准点触发", key: "exactAlarm" },
+  { kind: "battery", name: "电池优化豁免", desc: "后台常驻不被系统杀掉", key: "batteryExempt" },
+  { kind: "notifications", name: "通知发送", desc: "任务提醒与她的主动提醒", key: "notifications" }
+];
+window.__fillPerms = function(){
+  var box = $("permCenterBox"); if (!box) return;
+  var rv = $("rowValPerms");
+  if (!pcHas("permStatus")){
+    box.innerHTML = "<div class='statline'>当前环境：网页浏览器（无原生桥）<br>状态：系统权限需在 聚智 App 内查看与授权</div>";
+    if (rv) rv.textContent = "需在 App 内查看";
+    return;
+  }
+  var s = pcBridge("permStatus") || {};
+  var granted = 0;
+  var html = PERM_ROWS.map(function(r){
+    var val = s[r.key];
+    var on = r.isState? (val === "granted"): !!val;
+    if (on) granted++;
+    return "<div class='setrow'><span class='srn'>" + r.name
+      + "<span class='hintline'>" + r.desc + "</span></span>"
+      + "<span class='srv'>" + (on? "已授权": "未授权") + "</span>"
+      + (on? "": "<button class='ghostbtn' data-perm='" + r.kind + "' style='flex:none'>去授权</button>")
+      + "</div>";
+  }).join("");
+  box.innerHTML = "<div class='setcard'>" + html + "</div>";
+  if (rv) rv.textContent = granted + "/" + PERM_ROWS.length + " 已授权";
+  box.querySelectorAll("[data-perm]").forEach(function(b){
+    b.addEventListener("click", function(){ pcBridge("openPermSetting", b.getAttribute("data-perm")); });
+  });
+};
+/* 从系统设置页返回时，若正停在权限中心就自动刷新状态 */
+function pcMaybeRefreshPerms(){
+  try {
+    if (typeof setView !== "undefined" && setView === "perms") window.__fillPerms();
+  } catch(e){}
+}
+document.addEventListener("visibilitychange", function(){ if (!document.hidden) pcMaybeRefreshPerms(); });
+window.addEventListener("focus", pcMaybeRefreshPerms);
+})();
+</script>
+
 </body>
 </html>
