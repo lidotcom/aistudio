@@ -1,1 +1,12 @@
-{"apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk", "hostSha256": "d743a7bf7a3e9f55aea321cacceea46f60e03c522f26f997dc60684c0dbd4258", "hostSize": 94399596, "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe", "hostVersion": "1.0.0", "notes": "聚智 1.4.0：全量一比一复刻完成 — DSH 源码级设计数值与全部界面；手机操控引擎、视频通话、权限中心真功能上线；工具化联网搜索；伙伴舞台源码深海配色。", "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html", "pageVersion": "v3.6.0", "versionCode": 37, "versionName": "1.4.0"}
+{
+  "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
+  "hostSha256": "d743a7bf7a3e9f55aea321cacceea46f60e03c522f26f997dc60684c0dbd4258",
+  "hostSize": 94399596,
+  "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
+  "hostVersion": "1.0.0",
+  "notes": "页面 v3.6.1：技能架新增 6 个 ECC 实战技能（计划优先/交付验收/TDD/安全审查/会话交接/静默失败猎手），技能总数 27。",
+  "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
+  "pageVersion": "v3.6.1",
+  "versionCode": 37,
+  "versionName": "1.4.0"
+}
