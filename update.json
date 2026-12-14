@@ -1,12 +1,12 @@
 {
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
-  "hostSha256": "d743a7bf7a3e9f55aea321cacceea46f60e03c522f26f997dc60684c0dbd4258",
-  "hostSize": 94399596,
+  "hostSha256": "06b8b14a27643c360a459a91c7410239be367e6268ec96a50bf4157d9b2faf2d",
+  "hostSize": 93997849,
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
-  "hostVersion": "1.0.0",
-  "notes": "页面 v3.6.1：技能架新增 6 个 ECC 实战技能（计划优先/交付验收/TDD/安全审查/会话交接/静默失败猎手），技能总数 27。",
+  "hostVersion": "1.1.0",
+  "notes": "1.5.0 大版本：追平 DSH Go 1.9.1——伙伴门廊串门明信片、精简模式、飞书/企业微信/钉钉/腾讯会议/Notion/腾讯文档/Linear 连接器与 MCP 配置、安全模式、分享卡、对话回放、时间线/时间脉络、交互卡片、来过的日子、导入对话；桌面主机 1.1.0（已登录设备管理、MCP 配置接口）。",
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v3.6.1",
-  "versionCode": 37,
-  "versionName": "1.4.0"
+  "pageVersion": "v3.7.0",
+  "versionCode": 38,
+  "versionName": "1.5.0"
 }
