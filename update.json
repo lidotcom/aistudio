@@ -1,12 +1,12 @@
 {
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
-  "hostSha256": "06b8b14a27643c360a459a91c7410239be367e6268ec96a50bf4157d9b2faf2d",
-  "hostSize": 93997849,
+  "hostSha256": "5dc810bddaa31fa51f23d51b4f53656d8ea059275f2af81decf9edf4d9e45b20",
+  "hostSize": 95137042,
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
-  "hostVersion": "1.1.0",
-  "notes": "1.6.1 模拟器验收修复：手机操控无障碍服务可被系统识别并真执行手势；视频通话小聚舞台正常显示（含配色）；已触发的一次性定时任务不再重复触发；通知缓存按 key 去重；语音输入改走系统原生识别，点击有聆听反馈、失败有明确提示。",
+  "hostVersion": "1.2.0",
+  "notes": "1.7.0 插件生态与信任体验：插件市场扩到 20 条（17 技能包+3 MCP 配置，带分类/作者/许可证），可从 GitHub 仓库真安装技能（预览确认、含脚本只标注不执行），$ 点名技能注入下一条；每包可单独启停，安全模式可一键停用全部第三方插件；桌宠三造型（圆团子/小猫/小机器人）悬浮可拖拽，聊天壁纸（链接/本地文件、模糊提亮压暗），精简模式首启向导；juzhi:// 深链直达各页，分享文本进输入框；手机操控应用允许/禁止名单；MCP 高级配置（手动连接/断开、工具加载方式）；官方渠道须知与危险操作确认。主机同步升 1.2.0。",
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v3.8.1",
-  "versionCode": 40,
-  "versionName": "1.6.1"
+  "pageVersion": "v3.9.0",
+  "versionCode": 41,
+  "versionName": "1.7.0"
 }
