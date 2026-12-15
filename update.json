@@ -4,9 +4,9 @@
   "hostSize": 93997849,
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.1.0",
-  "notes": "1.6.0 UI 设计升级：按钮/聊天框/卡片围栏/顶栏底栏全界面按玻璃拟态+弹性动效+精度对齐重做——悬浮玻璃顶栏与输入框、按压弹性反馈、tab 下划线滑动、sheet 下滑拖拽关闭、伙伴底栏指示胶囊滑动、卡片微明度分层与同心圆角、等宽数字、暗色降字重；功能与标签不变。",
+  "notes": "1.6.1 模拟器验收修复：手机操控无障碍服务可被系统识别并真执行手势；视频通话小聚舞台正常显示（含配色）；已触发的一次性定时任务不再重复触发；通知缓存按 key 去重；语音输入改走系统原生识别，点击有聆听反馈、失败有明确提示。",
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v3.8.0",
-  "versionCode": 39,
-  "versionName": "1.6.0"
+  "pageVersion": "v3.8.1",
+  "versionCode": 40,
+  "versionName": "1.6.1"
 }

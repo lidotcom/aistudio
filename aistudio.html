@@ -1,4 +1,4 @@
-<!-- aistudio-page v3.7.0 -->
+<!-- aistudio-page v3.8.1 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2248,7 +2248,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v3.8.0";
+var PAGE_VERSION = "v3.8.1";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -2604,6 +2604,235 @@ function inApp(){
 function bridgeHas(method){
   try { return !!(window.AiStudioNative && typeof window.AiStudioNative[method] === "function"); }
   catch(e){ return false; }
+}
+/* ================= v3.8.1 语音输入统一入口 =================
+   背景：App WebView 里 webkitSpeechRecognition 对象存在却不工作，点击无任何
+   反馈，页面还显示“可用”。统一规则（全部语音入口只走 startVoiceInput）：
+   - App 内有原生桥 speechStart → 走原生 SpeechRecognizer，结果经
+     window.__juzhiSpeechResult(json) 回调 {target,type,text?,error?}，
+     type 为 ready/partial/final/error/end；
+   - App 内无原生桥（旧 APK）→ 如实不可用，绝不假装 webkit 可用；
+   - 浏览器有 SpeechRecognition → 走 web 识别，带 onstart/onerror/onend 与
+     8 秒无事件超时。任何路径都必须给用户可见反馈，禁止静默失败。 */
+var _voiceSession = null;
+function voiceInputAvailable(){
+  if (bridgeHas("speechStart")) return "native";
+  if (hasNativeBridge()) return null;
+  try { if (window.SpeechRecognition || window.webkitSpeechRecognition) return "web"; } catch(e){}
+  return null;
+}
+function voiceErrorText(err){
+  var e = (err === undefined || err === null)? "": String(err).trim();
+  if (!e) return "语音识别失败，请再试";
+  if (/[\u4e00-\u9fff]/.test(e)) return e; /* 原生已给人话，原样显示 */
+  var byCode = { "1":"语音识别网络超时，请检查网络后重试", "2":"语音识别需要联网，当前网络不可用",
+    "3":"录音失败，没找到可用的麦克风", "4":"语音识别服务暂时不可用，请稍后再试",
+    "5":"语音识别失败，请再试", "6":"没听到声音，请再试", "7":"没听清，请再说一遍",
+    "8":"语音识别正忙，请稍后再试", "9":"没有麦克风权限，请在系统设置里允许聚智使用麦克风",
+    "10":"语音识别太频繁，请稍后再试", "11":"语音识别服务已断开，请稍后再试",
+    "12":"当前设备不支持中文语音识别", "13":"当前设备的中文语音识别不可用" };
+  if (byCode[e]) return byCode[e];
+  var byName = { "not-allowed":"没有麦克风权限，请允许麦克风权限后重试",
+    "service-not-allowed":"没有麦克风权限，请允许麦克风权限后重试",
+    "permission-denied":"没有麦克风权限，请在系统设置里允许聚智使用麦克风",
+    "no-speech":"没听到声音，请再试", "speech-timeout":"没听到声音，请再试",
+    "no-match":"没听清，请再说一遍", "audio-capture":"没找到可用的麦克风",
+    "network":"语音识别需要联网，当前网络不可用", "aborted":"语音识别已取消",
+    "language-not-supported":"当前设备不支持中文语音识别",
+    "recognizer-busy":"语音识别正忙，请稍后再试", "busy":"语音识别正忙，请稍后再试",
+    "client":"语音识别失败，请再试", "server":"语音识别服务暂时不可用，请稍后再试" };
+  if (byName[e]) return byName[e];
+  return "语音识别失败：" + e;
+}
+function _voiceEl(id){ try { return document.getElementById(id); } catch(e){ return null; } }
+function _voiceJoin(base, text){
+  base = String(base || ""); text = String(text || "");
+  if (!text) return base;
+  if (!base) return text;
+  return base.replace(/\s+$/, "") + " " + text;
+}
+function _voiceFill(session, text, isFinal){
+  var el = _voiceEl(session.target);
+  if (el){
+    el.value = _voiceJoin(session.base, text);
+    if (session.target === "input"){
+      if (typeof autoGrow === "function"){ try { autoGrow(); } catch(e){} }
+      if (typeof updateMicSend === "function"){ try { updateMicSend(); } catch(e){} }
+    }
+    if (isFinal){ try { el.focus(); } catch(e){} }
+  }
+  return el;
+}
+function _voiceClearWatchdog(session){
+  if (session && session.timer){ clearTimeout(session.timer); session.timer = null; }
+}
+function _voiceFinish(session){
+  _voiceClearWatchdog(session);
+  if (_voiceSession === session) _voiceSession = null;
+}
+function _voiceFinalize(session, text){
+  if (session.done) return;
+  session.done = true; session.gotResult = true;
+  _voiceFinish(session);
+  var el = _voiceFill(session, text, true);
+  if (!el && !(session.opts && session.opts.onFinal) && text) toast("识别结果：" + text);
+  if (session.opts && typeof session.opts.onFinal === "function"){
+    try { session.opts.onFinal(text, el); } catch(e){}
+  }
+  if (session.opts && session.opts.closeModal && typeof closeModal === "function") closeModal();
+}
+function _voiceFail(session, err){
+  if (session.done) return;
+  session.done = true; session.gotError = true;
+  _voiceFinish(session);
+  toast(voiceErrorText(err));
+}
+/* 原生 SpeechRecognizer 回调：按 target 路由到当前会话 */
+function handleJuzhiSpeechResult(payload){
+  var msg = payload;
+  if (typeof payload === "string"){ try { msg = JSON.parse(payload); } catch(e){ return; } }
+  if (!msg || typeof msg !== "object") return;
+  var session = _voiceSession;
+  if (session && msg.target && session.target !== msg.target) session = null;
+  if (!session){
+    /* 无活动会话（如看门狗超时后迟到的 final）：仍把结果填回目标框，不丢字 */
+    if (msg.type === "final" && msg.text){
+      var el = _voiceEl(msg.target || "input");
+      if (el){
+        el.value = _voiceJoin(el.value, msg.text);
+        if ((msg.target || "input") === "input" && typeof autoGrow === "function"){ try { autoGrow(); } catch(e){} }
+        try { el.focus(); } catch(e){}
+      } else toast("识别结果：" + msg.text);
+    } else if (msg.type === "error"){
+      toast(voiceErrorText(msg.error));
+    }
+    return;
+  }
+  _voiceClearWatchdog(session); /* 收到任何事件即证明原生识别活着 */
+  if (msg.type === "ready"){
+    toast((session.opts && session.opts.listeningText) || "正在聆听…");
+  } else if (msg.type === "partial"){
+    if (msg.text){ session.partialText = String(msg.text); _voiceFill(session, session.partialText, false); }
+  } else if (msg.type === "final"){
+    var text = String(msg.text || session.partialText || "");
+    if (text) _voiceFinalize(session, text);
+    else _voiceFail(session, "no-speech");
+  } else if (msg.type === "error"){
+    _voiceFail(session, msg.error);
+  } else if (msg.type === "end"){
+    if (!session.done){
+      if (session.partialText) _voiceFinalize(session, session.partialText);
+      else _voiceFail(session, "no-speech");
+    }
+  }
+}
+window.__juzhiSpeechResult = handleJuzhiSpeechResult;
+/* 统一启动：targetId 为目标输入框 id；opts 可含 onFinal(text,el) / closeModal /
+   continuous（按住说话）/ listeningText。成功返回 "native"|"web"，不可用或
+   启动失败返回 null 且已 toast 原因。 */
+function startVoiceInput(targetId, opts){
+  opts = opts || {};
+  var mode = voiceInputAvailable();
+  if (!mode){ toast("当前环境语音输入不可用，可用系统输入法的语音"); return null; }
+  var listening = opts.listeningText || "正在聆听…";
+  if (_voiceSession && !_voiceSession.done){
+    if (_voiceSession.target === targetId){
+      _voiceSession.opts = opts; /* 同目标重复点击：不重开一路，只刷新回调并提示 */
+      toast(listening);
+      return _voiceSession.mode;
+    }
+    var old = _voiceSession;
+    old.done = true; _voiceFinish(old);
+    try {
+      if (old.mode === "native" && bridgeHas("speechStop")) window.AiStudioNative.speechStop();
+      else if (old.rec) old.rec.abort();
+    } catch(e){}
+  }
+  var el = _voiceEl(targetId);
+  var session = { target: targetId, base: el? String(el.value || ""): "", opts: opts,
+    mode: mode, rec: null, timer: null, done: false, stopping: false,
+    gotResult: false, gotError: false, partialText: "" };
+  _voiceSession = session;
+  if (mode === "native"){
+    window.__juzhiSpeechResult = handleJuzhiSpeechResult; /* 先注册回调再启动 */
+    var ret = null;
+    try { ret = window.AiStudioNative.speechStart(targetId); }
+    catch(e){ _voiceFail(session, e && e.message); return null; }
+    var parsed = ret;
+    if (typeof ret === "string"){ try { parsed = JSON.parse(ret); } catch(e){ parsed = null; } }
+    if (parsed && typeof parsed === "object" && parsed.ok === false){
+      _voiceFail(session, parsed.error || parsed.message); return null;
+    }
+    toast(listening); /* 点击立刻有反馈，不等 ready */
+    session.timer = setTimeout(function(){
+      if (_voiceSession === session && !session.done){
+        try { if (bridgeHas("speechStop")) window.AiStudioNative.speechStop(); } catch(e){}
+        _voiceFail(session, "语音识别无响应，请再试");
+      }
+    }, 12000);
+    return mode;
+  }
+  /* web 路径 */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var rec;
+  try { rec = new SR(); } catch(e){ _voiceFail(session, e && e.message); return null; }
+  session.rec = rec;
+  rec.lang = "zh-CN";
+  rec.interimResults = true;
+  rec.continuous = !!opts.continuous;
+  session.timer = setTimeout(function(){
+    if (_voiceSession === session && !session.done){
+      try { rec.abort(); } catch(e){}
+      _voiceFail(session, "语音识别无响应，请再试");
+    }
+  }, 8000);
+  rec.onstart = function(){ _voiceClearWatchdog(session); toast(listening); };
+  rec.onresult = function(ev){
+    _voiceClearWatchdog(session);
+    var text = "", anyFinal = false;
+    for (var i = 0; i < ev.results.length; i++){
+      text += ev.results[i][0].transcript;
+      if (ev.results[i].isFinal) anyFinal = true;
+    }
+    session.partialText = text;
+    if (text) _voiceFill(session, text, false);
+    if (anyFinal && !opts.continuous) _voiceFinalize(session, text);
+  };
+  rec.onerror = function(ev){
+    _voiceClearWatchdog(session);
+    if (session.done) return;
+    if (ev && ev.error === "aborted" && session.stopping) return; /* 主动停止等 onend 收尾 */
+    _voiceFail(session, ev && ev.error);
+  };
+  rec.onend = function(){
+    _voiceClearWatchdog(session);
+    if (session.done) return;
+    if (session.partialText) _voiceFinalize(session, session.partialText);
+    else _voiceFail(session, "no-speech");
+  };
+  try { rec.start(); }
+  catch(e){ _voiceClearWatchdog(session); _voiceFail(session, e && e.message); return null; }
+  toast(listening); /* 点击立刻有反馈，不等 onstart */
+  return mode;
+}
+/* 停止当前会话（按住说话松开时用）：原生等 final/end 回调填回，web 等 onend */
+function stopVoiceInput(){
+  var session = _voiceSession;
+  if (!session || session.done) return false;
+  session.stopping = true;
+  if (session.mode === "native"){
+    try { if (bridgeHas("speechStop")) window.AiStudioNative.speechStop(); } catch(e){}
+    _voiceClearWatchdog(session);
+    session.timer = setTimeout(function(){
+      if (_voiceSession === session && !session.done){
+        if (session.partialText) _voiceFinalize(session, session.partialText);
+        else _voiceFail(session, "no-speech");
+      }
+    }, 4000);
+  } else if (session.rec){
+    try { session.rec.stop(); } catch(e){}
+  }
+  return true;
 }
 function loadData(){
   try {
@@ -5355,22 +5584,19 @@ openModal(html);
 
 /* ================= 语音（输入/朗读，浏览器原生能力） ================= */
 function openVoice(){
-var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+var vmode = voiceInputAvailable();
 var hasTTS = ("speechSynthesis" in window) || bridgeHas("ttsSpeak");
-var html = "<h2>语音</h2><p class='hint'>朗读在 App 内走系统 TTS 引擎（原生出声），浏览器打开时用浏览器语音能力；语音输入用浏览器原生识别（Chrome/Edge 支持较好）。语音通话的实时全双工形态需 App 端提供，这里提供可真实落地的语音输入与回答朗读。</p>" +
-"<div class='skillcard'><div class='sh'><span class='sn'>语音输入</span><span class='tag" + (SR? "": " gray") + "'>" + (SR? "可用": "当前浏览器不支持") + "</span></div>" +
-(SR? "<div class='btnrow'><button class='primarybtn' id='voiceInBtn'>🎤 点此说话，识别后填入输入框</button></div>": "<div class='sd'>请换 Chrome/Edge 打开本页，或使用系统输入法自带的语音输入。</div>") + "</div>" +
+var html = "<h2>语音</h2><p class='hint'>朗读在 App 内走系统 TTS 引擎（原生出声），浏览器打开时用浏览器语音能力；语音输入在 App 内走系统语音识别，浏览器打开时用浏览器原生识别（Chrome/Edge 支持较好）。语音通话的实时全双工形态需 App 端提供，这里提供可真实落地的语音输入与回答朗读。</p>" +
+"<div class='skillcard'><div class='sh'><span class='sn'>语音输入</span><span class='tag" + (vmode? "": " gray") + "'>" + (vmode? "可用": "当前环境不支持") + "</span></div>" +
+(vmode? "<div class='btnrow'><button class='primarybtn' id='voiceInBtn'>🎤 点此说话，识别后填入输入框</button></div>":
+"<div class='sd'>" + (hasNativeBridge()? "当前 App 版本还不支持语音输入，升级 App 后可用；也可以用系统输入法自带的语音输入。": "请换 Chrome/Edge 打开本页，或使用系统输入法自带的语音输入。") + "</div>") + "</div>" +
 "<div class='skillcard'><div class='sh'><span class='sn'>回答朗读</span><span class='tag" + (hasTTS? "": " gray") + "'>" + (hasTTS? "可用": "不支持") + "</span></div>" +
 (hasTTS? "<div class='sd'>开启后，新生成的回答会自动朗读（默认开关与语速也可在 设置 → 语音 里调整）。</div><div class='eqrow'><span class='lb'>自动朗读：</span><button class='eqchip" + (voiceAutoRead()? " on": "") + "' id='ttsToggle'>" + (voiceAutoRead()? "已开启": "已关闭") + "</button></div>": "") + "</div>" +
 "<div class='btnrow'><button class='ghostbtn' onclick='closeModal()'>关闭</button></div>";
 openModal(html);
-if (SR){
+if (vmode){
 $("voiceInBtn").addEventListener("click", function(){
-var rec = new SR(); rec.lang = "zh-CN"; rec.interimResults = false;
-toast("正在聆听…");
-rec.onresult = function(ev){ $("input").value += ev.results[0][0].transcript; autoGrow(); closeModal();};
-rec.onerror = function(ev){ toast("识别失败：" + ev.error);};
-rec.start();
+startVoiceInput("input", { closeModal: true });
 });
 }
 if (hasTTS){
@@ -5798,12 +6024,11 @@ else if (act === "composer"){ var i2 = $("input"); if (i2) i2.focus(); }
    技能包源，安装=把技能加进货架，卸载=移除，都是真数据操作。 */
 var PLUGIN_MARKET_URL = "https://raw.githubusercontent.com/lidotcom/aistudio/main/plugins.json";
 function pluginDefs(){
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   var p = DB.settings.plugins || {};
   return [
     { id:"devtools", name:"开发工具", official:true, desc:"主机文件读写与终端的总闸；关闭后终端打不开、API 的文件写入会被拒", on:function(){ return p.devtools !== false; }, set:function(v){ DB.settings.plugins.devtools = v; } },
     { id:"websearch", name:"联网搜索", official:true, desc:"模型按需调用 web_search 工具联网检索并标注来源（需先在设置里配置搜索服务商 Key）", on:function(){ return webSearchOn(); }, set:function(v){ DB.settings.webSearch.enabled = v; } },
-    { id:"voiceinput", name:"语音输入", official:true, desc: SR? "输入框麦克风，把说话转成文字" : "当前环境不支持语音识别，开关不会生效", on:function(){ return p.voiceInput !== false; }, set:function(v){ DB.settings.plugins.voiceInput = v; } },
+    { id:"voiceinput", name:"语音输入", official:true, desc: voiceInputAvailable()? "输入框麦克风，把说话转成文字" : "当前环境不支持语音识别，开关不会生效", on:function(){ return p.voiceInput !== false; }, set:function(v){ DB.settings.plugins.voiceInput = v; } },
     { id:"convsearch", name:"会话搜索", official:true, desc:"抽屉顶部的对话搜索框；关闭后搜索框禁用", on:function(){ return p.convSearch !== false; }, set:function(v){ DB.settings.plugins.convSearch = v; syncConvSearchGate(); } },
     { id:"autotitle", name:"随对话更新的标题", official:false, desc:"新对话聊完第一轮后，用 API 生成一个短标题（默认关）", on:function(){ return !!p.autoTitle; }, set:function(v){ DB.settings.plugins.autoTitle = v; } },
     { id:"thinktrans", name:"思考过程翻译", official:false, desc:"开启后，思考折叠块多一个「翻译」按钮，用 API 翻成中文", on:function(){ return !!p.thinkTranslate; }, set:function(v){ DB.settings.plugins.thinkTranslate = v; } },
@@ -7226,7 +7451,7 @@ function openPrivacy(){
   "<p><b>4. API Key 的处理。</b>API Key 只保存在本机数据中，仅用于向你配置的服务商发起请求时附带鉴权；不会被出售、共享或用于任何其他目的。</p>" +
   "<p><b>5. 第三方数据。</b>除上述由你主动配置的服务商外，本应用不向任何第三方出售或提供你的个人数据，不含广告追踪。</p>" +
   "<p><b>6. 数据删除与账号注销。</b>本机数据可在「全部功能 → 数据管理」中一键清空；远程主机账号可在「设置 → 账号 → 注销账号」中注销，注销后主机将删除该账号及其同步数据。</p>" +
-  "<p><b>7. 权限说明。</b>本页使用的浏览器能力仅包括：网络请求（仅访问你配置的 API 与主机地址）、通知（可选，需你授权）、语音识别与合成（可选，需浏览器支持）。</p>" +
+  "<p><b>7. 权限说明。</b>本页使用的浏览器能力仅包括：网络请求（仅访问你配置的 API 与主机地址）、通知（可选，需你授权）、语音识别与合成（可选，需设备或浏览器支持）。</p>" +
   "</div><div class='btnrow'><button class='primarybtn' onclick='closeModal()'>我已了解</button></div>";
   openModal(html);
 }
@@ -7607,7 +7832,7 @@ function openMore(){
       try { var CP = window.__juzhiCompanion; if (CP && CP.activePack) nm = CP.activePack().charName || nm; } catch(e){}
       closeModal();
       var ok = false;
-      try { ok = window.AiStudioNative.openVideoCall(JSON.stringify({ name: nm, svg: art? art.svg: "" })); } catch(e){}
+      try { ok = window.AiStudioNative.openVideoCall(JSON.stringify({ name: nm, svg: art? art.svg: "", palette: art? art.palette: null })); } catch(e){}
       if (!ok) toast("视频通话打开失败");
       return;
     }
@@ -8683,21 +8908,9 @@ $("drawerBtn").addEventListener("click", function(){ $("drawer").classList.toggl
 $("addChannelBtn").addEventListener("click", function(){ addChannelCard({}); });
 /* v3.3.0：麦克风（语音输入进主输入框）/ 抽屉头行两键 / 全部对话 ··· 菜单 */
 $("micBtn").addEventListener("click", function(){
+  if (window.__juzhiVoiceSuppressClick && Date.now() < window.__juzhiVoiceSuppressClick) return; /* 长按松开后的 click 不再重复启动 */
   if (DB.settings.plugins && DB.settings.plugins.voiceInput === false){ toast("语音输入插件已关闭（全部功能 → 插件里开启）"); return; }
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR){ toast("当前环境不支持语音输入，可用系统输入法的语音"); return; }
-  try {
-    var rec = new SR(); rec.lang = "zh-CN"; rec.interimResults = false;
-    rec.onresult = function(e){
-      var t = "";
-      for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
-      var inp = $("input");
-      inp.value = (inp.value? inp.value.replace(/\s+$/, "") + " ": "") + t;
-      autoGrow(); updateMicSend(); inp.focus();
-    };
-    rec.onerror = function(e){ toast("语音输入失败：" + (e.error || "未知错误")); };
-    rec.start(); toast("请说话…");
-  } catch(e){ toast("语音输入不可用：" + e.message); }
+  startVoiceInput("input");
 });
 $("input").addEventListener("input", updateMicSend);
 updateMicSend();
@@ -8935,8 +9148,8 @@ var rows = [];
 var nc = notifyCapability();
 rows.push("通知权限：" + (nc === "unsupported"? "当前浏览器不支持": nc === "granted"? "已授权": nc === "denied"? "已被拒绝": "尚未授权"));
 rows.push("语音合成（朗读）：" + (bridgeHas("ttsSpeak")? "可用（App 原生 TTS）": (("speechSynthesis" in window)? "可用": "不可用")));
-var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-rows.push("语音识别（输入）：" + (SR? "可用": "不可用"));
+var vmode = voiceInputAvailable();
+rows.push("语音识别（输入）：" + (vmode === "native"? "可用（App 原生识别）": vmode === "web"? "可用": (inApp()? "不可用（需升级 App 后可用）": "不可用")));
 rows.push("原生桥（App 能力）：" + (inApp()? "已连接（聚智 App）": "不可用（网页环境）"));
 rows.push("主机信息读取：" + (bridgeHas("getHostInfo")? "可用": (inApp()? "需升级 App 后可用": "不可用（网页环境）")));
 rows.push("无障碍 / 悬浮窗（App 原生权限）：需在 聚智 App 中查看，网页无法检测");
@@ -9909,13 +10122,7 @@ function notifPanelHtml(){
 }
 function cpMicInput(){
   if (DB.settings.plugins && DB.settings.plugins.voiceInput === false){ toast("语音输入插件已关闭（全部功能 → 插件）"); return; }
-  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR){ toast("当前环境不支持语音输入"); return; }
-  var rec = new SR(); rec.lang = "zh-CN"; rec.interimResults = false;
-  toast("正在聆听…");
-  rec.onresult = function(ev){ var inp = $("cpInput"); if (inp){ inp.value += ev.results[0][0].transcript; inp.focus(); } };
-  rec.onerror = function(ev){ toast("识别失败：" + ev.error); };
-  rec.start();
+  startVoiceInput("cpInput");
 }
 function cpSendFromInput(){
   var inp = $("cpInput"); if (!inp) return;
@@ -11423,13 +11630,7 @@ window.__juzhiTest = { proactiveGate: proactiveGate, relationship: relationship,
   $("dcpVoiceCall").addEventListener("click", function(){ if (typeof openVoice === "function") openVoice(); });
   $("dcpMic").addEventListener("click", function(){
     if (DB.settings.plugins && DB.settings.plugins.voiceInput === false){ toast("语音输入插件已关闭（全部功能 → 插件）"); return; }
-    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR){ toast("当前环境不支持语音输入"); return; }
-    var rec = new SR(); rec.lang = "zh-CN"; rec.interimResults = false;
-    toast("正在聆听…");
-    rec.onresult = function(ev){ var inp = $("dcpInput"); if (inp){ inp.value += ev.results[0][0].transcript; inp.focus(); } };
-    rec.onerror = function(ev){ toast("识别失败：" + ev.error); };
-    rec.start();
+    startVoiceInput("dcpInput");
   });
 
   /* ---------- 右栏：她的小世界 ---------- */
@@ -13642,33 +13843,30 @@ $("fsSend").addEventListener("click", function(){
   }
   var mic = $("micBtn");
   if (mic){
-    var rec = null, holding = false;
+    var holding = false, holdTimer = null, holdStarted = false;
     mic.title = "语音输入（按住说话，松开结束）";
     mic.addEventListener("pointerdown", function(){
-      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return;
-      holding = true;
-      setTimeout(function(){
+      holding = true; holdStarted = false;
+      holdTimer = setTimeout(function(){
+        holdTimer = null;
         if (!holding) return;
-        try {
-          rec = new SR(); rec.lang = "zh-CN"; rec.interimResults = true; rec.continuous = true;
-          var base = $("input").value;
-          rec.onresult = function(ev){
-            var text = "";
-            for (var i = 0; i < ev.results.length; i++) text += ev.results[i][0].transcript;
-            $("input").value = base + text;
-            if (typeof autoGrow === "function") autoGrow();
-          };
-          rec.onerror = function(){ toast("语音识别没成功，检查麦克风权限"); };
-          rec.start();
-          toast("正在听，松开结束");
-        } catch(e){ toast("语音识别不可用：" + e.message); }
+        if (DB.settings.plugins && DB.settings.plugins.voiceInput === false){ toast("语音输入插件已关闭（全部功能 → 插件里开启）"); return; }
+        if (typeof startVoiceInput === "function" &&
+            startVoiceInput("input", { continuous: true, listeningText: "正在听，松开结束" })){
+          holdStarted = true;
+          window.__juzhiVoiceSuppressClick = Date.now() + 800;
+        }
       }, 350);
     });
     ["pointerup", "pointerleave", "pointercancel"].forEach(function(ev){
       mic.addEventListener(ev, function(){
         holding = false;
-        if (rec){ try { rec.stop(); } catch(e){} rec = null; }
+        if (holdTimer){ clearTimeout(holdTimer); holdTimer = null; }
+        if (holdStarted){
+          holdStarted = false;
+          window.__juzhiVoiceSuppressClick = Date.now() + 800;
+          if (typeof stopVoiceInput === "function") stopVoiceInput();
+        }
       });
     });
   }
