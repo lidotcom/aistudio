@@ -1,12 +1,12 @@
 {
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
-  "hostSha256": "5dc810bddaa31fa51f23d51b4f53656d8ea059275f2af81decf9edf4d9e45b20",
-  "hostSize": 95137042,
+  "hostSha256": "4c99d1864af22f0edfd188304861cdc61cac7faabd085eb6a406c6b720becbfb",
+  "hostSize": 95309303,
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
-  "hostVersion": "1.2.0",
-  "notes": "1.7.0 插件生态与信任体验：插件市场扩到 20 条（17 技能包+3 MCP 配置，带分类/作者/许可证），可从 GitHub 仓库真安装技能（预览确认、含脚本只标注不执行），$ 点名技能注入下一条；每包可单独启停，安全模式可一键停用全部第三方插件；桌宠三造型（圆团子/小猫/小机器人）悬浮可拖拽，聊天壁纸（链接/本地文件、模糊提亮压暗），精简模式首启向导；juzhi:// 深链直达各页，分享文本进输入框；手机操控应用允许/禁止名单；MCP 高级配置（手动连接/断开、工具加载方式）；官方渠道须知与危险操作确认。主机同步升 1.2.0。",
+  "hostVersion": "1.3.0",
+  "notes": "1.8.0 引擎与服务器：插件三档真运行——技能包本机生效、手机脚本插件在 App 沙箱运行（骰子/汇率示例，权限门控）、主机执行插件在电脑上以独立子进程运行（convert/fetch-url/list-workspace 示例，装前权限清单确认）；群聊工具注入，模型可调用主机/手机插件工具并显示轨迹。聚智服务器接入：账号、门廊真中继（结契码结邻居、明信片跨机投递进记忆）、论坛发帖/回帖/点赞、市场安装计数真显示。页面 v4.0.0，主机升 1.3.0（插件引擎）。服务器默认地址 https://li.tail6660a0.ts.net（需主机电脑在线且 Funnel 已启用）。",
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v3.9.0",
-  "versionCode": 41,
-  "versionName": "1.7.0"
+  "pageVersion": "v4.0.0",
+  "versionCode": 42,
+  "versionName": "1.8.0"
 }

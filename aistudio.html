@@ -1,4 +1,4 @@
-<!-- aistudio-page v3.9.0 -->
+<!-- aistudio-page v4.0.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -1745,6 +1745,7 @@ body[data-theme="night"] h2,body[data-theme="night"] h3,body[data-theme="night"]
       <div class="setcard">
         <button class="setrow" data-page="engine"><span class="sic" style="background:#e4f6f3;color:#2f9e8f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.5"/><rect x="10.3" y="10.3" width="3.4" height="3.4"/><path d="M9.5 7V4.2M14.5 7V4.2M9.5 19.8V17M14.5 19.8V17M7 9.5H4.2M7 14.5H4.2M19.8 9.5H17M19.8 14.5H17"/></svg></span><span class="srn">本机引擎</span><span class="runbadge">运行中</span><span class="chev">›</span></button>
         <button class="setrow" data-page="remotehost"><span class="sic" style="background:#e8f1fd;color:#3b7dd8"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M9.5 20h5M12 16.5V20"/></svg></span><span class="srn">远程主机</span><span class="srv" id="rowValRemote"></span><span class="chev">›</span></button>
+        <button class="setrow" data-page="server"><span class="sic" style="background:#e4f6f3;color:#2f9e8f"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg></span><span class="srn">聚智服务器</span><span class="srv" id="rowValServer"></span><span class="chev">›</span></button>
         <button class="setrow" data-page="engineparams"><span class="sic" style="background:#efeaff;color:#7c5cd6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h5.8M14.2 7H20M4 12h10.8M19.2 12H20M4 17h3.8M12.2 17H20"/><circle cx="12" cy="7" r="2.1"/><circle cx="17" cy="12" r="2.1"/><circle cx="10" cy="17" r="2.1"/></svg></span><span class="srn">引擎参数</span><span class="srv" id="rowValParams"></span><span class="chev">›</span></button>
       </div>
 
@@ -1881,6 +1882,7 @@ body[data-theme="night"] h2,body[data-theme="night"] h3,body[data-theme="night"]
     <div class="setpage" id="sp-connectors" hidden></div>
     <div class="setpage" id="sp-slim" hidden></div>
     <div class="setpage" id="sp-safemode" hidden></div>
+    <div class="setpage" id="sp-server" hidden></div>
 
     <div class="setsec">
       <div class="mecard">
@@ -2248,7 +2250,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v3.9.0";
+var PAGE_VERSION = "v4.0.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -2269,7 +2271,8 @@ function sanitizePorch(p){
       return { id: String(n.id), name: String(n.name).slice(0, 40), handle: String(n.handle || "").slice(0, 40),
         intro: String(n.intro || "").slice(0, 300),
         tags: (Array.isArray(n.tags)? n.tags.map(function(t){ return String(t).slice(0, 20); }).slice(0, 8): []),
-        verse: String(n.verse || "").slice(0, 60), pinned: n.pinned === true, addedAt: n.addedAt || 0 };
+        verse: String(n.verse || "").slice(0, 60), pinned: n.pinned === true, addedAt: n.addedAt || 0,
+        serverUserId: String(n.serverUserId || "").slice(0, 80), porchCode: String(n.porchCode || "").slice(0, 80) };
     }).slice(0, 200);
   }
   if (Array.isArray(p.postcards)){
@@ -2315,7 +2318,8 @@ function sanitizeConnectors(c){
     var v = c[k];
     if (v && typeof v === "object"){
       out[k] = { enabled: v.enabled !== false, webhook: String(v.webhook || "").slice(0, 500), secret: String(v.secret || "").slice(0, 200),
-        token: String(v.token || "").slice(0, 500), lastTest: (v.lastTest && typeof v.lastTest === "object")?
+        token: String(v.token || "").slice(0, 500), oauthAt: (typeof v.oauthAt === "number")? v.oauthAt: 0, oauthProvider: String(v.oauthProvider || "").slice(0, 40),
+        lastTest: (v.lastTest && typeof v.lastTest === "object")?
           { ok: v.lastTest.ok === true, text: String(v.lastTest.text || "").slice(0, 200), ts: v.lastTest.ts || 0 }: null };
     }
   });
@@ -2337,9 +2341,11 @@ function emptyDataset(){
     companionHome: defaultCompanionHome(),
     tavern: { cards: [], chats: [] },
     porch: defaultPorch(),
+    scriptPlugins: [],
     settings: {
       api: { base:"", key:"", models:{}, modelTags:{}, contextWindow: 0},
       remote: { address:"", token:"", username:""},
+      server: { address:"", token:"", username:"", userId:"", displayName:"", porchCode:"" },
       depth: "standard",
       speakPermission: "all",
       replyLang: "auto",
@@ -2431,6 +2437,7 @@ function normalizeConv(c){
       sources: (Array.isArray(m.sources) && m.sources.length)? m.sources.filter(function(x){ return x && x.url; }).map(function(x){ return { title: String(x.title || x.url), url: String(x.url), snippet: String(x.snippet || "") }; }): null,
       searchSteps: (Array.isArray(m.searchSteps) && m.searchSteps.length)? m.searchSteps.slice(0, 5).map(function(s){ if (!s || typeof s !== "object") return null; return { query: String(s.query || "").slice(0, 200), count: (typeof s.count === "number")? s.count: 0, sources: (Array.isArray(s.sources))? s.sources.filter(function(x){ return x && x.url; }).slice(0, 5).map(function(x){ return { title: String(x.title || x.url), url: String(x.url), snippet: String(x.snippet || "") }; }): [] }; }).filter(Boolean): null,
       searchMode: (m.searchMode === "tool" || m.searchMode === "pre")? m.searchMode: null,
+      toolSteps: (Array.isArray(m.toolSteps) && m.toolSteps.length)? m.toolSteps.slice(0, 12).map(function(t){ if (!t || typeof t !== "object") return null; return { kind: String(t.kind || ""), plugin: String(t.plugin || "").slice(0, 80), tool: String(t.tool || "").slice(0, 80), ok: t.ok !== false, ms: (typeof t.ms === "number")? t.ms: null, args: String(t.args || "").slice(0, 500), result: String(t.result || "").slice(0, 1000) }; }).filter(Boolean): null,
       usage: (m.usage && typeof m.usage === "object")? { prompt: m.usage.prompt || 0, completion: m.usage.completion || 0, total: m.usage.total || 0 }: null,
       genMs: (typeof m.genMs === "number")? m.genMs: null,
       editCard: (m.editCard && typeof m.editCard === "object")? { path: String(m.editCard.path || ""), add: m.editCard.add || 0, del: m.editCard.del || 0, status: String(m.editCard.status || "applied"), pendingId: m.editCard.pendingId || null, via: m.editCard.via || null, reason: m.editCard.reason || null, old: (typeof m.editCard.old === "string")? m.editCard.old: null, "new": (typeof m.editCard["new"] === "string")? m.editCard["new"]: null }: null
@@ -2461,6 +2468,7 @@ function normalizeDataset(d){
   base.companionHome = sanitizeCompanionHome(d.companionHome);
   base.tavern = sanitizeTavern(d.tavern);
   base.porch = sanitizePorch(d.porch);
+  if (Array.isArray(d.scriptPlugins)) base.scriptPlugins = d.scriptPlugins;
   if (d.settings && typeof d.settings === "object"){
     if (d.settings.api) base.settings.api = {
       base: d.settings.api.base || "",
@@ -2474,6 +2482,16 @@ function normalizeDataset(d){
       address: d.settings.remote.address || "",
       token: d.settings.remote.token || "",
       username: d.settings.remote.username || ""
+    };
+    if (d.settings.server && typeof d.settings.server === "object") base.settings.server = {
+      address: String(d.settings.server.address || "").slice(0, 500),
+      token: String(d.settings.server.token || ""),
+      username: String(d.settings.server.username || "").slice(0, 80),
+      userId: String(d.settings.server.userId || "").slice(0, 80),
+      displayName: String(d.settings.server.displayName || "").slice(0, 80),
+      porchCode: String(d.settings.server.porchCode || "").slice(0, 80),
+      pendingPickup: String(d.settings.server.pendingPickup || "").slice(0, 200),
+      pendingProvider: String(d.settings.server.pendingProvider || "").slice(0, 40)
     };
     if (d.settings.depth) base.settings.depth = d.settings.depth;
     if (["all","host","off"].indexOf(d.settings.speakPermission) >= 0) base.settings.speakPermission = d.settings.speakPermission;
@@ -3235,7 +3253,8 @@ var lastGenStat = null; // 最近一次生成的 {chars, ms}，用于速度估�
 var lastCallUsage = null; // 最近一次 API 调用由接口真实返回的 usage（{prompt,completion,total}），接口没给就是 null，绝不估算冒充
 var lastCallMs = 0; // 最近一次 API 调用的真实耗时（毫秒），与 lastCallUsage 配套算真实速度
 var lastCallReasoning = null; // 最近一次调用接口返回的 reasoning_content（思考过程），没返回就是 null，绝不编造
-var lastCallSearchSteps = null; // v3.6.0：最近一次工具化搜索的实际步骤（[{query,count,sources}]），没走工具路径就是 null
+var lastCallSearchSteps = null;
+var lastCallToolSteps = null; // v4.0.0：最近一次插件工具调用步骤（主机/手机脚本），没走工具路径就是 null // v3.6.0：最近一次工具化搜索的实际步骤（[{query,count,sources}]），没走工具路径就是 null
 var lastCallStopped = false; // 最近一次调用是被用户中途停下的（流式时保留已生成的半截内容）
 var activeAbort = null; // 当前进行中的 fetch 的 AbortController，停止键用
 var stopRequested = false; // 用户点了停止：编排层在成员之间/阶段之间看到它就收尾
@@ -3687,6 +3706,7 @@ if (msg.sources && msg.sources.length){
   div.appendChild(sl);
 }
 if (msg.searchSteps && msg.searchSteps.length) div.appendChild(buildSearchSteps(msg));
+if (msg.toolSteps && msg.toolSteps.length) div.appendChild(buildToolSteps(msg));
 if (msg.kind === "plan"){
 div.classList.add("process");
 if (DB.settings.ui && DB.settings.ui.collapseProcess){
@@ -3740,6 +3760,40 @@ var show = bd.style.display === "none";
 bd.style.display = show? "": "none";
 box.classList.toggle("open", show);
 expandedSearch[msg.id] = show;
+});
+box.appendChild(hd); box.appendChild(bd);
+return box;
+}
+/* v4.0.0 插件工具步骤块：主机执行插件 / 手机脚本插件的真实调用轨迹 */
+var expandedToolSteps = {};
+function buildToolSteps(msg){
+var box = document.createElement("div");
+box.className = "srcline searchsteps toolsteps" + (expandedToolSteps[msg.id]? " open": "");
+var hd = document.createElement("button"); hd.className = "ss-hd"; hd.type = "button";
+var hdT = document.createElement("span");
+hdT.textContent = "🧩 插件工具调用 " + msg.toolSteps.length + " 次（" +
+  msg.toolSteps.map(function(t){ return (t.kind === "host"? "主机·": t.kind === "phone"? "手机·": "") + t.plugin + "/" + t.tool + (t.ok? "": "·失败"); }).join("、") + "）";
+var hdC = document.createElement("span"); hdC.className = "ss-ch"; hdC.textContent = "▾";
+hd.appendChild(hdT); hd.appendChild(hdC);
+var bd = document.createElement("div"); bd.className = "ss-body";
+bd.style.display = expandedToolSteps[msg.id]? "": "none";
+msg.toolSteps.forEach(function(t){
+var st = document.createElement("div"); st.className = "ss-step";
+var q = document.createElement("div");
+var qs = document.createElement("span"); qs.className = "ss-q";
+qs.textContent = (t.kind === "host"? "主机执行插件 ": t.kind === "phone"? "手机脚本插件 ": "插件 ") + t.plugin + " · " + t.tool + (t.ok? "": "（失败）");
+q.appendChild(qs);
+if (t.ms !== null && t.ms !== undefined){ var ns = document.createElement("span"); ns.className = "ss-n"; ns.textContent = " · " + t.ms + " 毫秒"; q.appendChild(ns); }
+st.appendChild(q);
+if (t.args){ var ad = document.createElement("div"); ad.className = "ss-n"; ad.textContent = "参数：" + t.args; st.appendChild(ad); }
+if (t.result){ var rd = document.createElement("div"); rd.className = "ss-n"; rd.textContent = "结果：" + t.result; st.appendChild(rd); }
+bd.appendChild(st);
+});
+hd.addEventListener("click", function(){
+var show = bd.style.display === "none";
+bd.style.display = show? "": "none";
+box.classList.toggle("open", show);
+expandedToolSteps[msg.id] = show;
 });
 box.appendChild(hd); box.appendChild(bd);
 return box;
@@ -4641,20 +4695,34 @@ async function callChatTools(memberId, systemPrompt, history, userText){
 var ep = resolveModel(DB.settings, memberId);
 if (!ep.base || !ep.key) throw new Error("当前模型所在渠道未配置接口地址或 Key");
 var base = ep.base.replace(/\/+$/, "");
-var sys = systemPrompt + "\n\n你可以使用 web_search 工具联网检索：问题涉及最新信息、事实核查或你不确定的内容时，先调用工具搜索（可多次、换关键词），再基于搜索结果回答，并在引用处标注来源序号。";
+var sys = systemPrompt;
+if (toolSearchOn()) sys += "\n\n你可以使用 web_search 工具联网检索：问题涉及最新信息、事实核查或你不确定的内容时，先调用工具搜索（可多次、换关键词），再基于搜索结果回答，并在引用处标注来源序号。";
+/* v4.0.0 插件工具注入：主机执行插件 + 手机脚本插件工具与 web_search 并列；
+   收集失败（如主机离线）如实降级为无插件工具，不假装可用。 */
+var pluginCol = null;
+if (typeof window !== "undefined" && window.__juzhiCollectTools){
+  try { pluginCol = await window.__juzhiCollectTools(); } catch(e){ pluginCol = null; }
+}
+var pluginTools = (pluginCol && pluginCol.tools) || [];
+if (pluginTools.length) sys += "\n\n你还可以使用这些插件工具（需要时调用，参数按工具定义填写）：\n" +
+  pluginTools.map(function(t){ return "- " + t.function.name + "：" + (t.function.description || ""); }).join("\n") +
+  "\n工具返回失败时如实告诉用户，不要编造结果。";
+var allTools = (toolSearchOn()? [WEB_SEARCH_TOOL]: []).concat(pluginTools);
 var messages = [{ role: "system", content: sys }].concat(history);
 var rb = reasoningBodyFor(modelParams().thinking, ep.model);
 var t0 = Date.now();
-lastCallReasoning = null; lastCallStopped = false; lastCallSearchSteps = null;
+lastCallReasoning = null; lastCallStopped = false; lastCallSearchSteps = null; lastCallToolSteps = null;
 var ctl = (typeof AbortController !== "undefined")? new AbortController(): null;
 if (ctl) activeAbort = ctl;
 var steps = [];
+var toolSteps = [];
+var pluginCalls = 0;
 var searches = 0;
 var usageSum = null;
 var firstRequest = true;
 async function postChat(withTools){
 var body = { model: ep.model, messages: messages, temperature: modelParams().temperature };
-if (withTools){ body.tools = [WEB_SEARCH_TOOL]; body.tool_choice = "auto"; }
+if (withTools && allTools.length){ body.tools = allTools; body.tool_choice = "auto"; }
 Object.keys(rb).forEach(function(k){ body[k] = rb[k]; });
 var res;
 try {
@@ -4693,6 +4761,7 @@ return rmsg;
 }
 function finishWith(content){
 lastCallSearchSteps = steps;
+lastCallToolSteps = toolSteps.length? toolSteps: null;
 lastGenStat = { chars: content.length, ms: Math.max(1, Date.now() - t0) };
 lastCallMs = lastGenStat.ms;
 lastCallUsage = usageSum;
@@ -4701,7 +4770,7 @@ return content;
 }
 try {
 for (var round = 0; round < 8; round++){
-var allowTools = searches < MAX_TOOL_SEARCHES;
+var allowTools = allTools.length > 0 && (searches < MAX_TOOL_SEARCHES || (pluginTools.length > 0 && pluginCalls < 8));
 var rmsg = await postChat(allowTools);
 var calls = (rmsg.tool_calls || []).filter(function(tc){ return tc && tc.function; });
 if (!calls.length || !allowTools){
@@ -4724,6 +4793,22 @@ try { results = await runWebSearch(query); } catch(se2){ searchErr = (se2 && se2
 if (!results) results = [];
 steps.push({ query: query, count: results.length, sources: results });
 toolContent = results.length? formatSearchContext(results): ("联网搜索未返回结果" + (searchErr? ("（" + searchErr + "）"): "") + "，请基于已有知识回答并说明未查到。");
+} else if (pluginCol && pluginCol.has && pluginCol.has(tc.function.name)){
+var pargs = {};
+try { pargs = JSON.parse(tc.function.arguments || "{}"); } catch(e){}
+if (pluginCalls >= 8){
+toolContent = "已达到本条回复的插件工具调用上限（8 次），请基于已有结果直接回答。";
+} else {
+pluginCalls++;
+try {
+var pres = await pluginCol.dispatch(tc.function.name, pargs);
+toolContent = pres.content;
+if (pres.step) toolSteps.push(pres.step);
+} catch(pe){
+toolContent = "插件工具调用失败：" + ((pe && pe.message) || pe) + "。请如实告诉用户，不要编造结果。";
+toolSteps.push({ kind: "", plugin: tc.function.name, tool: "", ok: false, ms: null, args: "", result: toolContent.slice(0, 500) });
+}
+}
 } else if (tc.function.name === "web_search"){
 toolContent = "已达到本条回复的搜索次数上限（" + MAX_TOOL_SEARCHES + " 次），请基于已有搜索结果直接回答。";
 } else {
@@ -4765,7 +4850,7 @@ opts = opts || {};
 var msg = { id: uid(), memberId: memberId, content: content, ts: Date.now(),
 votes: { like:0, dislike:0, best:0}, myVote: null,
 skillsUsed: opts.skillsUsed || [], kind: opts.kind || null, sources: opts.sources || null,
-searchSteps: opts.searchSteps || null, searchMode: opts.searchMode || null,
+searchSteps: opts.searchSteps || null, searchMode: opts.searchMode || null, toolSteps: opts.toolSteps || null,
 anonLabel: opts.anonLabel || null, roundKey: opts.roundKey || null,
 usage: opts.usage || null, genMs: opts.genMs || null, editCard: opts.editCard || null,
 reasoning: opts.reasoning || null, stopped: !!opts.stopped};
@@ -4810,21 +4895,28 @@ if ((box.scrollHeight - box.scrollTop - box.clientHeight) < 220) box.scrollTop =
 }
 try {
 var reply = null;
-var searchSteps = null, searchMode = null, fbSources = null;
+var searchSteps = null, searchMode = null, fbSources = null, toolSteps = null;
 paintPartial("");
-if (toolSearchOn()){
+if (toolSearchOn() || (typeof window !== "undefined" && window.__juzhiPluginToolsOn && window.__juzhiPluginToolsOn())){
 /* 工具化搜索轮次：非流式多请求循环（理由见 callChatTools 注释） */
 try {
 reply = await callChatTools(member.id, sys.prompt, history, userText);
-searchSteps = lastCallSearchSteps; searchMode = "tool";
+searchSteps = lastCallSearchSteps; toolSteps = lastCallToolSteps; searchMode = (toolSearchOn() || toolSteps)? "tool": null;
 } catch(toolErr){
 if (!(toolErr && toolErr.toolRejected)) throw toolErr;
-/* 渠道拒绝 tools：透明退回生成前预检索（旧行为），来源与标注如实落在消息上 */
+/* 渠道拒绝 tools：透明退回生成前预检索（旧行为），来源与标注如实落在消息上；
+   只有插件工具时退回普通生成并如实提示插件工具本条不可用。 */
+if (toolSearchOn()){
 try { var psr = await runWebSearch(userText); if (psr && psr.length) fbSources = psr; } catch(se){}
 var histPre = history.slice();
 if (fbSources) histPre.push({ role: "user", content: formatSearchContext(fbSources) });
 reply = await callChat(member.id, sys.prompt, histPre);
 searchMode = "pre";
+} else {
+showNotice("当前渠道拒绝工具调用，本条未使用插件工具生成。", "warn");
+try { reply = await callChatStream(member.id, sys.prompt, history, paintPartial); }
+catch(se2){ if (streamEl){ streamEl.remove(); streamEl = null; } reply = await callChat(member.id, sys.prompt, history); }
+}
 }
 } else {
 try {
@@ -4843,7 +4935,7 @@ if (proc){ reply = proc.text; editCard = proc.editCard; reasoning = proc.reasoni
 }
 tip.remove();
 if (streamEl){ streamEl.remove(); }
-var msg = pushMsg(conv, member.id, reply, { skillsUsed: sys.skillsUsed, kind: opts.kind || null, anonLabel: opts.anonLabel || null, roundKey: opts.roundKey || null, usage: usage, genMs: genMs, editCard: editCard, reasoning: reasoning, stopped: stopped, searchSteps: searchSteps, searchMode: searchMode, sources: fbSources});
+var msg = pushMsg(conv, member.id, reply, { skillsUsed: sys.skillsUsed, kind: opts.kind || null, anonLabel: opts.anonLabel || null, roundKey: opts.roundKey || null, usage: usage, genMs: genMs, editCard: editCard, reasoning: reasoning, stopped: stopped, searchSteps: searchSteps, searchMode: searchMode, sources: fbSources, toolSteps: toolSteps});
 renderMsgs(); renderConvList();
 if (!stopped) notifyDone(member.name + " 已回复");
 return msg;
@@ -5144,7 +5236,7 @@ var _gws = window.__genWithSearch
 var reply = _gws.reply;
 tip.remove();
 msg.content = reply; msg.ts = Date.now();
-msg.searchSteps = _gws.searchSteps || null; msg.searchMode = _gws.searchMode || null; msg.sources = _gws.sources || null;
+msg.searchSteps = _gws.searchSteps || null; msg.searchMode = _gws.searchMode || null; msg.sources = _gws.sources || null; msg.toolSteps = _gws.toolSteps || null;
 msg.usage = lastCallUsage; msg.genMs = lastCallMs;
 msg.reasoning = lastCallReasoning; msg.stopped = lastCallStopped;
 msg.votes = { like:0, dislike:0, best:0}; msg.myVote = null;
@@ -5195,18 +5287,18 @@ var extra = isSummary
 : "请把以上多位成员的回答综合成一份最终成稿：去重、取长补短、按逻辑重排成一篇完整答复正文（不是纪要），在成稿末尾用一小段标注仍存在的分歧。" + voteDigest(conv) + officialDigest(conv);
 var sys = buildSystem(HOST, conv, lastUserText(conv), "");
 var history = convHistory(conv, conv.messages.length);
-var srSources = null, srSteps = null, srMode = null;
+var srSources = null, srSteps = null, srMode = null, srToolSteps = null;
 history.push({ role:"user", content: extra});
 var reply;
 if (window.__genWithSearch){
   var _hg = await window.__genWithSearch("host", sys.prompt, history, lastUserText(conv));
-  reply = _hg.reply; srSources = _hg.sources || null; srSteps = _hg.searchSteps || null; srMode = _hg.searchMode || null;
+  reply = _hg.reply; srSources = _hg.sources || null; srSteps = _hg.searchSteps || null; srMode = _hg.searchMode || null; srToolSteps = _hg.toolSteps || null;
 } else {
   reply = await callChat("host", sys.prompt, history);
 }
 tip.remove();
 if (isSummary) reply += "\n\n—— " + hostDisplayName() + "（主持人总结）";
-pushMsg(conv, "host", reply, { kind: isSummary? "summary": "merged", skillsUsed: sys.skillsUsed, sources: srSources, searchSteps: srSteps, searchMode: srMode, usage: lastCallUsage, genMs: lastCallMs, reasoning: lastCallReasoning, stopped: lastCallStopped});
+pushMsg(conv, "host", reply, { kind: isSummary? "summary": "merged", skillsUsed: sys.skillsUsed, sources: srSources, searchSteps: srSteps, searchMode: srMode, toolSteps: srToolSteps, usage: lastCallUsage, genMs: lastCallMs, reasoning: lastCallReasoning, stopped: lastCallStopped});
 pushEvent(conv, isSummary? "summary": "merged", isSummary? "生成主持人总结": "综合成稿");
 saveData();
 renderMsgs(); renderConvList();
@@ -5766,6 +5858,8 @@ var FEATURES = [
 { key:"plan", sec:"自动化", name:"计划模式", sub:"发送前先列执行计划", run:function(){ DB.settings.planMode =!DB.settings.planMode; saveData(); infoPage("计划模式", DB.settings.planMode? "计划模式已开启：每次发送前，主持人会先列一份执行计划入群，再由成员按模式执行。": "计划模式已关闭。");}},
 /* 插件 */
 { key:"plugins", sec:"插件", name:"插件", sub:"已安装与插件市场", run:function(){ openPlugins();}},
+/* 社区 */
+{ key:"forum", sec:"社区", name:"论坛", sub:"聚智服务器上的帖子与回复", run:function(){ openForum();}},
 /* 工具 */
 { key:"convsearch", sec:"工具", name:"搜索对话", sub:"按标题和正文查找", run:function(){ closeModal(); setDrawerTab("all"); var d = $("drawer"); if (window.innerWidth <= 760) d.classList.add("open"); var si = $("searchInput"); if (si) si.focus(); }},
 { key:"ws", sec:"工具", name:"工作区", sub:"添加与切换目录", run:function(){ closeModal(); openWorkspace(); }},
@@ -5790,7 +5884,7 @@ var FEATURES = [
 /* v3.5.0：宫格图标统一走 icon() 线性图标系统（原 svgIcon 私有路径集退役） */
 var FEAT_ICONS = { detail:"comment", produced:"file", files:"folder", terminal:"terminal", exportlog:"download",
 tasks:"list", goals:"target", skills:"sparkle", agents:"users", refs:"paperclip", schedule:"clock", plan:"edit",
-plugins:"puzzle", convsearch:"search", ws:"grid", webconsole:"share", search:"globe", memory:"book", quick:"zap",
+plugins:"puzzle", forum:"users", convsearch:"search", ws:"grid", webconsole:"share", search:"globe", memory:"book", quick:"zap",
 mcp:"plug", video:"video", float:"layers", image:"image", reading:"eye", voice:"phone", data:"database",
 modelset:"sliders", perm:"shield", thinking:"bulb", phone:"smartphone", remote:"monitor" };
 function openFeatures(){
@@ -8971,7 +9065,7 @@ var SET_TITLES = { home:"设置", account:"账号", model:"模型", speak:"权�
 search:"联网搜索", imagevideo:"图像与视频", plugins:"插件", theme:"主题", font:"字号大小", ui:"界面设置",
 language:"语言", notify:"通知", voice:"语音", perf:"性能", background:"后台运行", sysperm:"系统权限", perms:"权限中心",
 privacy:"隐私与分享", engine:"本机引擎", remotehost:"远程主机", engineparams:"引擎参数", help:"使用帮助",
-community:"社区", diagnostics:"诊断", about:"关于聚智", themeedit:"自定义主题", appmode:"模式"};
+community:"社区", server:"聚智服务器", diagnostics:"诊断", about:"关于聚智", themeedit:"自定义主题", appmode:"模式"};
 var setView = "home";
 function showSetView(name, back){
 setView = name || "home";
@@ -8999,6 +9093,7 @@ if (setView === "engine") fillEngine();
 if (setView === "privacy") fillPrivacy();
 if (setView === "appmode") fillAppMode();
 if (setView === "connectors" && window.__fillConnectors) window.__fillConnectors();
+if (setView === "server" && window.__fillServer) window.__fillServer();
 if (setView === "slim" && window.__fillSlim) window.__fillSlim();
 if (setView === "safemode" && window.__fillSafeMode) window.__fillSafeMode();
 if (setView === "persona" && window.__fillPersonaAffix) window.__fillPersonaAffix();
@@ -17949,6 +18044,1493 @@ window.__v390c = {
 };
 })();
 /* === 集成 v3.9.0 结束 === */
+
+/* === v4.0.0 引擎 + 服务器 === */
+/* 三档插件：技能包（提示词，本机）/ 手机脚本插件（App 沙箱单文件 JS）/
+   主机执行插件（电脑主机 1.3.0 子进程）。聚智服务器：账号/门廊真中继/
+   论坛/市场计数/OAuth 中转。无主机/无桥/无服务器时全部如实标注，不假装。 */
+var JUZHI_SERVER_DEFAULT = "https://li.tail6660a0.ts.net";
+function v4ServerCfg(){
+  if (!S().server || typeof S().server !== "object")
+    S().server = { address: "", token: "", username: "", userId: "", displayName: "", porchCode: "" };
+  return S().server;
+}
+function serverBase(){
+  return String(v4ServerCfg().address || JUZHI_SERVER_DEFAULT).replace(/\/+$/, "");
+}
+function serverIsPlaceholder(){ return serverBase().indexOf("example.ts.net") >= 0; }
+function serverConfigured(){ return !serverIsPlaceholder(); }
+function serverLoggedIn(){ return !!v4ServerCfg().token; }
+function v4ErrText(d, status){
+  if (d && d.error){
+    if (typeof d.error === "string") return d.error;
+    if (d.error.message) return d.error.message;
+    if (d.error.code) return d.error.code;
+  }
+  if (d && d.message) return d.message;
+  if (d && d.code) return d.code;
+  return "HTTP " + status;
+}
+async function serverApi(path, opts){
+  opts = opts || {};
+  var headers = Object.assign({ "Content-Type": "application/json" }, opts.headers || {});
+  var cfg = v4ServerCfg();
+  if (cfg.token && opts.auth !== false) headers["Authorization"] = "Bearer " + cfg.token;
+  var res;
+  try {
+    res = await fetch(serverBase() + path, { method: opts.method || "GET", headers: headers,
+      body: opts.body !== undefined? (typeof opts.body === "string"? opts.body: JSON.stringify(opts.body)): undefined });
+  } catch(e){
+    var ne = new Error("连不上聚智服务器（" + serverBase() + "）：" + ((e && e.message) || e));
+    ne.network = true; throw ne;
+  }
+  var d = await res.json().catch(function(){ return null; });
+  if (!res.ok || !d || d.ok === false){
+    var err = new Error(v4ErrText(d, res.status));
+    err.status = res.status; err.code = d && (d.code || (d.error && d.error.code));
+    if (res.status === 401 && cfg.token && path !== "/api/login" && path !== "/api/register"){
+      /* token 失效如实清掉，避免 UI 还显示已登录 */
+      cfg.token = ""; saveData(); v4RenderServerRow();
+      err.message += "（登录已失效，请重新登录）";
+    }
+    throw err;
+  }
+  return d;
+}
+function v4RenderServerRow(){
+  var rv = $("rowValServer"); if (!rv) return;
+  var cfg = v4ServerCfg();
+  rv.textContent = cfg.token? ("已登录 " + (cfg.username || "")): (serverConfigured()? "未登录": "未配置");
+}
+var _prevRenderSetHome400 = renderSetHome;
+renderSetHome = function(){ _prevRenderSetHome400(); v4RenderServerRow(); };
+
+/* ---------- 服务器设置页 ---------- */
+var _serverHealth = null;
+async function v4ServerHealth(){
+  if (!serverConfigured()){ _serverHealth = { ok: false, text: "服务器地址还是占位地址（" + JUZHI_SERVER_DEFAULT + "），集成阶段会替换为真址；也可以在上方填你自己的服务器地址。" }; return _serverHealth; }
+  try {
+    var d = await serverApi("/api/health", { auth: false });
+    _serverHealth = { ok: true, text: "服务器正常 · " + (d.service || "聚智服务器") + (d.version? " v" + d.version: "") +
+      (d.modules? " · 模块：" + (Array.isArray(d.modules)? d.modules.join("、"): Object.keys(d.modules).join("、")): "") };
+  } catch(e){ _serverHealth = { ok: false, text: "服务器不可达：" + e.message }; }
+  return _serverHealth;
+}
+function v4ApplyServerUser(d){
+  var cfg = v4ServerCfg(), u = (d && d.user) || {};
+  if (d && d.token) cfg.token = d.token;
+  cfg.userId = String(u.id || cfg.userId || "");
+  cfg.username = String(u.username || cfg.username || "");
+  cfg.displayName = String(u.displayName || cfg.displayName || "");
+  cfg.porchCode = String(u.porchCode || cfg.porchCode || "");
+  saveData(); v4RenderServerRow();
+}
+window.__fillServer = function(){
+  var box = $("sp-server"); if (!box) return;
+  var cfg = v4ServerCfg();
+  var html = "<p class='hint' style='margin:4px 2px 10px'>聚智服务器提供账号、门廊真中继（结契/串门明信片跨机投递）、论坛、插件市场安装计数与飞书/钉钉账号授权中转。服务器账号与电脑主机账号是两套，token 分开保存。</p>" +
+    "<div class='field'><label>服务器地址</label><input id='srvAddr' value='" + esc(cfg.address || JUZHI_SERVER_DEFAULT) + "' placeholder='https://…'></div>" +
+    "<div class='btnrow'><button class='primarybtn' id='srvSaveAddr'>保存地址</button><button class='ghostbtn' id='srvHealth'>检测服务器</button></div>" +
+    "<div class='statline' id='srvHealthBox'>" + esc(_serverHealth? _serverHealth.text: "尚未检测服务器状态。") + "</div>";
+  if (cfg.token){
+    html += "<div class='setgrp'>服务器账号</div><div class='setcard' style='padding:14px'>" +
+      "<div><b>" + esc(cfg.displayName || cfg.username) + "</b>（@" + esc(cfg.username) + "）· 已登录</div>" +
+      (cfg.porchCode? "<div class='hint' style='margin-top:6px'>你的门廊结契码：<b>" + esc(cfg.porchCode) + "</b>（朋友在门廊里粘贴即可结为邻居）</div>": "") +
+      "<div class='btnrow' style='margin-top:10px'><button class='ghostbtn' id='srvForum'>打开论坛</button>" +
+      "<button class='ghostbtn' id='srvLogout' style='color:var(--danger)'>退出登录</button></div></div>" +
+      "<p class='hint'>已登录：门廊走真中继，论坛可发帖，插件安装会向服务器上报计数。</p>";
+  } else {
+    html += "<div class='setgrp'>服务器账号</div>" +
+      "<div class='field'><label>用户名</label><input id='srvUser' autocomplete='username'></div>" +
+      "<div class='field'><label>密码</label><input id='srvPass' type='password' autocomplete='current-password'></div>" +
+      "<div class='btnrow'><button class='primarybtn' id='srvLogin'>登录</button><button class='ghostbtn' id='srvRegister'>注册新账号</button></div>" +
+      "<p class='hint'>未登录时：门廊保持本机模拟（会明确标注），论坛只能看不能发，市场不显示安装计数。</p>";
+  }
+  box.innerHTML = html;
+  $("srvSaveAddr").addEventListener("click", function(){
+    var v = $("srvAddr").value.trim().replace(/\/+$/, "");
+    if (!/^https?:\/\//.test(v)){ toast("服务器地址要以 http:// 或 https:// 开头"); return; }
+    cfg.address = v; _serverHealth = null; saveData(); v4RenderServerRow();
+    toast("服务器地址已保存"); window.__fillServer();
+  });
+  $("srvHealth").addEventListener("click", async function(){
+    $("srvHealthBox").textContent = "正在检测…";
+    var h = await v4ServerHealth();
+    var el = $("srvHealthBox"); if (el) el.textContent = h.text;
+  });
+  var lo = $("srvLogout");
+  if (lo) lo.addEventListener("click", async function(){
+    try { await serverApi("/api/logout", { method: "POST", body: {} }); } catch(e){}
+    cfg.token = ""; cfg.userId = ""; cfg.porchCode = ""; saveData();
+    v4StopPorchPolling(); v4RenderServerRow(); window.__fillServer();
+    toast("已退出聚智服务器（门廊回到本机模拟）");
+  });
+  var fo = $("srvForum");
+  if (fo) fo.addEventListener("click", function(){ openForum(); });
+  function authCall(path, label){
+    return async function(){
+      var username = $("srvUser").value.trim(), password = $("srvPass").value;
+      if (!username || !password){ toast("用户名和密码都要填"); return; }
+      if (!serverConfigured()){ toast("服务器地址还是占位地址，先在上方填真址并保存"); return; }
+      try {
+        var d = await serverApi(path, { method: "POST", body: { username: username, password: password }, auth: false });
+        v4ApplyServerUser(d);
+        toast(label + "成功，欢迎 " + (cfg.displayName || cfg.username));
+        window.__fillServer();
+        v4StartPorchPolling(); v4PorchSync(true);
+        v4ProcessPendingPickup();
+      } catch(e){ toast(label + "失败：" + e.message); }
+    };
+  }
+  var li = $("srvLogin"), rg = $("srvRegister");
+  if (li) li.addEventListener("click", authCall("/api/login", "登录"));
+  if (rg) rg.addEventListener("click", authCall("/api/register", "注册"));
+  if (!_serverHealth && serverConfigured()){
+    v4ServerHealth().then(function(h){ var el = $("srvHealthBox"); if (el) el.textContent = h.text; });
+  }
+};
+function v4GoServerSettings(){ closeModal(); openSheet(); showSetView("server"); }
+
+/* ---------- 主机执行插件（主机 1.3.0） ---------- */
+async function hostPluginApi(path, opts){
+  var r = hostBase();
+  if (!r) throw new Error("未连接远程主机");
+  opts = opts || {};
+  var res;
+  try {
+    res = await fetch(r.address.replace(/\/+$/, "") + path, {
+      method: opts.method || "GET",
+      headers: Object.assign({ "Authorization": "Bearer " + r.token, "Content-Type": "application/json" }, opts.headers || {}),
+      body: opts.body !== undefined? JSON.stringify(opts.body): undefined });
+  } catch(e){ throw new Error("连不上电脑主机：" + ((e && e.message) || e)); }
+  var d = await res.json().catch(function(){ return null; });
+  if (!res.ok || !d || d.ok === false){
+    var err = new Error(v4ErrText(d, res.status) + (d && d.permission? "（权限：" + d.permission + "）": ""));
+    err.status = res.status; err.permission = d && d.permission;
+    throw err;
+  }
+  return d;
+}
+var _hostPluginsCache = null, _hostPluginsErr = "", _hostPluginUnsupported = false;
+async function v4RefreshHostPlugins(){
+  _hostPluginsErr = ""; _hostPluginUnsupported = false;
+  if (!hostBase()){ _hostPluginsCache = null; return null; }
+  try {
+    var st = await hostPluginApi("/api/status").catch(function(){ return null; });
+    if (st && st.plugins && st.plugins.supported === false){
+      _hostPluginUnsupported = true; _hostPluginsCache = [];
+      _hostPluginsErr = "当前电脑主机不支持执行插件（需要主机 1.3.0 或更新），更新主机后再来。";
+      return _hostPluginsCache;
+    }
+    var d = await hostPluginApi("/api/plugins");
+    _hostPluginsCache = d.plugins || [];
+    return _hostPluginsCache;
+  } catch(e){
+    _hostPluginsCache = null;
+    if (e.status === 404){
+      _hostPluginUnsupported = true;
+      _hostPluginsErr = "当前电脑主机没有插件引擎接口（版本低于 1.3.0），更新主机后再来。";
+    } else _hostPluginsErr = e.message;
+    return null;
+  }
+}
+function v4PermLabel(p){
+  return { network: "网络访问", file: "文件读写", files: "文件读写", command: "执行命令", shell: "执行命令",
+    storage: "本地存储", env: "环境变量" }[p] || p;
+}
+function v4PermListHtml(perms){
+  if (!perms || !perms.length) return "<p class='hint'>这个插件没有声明特殊权限。</p>";
+  return "<div class='pkgwarn'><b>权限清单</b><br>" + perms.map(function(p){
+    return "· " + esc(v4PermLabel(p)) + "（" + esc(p) + "）";
+  }).join("<br>") + "</div>";
+}
+async function v4HostInstallFlow(source, backFn){
+  backFn = backFn || function(){ openPlugins("installed"); };
+  if (!hostBase()){
+    openModal("<h2>主机执行插件</h2><p class='hint' style='line-height:1.8'>主机执行插件在你的电脑上运行代码，需要先连接电脑主机（主机 1.3.0+）。当前未连接远程主机，无法安装，也不会假装装好。</p>" +
+      "<div class='btnrow'><button class='primarybtn' id='v4GoRemote'>去连接远程主机</button><button class='ghostbtn' id='v4Back1'>返回</button></div>");
+    $("v4GoRemote").addEventListener("click", function(){ closeModal(); openSheet("sync"); });
+    $("v4Back1").addEventListener("click", backFn);
+    return null;
+  }
+  if (!source){ toast("先填安装源：GitHub 仓库 owner/repo、npm:包名、主机本地路径或 https 直链"); return null; }
+  openModal("<h2>安装主机执行插件</h2><p class='hint'>正在让主机解析「" + esc(source) + "」…</p>");
+  var d;
+  try { d = await hostPluginApi("/api/plugins/install", { method: "POST", body: { source: source } }); }
+  catch(e){
+    openModal("<h2>安装失败</h2><div class='pkgwarn'>" + esc(e.message) + "</div>" +
+      "<p class='hint'>安装源支持：GitHub 仓库 owner/repo、npm:包名、主机本地路径、https 直链。主机不会自动执行安装脚本。</p>" +
+      "<div class='btnrow'><button class='primarybtn' id='v4Back2'>返回插件页</button></div>");
+    $("v4Back2").addEventListener("click", backFn);
+    return null;
+  }
+  var plugin = d.plugin || {}, perms = d.permissions || plugin.permissions || [];
+  var name = plugin.name || source;
+  /* 确认权限前先停用：确认后才启用，取消则卸载，不让未确认的代码跑起来 */
+  try { await hostPluginApi("/api/plugins/" + encodeURIComponent(name) + "/disable", { method: "POST", body: {} }); } catch(e){}
+  _hostToolsCache = null;
+  openModal("<h2>确认插件权限</h2>" +
+    "<p class='hint' style='line-height:1.8'><b>" + esc(name) + "</b>" + (plugin.version? " v" + esc(plugin.version): "") +
+    (plugin.description? "<br>" + esc(plugin.description): "") + "</p>" +
+    "<div class='pkgwarn'><b>主机执行插件会在你的电脑上运行代码，只装信得过的。</b>插件在独立子进程里运行，崩溃与超时会被隔离，但权限范围内的事它真的能做。</div>" +
+    v4PermListHtml(perms) +
+    ((plugin.tools && plugin.tools.length)? "<p class='hint'>提供的工具：" + plugin.tools.map(function(t){ return esc(typeof t === "string"? t: (t.name || "")); }).join("、") + "（启用后模型可在聊天里调用）</p>": "") +
+    "<p class='hint'>插件已装到主机但保持停用。确认权限后才启用；取消会直接卸载。</p>" +
+    "<div class='btnrow'><button class='primarybtn' id='v4HostConfirm'>确认权限并启用</button>" +
+    "<button class='ghostbtn' id='v4HostCancel' style='color:var(--danger)'>取消并卸载</button></div>");
+  return await new Promise(function(resolve){
+    $("v4HostConfirm").addEventListener("click", async function(){
+      try {
+        await hostPluginApi("/api/plugins/" + encodeURIComponent(name) + "/enable", { method: "POST", body: {} });
+        _hostToolsCache = null;
+        toast("主机插件「" + name + "」已启用，聊天里模型可调用它的工具");
+        backFn(); resolve(plugin);
+      } catch(e){ toast("启用失败：" + e.message); resolve(null); }
+    });
+    $("v4HostCancel").addEventListener("click", async function(){
+      try { await hostPluginApi("/api/plugins/" + encodeURIComponent(name), { method: "DELETE" }); } catch(e){}
+      _hostToolsCache = null;
+      toast("已取消并卸载「" + name + "」");
+      backFn(); resolve(null);
+    });
+  });
+}
+async function v4FillHostBox(){
+  var box = $("v4HostBox"); if (!box) return;
+  if (!hostBase()){
+    box.innerHTML = "<div class='plggrp'>主机执行插件（在电脑上运行代码）</div>" +
+      "<div class='empty-note'>未连接远程主机：主机执行插件装在你的电脑上（需主机 1.3.0+）。先在「设置 → 远程主机」登录你的电脑，这里就能安装、启停和看日志。</div>";
+    return;
+  }
+  box.innerHTML = "<div class='plggrp'>主机执行插件（在电脑上运行代码）</div><div class='empty-note'>正在读取主机插件…</div>";
+  var list = await v4RefreshHostPlugins();
+  if (!$("v4HostBox")) return;
+  var html = "<div class='plggrp'>主机执行插件（在电脑上运行代码，只装信得过的）</div>" +
+    "<div class='field'><input id='v4HostSource' placeholder='owner/repo、npm:包名、主机本地路径或 https 直链'></div>" +
+    "<div class='btnrow'><button class='primarybtn' id='v4HostInstall'>安装到主机</button>" +
+    "<button class='ghostbtn' id='v4HostRefresh'>刷新</button></div>";
+  if (_hostPluginsErr) html += "<div class='pkgwarn'>" + esc(_hostPluginsErr) + "</div>";
+  if (list && !list.length && !_hostPluginsErr) html += "<div class='empty-note'>主机上还没有执行插件。用上方输入框装一个（装前会展示权限清单确认）。</div>";
+  (list || []).forEach(function(p){
+    var tools = (p.tools || []).map(function(t){ return typeof t === "string"? t: (t.name || ""); }).filter(Boolean);
+    html += "<div class='plgrow'><div class='pt'><div class='pa'>" + esc(p.name) +
+      "<span class='pkgbadge exec'>主机执行插件</span>" +
+      (p.enabled === false? "<span class='pkgbadge off'>已停用</span>": "") +
+      (p.state? "<span class='pkgbadge'>" + esc(p.state) + "</span>": "") + "</div>" +
+      "<div class='pb'>" + esc(p.description || "") + (p.version? " · v" + esc(p.version): "") +
+      (p.source? " · " + esc(typeof p.source === "string"? p.source: (p.source.spec || p.source.url || p.source.repo || p.source.type || "")): "") +
+      ((p.permissions && p.permissions.length)? " · 权限：" + p.permissions.map(v4PermLabel).join("、"): "") +
+      (tools.length? " · 工具：" + esc(tools.join("、")): "") +
+      (p.error? "<br>出错：" + esc(p.error): "") + "</div></div>" +
+      "<span class='switch'><input type='checkbox' data-hostplgen='" + esc(p.name) + "'" + (p.enabled !== false? " checked": "") + "><i></i></span>" +
+      "<button class='ghostbtn' data-hostplglog='" + esc(p.name) + "'>日志</button>" +
+      "<button class='ghostbtn' data-hostplgun='" + esc(p.name) + "'>卸载</button></div>";
+  });
+  box.innerHTML = html;
+  $("v4HostInstall").addEventListener("click", function(){
+    v4HostInstallFlow($("v4HostSource").value.trim());
+  });
+  $("v4HostRefresh").addEventListener("click", v4FillHostBox);
+  box.querySelectorAll("[data-hostplgen]").forEach(function(sw){
+    sw.addEventListener("change", async function(){
+      var name = sw.getAttribute("data-hostplgen");
+      try {
+        await hostPluginApi("/api/plugins/" + encodeURIComponent(name) + (sw.checked? "/enable": "/disable"),
+          { method: "POST", body: {} });
+        _hostToolsCache = null;
+        toast("主机插件「" + name + "」已" + (sw.checked? "开启": "关闭"));
+        v4FillHostBox();
+      } catch(e){ toast("没改成：" + e.message); sw.checked = !sw.checked; }
+    });
+  });
+  box.querySelectorAll("[data-hostplgun]").forEach(function(b){
+    b.addEventListener("click", async function(){
+      var name = b.getAttribute("data-hostplgun");
+      if (!confirm("从电脑主机卸载执行插件「" + name + "」？")) return;
+      try {
+        await hostPluginApi("/api/plugins/" + encodeURIComponent(name), { method: "DELETE" });
+        _hostToolsCache = null; toast("已卸载主机插件「" + name + "」"); v4FillHostBox();
+      } catch(e){ toast("卸载失败：" + e.message); }
+    });
+  });
+  box.querySelectorAll("[data-hostplglog]").forEach(function(b){
+    b.addEventListener("click", async function(){
+      var name = b.getAttribute("data-hostplglog");
+      openModal("<h2>" + esc(name) + " · 日志</h2><p class='hint'>正在读取主机日志…</p>");
+      try {
+        var d = await hostPluginApi("/api/plugins/" + encodeURIComponent(name) + "/logs");
+        var logs = d.logs || d.lines || [];
+        var text = Array.isArray(logs)? logs.map(function(l){
+          return typeof l === "string"? l: ((l.ts? new Date(l.ts).toLocaleTimeString() + " ": "") + (l.level? "[" + l.level + "] ": "") + (l.message || l.text || JSON.stringify(l)));
+        }).join("\n"): String(logs);
+        openModal("<h2>" + esc(name) + " · 日志</h2><div class='pkgbody'>" + esc(text || "（暂无日志）") + "</div>" +
+          "<div class='btnrow'><button class='primarybtn' id='v4LogBack'>返回插件页</button></div>");
+      } catch(e){
+        openModal("<h2>" + esc(name) + " · 日志</h2><div class='pkgwarn'>日志读取失败：" + esc(e.message) + "</div>" +
+          "<div class='btnrow'><button class='primarybtn' id='v4LogBack'>返回插件页</button></div>");
+      }
+      $("v4LogBack").addEventListener("click", function(){ openPlugins("installed"); });
+    });
+  });
+}
+
+/* ---------- 手机脚本插件（App 沙箱） ---------- */
+function v4ScriptBridgeOn(){ return bridgeHas("scriptPluginRun"); }
+function v4SanitizeManifest(m){
+  if (!m || typeof m !== "object") return null;
+  var name = String(m.name || "").trim().slice(0, 64);
+  if (!name) return null;
+  var tools = (Array.isArray(m.tools)? m.tools: []).filter(function(t){ return t && t.name; }).map(function(t){
+    return { name: String(t.name).slice(0, 64), description: String(t.description || "").slice(0, 500),
+      parameters: (t.parameters && typeof t.parameters === "object")? t.parameters: { type: "object", properties: {} } };
+  }).slice(0, 32);
+  if (!tools.length) return null;
+  var perms = [], unknown = [];
+  (Array.isArray(m.permissions)? m.permissions: []).forEach(function(p){
+    if (p === "network" || p === "storage"){ if (perms.indexOf(p) < 0) perms.push(p); }
+    else unknown.push(String(p));
+  });
+  return { manifest: { name: name, id: String(m.id || name).slice(0, 80),
+      version: String(m.version || "").slice(0, 40), description: String(m.description || "").slice(0, 500),
+      tools: tools, permissions: perms }, unknownPerms: unknown };
+}
+function v4SanitizeScriptRec(r){
+  if (!r || typeof r !== "object") return null;
+  var sm = v4SanitizeManifest(r.manifest || r);
+  if (!sm || sm.unknownPerms.length) return null;
+  var code = String(r.code || "");
+  if (!code || code.length > 512 * 1024) return null;
+  return { id: String(r.id || ("script_" + pkgHash(sm.manifest.id + code))),
+    name: sm.manifest.name, version: sm.manifest.version, desc: sm.manifest.description,
+    manifest: sm.manifest, code: code, enabled: r.enabled !== false,
+    source: (r.source && typeof r.source === "object")? r.source: { type: "local" },
+    pluginId: r.pluginId? String(r.pluginId): "", installedAt: r.installedAt || 0 };
+}
+function scriptPlugins(){
+  if (!Array.isArray(DB.scriptPlugins)) DB.scriptPlugins = [];
+  return DB.scriptPlugins;
+}
+var _scriptPending = {};
+var _prevScriptResult = window.__juzhiScriptResult;
+window.__juzhiScriptResult = function(id, ok, resultJson){
+  var p = _scriptPending[id];
+  if (p){ delete _scriptPending[id]; var payload = null;
+    try { payload = JSON.parse(resultJson); } catch(e){}
+    if (ok) p.resolve(payload || {}); else p.reject(payload || { error: { message: "脚本插件运行失败" } });
+    return;
+  }
+  if (typeof _prevScriptResult === "function") _prevScriptResult(id, ok, resultJson);
+};
+function v4RunScriptPlugin(rec, toolName, args, timeoutMs){
+  return new Promise(function(resolve, reject){
+    if (!v4ScriptBridgeOn()){
+      reject(new Error(inApp()? "当前 App 版本没有脚本插件沙箱桥，请更新聚智 App": "手机脚本插件仅在聚智 App 内可用（浏览器没有沙箱桥）"));
+      return;
+    }
+    var ret;
+    try {
+      ret = JSON.parse(window.AiStudioNative.scriptPluginRun(
+        JSON.stringify(rec.manifest), rec.code, toolName,
+        JSON.stringify(args || {}), timeoutMs || 15000));
+    } catch(e){ reject(e); return; }
+    if (!ret || !ret.accepted){
+      var em = (ret && ret.error && (ret.error.message || ret.error.code)) || "沙箱拒绝受理";
+      reject(new Error(em)); return;
+    }
+    _scriptPending[ret.id] = { resolve: resolve, reject: reject };
+    setTimeout(function(){
+      if (_scriptPending[ret.id]){ delete _scriptPending[ret.id];
+        reject(new Error("脚本插件运行超时（页面侧等待上限）")); }
+    }, (timeoutMs || 15000) + 5000);
+  });
+}
+function v4SaveScriptPlugin(rec){
+  var list = scriptPlugins();
+  var idx = -1;
+  list.forEach(function(r, i){ if (r.id === rec.id || (rec.pluginId && r.pluginId === rec.pluginId)) idx = i; });
+  if (idx >= 0){ rec.enabled = list[idx].enabled !== false; list[idx] = rec; }
+  else list.push(rec);
+  saveData();
+  return rec;
+}
+function v4ScriptInstallPreview(draft, backFn){
+  backFn = backFn || function(){ openPlugins("installed"); };
+  var sm = v4SanitizeManifest(draft.manifest || {});
+  var m = sm? sm.manifest: { name: "", version: "", description: "", tools: [], permissions: [] };
+  var code = String(draft.code || "");
+  openModal("<h2>安装手机脚本插件</h2>" +
+    "<p class='hint' style='line-height:1.8'>单文件 JS 在 App 的隔离沙箱里运行：摸不到主页面、没有文件系统，网络与存储按下方权限门控。无原生桥（浏览器）时装了也不能运行，会如实标注。</p>" +
+    (sm && sm.unknownPerms.length? "<div class='pkgwarn'>这个插件声明了沙箱不支持的权限（" + esc(sm.unknownPerms.join("、")) + "），沙箱会拒绝运行，已阻止安装。</div>": "") +
+    "<div class='field'><label>名称</label><input id='v4ScName' value='" + esc(m.name) + "'></div>" +
+    "<div class='field'><label>版本 / 说明</label><input id='v4ScVer' value='" + esc(m.version) + "' placeholder='版本'><input id='v4ScDesc' value='" + esc(m.description) + "' placeholder='一句话说明' style='margin-top:6px'></div>" +
+    "<div class='field'><label>权限（只认这两项）</label>" +
+    "<label style='display:block'><input type='checkbox' id='v4ScNet' style='width:auto'" + (m.permissions.indexOf("network") >= 0? " checked": "") + "> 网络访问（沙箱内 fetch，不带 App 登录态）</label>" +
+    "<label style='display:block'><input type='checkbox' id='v4ScStore' style='width:auto'" + (m.permissions.indexOf("storage") >= 0? " checked": "") + "> 本地存储（按插件隔离的键值）</label></div>" +
+    "<div class='field'><label>工具定义（JSON 数组，模型按此调用）</label><textarea id='v4ScTools' style='min-height:90px'>" +
+    esc(JSON.stringify(m.tools, null, 2)) + "</textarea></div>" +
+    "<h3>代码预览（" + code.length + " 字）</h3><div class='pkgbody'>" + esc(code.slice(0, 4000)) + (code.length > 4000? "\n…（已截断预览）": "") + "</div>" +
+    "<div class='btnrow'><button class='primarybtn' id='v4ScConfirm'" + (sm && sm.unknownPerms.length? " disabled": "") + ">确认权限并安装</button>" +
+    "<button class='ghostbtn' id='v4ScBack'>取消</button></div>");
+  $("v4ScBack").addEventListener("click", backFn);
+  $("v4ScConfirm").addEventListener("click", function(){
+    var tools;
+    try { tools = JSON.parse($("v4ScTools").value || "[]"); }
+    catch(e){ toast("工具定义不是合法 JSON：" + e.message); return; }
+    var perms = [];
+    if ($("v4ScNet").checked) perms.push("network");
+    if ($("v4ScStore").checked) perms.push("storage");
+    var manifest = { name: $("v4ScName").value.trim(), id: m.id || $("v4ScName").value.trim(),
+      version: $("v4ScVer").value.trim(), description: $("v4ScDesc").value.trim(),
+      tools: tools, permissions: perms };
+    var rec = v4SanitizeScriptRec({ manifest: manifest, code: code, source: draft.source,
+      pluginId: draft.pluginId, installedAt: Date.now() });
+    if (!rec){ toast("插件不完整：名称、至少一个工具和代码都要有"); return; }
+    v4SaveScriptPlugin(rec);
+    if (rec.pluginId) v4ReportInstall(rec.pluginId);
+    toast("手机脚本插件「" + rec.name + "」已安装" + (v4ScriptBridgeOn()? "，可在下方试运行": "（当前环境无沙箱桥，仅 App 内可运行）"));
+    backFn();
+  });
+}
+function v4ScriptTrial(rec){
+  var toolOpts = rec.manifest.tools.map(function(t){
+    return "<option value='" + esc(t.name) + "'>" + esc(t.name) + (t.description? " · " + esc(t.description): "") + "</option>";
+  }).join("");
+  openModal("<h2>试运行 · " + esc(rec.name) + "</h2>" +
+    (v4ScriptBridgeOn()? "<p class='hint'>在 App 沙箱里真实运行一次，结果、日志与卡片都会显示。</p>"
+      : "<div class='pkgwarn'>" + (inApp()? "当前 App 版本没有脚本沙箱桥，请更新聚智 App 后再试运行。": "手机脚本插件仅在聚智 App 内可用，浏览器里没有沙箱桥，不能试运行。") + "</div>") +
+    "<div class='field'><label>工具</label><select id='v4TrialTool'>" + toolOpts + "</select></div>" +
+    "<div class='field'><label>参数（JSON 对象）</label><textarea id='v4TrialArgs' style='min-height:70px'>{}</textarea></div>" +
+    "<div id='v4TrialOut'></div>" +
+    "<div class='btnrow'><button class='primarybtn' id='v4TrialGo'" + (v4ScriptBridgeOn()? "": " disabled") + ">运行</button>" +
+    "<button class='ghostbtn' id='v4TrialBack'>返回插件页</button></div>");
+  $("v4TrialBack").addEventListener("click", function(){ openPlugins("installed"); });
+  $("v4TrialGo").addEventListener("click", async function(){
+    var args;
+    try { args = JSON.parse($("v4TrialArgs").value || "{}"); }
+    catch(e){ toast("参数不是合法 JSON：" + e.message); return; }
+    var out = $("v4TrialOut");
+    out.innerHTML = "<p class='hint'>沙箱运行中…</p>";
+    try {
+      var r = await v4RunScriptPlugin(rec, $("v4TrialTool").value, args, 15000);
+      var cards = (r.cards || []).map(function(c){
+        return "<div class='skillcard'><div class='sh'><span class='sn'>" + esc(c.title || "卡片") + "</span></div><div class='sd'>" + esc(c.text || JSON.stringify(c)) + "</div></div>";
+      }).join("");
+      out.innerHTML = "<p class='hint'>运行成功 · " + (r.durationMs || 0) + " 毫秒</p>" + cards +
+        "<div class='pkgbody'>" + esc(JSON.stringify(r.result, null, 2)) + "</div>" +
+        ((r.logs && r.logs.length)? "<h3>日志</h3><div class='pkgbody'>" + esc(r.logs.map(function(l){ return "[" + (l.level || "info") + "] " + (l.message || ""); }).join("\n")) + "</div>": "");
+    } catch(e){
+      var em = (e && e.error && (e.error.message || e.error.code)) || (e && e.message) || String(e);
+      out.innerHTML = "<div class='pkgwarn'>运行失败：" + esc(em) + "</div>" +
+        ((e && e.logs && e.logs.length)? "<div class='pkgbody'>" + esc(e.logs.map(function(l){ return l.message || ""; }).join("\n")) + "</div>": "");
+    }
+  });
+}
+function v4RenderScriptBox(){
+  var box = $("v4ScriptBox"); if (!box) return;
+  var list = scriptPlugins();
+  var html = "<div class='plggrp'>手机脚本插件（App 沙箱单文件 JS）</div>";
+  if (!v4ScriptBridgeOn())
+    html += "<div class='pkgwarn'>" + (inApp()
+      ? "当前 App 版本没有脚本沙箱桥：脚本插件可以管理，但不能运行，请更新聚智 App。"
+      : "当前是浏览器环境，没有沙箱桥：手机脚本插件仅在聚智 App 内可运行，这里只能管理已装插件。") + "</div>";
+  if (!list.length) html += "<div class='empty-note'>还没有手机脚本插件。从插件市场装带「手机脚本插件」徽章的条目，或在「从 GitHub 安装」里解析单文件 JS。</div>";
+  list.forEach(function(rec){
+    html += "<div class='plgrow'><div class='pt'><div class='pa'>" + esc(rec.name) +
+      "<span class='pkgbadge script'>手机脚本插件</span>" +
+      (rec.enabled === false? "<span class='pkgbadge off'>已停用</span>": "") + "</div>" +
+      "<div class='pb'>" + esc(rec.desc || "") + (rec.version? " · v" + esc(rec.version): "") +
+      " · 工具：" + esc(rec.manifest.tools.map(function(t){ return t.name; }).join("、")) +
+      " · 权限：" + (rec.manifest.permissions.length? rec.manifest.permissions.map(v4PermLabel).join("、"): "无") +
+      (v4ScriptBridgeOn()? "": " · 仅 App 内可用") + "</div></div>" +
+      "<span class='switch'><input type='checkbox' data-scplgen='" + esc(rec.id) + "'" + (rec.enabled !== false? " checked": "") + "><i></i></span>" +
+      "<button class='ghostbtn' data-scplgtrial='" + esc(rec.id) + "'>试运行</button>" +
+      "<button class='ghostbtn' data-scplgun='" + esc(rec.id) + "'>卸载</button></div>";
+  });
+  box.innerHTML = html;
+  box.querySelectorAll("[data-scplgen]").forEach(function(sw){
+    sw.addEventListener("change", function(){
+      var rec = scriptPlugins().filter(function(r){ return r.id === sw.getAttribute("data-scplgen"); })[0];
+      if (!rec) return;
+      rec.enabled = sw.checked; saveData();
+      toast("脚本插件「" + rec.name + "」已" + (sw.checked? "开启，聊天里模型可调用": "关闭"));
+      v4RenderScriptBox();
+    });
+  });
+  box.querySelectorAll("[data-scplgun]").forEach(function(b){
+    b.addEventListener("click", function(){
+      DB.scriptPlugins = scriptPlugins().filter(function(r){ return r.id !== b.getAttribute("data-scplgun"); });
+      saveData(); toast("已卸载脚本插件"); v4RenderScriptBox();
+    });
+  });
+  box.querySelectorAll("[data-scplgtrial]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var rec = scriptPlugins().filter(function(r){ return r.id === b.getAttribute("data-scplgtrial"); })[0];
+      if (rec) v4ScriptTrial(rec);
+    });
+  });
+}
+
+/* ---------- 市场三档 + 安装计数 ---------- */
+var _prevPkgKindBadge = pkgKindBadge;
+pkgKindBadge = function(kind){
+if (kind === "script") return "<span class='pkgbadge script'>手机脚本插件 · App 沙箱</span>";
+if (kind === "exec" || kind === "host") return "<span class='pkgbadge exec'>主机执行插件 · 电脑运行</span>";
+return _prevPkgKindBadge(kind);
+};
+var _prevPkgFeedEntryKind = pkgFeedEntryKind;
+pkgFeedEntryKind = function(p){
+var t = String((p && (p.type || p.kind)) || "").toLowerCase();
+if (["script", "phone", "js", "script-plugin"].indexOf(t) >= 0 || (p && (p.script || p.code))) return "script";
+if (t === "host") return "exec";
+return _prevPkgFeedEntryKind(p);
+};
+var _prevPkgNormalizeFeedEntry = pkgNormalizeFeedEntry;
+pkgNormalizeFeedEntry = function(p, sourceKind){
+var e = _prevPkgNormalizeFeedEntry(p, sourceKind);
+if (!e) return e;
+if (e.kind === "script"){
+var sc = (p.script && typeof p.script === "object")? p.script: {};
+e.script = { manifest: sc.manifest || p.manifest || null,
+code: String(sc.code || p.code || ""),
+codeUrl: String(sc.codeUrl || p.codeUrl || sc.url || "")};
+}
+if (e.kind === "exec")
+e.hostSource = String(p.installSource || p.hostSource || (typeof p.source === "string"? p.source: "") || e.upstream || "");
+return e;
+};
+var _prevPkgFromFeedEntry = pkgFromFeedEntry;
+pkgFromFeedEntry = function(entry){
+var base = _prevPkgFromFeedEntry(entry);
+if (entry.kind === "script") base.script = entry.script;
+if (entry.kind === "exec") base.hostSource = entry.hostSource || "";
+return base;
+};
+function v4ReportInstall(pluginId){
+if (!pluginId ||!serverConfigured()) return;
+var reportId = String(pluginId).replace(/^(custom|mcp|mcp-custom):/, "").replace(/[^A-Za-z0-9._-]/g, "-");
+serverApi("/api/market/install", { method: "POST", body: { pluginId: reportId}})
+.catch(function(){ /* 计数上报失败不影响安装本身 */});
+}
+async function v4FetchMarketCounts(){
+if (!serverConfigured()) return null;
+var d = await serverApi("/api/market/counts");
+var out = {};
+var c = d.counts || d.items || d.data || {};
+if (Array.isArray(c)) c.forEach(function(x){
+if (x && (x.pluginId || x.id)) out[String(x.pluginId || x.id)] = Number(x.count || x.installs || 0);
+});
+else Object.keys(c).forEach(function(k){
+var v = c[k];
+out[k] = Number((v && typeof v === "object")? (v.count || v.installs || 0): v) || 0;
+});
+return out;
+}
+var _prevPkgInstallPreview = pkgInstallPreview;
+pkgInstallPreview = async function(pkg, opts){
+if (pkg && pkg.kind === "script"){
+var sc = pkg.script || {};
+var code = sc.code || "";
+if (!code && sc.codeUrl){
+try { code = await pkgFetchText(sc.codeUrl);}
+catch(e){ toast("脚本代码拉取失败：" + e.message); return null;}
+}
+if (!code){ toast("这个脚本插件条目没有代码，无法安装"); return null;}
+v4ScriptInstallPreview({ manifest: sc.manifest || { name: pkg.name, version: pkg.version,
+description: pkg.desc, tools: [], permissions: []},
+code: code, source: pkg.source, pluginId: pkg.pluginId},
+function(){ openPlugins("market");});
+return null;
+}
+if (pkg && pkg.kind === "exec"){
+var src = pkg.hostSource || (pkg.source && pkg.source.upstream) || "";
+if (!src){ toast("这个市场条目没有提供主机安装源（owner/repo 或 npm:包名），无法安装"); return null;}
+await v4HostInstallFlow(src, function(){ openPlugins("market");});
+return null;
+}
+var rec = await _prevPkgInstallPreview(pkg, opts);
+if (rec && pkg && pkg.pluginId) v4ReportInstall(pkg.pluginId);
+return rec;
+};
+pkgCapabilityCard = function(){
+return "<div class='pkgcap'>" +
+"<div><b>技能包 · 本机生效</b><br>SKILL.md 提示词规程，装完装备或 $ 点名即注入成员回答，不执行代码。</div>" +
+"<div><b>手机脚本插件 · App 沙箱</b><br>单文件 JS 在 App 隔离沙箱里运行，网络/存储按权限门控；浏览器里不能运行。</div>" +
+"<div><b>主机执行插件 · 电脑运行</b><br>在你的电脑上运行代码，只装信得过的；需连接主机 1.3.0+，装前展示权限清单。</div>" +
+"<div><b>MCP 配置包 · 需电脑主机</b><br>配置写入电脑主机并由主机运行；未连主机时不能安装。</div></div>";
+};
+/* 插件页：三档说明 + 论坛入口 + 主机/脚本分区 */
+var _prevOpenPlugins400 = openPlugins;
+openPlugins = function(tab){
+_prevOpenPlugins400(tab);
+var hint = document.querySelector("#modalBox .hint");
+if (hint) hint.textContent = "三档插件分开标注：技能包是提示词（本机生效）、手机脚本插件在 App 沙箱运行、主机执行插件在你的电脑上运行代码（只装信得过的）。";
+var tabs = document.querySelector("#modalBox .plgtabs");
+if (tabs &&!$("v4ForumEntry")){
+var row = document.createElement("div");
+row.className = "btnrow"; row.style.margin = "8px 0";
+row.innerHTML = "<button class='ghostbtn' id='v4ForumEntry'>论坛（聚智服务器）</button>" +
+"<button class='ghostbtn' id='v4ServerEntry'>聚智服务器账号</button>";
+tabs.parentNode.insertBefore(row, tabs.nextSibling);
+$("v4ForumEntry").addEventListener("click", function(){ openForum();});
+$("v4ServerEntry").addEventListener("click", v4GoServerSettings);
+}
+};
+var _prevRenderPluginBody400 = renderPluginBody;
+renderPluginBody = function(tab){
+_prevRenderPluginBody400(tab);
+if (tab === "market") return;
+var box = $("plgBody"); if (!box) return;
+var hostBox = document.createElement("div"); hostBox.id = "v4HostBox";
+var scriptBox = document.createElement("div"); scriptBox.id = "v4ScriptBox";
+var firstGrp = box.querySelector(".plggrp");
+if (firstGrp){ box.insertBefore(scriptBox, firstGrp); box.insertBefore(hostBox, firstGrp); }
+else { box.appendChild(scriptBox); box.appendChild(hostBox); }
+v4RenderScriptBox();
+v4FillHostBox();
+};
+var _prevRenderPluginMarket400 = renderPluginMarket;
+renderPluginMarket = async function(box, q){
+await _prevRenderPluginMarket400(box, q);
+var listBox = $("mktList"); if (!listBox) return;
+var feed = _marketSource === "community"? _feed2: _pluginFeed;
+var entries = pkgFeedEntries(feed, _marketSource === "community"? "community": "market");
+var byId = {};
+entries.forEach(function(e){ byId[e.id] = e;});
+/* 修正三档条目的按钮：脚本可装/卸，主机插件装到电脑（不再是不可用） */
+listBox.querySelectorAll(".plgrow").forEach(function(rowEl){
+var detailBtn = rowEl.querySelector("[data-mktdetail]");
+if (!detailBtn) return;
+var e = byId[detailBtn.getAttribute("data-mktdetail")];
+if (!e) return;
+var btns = rowEl.querySelectorAll("button");
+var actBtn = btns[btns.length - 1];
+if (e.kind === "exec" && actBtn){
+actBtn.disabled = false; actBtn.textContent = "安装到主机";
+actBtn.title = "在电脑上运行代码，只装信得过的";
+actBtn.addEventListener("click", function(){
+var pkg = pkgFromFeedEntry(e);
+if (!pkg.hostSource){ toast("这个市场条目没有提供主机安装源，无法安装"); return;}
+v4HostInstallFlow(pkg.hostSource, function(){ openPlugins("market");});
+});
+}
+if (e.kind === "script" && actBtn){
+var pid = pkgPluginIdForEntry(e);
+var installed = scriptPlugins().some(function(r){ return r.pluginId === pid;});
+if (installed){
+actBtn.textContent = "卸载";
+actBtn.addEventListener("click", function(){
+DB.scriptPlugins = scriptPlugins().filter(function(r){ return r.pluginId!== pid;});
+saveData(); toast("已卸载脚本插件「" + e.name + "」");
+renderPluginMarket(box, q);
+});
+}
+}
+});
+/* 安装计数：接服务器真显示；无服务器/连不上不显示假数 */
+var hintEl = null;
+box.querySelectorAll("p.hint").forEach(function(el){
+if (el.textContent.indexOf("安装量") >= 0) hintEl = el;
+});
+var counts = null;
+try { counts = await v4FetchMarketCounts();} catch(err){ counts = null;}
+if (counts){
+listBox.querySelectorAll(".plgrow").forEach(function(rowEl){
+var detailBtn = rowEl.querySelector("[data-mktdetail]");
+if (!detailBtn || rowEl.querySelector(".v4count")) return;
+var e = byId[detailBtn.getAttribute("data-mktdetail")];
+if (!e) return;
+var pid = pkgPluginIdForEntry(e);
+var n = counts[pid]!== undefined? counts[pid]: counts[e.id];
+if (n === undefined) return;
+var pb = rowEl.querySelector(".pb");
+if (pb){
+var sp = document.createElement("span");
+sp.className = "v4count"; sp.textContent = " · 安装 " + n + " 次（服务器计数）";
+pb.appendChild(sp);
+}
+});
+if (hintEl) hintEl.textContent = "安装次数来自聚智服务器真实计数；技能包正文会进入成员提示词，安装前可点「详情」预览。主机执行插件会在电脑上运行代码，只装信得过的。";
+} else if (hintEl){
+hintEl.textContent = "安装计数需要聚智服务器：" + (serverConfigured()? "当前连不上服务器，不显示数字。": "服务器地址未配置（占位），不显示数字。") +
+"技能包正文会进入成员提示词，安装前可点「详情」预览。";
+}
+};
+/* 详情页三档按钮修正 */
+var _prevOpenPkgDetail400 = openPkgDetail;
+openPkgDetail = function(ctx){
+_prevOpenPkgDetail400(ctx);
+if (!ctx || ctx.type!== "feed" ||!ctx.entry) return;
+var e = ctx.entry;
+if (e.kind!== "exec" && e.kind!== "script") return;
+var mb = $("modalBox"); if (!mb) return;
+mb.querySelectorAll(".pkgwarn").forEach(function(el){
+if (el.textContent.indexOf("不可用") >= 0)
+el.innerHTML = e.kind === "exec"
+? "<b>主机执行插件会在你的电脑上运行代码，只装信得过的。</b>需连接主机 1.3.0+，安装时主机解析权限清单，确认后才启用。"
+: "手机脚本插件在 App 隔离沙箱里运行；浏览器里装了也不能运行。";
+});
+mb.querySelectorAll("button").forEach(function(b){
+if (b.textContent.trim() === "不可用"){
+b.disabled = false; b.textContent = "安装到主机"; b.className = "primarybtn";
+b.addEventListener("click", function(){
+var pkg = pkgFromFeedEntry(e);
+if (!pkg.hostSource){ toast("这个市场条目没有提供主机安装源，无法安装"); return;}
+v4HostInstallFlow(pkg.hostSource, function(){ openPlugins("market");});
+});
+}
+});
+var installBtn = $("pkgDoInstall");
+if (installBtn && e.kind === "script"){
+var clone = installBtn.cloneNode(true);
+installBtn.parentNode.replaceChild(clone, installBtn);
+clone.addEventListener("click", async function(){
+await pkgInstallPreview(pkgFromFeedEntry(e));
+});
+}
+};
+
+/* ---------- GitHub 单文件 JS 脚本插件（扩展现有安装流） ---------- */
+function v4ParseManifestComment(code){
+var m = String(code || "").match(/juzhi-manifest:\s*(\{[^\n]*\})/);
+if (!m) return null;
+try { return JSON.parse(m[1]);} catch(e){ return null;}
+}
+async function v4GithubScriptDraft(input){
+input = String(input || "").trim();
+if (!input) throw new Error("先粘贴 GitHub 地址");
+var blob = input.match(/^https?:\/\/(?:www\.)?github\.com\/([^\/]+)\/([^\/]+)\/blob\/([^\/]+)\/(.+\.js)$/i);
+if (blob){
+var code1 = await pkgGhFetchFile(blob[1], blob[2], decodeURIComponent(blob[3]), decodeURIComponent(blob[4]));
+var man1 = v4ParseManifestComment(code1);
+if (!man1){
+try {
+var mp = decodeURIComponent(blob[4]).replace(/[^\/]+$/, "manifest.json");
+man1 = JSON.parse(await pkgGhFetchFile(blob[1], blob[2], decodeURIComponent(blob[3]), mp));
+} catch(e){}
+}
+return { manifest: man1, code: code1, source: { type: "github", url: input}};
+}
+if (/^https?:\/\/.+\.js(?:[?#].*)?$/i.test(input)){
+var code2 = await pkgFetchText(input);
+return { manifest: v4ParseManifestComment(code2), code: code2, source: { type: "github", url: input}};
+}
+var parsed = pkgParseGithubSource(input);
+if (parsed.owner && parsed.repo){
+var manText = await pkgGhFetchFile(parsed.owner, parsed.repo, parsed.ref || "HEAD",
+(parsed.path? parsed.path.replace(/\/$/, "") + "/": "") + "manifest.json");
+var manifest = JSON.parse(manText);
+var entry = String(manifest.entry || manifest.main || "main.js");
+var code3 = await pkgGhFetchFile(parsed.owner, parsed.repo, parsed.ref || "HEAD",
+(parsed.path? parsed.path.replace(/\/$/, "") + "/": "") + entry);
+return { manifest: manifest, code: code3,
+source: { type: "github", repo: parsed.owner + "/" + parsed.repo, url: parsed.url}};
+}
+throw new Error("认不出这个地址。脚本插件支持：单个.js 文件地址、github.com/.../blob/.../*.js，或含 manifest.json + main.js 的仓库");
+}
+var _prevOpenGithubInstall400 = openGithubInstall;
+openGithubInstall = function(){
+_prevOpenGithubInstall400();
+var mb = $("modalBox"); if (!mb || $("ghScriptBtn")) return;
+var hint = mb.querySelector("p.hint");
+if (hint) hint.innerHTML += "<br>· 手机脚本插件：单个.js 文件地址，或含 manifest.json + main.js 的仓库（点下方「解析为手机脚本插件」）";
+var parseBtn = $("ghParse");
+if (!parseBtn) return;
+var btn = document.createElement("button");
+btn.className = "ghostbtn"; btn.id = "ghScriptBtn";
+btn.textContent = "解析为手机脚本插件";
+parseBtn.parentNode.insertBefore(btn, parseBtn.nextSibling);
+btn.addEventListener("click", async function(){
+var box = $("ghResult");
+box.innerHTML = "<div class='empty-note'>正在读取脚本插件…</div>";
+try {
+var draft = await v4GithubScriptDraft($("ghUrl").value);
+if (!draft.manifest)
+draft.manifest = { name: "", version: "", description: "", tools: [], permissions: []};
+v4ScriptInstallPreview(draft, openGithubInstall);
+} catch(e){
+box.innerHTML = "<div class='pkgwarn'>脚本插件解析失败：" + esc(e.message) + "</div>";
+}
+});
+};
+
+/* ---------- 聊天工具注入：主机 + 手机脚本 ---------- */
+var _hostToolsCache = null, _hostToolsAt = 0;
+async function v4FetchHostTools(){
+if (!hostBase()){ _hostToolsCache = []; return [];}
+if (_hostToolsCache && Date.now() - _hostToolsAt < 30000) return _hostToolsCache;
+try {
+var d = await hostPluginApi("/api/plugins/tools");
+_hostToolsCache = (d.tools || []).filter(function(t){
+return t && t.name && t.state!== "disabled" && t.state!== "stopped";
+});
+} catch(e){ _hostToolsCache = [];}
+_hostToolsAt = Date.now();
+return _hostToolsCache;
+}
+function v4EnabledScriptTools(){
+if (!v4ScriptBridgeOn()) return [];
+var out = [];
+scriptPlugins().forEach(function(rec){
+if (rec.enabled === false) return;
+rec.manifest.tools.forEach(function(t){ out.push({ rec: rec, tool: t});});
+});
+return out;
+}
+function v4ToolFnName(prefix, plugin, tool, seen){
+var base = (prefix + "__" + String(plugin || "") + "__" + String(tool || ""))
+.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 60);
+var name = base, i = 2;
+while (seen[name]) name = (base.slice(0, 56) + "_" + (i++));
+seen[name] = 1;
+return name;
+}
+function v4NormParams(p){
+if (!p || typeof p!== "object" || p.type!== "object")
+return { type: "object", properties: (p && p.properties) || {}};
+if (!p.properties) p = Object.assign({}, p, { properties: {}});
+return p;
+}
+async function v4CollectTools(){
+var tools = [], map = {}, seen = { web_search: 1};
+var hostTools = await v4FetchHostTools();
+hostTools.forEach(function(t){
+var name = v4ToolFnName("host", t.plugin, t.name, seen);
+map[name] = { kind: "host", plugin: String(t.plugin || ""), tool: String(t.name)};
+tools.push({ type: "function", function: { name: name,
+description: "" + (t.description || t.name),
+parameters: v4NormParams(t.parameters)}});
+});
+v4EnabledScriptTools().forEach(function(x){
+var name = v4ToolFnName("phone", x.rec.manifest.id || x.rec.name, x.tool.name, seen);
+map[name] = { kind: "phone", plugin: x.rec.name, tool: x.tool.name, rec: x.rec};
+tools.push({ type: "function", function: { name: name,
+description: "" + (x.tool.description || x.tool.name),
+parameters: v4NormParams(x.tool.parameters)}});
+});
+return {
+tools: tools,
+has: function(name){ return!!map[name];},
+dispatch: async function(name, args){
+var target = map[name];
+var t0 = Date.now();
+var step = { kind: target.kind, plugin: target.plugin, tool: target.tool, ok: true,
+ms: null, args: JSON.stringify(args || {}).slice(0, 500), result: ""};
+try {
+var result;
+if (target.kind === "host"){
+var d = await hostPluginApi("/api/plugins/call", { method: "POST",
+body: { plugin: target.plugin, tool: target.tool, args: args || {}}});
+result = d.result;
+step.ms = (typeof d.ms === "number")? d.ms: (Date.now() - t0);
+} else {
+var r = await v4RunScriptPlugin(target.rec, target.tool, args || {}, 15000);
+result = r.result;
+step.ms = (typeof r.durationMs === "number")? r.durationMs: (Date.now() - t0);
+if (r.cards && r.cards.length)
+result = { result: result, cards: r.cards};
+}
+var content = (typeof result === "string")? result: JSON.stringify(result);
+if (content === undefined) content = "（工具无返回）";
+step.result = content.slice(0, 1000);
+return { content: content.slice(0, 8000), step: step};
+} catch(e){
+step.ok = false; step.ms = Date.now() - t0;
+var em = (e && e.error && (e.error.message || e.error.code)) || (e && e.message) || String(e);
+step.result = ("调用失败：" + em).slice(0, 1000);
+return { content: "插件工具 " + target.plugin + "/" + target.tool + " 调用失败：" + em +
+"。请如实告诉用户，不要编造结果。", step: step};
+}
+}
+};
+}
+window.__juzhiCollectTools = v4CollectTools;
+window.__juzhiPluginToolsOn = function(){
+if (!apiConfigured()) return false;
+if (v4EnabledScriptTools().length) return true;
+if (hostBase() && (_hostToolsCache === null || _hostToolsCache.length > 0)) return true;
+return false;
+};
+/* 主持总结/重掷也带插件工具 */
+var _prevGenWithSearch400 = window.__genWithSearch;
+window.__genWithSearch = async function(memberId, sysPrompt, history, userText){
+var toolsOn = (typeof toolSearchOn === "function" && toolSearchOn()) || window.__juzhiPluginToolsOn();
+if (toolsOn){
+try {
+var reply = await callChatTools(memberId, sysPrompt, history, userText);
+return { reply: reply, searchSteps: lastCallSearchSteps, searchMode: "tool",
+sources: null, toolSteps: lastCallToolSteps};
+} catch(toolErr){
+if (!(toolErr && toolErr.toolRejected)) throw toolErr;
+if (typeof toolSearchOn === "function" && toolSearchOn()){
+var fb = null;
+try { var psr = await runWebSearch(userText); if (psr && psr.length) fb = psr;} catch(se){}
+var histPre = history.slice();
+if (fb) histPre.push({ role: "user", content: formatSearchContext(fb)});
+return { reply: await callChat(memberId, sysPrompt, histPre),
+searchSteps: null, searchMode: "pre", sources: fb, toolSteps: null};
+}
+showNotice("当前渠道拒绝工具调用，本条未使用插件工具生成。", "warn");
+return { reply: await callChat(memberId, sysPrompt, history),
+searchSteps: null, searchMode: null, sources: null, toolSteps: null};
+}
+}
+if (_prevGenWithSearch400) return _prevGenWithSearch400(memberId, sysPrompt, history, userText);
+return { reply: await callChat(memberId, sysPrompt, history),
+searchSteps: null, searchMode: null, sources: null, toolSteps: null};
+};
+
+/* ---------- 门廊真中继 ---------- */
+var _porchPollTimer = null, _porchSyncAt = 0, _porchSyncing = false;
+function v4PorchRelayOn(){ return serverLoggedIn() && serverConfigured(); }
+function v4NeighborFromServer(n){
+  if (!n || typeof n !== "object") return null;
+  var card = (n.card && typeof n.card === "object")? n.card: {};
+  var userId = String(n.userId || n.id || n.neighborId || "");
+  var name = String(card.name || n.displayName || n.name || n.username || "邻居").slice(0, 40);
+  return { id: userId? ("srv_" + userId): uid(), serverUserId: userId,
+    porchCode: String(n.porchCode || card.porchCode || "").slice(0, 80),
+    name: name, handle: String(card.handle || n.username || "").slice(0, 40),
+    intro: String(card.intro || n.intro || "").slice(0, 300),
+    tags: (Array.isArray(card.tags)? card.tags.map(function(t){ return String(t).slice(0, 20); }).slice(0, 8): []),
+    verse: String(card.verse || "").slice(0, 60), pinned: false, addedAt: Date.now() };
+}
+function v4MergeServerNeighbor(sn){
+  if (!sn) return null;
+  var p = porch(), found = null;
+  p.neighbors.forEach(function(n){
+    if ((sn.serverUserId && n.serverUserId === sn.serverUserId) ||
+        (sn.porchCode && n.porchCode === sn.porchCode)) found = n;
+  });
+  if (found){
+    found.serverUserId = sn.serverUserId || found.serverUserId;
+    found.porchCode = sn.porchCode || found.porchCode;
+    if (sn.intro) found.intro = sn.intro;
+    return found;
+  }
+  p.neighbors.push(sn);
+  return sn;
+}
+function v4PostcardFromServer(item){
+  if (!item || typeof item !== "object") return null;
+  var card = (item.card && typeof item.card === "object")? item.card: item;
+  var fromName = String(card.fromName || item.fromName || item.fromUsername || "邻居").slice(0, 40);
+  var lines = (Array.isArray(card.lines)? card.lines: []).filter(function(l){ return l && l.text; })
+    .map(function(l){ return { from: l.from === "her"? "neighbor": (l.from === "neighbor"? "neighbor": "her"),
+      text: redactVisitText(String(l.text)).slice(0, 500) }; }).slice(0, 12);
+  if (!lines.length && (card.note || card.message || card.text))
+    lines = String(card.note || card.message || card.text).split(/\n+/).filter(Boolean).slice(0, 12)
+      .map(function(t){ return { from: "neighbor", text: redactVisitText(t).slice(0, 500) }; });
+  return { id: String(item.id || uid()), neighborId: item.fromUserId? ("srv_" + item.fromUserId): "",
+    neighborName: fromName, gift: String(card.gift || "").slice(0, 40),
+    note: String(card.note || "").slice(0, 200),
+    ts: item.createdAt? (typeof item.createdAt === "number"? item.createdAt: Date.parse(item.createdAt) || Date.now()): Date.now(),
+    hosted: true, simulated: false, lines: lines };
+}
+async function v4PorchInboxPull(){
+  if (!v4PorchRelayOn()) return 0;
+  var d = await serverApi("/api/porch/inbox");
+  var items = d.items || d.postcards || d.inbox || d.messages || [];
+  if (!Array.isArray(items) || !items.length) return 0;
+  var p = porch(), c = ch(), added = 0, ids = [];
+  items.forEach(function(item){
+    if (item && item.id) ids.push(item.id);
+    var pc = v4PostcardFromServer(item);
+    if (!pc) return;
+    if (p.postcards.some(function(x){ return x.id === pc.id; })) return;
+    p.postcards.push(pc); added++;
+    var memId = "porch_" + pc.id;
+    if (c && Array.isArray(c.memory) && !c.memory.some(function(m){ return m.id === memId; })){
+      var firstLine = (pc.lines[0] || {}).text || "";
+      c.memory.unshift({ id: memId,
+        text: ("「" + pc.neighborName + "」家的伙伴来串门，留了明信片" +
+          (pc.gift? "（伴手礼：" + pc.gift + "）": "") + "：「" + firstLine + "」").slice(0, 300),
+        source: "门廊明信片", convId: null, ts: pc.ts, pinned: false });
+    }
+  });
+  if (added) saveData();
+  if (ids.length){
+    try { await serverApi("/api/porch/inbox/ack", { method: "POST", body: { ids: ids } }); } catch(e){}
+  }
+  if (added){
+    toast("门廊收到 " + added + " 张新明信片，已记进她的记忆");
+    if (window.__cpTab === "porch" && $("cpBody")) renderCpPorch();
+  }
+  return added;
+}
+async function v4PorchSync(force){
+  if (!v4PorchRelayOn() || _porchSyncing) return;
+  if (!force && Date.now() - _porchSyncAt < 15000) return;
+  _porchSyncing = true; _porchSyncAt = Date.now();
+  try {
+    var me = await serverApi("/api/porch/me").catch(function(){ return null; });
+    if (me){
+      var cfg = v4ServerCfg();
+      var code = me.porchCode || (me.user && me.user.porchCode) || (me.me && me.me.porchCode);
+      if (code && code !== cfg.porchCode){ cfg.porchCode = String(code); saveData(); }
+    }
+    var nb = await serverApi("/api/porch/neighbors").catch(function(){ return null; });
+    if (nb){
+      var list = nb.neighbors || nb.items || [];
+      var before = porch().neighbors.length;
+      (Array.isArray(list)? list: []).forEach(function(n){ v4MergeServerNeighbor(v4NeighborFromServer(n)); });
+      if (porch().neighbors.length !== before) saveData();
+    }
+    await v4PorchInboxPull();
+  } catch(e){ /* 轮询失败静默，门廊页横幅会显示模式；手动刷新会报错 */ }
+  _porchSyncing = false;
+}
+function v4StartPorchPolling(){
+  v4StopPorchPolling();
+  if (!v4PorchRelayOn()) return;
+  _porchPollTimer = setInterval(function(){ v4PorchSync(false); }, 60000);
+}
+function v4StopPorchPolling(){
+  if (_porchPollTimer){ clearInterval(_porchPollTimer); _porchPollTimer = null; }
+}
+async function v4PorchPair(code){
+  var d = await serverApi("/api/porch/pair", { method: "POST", body: { code: String(code || "").trim() } });
+  var sn = v4NeighborFromServer(d.neighbor || d.user || d);
+  var merged = v4MergeServerNeighbor(sn);
+  saveData();
+  return merged;
+}
+function v4RelayVisitDialog(n){
+  var pack = activePack();
+  openModal("<h2>收拾行囊（真中继）</h2><p class='hint'>去" + esc(n.name) + "家串门：明信片经聚智服务器真实投递到对方门廊，对方伙伴收到后会记进她的记忆。</p>" +
+    "<div class='field'><label>带一份小伴手礼</label><select id='v4VisitGift'>" +
+    PORCH_GIFTS.map(function(g){ return "<option>" + g + "</option>"; }).join("") + "</select></div>" +
+    "<div class='field'><label>明信片的话（留空则让她按人设自己写，需已配置 API）</label><textarea id='v4VisitText' style='min-height:76px' placeholder='写给对方伙伴的话…'></textarea></div>" +
+    "<div class='btnrow'><button class='primarybtn' id='v4VisitGo'>出发去串门</button><button class='ghostbtn' onclick='closeModal()'>先不去</button></div>");
+  $("v4VisitGo").addEventListener("click", async function(){
+    var gift = $("v4VisitGift").value, text = $("v4VisitText").value.trim();
+    closeModal();
+    var lines = [];
+    if (text){
+      lines = text.split(/\n+/).filter(Boolean).slice(0, 4).map(function(t){
+        return { from: "her", text: redactVisitText(t).slice(0, 500) };
+      });
+    } else {
+      if (!apiConfigured()){ toast("未配置 API 也没写明信片的话，她没法串门（不会编造）"); return; }
+      toast("她带着" + gift + "出门了…");
+      try {
+        var p = porch();
+        var sys = "你是「" + pack.charName + "」（" + ((p.card && p.card.intro) || "") + "），去邻居「" + n.name +
+          "」（" + (n.intro || "") + "）家串门，带了伴手礼「" + gift + "」。请写 2 句留给对方伙伴的明信片，每句一行，不要旁白。" +
+          "外发文本不得包含手机号、邮箱、链接与本地路径。";
+        var out = await callChat(COMPANION_ID, sys, [{ role: "user", content: "写明信片。" }]);
+        lines = String(out).split(/\n+/).map(function(t){ return t.trim(); }).filter(Boolean).slice(0, 4)
+          .map(function(t){ return { from: "her", text: redactVisitText(t).slice(0, 500) }; });
+      } catch(e){ toast("串门没成：" + e.message); return; }
+    }
+    if (!lines.length){ toast("明信片是空的，没有投递"); return; }
+    try {
+      var card = { fromName: pack.charName, gift: gift, note: lines.map(function(l){ return l.text; }).join("\n").slice(0, 1000),
+        message: lines.map(function(l){ return l.text; }).join("\n").slice(0, 1000), lines: lines, ts: Date.now() };
+      var body = n.serverUserId? { toUserId: n.serverUserId, card: card }: { toCode: n.porchCode, card: card };
+      await serverApi("/api/porch/postcard", { method: "POST", body: body });
+      var p2 = porch();
+      var today = porchToday();
+      if (p2.visits.date !== today){ var keepH = p2.visits.hosted; p2.visits = { date: today, count: 0, per: {}, hosted: keepH }; }
+      p2.visits.count++; p2.visits.per[n.id] = (p2.visits.per[n.id] || 0) + 1;
+      p2.postcards.push({ id: uid(), neighborId: n.id, neighborName: n.name, gift: gift, note: "",
+        ts: Date.now(), simulated: false, hosted: false, lines: lines });
+      saveData();
+      if (window.__cpTab === "porch") renderCpPorch();
+      toast("明信片已投递到「" + n.name + "」家门廊（服务器真中继）");
+    } catch(e){ toast("投递失败：" + e.message + "（明信片没有假装送出）"); }
+  });
+}
+var _prevRenderCpPorchBody400 = renderCpPorchBody;
+renderCpPorchBody = function(){
+  _prevRenderCpPorchBody400();
+  var body = $("cpBody"); if (!body) return;
+  var relay = v4PorchRelayOn();
+  var cfg = v4ServerCfg();
+  var banner = document.createElement("div");
+  banner.className = "cp-card"; banner.id = "v4PorchMode";
+  if (relay){
+    banner.innerHTML = "<h3>门廊 · 真中继模式</h3><p class='hint'>已登录聚智服务器（@" + esc(cfg.username) + "）：" +
+      "结契、邻居与串门明信片经服务器跨机投递，新明信片会自动进她的记忆。" +
+      (cfg.porchCode? "<br>你的结契码：<b>" + esc(cfg.porchCode) + "</b>": "") + "</p>" +
+      "<div class='btnrow'><button class='ghostbtn' id='v4PorchRefresh'>刷新收件箱</button>" +
+      "<button class='ghostbtn' id='v4PorchServer'>服务器账号</button></div>";
+  } else {
+    banner.innerHTML = "<h3>门廊 · 本机模拟模式</h3><p class='hint'>" +
+      (serverConfigured()? "尚未登录聚智服务器" : "聚智服务器地址未配置") +
+      "：串门对话由本机模型按双方名片模拟生成，明信片标注「本机模拟串门」，不会假装对方实时参与。登录服务器后切换为真中继。</p>" +
+      "<div class='btnrow'><button class='primarybtn' id='v4PorchLogin'>登录聚智服务器</button></div>";
+  }
+  body.insertBefore(banner, body.firstChild);
+  var loginBtn = $("v4PorchLogin");
+  if (loginBtn) loginBtn.addEventListener("click", v4GoServerSettings);
+  var srvBtn = $("v4PorchServer");
+  if (srvBtn) srvBtn.addEventListener("click", v4GoServerSettings);
+  var refBtn = $("v4PorchRefresh");
+  if (refBtn) refBtn.addEventListener("click", async function(){
+    refBtn.disabled = true; refBtn.textContent = "刷新中…";
+    try {
+      await v4PorchSync(true);
+      toast("收件箱已刷新");
+      renderCpPorch();
+    } catch(e){ toast("刷新失败：" + e.message); refBtn.disabled = false; refBtn.textContent = "刷新收件箱"; }
+  });
+  if (!relay) return;
+  /* 真中继下改写本机模拟文案与按钮行为 */
+  body.querySelectorAll("p.hint").forEach(function(el){
+    if (el.textContent.indexOf("没有跨机信箱服务器") >= 0)
+      el.textContent = "真中继模式：结契与明信片经聚智服务器投递；没有服务器邻居身份的本地邻居仍走本机模拟并会标注。";
+    if (el.textContent.indexOf("不是跨机同频") >= 0)
+      el.textContent = "这是本机真实统计；真中继模式下新明信片经服务器投递并记进她的记忆。";
+  });
+  var copyBtn = $("porchCopyCode");
+  if (copyBtn && cfg.porchCode){
+    var clone = copyBtn.cloneNode(true);
+    clone.textContent = "复制服务器结契码";
+    copyBtn.parentNode.replaceChild(clone, copyBtn);
+    clone.addEventListener("click", function(){
+      if (porch().settings.deepDive){ toast("深潜模式中，结契码暂停分享"); return; }
+      copyText(cfg.porchCode);
+      toast("服务器结契码已复制，发给朋友吧");
+    });
+  }
+  var importEl = $("porchImport");
+  if (importEl) importEl.placeholder = "粘贴朋友的服务器结契码";
+  var addBtn = $("porchAddNeighbor");
+  if (addBtn){
+    var addClone = addBtn.cloneNode(true);
+    addBtn.parentNode.replaceChild(addClone, addBtn);
+    addClone.addEventListener("click", async function(){
+      var code = ($("porchImport") || {}).value || "";
+      if (!code.trim()){ toast("先粘贴朋友的结契码"); return; }
+      addClone.disabled = true;
+      try {
+        var merged = await v4PorchPair(code);
+        toast("和「" + (merged? merged.name: "邻居") + "」结为邻居了（服务器真中继）");
+        renderCpPorch();
+      } catch(e){
+        toast("结契失败：" + e.message);
+        addClone.disabled = false;
+      }
+    });
+  }
+  body.querySelectorAll("[data-visit],[data-revisit]").forEach(function(b){
+    var id = b.getAttribute("data-visit") || b.getAttribute("data-revisit");
+    var n = porch().neighbors.filter(function(x){ return x.id === id; })[0];
+    if (!n || (!n.serverUserId && !n.porchCode)) return;
+    var clone2 = b.cloneNode(true);
+    b.parentNode.replaceChild(clone2, b);
+    clone2.addEventListener("click", function(){
+      if (porch().settings.deepDive){ toast("深潜模式中，她不出门"); return; }
+      if (porchVisitCountToday(id) >= porch().settings.dailyCap){
+        toast("今天去「" + n.name + "」家已经到上限了，明天再去"); return;
+      }
+      v4RelayVisitDialog(n);
+    });
+  });
+  v4PorchSync(false);
+};
+renderCpPorch = function(){ renderCpPorchBody(); };
+window.renderCpPorch = function(){ window.__cpTab = "porch"; renderCpPorchBody(); };
+
+/* ---------- 论坛 ---------- */
+function v4ForumAuthor(p){
+  var a = p.author;
+  if (a && typeof a === "object") return a.displayName || a.username || "用户";
+  return p.authorName || p.username || a || "用户";
+}
+function v4ForumTime(ts){
+  if (!ts) return "";
+  var d = new Date(typeof ts === "number"? ts: Date.parse(ts));
+  return isNaN(d.getTime())? "": d.toLocaleString();
+}
+async function openForum(page){
+  page = page || 1;
+  openModal("<h2>论坛</h2><p class='hint'>聚智服务器上的帖子。未登录可以看，发帖/回帖/点赞需要登录服务器账号。</p>" +
+    "<div id='v4ForumBody'><div class='empty-note'>正在加载帖子…</div></div>" +
+    "<div class='btnrow'><button class='primarybtn' id='v4ForumNew'>发帖</button>" +
+    "<button class='ghostbtn' id='v4ForumRefresh'>刷新</button>" +
+    "<button class='ghostbtn' onclick='closeModal()'>关闭</button></div>");
+  $("v4ForumRefresh").addEventListener("click", function(){ openForum(page); });
+  $("v4ForumNew").addEventListener("click", function(){
+    if (!serverLoggedIn()){
+      openModal("<h2>发帖需要登录</h2><p class='hint'>论坛发帖走聚智服务器账号。先到「设置 → 聚智服务器」注册或登录，再回来发帖。</p>" +
+        "<div class='btnrow'><button class='primarybtn' id='v4ForumGoLogin'>去登录</button>" +
+        "<button class='ghostbtn' id='v4ForumBackList'>返回论坛</button></div>");
+      $("v4ForumGoLogin").addEventListener("click", v4GoServerSettings);
+      $("v4ForumBackList").addEventListener("click", function(){ openForum(page); });
+      return;
+    }
+    openModal("<h2>发帖</h2><div class='field'><label>标题</label><input id='v4PostTitle'></div>" +
+      "<div class='field'><label>正文</label><textarea id='v4PostBody' style='min-height:120px'></textarea></div>" +
+      "<div class='btnrow'><button class='primarybtn' id='v4PostGo'>发布</button>" +
+      "<button class='ghostbtn' id='v4PostBack'>取消</button></div>");
+    $("v4PostBack").addEventListener("click", function(){ openForum(page); });
+    $("v4PostGo").addEventListener("click", async function(){
+      var title = $("v4PostTitle").value.trim(), bodyText = $("v4PostBody").value.trim();
+      if (!title || !bodyText){ toast("标题和正文都要填"); return; }
+      try {
+        await serverApi("/api/forum/posts", { method: "POST", body: { title: title, body: bodyText } });
+        toast("已发布到论坛");
+        openForum(1);
+      } catch(e){ toast("发帖失败：" + e.message); }
+    });
+  });
+  var box = $("v4ForumBody");
+  if (!serverConfigured()){
+    box.innerHTML = "<div class='pkgwarn'>聚智服务器地址未配置（当前是占位地址 " + esc(JUZHI_SERVER_DEFAULT) +
+      "），论坛不可用，不会假装有帖子。到「设置 → 聚智服务器」填真址后重试。</div>" +
+      "<div class='btnrow'><button class='primarybtn' id='v4ForumCfg'>去配置服务器</button></div>";
+    $("v4ForumCfg").addEventListener("click", v4GoServerSettings);
+    return;
+  }
+  try {
+    var d = await serverApi("/api/forum/posts?page=" + page);
+    var posts = d.posts || d.items || [];
+    if (!posts.length){
+      box.innerHTML = "<div class='empty-note'>还没有帖子。" + (serverLoggedIn()? "点「发帖」写第一帖。": "登录服务器账号后可以发第一帖。") + "</div>";
+      return;
+    }
+    box.innerHTML = posts.map(function(p){
+      return "<div class='skillcard' data-forumpost='" + esc(p.id) + "' style='cursor:pointer'>" +
+        "<div class='sh'><span class='sn'>" + esc(p.title || "无标题") + "</span></div>" +
+        "<div class='sd'>" + esc(String(p.body || "").slice(0, 120)) + "</div>" +
+        "<div class='sd'>" + esc(v4ForumAuthor(p)) + " · " + esc(v4ForumTime(p.createdAt || p.ts)) +
+        " · 回复 " + (p.replyCount || 0) + " · 赞 " + (p.likeCount || 0) + "</div></div>";
+    }).join("") +
+      "<div class='btnrow'>" + (page > 1? "<button class='ghostbtn' id='v4ForumPrev'>上一页</button>": "") +
+      "<button class='ghostbtn' id='v4ForumNext'>下一页</button></div>";
+    box.querySelectorAll("[data-forumpost]").forEach(function(el){
+      el.addEventListener("click", function(){ v4OpenForumPost(el.getAttribute("data-forumpost"), page); });
+    });
+    var prev = $("v4ForumPrev"), next = $("v4ForumNext");
+    if (prev) prev.addEventListener("click", function(){ openForum(page - 1); });
+    if (next) next.addEventListener("click", function(){ openForum(page + 1); });
+  } catch(e){
+    box.innerHTML = "<div class='pkgwarn'>论坛加载失败：" + esc(e.message) + "。服务器不可达时不显示假帖子。</div>" +
+      "<div class='btnrow'><button class='primarybtn' id='v4ForumRetry'>重试</button>" +
+      "<button class='ghostbtn' id='v4ForumCfg2'>服务器设置</button></div>";
+    $("v4ForumRetry").addEventListener("click", function(){ openForum(page); });
+    $("v4ForumCfg2").addEventListener("click", v4GoServerSettings);
+  }
+}
+async function v4OpenForumPost(id, page){
+  openModal("<h2>帖子</h2><div id='v4PostDetail'><div class='empty-note'>正在加载…</div></div>" +
+    "<div class='btnrow'><button class='ghostbtn' id='v4PostListBack'>返回论坛</button></div>");
+  $("v4PostListBack").addEventListener("click", function(){ openForum(page || 1); });
+  var box = $("v4PostDetail");
+  try {
+    var d = await serverApi("/api/forum/posts/" + encodeURIComponent(id));
+    var p = d.post || d;
+    var replies = d.replies || p.replies || [];
+    var liked = !!(p.liked || p.likedByMe);
+    box.innerHTML = "<div class='skillcard'><div class='sh'><span class='sn'>" + esc(p.title || "无标题") + "</span></div>" +
+      "<div class='sd'>" + esc(v4ForumAuthor(p)) + " · " + esc(v4ForumTime(p.createdAt || p.ts)) + "</div>" +
+      "<div style='white-space:pre-wrap;line-height:1.7;margin-top:8px'>" + esc(p.body || "") + "</div>" +
+      "<div class='btnrow' style='margin-top:10px'><button class='ghostbtn' id='v4LikeBtn'>" +
+      (liked? "已赞": "点赞") + " · " + (p.likeCount || 0) + "</button></div></div>" +
+      "<h3>回复（" + replies.length + "）</h3>" +
+      (replies.length? replies.map(function(r){
+        return "<div class='skillcard'><div class='sd'>" + esc(v4ForumAuthor(r)) + " · " +
+          esc(v4ForumTime(r.createdAt || r.ts)) + "</div><div style='white-space:pre-wrap;line-height:1.7'>" +
+          esc(r.body || r.text || "") + "</div></div>";
+      }).join(""): "<div class='empty-note'>还没有回复。</div>") +
+      (serverLoggedIn()
+        ? "<div class='field'><label>写回复</label><textarea id='v4ReplyText' style='min-height:76px'></textarea></div>" +
+          "<div class='btnrow'><button class='primarybtn' id='v4ReplyGo'>回复</button></div>"
+        : "<p class='hint'>未登录服务器账号：可以看帖，回帖与点赞需要先登录。</p>" +
+          "<div class='btnrow'><button class='primarybtn' id='v4ReplyLogin'>去登录</button></div>");
+    var likeBtn = $("v4LikeBtn");
+    if (likeBtn) likeBtn.addEventListener("click", async function(){
+      if (!serverLoggedIn()){ toast("点赞需要先登录聚智服务器"); v4GoServerSettings(); return; }
+      try {
+        await serverApi("/api/forum/posts/" + encodeURIComponent(id) + "/like",
+          { method: liked? "DELETE": "POST", body: liked? undefined: {} });
+        v4OpenForumPost(id, page);
+      } catch(e){ toast("点赞失败：" + e.message); }
+    });
+    var replyGo = $("v4ReplyGo");
+    if (replyGo) replyGo.addEventListener("click", async function(){
+      var text = $("v4ReplyText").value.trim();
+      if (!text){ toast("先写回复内容"); return; }
+      try {
+        await serverApi("/api/forum/posts/" + encodeURIComponent(id) + "/replies",
+          { method: "POST", body: { body: text } });
+        toast("回复已发布");
+        v4OpenForumPost(id, page);
+      } catch(e){ toast("回复失败：" + e.message); }
+    });
+    var replyLogin = $("v4ReplyLogin");
+    if (replyLogin) replyLogin.addEventListener("click", v4GoServerSettings);
+  } catch(e){
+    box.innerHTML = "<div class='pkgwarn'>帖子加载失败：" + esc(e.message) + "</div>";
+  }
+}
+window.openForum = openForum;
+
+/* ---------- 连接器 OAuth（飞书/钉钉，经服务器中转） ---------- */
+function v4OauthConfigured(status, provider){
+  if (!status) return false;
+  var p = status.providers || status;
+  var v = p[provider];
+  if (v === true) return true;
+  if (v && typeof v === "object") return v.configured === true || v.enabled === true;
+  return false;
+}
+async function v4OauthPickup(provider, pickupCode){
+  var d = await serverApi("/api/oauth/pickup", { method: "POST", body: { pickupCode: pickupCode } });
+  var token = d.token || d.accessToken || (d.oauth && d.oauth.token) || "";
+  if (!token) throw new Error("服务器没有返回授权 token");
+  var cfg = connCfg(provider);
+  cfg.token = String(token);
+  cfg.oauthAt = Date.now();
+  cfg.oauthProvider = provider;
+  cfg.enabled = true;
+  saveData();
+  return cfg;
+}
+async function v4ProcessPendingPickup(){
+  var cfg = v4ServerCfg();
+  if (!cfg.pendingPickup || !serverLoggedIn()) return;
+  var provider = cfg.pendingProvider || "feishu";
+  try {
+    await v4OauthPickup(provider, cfg.pendingPickup);
+    cfg.pendingPickup = ""; cfg.pendingProvider = ""; saveData();
+    toast((provider === "dingtalk"? "钉钉": "飞书") + "账号授权完成，token 已存入连接器配置");
+    if (window.__fillConnectors) window.__fillConnectors();
+  } catch(e){ toast("账号授权收尾失败：" + e.message); }
+}
+function v4CheckOauthReturn(){
+  try {
+    var params = new URLSearchParams(location.search || "");
+    var hash = String(location.hash || "").replace(/^#/, "");
+    var hp = new URLSearchParams(hash.indexOf("=") >= 0? hash: "");
+    var code = params.get("pickupCode") || params.get("pickup") || hp.get("pickupCode") || hp.get("pickup") || "";
+    var provider = params.get("provider") || hp.get("provider") || "";
+    if (!code) return;
+    var cfg = v4ServerCfg();
+    cfg.pendingPickup = code;
+    cfg.pendingProvider = provider === "dingtalk"? "dingtalk": "feishu";
+    saveData();
+    if (serverLoggedIn()) v4ProcessPendingPickup();
+    else toast("收到账号授权回跳：先登录聚智服务器，登录后会自动完成授权收尾");
+  } catch(e){}
+}
+var _prevOpenConnectorConfig400 = openConnectorConfig;
+openConnectorConfig = function(id){
+  _prevOpenConnectorConfig400(id);
+  if (id !== "feishu" && id !== "dingtalk") return;
+  var mb = $("modalBox"); if (!mb || $("v4OauthBox")) return;
+  var name = id === "dingtalk"? "钉钉": "飞书";
+  var cfg = connCfg(id);
+  var box = document.createElement("div");
+  box.id = "v4OauthBox";
+  box.innerHTML = "<div class='cathead'>账号授权（OAuth）</div>" +
+    "<p class='hint' id='v4OauthState'>正在查询服务器 OAuth 配置…</p>" +
+    (cfg.oauthAt? "<p class='hint'>已通过账号授权连接（" + new Date(cfg.oauthAt).toLocaleString() + "），token 已存入连接器配置。</p>": "") +
+    "<div class='btnrow'><button class='primarybtn' id='v4OauthStart' disabled>" + name + "账号授权</button></div>" +
+    "<div class='field'><label>或手动填回跳 pickup 码</label><input id='v4PickupCode' placeholder='授权回跳带回的 pickup 码'></div>" +
+    "<div class='btnrow'><button class='ghostbtn' id='v4PickupGo'>用 pickup 码完成授权</button></div>";
+  var btnrow = mb.querySelector(".btnrow");
+  if (btnrow) mb.insertBefore(box, btnrow); else mb.appendChild(box);
+  (async function(){
+    var stateEl = $("v4OauthState"), startBtn = $("v4OauthStart");
+    if (!serverConfigured()){
+      stateEl.textContent = "聚智服务器地址未配置（占位），账号授权不可用。到「设置 → 聚智服务器」配置并登录后可用。";
+      return;
+    }
+    if (!serverLoggedIn()){
+      stateEl.textContent = "账号授权经聚智服务器中转，需要先登录服务器账号。到「设置 → 聚智服务器」登录后回来。";
+      return;
+    }
+    try {
+      var d = await serverApi("/api/oauth/status");
+      if (v4OauthConfigured(d, id)){
+        stateEl.textContent = "服务器已配置" + name + " OAuth 应用：点下方按钮跳转官方授权，完成后回跳本页自动存 token。";
+        startBtn.disabled = false;
+      } else {
+        stateEl.textContent = "服务器未配置" + name + " OAuth 应用（密钥只存服务端），账号授权暂不可用；上方 Webhook 配置仍可正常使用。";
+      }
+    } catch(e){
+      stateEl.textContent = "查询 OAuth 配置失败：" + e.message;
+    }
+  })();
+  $("v4OauthStart").addEventListener("click", function(){
+    var returnTo = location.href.split("#")[0];
+    var url = serverBase() + "/oauth/" + id + "/start?returnTo=" + encodeURIComponent(returnTo);
+    window.open(url, "_blank");
+    toast("已打开" + name + "官方授权页，授权完成后回跳本页完成收尾");
+  });
+  $("v4PickupGo").addEventListener("click", async function(){
+    var code = $("v4PickupCode").value.trim();
+    if (!code){ toast("先填 pickup 码"); return; }
+    if (!serverLoggedIn()){ toast("先登录聚智服务器再完成授权收尾"); v4GoServerSettings(); return; }
+    try {
+      await v4OauthPickup(id, code);
+      toast(name + "账号授权完成，token 已存入连接器配置");
+      closeModal();
+      if (window.__fillConnectors) window.__fillConnectors();
+    } catch(e){ toast("授权收尾失败：" + e.message); }
+  });
+};
+
+/* ---------- v4 数据归一 + 初始化 ---------- */
+var _prevNormalizeDataset400 = normalizeDataset;
+normalizeDataset = function(d){
+  var base = _prevNormalizeDataset400(d);
+  try {
+    base.scriptPlugins = (Array.isArray(base.scriptPlugins)? base.scriptPlugins: [])
+      .map(v4SanitizeScriptRec).filter(Boolean).slice(0, 100);
+    if (!base.settings.server || typeof base.settings.server !== "object")
+      base.settings.server = { address: "", token: "", username: "", userId: "", displayName: "", porchCode: "" };
+  } catch(e){}
+  return base;
+};
+try {
+  DB.scriptPlugins = scriptPlugins().map(v4SanitizeScriptRec).filter(Boolean);
+  v4ServerCfg();
+  v4RenderServerRow();
+  if (hostBase()) v4FetchHostTools();
+  if (v4PorchRelayOn()){ v4StartPorchPolling(); v4PorchSync(false); }
+  v4CheckOauthReturn();
+  if (bridgeHas("scriptPluginTakeResults")){
+    try {
+      var taken = JSON.parse(window.AiStudioNative.scriptPluginTakeResults() || "[]");
+      if (Array.isArray(taken) && taken.length)
+        setTimeout(function(){ toast("收到 " + taken.length + " 条脚本插件的延迟结果（运行期间页面不在）"); }, 1200);
+    } catch(e){}
+  }
+} catch(e){}
+(function(){
+  var st = document.createElement("style");
+  st.id = "v400Style";
+  st.textContent =
+    ".pkgbadge.script{background:#e6f0fd;color:#2b6cb0}" +
+    ".pkgbadge.exec{background:#fdeeee;color:#c2504d}" +
+    "#v4PorchMode{border:1px solid var(--line-soft)}";
+  document.head.appendChild(st);
+})();
+if (typeof pluginCount === "function"){
+  var _prevPluginCount400 = pluginCount;
+  pluginCount = function(){ return _prevPluginCount400() + scriptPlugins().length; };
+}
+window.__v400 = {
+  JUZHI_SERVER_DEFAULT: JUZHI_SERVER_DEFAULT,
+  serverBase: serverBase, serverConfigured: serverConfigured, serverLoggedIn: serverLoggedIn,
+  serverApi: serverApi, serverHealth: v4ServerHealth,
+  hostPluginApi: hostPluginApi, refreshHostPlugins: v4RefreshHostPlugins,
+  hostInstallFlow: v4HostInstallFlow, fillHostBox: v4FillHostBox,
+  scriptBridgeOn: v4ScriptBridgeOn, sanitizeManifest: v4SanitizeManifest,
+  sanitizeScriptRec: v4SanitizeScriptRec, scriptPlugins: scriptPlugins,
+  runScriptPlugin: v4RunScriptPlugin, saveScriptPlugin: v4SaveScriptPlugin,
+  scriptInstallPreview: v4ScriptInstallPreview, renderScriptBox: v4RenderScriptBox,
+  fetchMarketCounts: v4FetchMarketCounts, reportInstall: v4ReportInstall,
+  collectTools: v4CollectTools, fetchHostTools: v4FetchHostTools,
+  githubScriptDraft: v4GithubScriptDraft, parseManifestComment: v4ParseManifestComment,
+  porchRelayOn: v4PorchRelayOn, porchSync: v4PorchSync, porchInboxPull: v4PorchInboxPull,
+  porchPair: v4PorchPair, openForum: openForum,
+  oauthConfigured: v4OauthConfigured, oauthPickup: v4OauthPickup
+};
+/* === v4.0.0 引擎 + 服务器 结束 === */
 
 /* ---------- 初始化 ---------- */
 applySlim();
