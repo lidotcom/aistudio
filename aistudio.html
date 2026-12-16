@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.9.1 -->
+<!-- aistudio-page v4.9.2 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2276,7 +2276,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.9.1";
+var PAGE_VERSION = "v4.9.2";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -4430,7 +4430,7 @@ if (!wsCapsOn() || !wsState.tier){ pill.className = ""; pill.style.display = "no
 var warn = (wsState.tier === "full" || wsState.tier === "review");
 pill.style.display = "";
 pill.className = "show" + (warn? " warn": "");
-pill.textContent = (warn? "⚠ ": "✓ ") + (WS_TIER_LABELS[wsState.tier] || wsState.tier) + " ›";
+pill.innerHTML = "<svg class='ic' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><use href='#i-" + (warn? "shield": "check") + "'/></svg>" + (WS_TIER_LABELS[wsState.tier] || wsState.tier) + " <span class='jz-chev'>›</span>";
 }
 function renderAttChip(){
 var row = $("attRow"); if (!row) return;
@@ -12433,9 +12433,18 @@ function openOfficialNotice(manual){
     "App 内更新也只从该仓库的更新清单拉取。任何声称「聚智官网下载」「破解版」「去广告版」的站点都不是官方渠道，" +
     "篡改过的安装包可能窃取你的 API Key 与聊天记录，请不要安装。</p>" +
     "<div class='btnrow'><button class='primarybtn' id='offOk'>知道了</button></div>");
-  $("offOk").addEventListener("click", function(){
-    S().officialNoticeVer = PAGE_VERSION; saveData(); closeModal();
-  });
+  var markOfficialSeen = function(){
+    if (S().officialNoticeVer !== PAGE_VERSION){ S().officialNoticeVer = PAGE_VERSION; saveData(); }
+  };
+  $("offOk").addEventListener("click", function(){ markOfficialSeen(); closeModal(); });
+  /* 点 ×/Esc/遮罩/下滑关闭都算看过，与「知道了」同效，不再反复弹（下滑关闭绕过 closeModal，故监听弹窗关闭本身） */
+  var mwOff = $("modalWrap");
+  if (mwOff && window.MutationObserver){
+    var obOff = new MutationObserver(function(){
+      if (!mwOff.classList.contains("open")){ obOff.disconnect(); markOfficialSeen(); }
+    });
+    obOff.observe(mwOff, { attributes: true, attributeFilter: ["class"] });
+  }
 }
 /* 保存设置时留快照（包装既有 saveSettings，若存在） */
 if (typeof saveSettings === "function"){
@@ -23609,7 +23618,7 @@ if(pill&&!$("jzPermWrap")){
   function syncPerm(){
     if(pill.classList.contains("show")&&pill.textContent.trim())return; /* 主机档位由原逻辑渲染 */
     pill.classList.remove("warn");
-    pill.innerHTML='<span aria-hidden="true">✓</span> 本机模式 <span class="jz-chev">›</span>';
+    pill.innerHTML='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-check"/></svg>本机模式 <span class="jz-chev">›</span>';
   }
   syncPerm();setInterval(syncPerm,1600);
 }
@@ -37243,6 +37252,38 @@ window.__jz467={version:"v4.9.0",syncModelPill:syncModelPill,
   footRow:function(){return !!$("jzFootRow");}};
 })();
 </script>
+<!-- v4.9.2 胶囊设计整改（Mepo 规则）：①图标中心与端部正圆圆心重合，图标侧留白=(胶囊高-图标)/2
+     ②文字边距补偿 Δ=r×(1-π/4)≈0.215r，实际内距=目标视觉边距+Δ ③左右不等距：图标侧小、文字侧大 -->
+<style id="jz469">
+/* 标题胶囊 h44 r22 Δ≈5：文字两侧 视觉14+5=19 */
+header .capsule,#statusCapsule{padding:4px 19px!important}
+/* 模型胶囊 h36 r18 Δ≈4：纯文字 视觉12+4=16 */
+#composer #jzModelPill{padding:0 16px!important}
+/* 权限胶囊 h36 r18 图标14：左 (36-14)/2=11，右 视觉12+4=16 */
+#composer #permPill{padding:0 16px 0 11px!important;gap:6px!important}
+#permPill .ic{width:14px;height:14px;flex:none}
+/* 新对话 h42 r21 图标20：左 (42-20)/2=11，右 视觉13+5=18 */
+#drawer .newbtn{padding:0 18px 0 11px!important;gap:5px!important}
+#drawer .newbtn .ic{width:20px;height:20px;flex:none}
+/* 筛选 chip h34 r17 Δ≈4：纯文字 视觉11+4=15 */
+.chip{height:34px!important;padding:0 15px!important;display:inline-flex;align-items:center;justify-content:center}
+/* 群助手 sticker h22 r11 图标12：左 (22-12)/2=5，右 视觉10+2=12 */
+.sticker{padding:3px 12px 3px 5px!important}
+/* 润色钮 h36 r18 Δ≈4：纯文字 视觉12+4=16 */
+#pc2PolishBtn{height:36px!important;padding:0 16px!important}
+/* 通用胶囊钮：ghost h~40 r20 Δ≈4 视觉12+4=16；primary 视觉18+4=22 已合规，锁定 */
+.ghostbtn{padding-left:16px!important;padding-right:16px!important}
+.primarybtn{padding-left:22px!important;padding-right:22px!important}
+/* seg/eq/model/home 胶囊钮 h36 r18 Δ≈4：视觉11+4=15 */
+.segbtn,.eqchip,.modelbtn,.homebtn{padding-left:15px!important;padding-right:15px!important}
+/* 小标签：mtag/queuetag/newbadge 纯文字 Δ≈2，内距 8/9→10/11 */
+.mtag{padding:2px 10px!important}
+.queuetag{padding:2px 11px!important}
+.newbadge{padding:3px 11px!important}
+/* runbadge h22 圆点7：左 (22-7)/2≈8，右 视觉8+2=10 */
+.runbadge{padding:3px 10px 3px 8px!important}
+</style>
+<script>window.__jz469={version:"v4.9.2",delta:function(r){return r*(1-Math.PI/4);}};</script>
 
 </body>
 </html>

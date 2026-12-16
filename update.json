@@ -9,9 +9,9 @@
  "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
  "hostVersion": "1.4.0",
  "minPageVersion": "v4.4.0",
- "notes": "1.11.1 全页细节精修：输入框+圆钮底圆38、模型胶囊36、上下文环+%手机端恢复显示、权限胶囊常显+小聚探头、发送钮40；抽屉层级/头部/伙伴行对齐/主机栏双行；顶栏/气泡/设置/功能格数值核对。页面v4.9.1，主机1.4.0不变。",
+ "notes": "1.11.2 小修复：官方渠道提示点×/Esc/遮罩/下滑关闭也算看过，不再反复弹；胶囊设计整改（图标中心对齐端部圆心、文字边距Δ补偿、左右不等距：标题/模型/权限/新对话/筛选chip/sticker/润色/通用钮/小标签）；权限胶囊图标改SVG。页面v4.9.2，主机1.4.0不变。",
  "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
- "pageVersion": "v4.9.1",
- "versionCode": 57,
- "versionName": "1.11.1"
+ "pageVersion": "v4.9.2",
+ "versionCode": 58,
+ "versionName": "1.11.2"
 }
