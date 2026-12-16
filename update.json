@@ -1,12 +1,17 @@
 {
  "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
+ "config": {
+  "emergencyStop": true,
+  "feedbackLab": true
+ },
  "hostSha256": "587c520619f97b972762a1b6afdd95e4f6935733c00f809f1795fad0cf796743",
  "hostSize": 94211689,
  "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
  "hostVersion": "1.4.0",
- "notes": "1.10.1 UI 参考主题落地：抽屉对齐线/桌面收起/固定开关、通知分型（toast/banner/badge/进度）、弹窗分型（dialog/sheet/popover）、嵌套圆角同心、加载动效、下拉刷新阻尼、卡片按压展开、视觉层级与语义配色、热更新反馈；新增上下文状态包/设计体检·unslop/前端审美基础三技能（技能架30）。页面 v4.4.0，主机 1.4.0 不变。",
+ "minPageVersion": "v4.4.0",
+ "notes": "1.10.2 按27条抖音UI视频真实抓取复核：桌面收起68px窄图标栏、通知九型补齐（Snackbar撤销/InlineError/Tooltip/CoachMark）、动词确认弹窗、弹性按压.89/过冲1.12/500ms、弧形擦除300ms、卡片六型与加载环形、双击Esc/Ctrl+.急停、远程配置真拉取+强更、崩溃本地记录、骨架与假进度修复。页面v4.5.0，主机1.4.0不变。",
  "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
- "pageVersion": "v4.4.0",
- "versionCode": 47,
- "versionName": "1.10.1"
+ "pageVersion": "v4.5.0",
+ "versionCode": 48,
+ "versionName": "1.10.2"
 }
