@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.6.1 -->
+<!-- aistudio-page v4.7.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2221,10 +2221,25 @@ keys:[], desc:"长会话压缩成结构化交接摘要开新会话：目标/决�
 ins:"把当前长会话压缩成一份结构化交接摘要（目标/决策/约束/未决/文件状态）开新会话续聊，展开为可跨模型续聊的「结构化状态包」，严格按八栏输出，缺栏写「无」不许跳过：1) 意图与成功标准（用户原话要点）；2) 当前状态（已完成/进行中/未开始，附证据）；3) 文件与精确路径（含各自状态）；4) 关键决策与理由；5) 错误与修复（报错原文+确切原因，避免重踩）；6) 约束与偏好（数值、版本、禁区，一字不改）；7) 待办与唯一下一步（精确到可直接执行）；8) 必须原样保留的片段（ID、数值、原话、代码片段，逐字抄录不改写）。最后附 3-5 个探针问题（答案只能来自状态包），供接手模型自检关键事实是否还在。明示：这是有损压缩，不承诺任何固定压缩率；原文会话保留存档，状态包只是续聊入口。不要用「总结一下」式的泛泛概括替代结构化抽取。"},
 { id:"design-check-unslop", name:"设计体检 · unslop", cat:"设计", trigger:"manual", suitable:["host","claude","chatgpt","gemini"],
 keys:[], desc:"先诊断不修改、定方向等确认、九轮精修（间距→配色→图标→文案→字体→布局→细节→视觉→动效）。方法源自 heydamir/unslop（Damir Sokolovsky，CC-BY-4.0，https://github.com/heydamir/unslop）。",
-ins:"按 unslop 流程做界面设计体检（方法来源：Damir Sokolovsky 的 unslop，CC-BY-4.0）：第一步只诊断不修改——对照「AI 味」征象清单逐项指出问题（无意义渐变/发光、emoji 当图标、间距无阶梯、对齐线多条、字号档位失控、圆角嵌套不同心、阴影滥用、文案空泛），每条给出位置与证据；第二步给出 2-3 个改版方向并停下等用户确认，不抢跑；第三步确认后按九轮顺序精修并逐轮汇报：间距→配色→图标→文案→字体→布局→细节→视觉→动效。诊断阶段禁止直接改代码或产出成品；所有建议落到具体数值（px/色值/时长），不用「更高级一点」这类空话。"},
+ins:"按 unslop 流程做界面设计体检（方法来源：Damir Sokolovsky 的 unslop，CC-BY-4.0）：第一步只诊断不修改——对照「AI 味」征象清单逐项指出问题（无意义渐变/发光、emoji 当图标、间距无阶梯、对齐线多条、字号档位失控、圆角嵌套不同心、阴影滥用、文案空泛），每条给出位置与证据；第二步定方向（Direction）——先用四问定调：character（这个界面是什么性格）、world（它属于什么世界/语境）、moments（用户最关键的三个瞬间）、signature（让人记住的标志性细节），再据此给出 2-3 个改版方向并停下等用户确认，不抢跑；第三步确认后按九轮顺序精修并逐轮汇报：间距→配色→图标→文案→字体→布局→细节→视觉→动效。诊断阶段禁止直接改代码或产出成品；所有建议落到具体数值（px/色值/时长），不用「更高级一点」这类空话。"},
 { id:"frontend-design-base", name:"前端审美基础", cat:"设计", trigger:"manual", suitable:["host","claude","chatgpt","gemini","copilot"],
 keys:[], desc:"做页面/组件前的审美与一致性基线：先定方向再写代码、避开模板感、细节到位。方法源自 anthropics/skills 的 frontend-design（Apache-2.0）。",
-ins:"做任何页面或组件前先完成四件事再写代码（方法来源：Anthropic frontend-design，Apache-2.0）：1) 定方向——用一句话说清这个界面的气质与第一落点，选定后全程贯彻，不中途换风格；2) 定 token——配色五角色（背景/表面/主字/次字/强调）+状态色、字号三档、间距阶梯、圆角关系（内=外-间距）、动效三档时长（微交互100-200ms/常规200-300ms/大面300-500ms，进场减速、退场加速更短、不用 linear）；3) 避模板感——不用默认紫渐变、不用千篇一律的居中卡片堆、图标用统一线性风格不用 emoji 凑数；4) 细节清单——对齐线、按压反馈、空/载/错三态、焦点可见、对比度 WCAG AA（正文≥4.5:1）。产出后逐项自查这四件事，指出自己没做到的地方，不许只报喜。"}
+ins:"做任何页面或组件前先完成四件事再写代码（方法来源：Anthropic frontend-design，Apache-2.0）：1) 定方向——用一句话说清这个界面的气质与第一落点，选定后全程贯彻，不中途换风格；2) 定 token——配色五角色（背景/表面/主字/次字/强调）+状态色、字号三档、间距阶梯、圆角关系（内=外-间距）、动效三档时长（微交互100-200ms/常规200-300ms/大面300-500ms，进场减速、退场加速更短、不用 linear）；3) 避模板感——不用默认紫渐变、不用千篇一律的居中卡片堆、图标用统一线性风格不用 emoji 凑数；4) 细节清单——对齐线、按压反馈、空/载/错三态、焦点可见、对比度 WCAG AA（正文≥4.5:1）。产出后逐项自查这四件事，指出自己没做到的地方，不许只报喜。"},
+{ id:"canvas-design", name:"画布设计", cat:"设计", trigger:"manual", suitable:["host","claude","chatgpt","gemini"],
+keys:[], desc:"海报/封面/视觉稿先定构图哲学再落笔：网格、留白、字体层级、单一焦点。方法源自 anthropics/skills 的 canvas-design（Apache-2.0）。",
+ins:"做海报、封面或视觉稿时（方法来源：Anthropic canvas-design，Apache-2.0）：1) 先用一句话写构图哲学——这张图靠什么成立（对比/节奏/留白/秩序），没有哲学不落笔；2) 定网格与边距，所有元素吸附网格，对齐线不超过三条；3) 单一焦点——第一眼落点只有一个，其余元素按字号/粗细/明度逐级退让；4) 字体层级不超过三档，标题与正文拉开至少 2.5 倍；5) 色彩克制：底色+主字+一个强调色，强调色面积不超过画面 10%；6) 交付前做眯眼测试与黑白测试，层级不清就删元素而不是加装饰。产出说明构图哲学与每个取舍的理由。"},
+{ id:"hallmark-antislop", name:"反 AI 味排版", cat:"设计", trigger:"manual", suitable:["host","claude","chatgpt","gemini"],
+keys:[], desc:"专治模板感排版：拒绝居中堆卡、渐变滥用、图标凑数，用编辑排版的秩序感替代。方法源自 Nutlope/hallmark（MIT）。",
+ins:"排版或改版时执行反模板检查（方法来源：Nutlope/hallmark，MIT）：逐项排查并修正——1) 全居中堆卡→改左对齐编辑式版心，标题贴边、信息成列；2) 无意义渐变/发光→纯色面+发丝线分隔；3) emoji 当图标→统一线性图标或纯文字标签；4) 每块都圆角阴影→只在真正浮起的层用阴影，平面区块用间距与线条分层；5) 字号档位失控→收敛到三档并拉开倍率；6) 文案空泛（赋能/一站式/极致体验）→换成具体事实与数字。改完输出对照表：改了哪几处、为什么、数值多少。"},
+{ id:"design-md-library", name:"品牌设计规范库", cat:"设计", trigger:"manual", suitable:["host","claude","chatgpt","gemini","copilot"],
+keys:[], desc:"借成熟品牌 DESIGN.md 的规范结构为自己的产品定规范：令牌、组件、语气，一份文件管全站。方法源自 VoltAgent/awesome-design-md（MIT）。",
+ins:"为产品定或套用设计规范时（方法来源：VoltAgent/awesome-design-md，MIT）：1) 选一个气质接近的成熟品牌规范作结构参照，只借结构不抄视觉资产；2) 把规范写成一份 DESIGN.md：配色令牌（角色+色值+用途）、字体阶梯、间距阶梯、圆角关系、组件规格（按钮/卡片/输入框的尺寸与状态）、动效时长曲线、文案语气；3) 所有新页面先查规范再动手，规范没覆盖的先补规范再实现；4) 交付时标注每处与规范的对应关系，偏离处说明理由。目标是换任何人/AI 来做，产出都像同一个产品。"},
+{ id:"emil-motion", name:"动效克制", cat:"设计", trigger:"manual", suitable:["host","claude","chatgpt","gemini"],
+keys:[], desc:"动效为理解服务：高频动作要快、动画可打断、只动 transform/opacity。方法源自 emilkowalski/skills（MIT）。",
+ins:"设计或审查动效时（方法来源：Emil Kowalski skills，MIT）：1) 先问目的——动效必须回答「从哪来/到哪去/状态变了什么」，答不上就删；2) 频率决定时长：每天点几十次的动作≤150ms 且可打断，低频仪式感才允许 400ms+；3) 进场减速、退场加速且更短，曲线不用 linear；4) 只动 transform 与 opacity，避免触发布局重排；5) 按压反馈即时（≤90ms 响应），松开回弹克制；6) 尊重 reduced-motion 与省电模式，给出关闭路径。审查时逐条指出过慢、不可打断、动错属性的动画并给数值改法。"},
+{ id:"write-review-loop", name:"写审闭环", cat:"工作方法", trigger:"manual", suitable:["host","claude","chatgpt","gemini","copilot","grok"],
+keys:[], desc:"双 Agent 闭环：一人写、一人审，审查清单+返修上限+验收口径，循环到通过为止。",
+ins:"执行写审闭环：1) 分工——作者负责产出，审查者不下场改稿、只出审查意见；同一任务作者与审查者必须是不同成员/不同轮次视角；2) 作者交付时附自查清单（需求逐条对照、边界情况、未验证项如实标注）；3) 审查者按清单审：正确性、遗漏、过度设计、可验证性，每条意见给位置+证据+改法，按严重度分级；4) 作者逐条回应：接受并改，或反驳并给证据，不许默默忽略；5) 最多三轮返修，三轮仍不过就升级给用户裁决并汇总分歧；6) 验收口径：审查清单全绿或分歧已裁决，才算完成，汇报时附轮次记录。"}
 ];
 var SKILL_CATS = ["决策核查","学习思考","职场办公","写作传播","代码","求职"];
 function findSkill(id){
@@ -2244,7 +2259,8 @@ var TEMPLATES = [
 { id:"tpl-copy", name:"文案创作", body:"请为{{产品或主题}}写一篇面向{{目标平台：小红书/公众号/朋友圈}}的文案：先给 5 个标题备选，再给正文，风格{{风格}}"},
 { id:"tpl-learn", name:"概念讲解", body:"请给我讲解「{{概念}}」：先用一个生活类比讲清直觉，再给准确定义，最后出 2 道小题检验我是否理解。我的基础是{{我的水平}}"},
 { id:"tpl-decide", name:"决策分析", body:"请帮我做决策：选项是{{选项}}，我的主要约束是{{约束条件}}。请用评分表对比并给出明确推荐和翻盘条件。"},
-{ id:"tpl-minutes", name:"会议纪要", body:"请把下面的会议记录整理成纪要，分三段，记录里没写的信息标「待确认」：\n{{会议记录}}"}
+{ id:"tpl-minutes", name:"会议纪要", body:"请把下面的会议记录整理成纪要，分三段，记录里没写的信息标「待确认」：\n{{会议记录}}"},
+{ id:"tpl-loop", name:"写审闭环", body:"用写审闭环完成这个任务：{{任务}}。先指定作者与审查者（不同成员），作者产出并附自查清单，审查者按正确性/遗漏/过度设计/可验证性出分级意见，作者逐条回应返修，最多三轮，三轮不过汇总分歧请我裁决。"}
 ];
 function templateVars(body){
 var vars = [], seen = {};
@@ -2259,7 +2275,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.6.1";
+var PAGE_VERSION = "v4.7.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -27244,6 +27260,16 @@ function licenseEntries(){
       license: "CC-BY-4.0", by: "Damir Sokolovsky", url: "https://github.com/heydamir/unslop" },
     { name: "frontend-design 方法", use: "技能「前端审美基础」的方法来源（提示词规程）",
       license: "Apache License 2.0", by: "Anthropic (anthropics/skills)", url: "https://github.com/anthropics/skills" },
+    { name: "canvas-design 方法", use: "技能「画布设计」的方法来源（提示词规程）",
+      license: "Apache License 2.0", by: "Anthropic (anthropics/skills)", url: "https://github.com/anthropics/skills" },
+    { name: "hallmark 方法", use: "技能「反 AI 味排版」的方法来源（提示词规程）",
+      license: "MIT License", by: "Nutlope", url: "https://github.com/Nutlope/hallmark" },
+    { name: "awesome-design-md 方法", use: "技能「品牌设计规范库」的方法来源（提示词规程）",
+      license: "MIT License", by: "VoltAgent", url: "https://github.com/VoltAgent/awesome-design-md" },
+    { name: "Emil Kowalski 动效方法", use: "技能「动效克制」的方法来源（提示词规程）",
+      license: "MIT License", by: "Emil Kowalski", url: "https://github.com/emilkowalski/skills" },
+    { name: "TriBody-Agents 额度派活思路", use: "用量页额度感知派活的方法参照（自有实现）",
+      license: "MIT License", by: "AFangTeam", url: "https://github.com/AFangTeam/TriBody-Agents" },
     { name: "Chromium / Android WebView", use: "App 内页面与脚本插件沙箱（系统组件，随系统分发，未打包进 APK）",
       license: "BSD-style License", by: "The Chromium Authors", url: "" },
     { name: "Node.js 内置模块", use: "电脑主机端仅用 http/fs/crypto/zlib 等内置模块，无第三方 npm 依赖",
@@ -35016,7 +35042,7 @@ body.lt-rebound button:active{transform:scale(.97)}
     wrappedOpen.__jz460 = true;
     window[pair[0]] = wrappedOpen;
   });
-  window.__jz460 = { version: "v4.6.1" };
+  window.__jz460 = { version: "v4.7.0" };
 })();
 </script>
 <!-- v4.6.1 发布轮次（随 1.10.6 发布）：三项自有实现
@@ -35435,7 +35461,7 @@ if (state.appliedKey){
 }
 injectLab();
 setTimeout(injectLab, 900); setInterval(injectLab, 5000);
-window.__jz461 = { version:"v4.6.1", generateDirections:generateDirections,
+window.__jz461 = { version:"v4.7.0", generateDirections:generateDirections,
   contrastRatio:contrastRatio, applyDirection:applyDirection,
   restoreDefault:restoreDefault,
   getState:function(){ return JSON.parse(JSON.stringify(state)); },
@@ -35648,7 +35674,7 @@ try {
     new MutationObserver(apply).observe(document.body,
       { attributes:true, attributeFilter:["class"] });
 } catch(e){}
-window.__jz462 = { version:"v4.6.1", setEnabled:setEnabled, apply:apply,
+window.__jz462 = { version:"v4.7.0", setEnabled:setEnabled, apply:apply,
   isEffective:isEffective, degradeReason:degradeReason,
   getPref:function(){ return JSON.parse(JSON.stringify(pref)); },
   tokens:{ tint:0.62, saturation:1.5, blurPx:8, blurRefPx:3, rimShine:0.74,
@@ -36070,12 +36096,391 @@ if (followState()) setTimeout(function(){
   if (window.AiStudioNative && typeof window.AiStudioNative.checkUpdate === "function")
     window.AiStudioNative.checkUpdate();
 }, 3000);
-window.__jz463 = { version:"v4.6.1", passwordScore:passwordScore,
+window.__jz463 = { version:"v4.7.0", passwordScore:passwordScore,
   validateField:validateField, handleDropFile:handleDropFile,
   openSignature:openSignature, toggleFollow:toggleFollow, followState:followState,
   foldLongBodies:foldLongBodies,
   newMsgCount:function(){ return newCount; },
   simulateNewMsgs:function(n){ newCount += n; renderCapsule(); } };
+})();
+</script>
+<!-- v4.7.0：抖音自搜成果整合（自有实现，审查见 douyin-selfsearch-audit-20261216.md）
+     额度感知派活 / Dashboard 五布局 / 主机连接向导 / 侧栏手风琴·浮出·调宽·拖拽排序 -->
+<style id="jz464">
+/* ---- 额度感知 + Dashboard ---- */
+#jzDash{margin-top:14px}
+.jz-dash-switch{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.jz-dash-switch button{border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:999px;padding:6px 13px;font:inherit;font-size:12.5px;font-weight:650;cursor:pointer}
+.jz-dash-switch button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.jz-dash-grid{display:grid;gap:10px}
+.jz-dash-grid[data-layout="goal"]{grid-template-columns:1fr}
+.jz-dash-grid[data-layout="trend"]{grid-template-columns:1fr 1fr}
+.jz-dash-grid[data-layout="hero"]{grid-template-columns:1fr}
+.jz-dash-grid[data-layout="hero"] .jz-dash-card:first-child{padding:22px}
+.jz-dash-grid[data-layout="hero"] .jz-dash-card:first-child .jz-dash-num{font-size:34px}
+.jz-dash-grid[data-layout="schedule"]{grid-template-columns:1fr 1fr}
+.jz-dash-grid[data-layout="schedule"] .jz-dash-card:first-child{grid-row:span 2}
+.jz-dash-grid[data-layout="cols3"]{grid-template-columns:1fr 1fr 1fr}
+@media (max-width:560px){.jz-dash-grid[data-layout="cols3"]{grid-template-columns:1fr 1fr}}
+.jz-dash-card{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--card)}
+.jz-dash-card .jz-dash-label{font-size:11.5px;color:var(--muted);font-weight:700;letter-spacing:.4px}
+.jz-dash-card .jz-dash-num{font-size:24px;font-weight:800;margin-top:4px}
+.jz-dash-card .jz-dash-sub{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.55}
+.jz-quota-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.jz-quota-row:last-child{border-bottom:none}
+.jz-quota-name{flex:none;width:86px;font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jz-quota-bar{flex:1;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.jz-quota-bar i{display:block;height:100%;border-radius:99px;background:var(--accent,#4B67B4);
+  transition:width 420ms cubic-bezier(.2,0,0,1)}
+.jz-quota-row[data-level="注意"] .jz-quota-bar i{background:#e8a013}
+.jz-quota-row[data-level="高负载"] .jz-quota-bar i{background:#d83a3a}
+.jz-quota-meta{flex:none;font-size:11.5px;color:var(--muted);text-align:right;min-width:118px;line-height:1.5}
+/* ---- 主机连接向导 ---- */
+#jzPairWizard{border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0;background:var(--card)}
+#jzPairWizard h4{margin:0 0 8px;font-size:14px}
+#jzPairWizard ol{margin:0 0 10px;padding-left:20px;font-size:13px;line-height:1.75;color:var(--ink)}
+#jzPairCmd{display:flex;gap:8px;align-items:center;background:var(--bg2,#f2f4fa);border:1px solid var(--line);
+  border-radius:12px;padding:9px 12px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+#jzPairCmd code{flex:1;overflow-x:auto;white-space:nowrap}
+#jzPairResult{font-size:12.5px;margin-top:8px;line-height:1.6;color:var(--muted)}
+/* ---- 侧栏补缺 ---- */
+#convList .grouphead{cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px}
+#convList .grouphead::after{content:"▾";font-size:10px;color:var(--muted2,#9aa3b5);
+  transition:transform 240ms cubic-bezier(.2,0,0,1)}
+#convList .grouphead.jz-folded::after{transform:rotate(-90deg)}
+#convList .conv.jz-group-hidden{display:none !important}
+#convList .conv[draggable="true"]{cursor:grab}
+#convList .conv.jz-dragging{opacity:.45}
+#jzDrawerResize{position:absolute;top:0;right:-3px;width:7px;height:100%;cursor:ew-resize;z-index:30;
+  touch-action:none;display:none}
+@media (min-width:761px){#jzDrawerResize{display:block}
+  body.jz-drawer-collapsed #jzDrawerResize{display:none}}
+#jzDrawerResize:hover,#jzDrawerResize.jz-active{background:color-mix(in srgb,var(--accent,#4B67B4) 35%,transparent)}
+body.jz-drawer-collapsed #drawer [data-jz-flyout]{position:relative}
+body.jz-drawer-collapsed #drawer [data-jz-flyout]:hover::after{
+  content:attr(data-jz-flyout);position:absolute;left:calc(100% + 12px);top:50%;
+  transform:translateY(-50%);background:#1E232E;color:#fff;font-size:12px;font-weight:600;
+  padding:6px 11px;border-radius:9px;white-space:nowrap;z-index:90;pointer-events:none;
+  box-shadow:0 10px 26px rgba(11,21,45,.3)}
+@media (prefers-reduced-motion:reduce){
+  .jz-quota-bar i,#convList .grouphead::after{transition:none !important}}
+</style>
+<script id="jz464js">
+(function(){
+"use strict";
+if (window.__jz464) return;
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function lsGet(k, d){ try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } }
+function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+
+/* ===== 1) 额度感知派活（本机真实记录，非服务商额度） ===== */
+function quotaReport(now){
+  now = now || Date.now();
+  var day = 24 * 3600 * 1000, per = {}, total24 = 0;
+  (window.DB && DB.conversations || []).forEach(function(c){
+    (c.messages || []).forEach(function(m){
+      if (!m.memberId || m.memberId === "user") return;
+      var age = now - (m.ts || 0);
+      if (age < 0 || age > 7 * day) return;
+      var r = per[m.memberId] = per[m.memberId] ||
+        { id:m.memberId, count24:0, chars24:0, count7:0, chars7:0 };
+      var len = (m.content || "").length;
+      r.count7++; r.chars7 += len;
+      if (age <= day){ r.count24++; r.chars24 += len; total24 += len; }
+    });
+  });
+  var rows = Object.keys(per).map(function(k){
+    var r = per[k];
+    r.rate = Math.round(r.chars24 / 24);              /* 消耗速率 字/时（24h 均值） */
+    r.share = total24 ? Math.round(r.chars24 / total24 * 100) : 0;
+    r.level = (r.rate >= 4000 || r.share >= 60) ? "高负载"
+            : (r.rate >= 1500 || r.share >= 40) ? "注意" : "充裕";
+    try { r.name = memberById(r.id).name; } catch(e){ r.name = r.id; }
+    return r;
+  }).sort(function(a,b){ return b.chars24 - a.chars24; });
+  var suggest = rows.length ?
+    rows.slice().sort(function(a,b){ return a.rate - b.rate; })[0] : null;
+  return { rows:rows, total24:total24, suggest:suggest,
+           generating: !!window.generating };
+}
+
+/* ===== 2) Dashboard 五布局（地图无地理数据不适用，如实标注） ===== */
+var LAYOUTS = [
+  { id:"goal",     name:"目标导向" },
+  { id:"trend",    name:"趋势" },
+  { id:"hero",     name:"内容主视觉" },
+  { id:"schedule", name:"日程分栏" },
+  { id:"cols3",    name:"三栏" }
+];
+function dashCards(){
+  var st = computeStats(), q = quotaReport();
+  var top = st.ranking[0];
+  return [
+    { label:"累计产出", num:st.totalChars + " 字",
+      sub:"会话 " + st.convCount + " 个 · 提问 " + st.rounds + " 轮 · 活跃 " + st.activeDays + " 天" },
+    { label:"近 24 小时消耗", num:q.total24 + " 字",
+      sub:q.suggest ? ("派活建议：优先「" + q.suggest.name + "」（速率最低 " +
+        q.suggest.rate + " 字/时）") : "暂无成员回复记录" },
+    { label:"最活跃成员", num:top ? memberById(top.id).name : "—",
+      sub:top ? (top.count + " 条回复 · " + top.chars + " 字") : "暂无记录" },
+    { label:"真实 tokens", num:st.tokCount ? String(st.tokTotal) : "—",
+      sub:st.tokCount ? ("来自 " + st.tokCount + " 条 API 回复，接口返回非估算")
+                      : "未接 API 或接口未返回 usage，不估算冒充" },
+    { label:"项目", num:String(st.projectCount),
+      sub:"消息共 " + st.totalMsgs + " 条" },
+    { label:"当前状态", num:q.generating ? "生成中" : "空闲",
+      sub:"并发口径：本机单轮生成状态，真实状态非估算" }
+  ];
+}
+function renderDash(box, layout){
+  var q = quotaReport();
+  var html = "<h3 style='margin:14px 0 4px'>额度感知派活</h3>" +
+    "<p class='hint'>按本机真实记录算的近 24 小时消耗与速率（本地口径，不是服务商剩余额度）。" +
+    "负载高就把新活派给速率低的成员。地图布局因无地理数据不适用，未做假图。</p>" +
+    "<div class='jz-dash-switch' role='tablist'>" + LAYOUTS.map(function(l){
+      return "<button type='button' data-jz-layout='" + l.id + "'" +
+        (l.id === layout ? " class='on'" : "") + ">" + l.name + "</button>";
+    }).join("") + "</div>" +
+    "<div class='jz-dash-grid' data-layout='" + layout + "'>" +
+    dashCards().map(function(c){
+      return "<div class='jz-dash-card'><div class='jz-dash-label'>" + esc(c.label) +
+        "</div><div class='jz-dash-num'>" + esc(c.num) +
+        "</div><div class='jz-dash-sub'>" + esc(c.sub) + "</div></div>";
+    }).join("") + "</div>";
+  if (q.rows.length){
+    var max = Math.max.apply(null, q.rows.map(function(r){ return r.chars24; }).concat([1]));
+    html += "<div style='margin-top:12px'>" + q.rows.map(function(r){
+      return "<div class='jz-quota-row' data-level='" + r.level + "'>" +
+        "<span class='jz-quota-name'>" + esc(r.name) + "</span>" +
+        "<span class='jz-quota-bar'><i style='width:" +
+          Math.round(r.chars24 / max * 100) + "%'></i></span>" +
+        "<span class='jz-quota-meta'>" + r.level + " · 占比 " + r.share + "%<br>" +
+          r.rate + " 字/时 · 24h " + r.count24 + " 条</span></div>";
+    }).join("") + "</div>";
+  } else {
+    html += "<p class='hint'>近 7 天暂无成员回复，派活提示将在有记录后出现。</p>";
+  }
+  box.innerHTML = html;
+  box.querySelectorAll("[data-jz-layout]").forEach(function(b){
+    b.addEventListener("click", function(){
+      lsSet("jzDashLayout", b.getAttribute("data-jz-layout"));
+      renderDash(box, b.getAttribute("data-jz-layout"));
+    });
+  });
+}
+var _openUsage = window.openUsagePage;
+if (typeof _openUsage === "function"){
+  window.openUsagePage = function(){
+    _openUsage();
+    var mb = $("modalBox"); if (!mb || $("jzDash")) return;
+    var box = document.createElement("div"); box.id = "jzDash";
+    var btnrow = mb.querySelector(".btnrow");
+    if (btnrow) mb.insertBefore(box, btnrow); else mb.appendChild(box);
+    renderDash(box, lsGet("jzDashLayout", "goal"));
+  };
+}
+
+/* ===== 3) 主机连接向导：生成命令 → 本地执行 → 自动识别 ===== */
+function pairCommand(){
+  return "AiStudioHost.exe";
+}
+function injectPairWizard(){
+  var addr = $("remoteAddress");
+  if (!addr || $("jzPairWizard")) return;
+  var field = addr.closest(".field") || addr.parentNode;
+  var box = document.createElement("div"); box.id = "jzPairWizard";
+  box.innerHTML =
+    "<h4>连接向导（三步）</h4><ol>" +
+    "<li>在电脑上运行聚智主机程序（下方命令，双击 EXE 亦可）；</li>" +
+    "<li>把主机窗口显示的局域网地址填到下方「主机地址」；</li>" +
+    "<li>点「自动识别」——连通后自动读出主机名与版本，再登录同步。</li></ol>" +
+    "<div id='jzPairCmd'><code>" + esc(pairCommand()) + "</code>" +
+    "<button type='button' class='ghostbtn' id='jzPairCopy'>复制命令</button></div>" +
+    "<div class='btnrow' style='margin-top:10px'>" +
+    "<button type='button' class='ghostbtn' id='jzPairDetect'>自动识别主机</button></div>" +
+    "<div id='jzPairResult'></div>";
+  field.parentNode.insertBefore(box, field);
+  $("jzPairCopy").addEventListener("click", function(){
+    var done = function(){ if (window.toast) toast("命令已复制，到电脑上运行它"); };
+    if (navigator.clipboard && navigator.clipboard.writeText)
+      navigator.clipboard.writeText(pairCommand()).then(done, done);
+    else done();
+  });
+  $("jzPairDetect").addEventListener("click", function(){ detectHost(); });
+}
+function detectHost(){
+  var addr = ($("remoteAddress") || {}).value || "";
+  addr = addr.trim().replace(/\/+$/, "");
+  var out = $("jzPairResult");
+  if (!addr){ if (out) out.textContent = "先填主机地址（形如 http://192.168.1.5:8848）。"; return Promise.resolve(false); }
+  if (out) out.textContent = "正在识别 " + addr + " …";
+  var ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 6000) : null;
+  return fetch(addr + "/api/status", ctrl ? { signal:ctrl.signal } : {})
+    .then(function(r){ if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function(j){
+      if (timer) clearTimeout(timer);
+      var name = j.name || j.hostname || j.host || "聚智主机";
+      var ver = j.version || j.hostVersion || "";
+      if (out) out.textContent = "✓ 已识别：" + name + (ver ? "（版本 " + ver + "）" : "") +
+        "。填账号密码后点「登录主机」即可。";
+      return true;
+    })
+    .catch(function(e){
+      if (timer) clearTimeout(timer);
+      if (out) out.textContent = "✗ 没连上（" + (e && e.message || e) +
+        "）。检查：主机程序是否在运行、地址端口是否抄对、手机与电脑是否同一网络。";
+      return false;
+    });
+}
+
+/* ===== 4) 侧栏补缺：手风琴 / 浮出标签 / 拖拽调宽 / 拖拽排序 ===== */
+var foldedGroups = lsGet("jzFoldedGroups", {});
+var convOrder = lsGet("jzConvOrder", []);
+function applyConvOrder(box){
+  if (!convOrder.length) return;
+  var rows = {};
+  box.querySelectorAll(".conv").forEach(function(r){
+    var id = r.getAttribute("data-jz-conv-id"); if (id) rows[id] = r;
+  });
+  var anchor = null;
+  convOrder.forEach(function(id){
+    var r = rows[id]; if (!r) return;
+    if (anchor && anchor.nextSibling !== r)
+      box.insertBefore(r, anchor.nextSibling);
+    anchor = r;
+  });
+}
+function decorateConvList(){
+  var box = $("convList"); if (!box) return;
+  /* 会话行补 id（从点击闭包拿不到，改用标题+序号兜底前先找 data 属性） */
+  var convs = (window.DB && DB.conversations || []).slice()
+    .sort(function(a,b){ return (b.updatedAt||0)-(a.updatedAt||0); });
+  var byTitle = {};
+  convs.forEach(function(c){ (byTitle[c.title || "未命名会话"] =
+    byTitle[c.title || "未命名会话"] || []).push(c.id); });
+  box.querySelectorAll(".conv").forEach(function(row){
+    if (!row.getAttribute("data-jz-conv-id")){
+      var t = row.querySelector(".title");
+      var ids = t ? byTitle[t.textContent] : null;
+      if (ids && ids.length) row.setAttribute("data-jz-conv-id", ids.shift());
+    }
+    if (row.getAttribute("draggable") !== "true"){
+      row.setAttribute("draggable", "true");
+      row.addEventListener("dragstart", function(e){
+        row.classList.add("jz-dragging");
+        if (e.dataTransfer) e.dataTransfer.setData("text/plain",
+          row.getAttribute("data-jz-conv-id") || "");
+      });
+      row.addEventListener("dragend", function(){
+        row.classList.remove("jz-dragging");
+        convOrder = Array.prototype.map.call(
+          box.querySelectorAll(".conv[data-jz-conv-id]"),
+          function(r){ return r.getAttribute("data-jz-conv-id"); });
+        lsSet("jzConvOrder", convOrder);
+      });
+      row.addEventListener("dragover", function(e){
+        e.preventDefault();
+        var drag = box.querySelector(".jz-dragging");
+        if (!drag || drag === row) return;
+        var rect = row.getBoundingClientRect();
+        var after = (e.clientY - rect.top) > rect.height / 2;
+        box.insertBefore(drag, after ? row.nextSibling : row);
+      });
+    }
+  });
+  applyConvOrder(box);
+  /* 分组手风琴 */
+  var current = null;
+  Array.prototype.forEach.call(box.children, function(node){
+    if (node.classList && node.classList.contains("grouphead")){
+      current = node.textContent;
+      node.classList.toggle("jz-folded", !!foldedGroups[current]);
+      if (!node.__jz464){
+        node.__jz464 = true;
+        node.setAttribute("role", "button");
+        node.addEventListener("click", function(){
+          var label = node.textContent;
+          foldedGroups[label] = !foldedGroups[label];
+          lsSet("jzFoldedGroups", foldedGroups);
+          decorateConvList();
+        });
+      }
+    } else if (node.classList && node.classList.contains("conv")){
+      node.classList.toggle("jz-group-hidden",
+        !!(current && foldedGroups[current]));
+    }
+  });
+}
+function injectFlyout(){
+  var drawer = $("drawer"); if (!drawer) return;
+  drawer.querySelectorAll("button, .conv, .setrow").forEach(function(n){
+    if (n.getAttribute("data-jz-flyout")) return;
+    var label = n.getAttribute("title") || n.getAttribute("aria-label") ||
+      (n.textContent || "").trim().slice(0, 14);
+    if (label) n.setAttribute("data-jz-flyout", label);
+  });
+}
+function injectResize(){
+  var drawer = $("drawer");
+  if (!drawer || $("jzDrawerResize")) return;
+  if (getComputedStyle(drawer).position === "static")
+    drawer.style.position = "relative";
+  var saved = lsGet("jzDrawerW", 0);
+  if (saved >= 240 && saved <= 420 && window.innerWidth > 760)
+    drawer.style.width = saved + "px";
+  var handle = document.createElement("div");
+  handle.id = "jzDrawerResize"; handle.title = "拖拽调整侧栏宽度";
+  drawer.appendChild(handle);
+  handle.addEventListener("pointerdown", function(e){
+    e.preventDefault();
+    handle.classList.add("jz-active");
+    var startX = e.clientX, startW = drawer.getBoundingClientRect().width;
+    function move(ev){
+      var w = Math.min(420, Math.max(240, startW + ev.clientX - startX));
+      drawer.style.width = w + "px";
+    }
+    function up(){
+      handle.classList.remove("jz-active");
+      document.removeEventListener("pointermove", move);
+      document.removeEventListener("pointerup", up);
+      lsSet("jzDrawerW", Math.round(drawer.getBoundingClientRect().width));
+    }
+    document.addEventListener("pointermove", move);
+    document.addEventListener("pointerup", up);
+  });
+}
+function setDrawerWidth(w){
+  var drawer = $("drawer"); if (!drawer) return 0;
+  w = Math.min(420, Math.max(240, Math.round(w)));
+  drawer.style.width = w + "px"; lsSet("jzDrawerW", w);
+  return w;
+}
+
+var guard = false;
+function refresh(){
+  if (guard) return; guard = true;
+  try { injectPairWizard(); decorateConvList(); injectFlyout(); injectResize(); }
+  catch(e){} finally { guard = false; }
+}
+refresh();
+setInterval(refresh, 1600);
+var convBox = $("convList");
+if (convBox && typeof MutationObserver !== "undefined"){
+  var pending = false;
+  new MutationObserver(function(){
+    if (pending || guard) return; pending = true;
+    setTimeout(function(){ pending = false; refresh(); }, 60);
+  }).observe(convBox, { childList:true });
+}
+
+window.__jz464 = { version:"v4.7.0", quotaReport:quotaReport,
+  dashCards:dashCards, layouts:LAYOUTS, pairCommand:pairCommand,
+  detectHost:detectHost, setDrawerWidth:setDrawerWidth,
+  foldedGroups:function(){ return foldedGroups; },
+  convOrder:function(){ return convOrder; } };
 })();
 </script>
 </body>
