@@ -9,9 +9,9 @@
  "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
  "hostVersion": "1.4.0",
  "minPageVersion": "v4.4.0",
- "notes": "1.10.7 抖音自搜成果整合：用量页额度感知派活（近24h消耗/速率/负载档/派活建议，本地口径）+Dashboard五布局（目标导向/趋势/内容主视觉/日程分栏/三栏）；远程主机连接向导（生成命令→本地执行→自动识别）；侧栏补缺（分组手风琴/折叠浮出标签/拖拽调宽240-420/会话拖拽排序）；技能架新增画布设计/反AI味排版/品牌设计规范库/动效克制/写审闭环（35个，许可证审查署名），unslop定方向补四问。页面v4.7.0，主机1.4.0不变。",
+ "notes": "1.10.8 双层顶栏修复：撤销原生壳顶栏，页面导航栏为唯一顶栏；更新入口移入导航栏（唯一入口，有新版红点提示，点击直达检查更新）；状态栏沉浸雾蓝+深色图标，其他原生页统一。页面v4.7.1，主机1.4.0不变。",
  "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
- "pageVersion": "v4.7.0",
- "versionCode": 53,
- "versionName": "1.10.7"
+ "pageVersion": "v4.7.1",
+ "versionCode": 54,
+ "versionName": "1.10.8"
 }

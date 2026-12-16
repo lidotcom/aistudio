@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.7.0 -->
+<!-- aistudio-page v4.7.1 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -1524,6 +1524,7 @@ body[data-theme="night"] h2,body[data-theme="night"] h3,body[data-theme="night"]
 <header>
   <button class="roundbtn" id="drawerBtn" title="会话列表"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-menu"/></svg></button>
   <div class="capsule" id="statusCapsule" title="会话轨迹"><span id="capTitle">聚智 · 新对话</span><span id="capSub">本机数据 · 风格人设群聊</span></div>
+  <button class="roundbtn" id="jzUpdateBtn" title="检查更新" style="display:none;position:relative"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-download"/></svg><span id="jzUpdateDot" style="display:none;position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:#e5484d;border:2px solid #fff"></span></button>
   <button class="roundbtn" id="teamBtn" title="团队"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-users"/></svg></button>
   <button class="roundbtn" id="callBtn" title="通话"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-phone"/></svg></button>
   <button class="roundbtn" id="newBtn" title="新对话"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-edit"/></svg></button>
@@ -2275,7 +2276,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.7.0";
+var PAGE_VERSION = "v4.7.1";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -17419,6 +17420,7 @@ var ZH2EN2 = {
 "慢 (0.8)":"Slow (0.8)","正常 (1.0)":"Normal (1.0)","快 (1.25)":"Fast (1.25)","很快 (1.5)":"Very fast (1.5)",
 "动画效果（抽屉、弹窗、提示的过渡动画）":"Animations","不限制":"Unlimited","最近 100 条":"Last 100","最近 200 条":"Last 200",
 "隐私政策":"Privacy Policy","商店合规自检清单":"Store compliance checklist","检查更新":"Check for updates",
+"有新版本，点此更新":"Update available — tap to update",
 "允许导出与分享":"Allow export & sharing","导出时打码敏感信息":"Mask secrets on export",
 "查看本地保存了哪些数据":"See local data","保持屏幕常亮":"Keep screen on","任务完成通知设置 ›":"Completion notifications ›",
 "打开图片生成":"Open image generation","图片生成插件开关":"Image plugin toggle","打开插件页":"Open plugins",
@@ -34390,11 +34392,22 @@ body.lt-perf-saver #drawer{transition:none !important}
   function applyRemoteConfig(cfg, opts){
     cfg = cfg && typeof cfg === "object" ? cfg : {};
     var clean = {};
-    ["minPageVersion","minVersionName","forceUpdate","notice","maintenance"].forEach(function(k){
+    ["minPageVersion","minVersionName","forceUpdate","notice","maintenance","pageVersion","versionName"].forEach(function(k){
       if (cfg[k] !== undefined) clean[k] = cfg[k];
     });
     if (cfg.config && typeof cfg.config === "object") clean.config = cfg.config;
     clean.fetchedAt = Date.now();
+    // 1.10.8：导航栏更新入口红点——feed 页面/应用版本比当前新才亮，不假装
+    try {
+      var hi = (typeof readHostInfo === "function") ? readHostInfo() : null;
+      if (hi && hi.appVersion && hi.appVersion !== "unknown") window.__jzAppVersion = hi.appVersion;
+      var hasNew = (clean.pageVersion && versionLess(window.PAGE_VERSION || "0", clean.pageVersion)) ||
+        (clean.versionName && window.__jzAppVersion && versionLess(window.__jzAppVersion, clean.versionName));
+      var dot = document.getElementById("jzUpdateDot");
+      if (dot) dot.style.display = hasNew ? "block" : "none";
+      var ub = document.getElementById("jzUpdateBtn");
+      if (ub && hasNew) ub.title = (lang() === "en" ? "Update available" : "有新版本，点此更新");
+    } catch(e){}
     remoteCache = clean;
     try { localStorage.setItem(REMOTE_KEY, JSON.stringify(clean)); } catch(e){}
     var need = !!clean.forceUpdate ||
@@ -34439,6 +34452,15 @@ body.lt-perf-saver #drawer{transition:none !important}
       .finally(function(){ if (timer) clearTimeout(timer); });
   }
   setTimeout(fetchRemoteConfig, 1200);
+  // 1.10.8：唯一更新入口——仅 App 内（原生桥 checkUpdate）显示，点击直达检查更新页
+  (function(){
+    var ub = document.getElementById("jzUpdateBtn");
+    if (!ub) return;
+    if (window.AiStudioNative && typeof window.AiStudioNative.checkUpdate === "function"){
+      ub.style.display = "flex";
+      ub.onclick = function(){ window.AiStudioNative.checkUpdate(); };
+    }
+  })();
   function remoteConfigValue(key, fallback){
     var cfg = readRemoteConfig();
     if (cfg.config && cfg.config[key] !== undefined) return cfg.config[key];
@@ -35042,7 +35064,7 @@ body.lt-rebound button:active{transform:scale(.97)}
     wrappedOpen.__jz460 = true;
     window[pair[0]] = wrappedOpen;
   });
-  window.__jz460 = { version: "v4.7.0" };
+  window.__jz460 = { version: "v4.7.1" };
 })();
 </script>
 <!-- v4.6.1 发布轮次（随 1.10.6 发布）：三项自有实现
@@ -35461,7 +35483,7 @@ if (state.appliedKey){
 }
 injectLab();
 setTimeout(injectLab, 900); setInterval(injectLab, 5000);
-window.__jz461 = { version:"v4.7.0", generateDirections:generateDirections,
+window.__jz461 = { version:"v4.7.1", generateDirections:generateDirections,
   contrastRatio:contrastRatio, applyDirection:applyDirection,
   restoreDefault:restoreDefault,
   getState:function(){ return JSON.parse(JSON.stringify(state)); },
@@ -35674,7 +35696,7 @@ try {
     new MutationObserver(apply).observe(document.body,
       { attributes:true, attributeFilter:["class"] });
 } catch(e){}
-window.__jz462 = { version:"v4.7.0", setEnabled:setEnabled, apply:apply,
+window.__jz462 = { version:"v4.7.1", setEnabled:setEnabled, apply:apply,
   isEffective:isEffective, degradeReason:degradeReason,
   getPref:function(){ return JSON.parse(JSON.stringify(pref)); },
   tokens:{ tint:0.62, saturation:1.5, blurPx:8, blurRefPx:3, rimShine:0.74,
@@ -36096,7 +36118,7 @@ if (followState()) setTimeout(function(){
   if (window.AiStudioNative && typeof window.AiStudioNative.checkUpdate === "function")
     window.AiStudioNative.checkUpdate();
 }, 3000);
-window.__jz463 = { version:"v4.7.0", passwordScore:passwordScore,
+window.__jz463 = { version:"v4.7.1", passwordScore:passwordScore,
   validateField:validateField, handleDropFile:handleDropFile,
   openSignature:openSignature, toggleFollow:toggleFollow, followState:followState,
   foldLongBodies:foldLongBodies,
@@ -36476,7 +36498,7 @@ if (convBox && typeof MutationObserver !== "undefined"){
   }).observe(convBox, { childList:true });
 }
 
-window.__jz464 = { version:"v4.7.0", quotaReport:quotaReport,
+window.__jz464 = { version:"v4.7.1", quotaReport:quotaReport,
   dashCards:dashCards, layouts:LAYOUTS, pairCommand:pairCommand,
   detectHost:detectHost, setDrawerWidth:setDrawerWidth,
   foldedGroups:function(){ return foldedGroups; },
