@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.9.2 -->
+<!-- aistudio-page v4.9.3 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2276,7 +2276,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.9.2";
+var PAGE_VERSION = "v4.9.3";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -37284,6 +37284,131 @@ header .capsule,#statusCapsule{padding:4px 19px!important}
 .runbadge{padding:3px 10px 3px 8px!important}
 </style>
 <script>window.__jz469={version:"v4.9.2",delta:function(r){return r*(1-Math.PI/4);}};</script>
+<!-- v4.9.3 Liquid Agent Hub 借鉴（未开源，只学思路自有实现）：
+     ①账号连接卡片化 ②深浅切换 Liquid Wave 波浪过渡 ③侧边栏 API 节点显隐 ④协同派单显眼入口 -->
+<style id="jz470">
+/* ① 账号连接卡片 */
+#modelList .modelrow.jz-acct-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin:0 2px 10px;box-shadow:0 4px 14px rgba(11,21,45,.05);align-items:center}
+.jz-acct-badge{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;border-radius:999px;padding:3px 10px 3px 8px;margin-left:8px;vertical-align:2px;background:rgba(30,35,46,.05);color:var(--muted)}
+.jz-acct-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:#b9c0cf;flex:none}
+.jz-acct-badge.ok{background:#e4f6ec;color:#1e7a44}.jz-acct-badge.ok::before{background:#35b558}
+.jz-acct-badge.web{background:#e8eefc;color:#3c5aa8}.jz-acct-badge.web::before{background:#4B67B4}
+.jz-acct-act{flex:none;font-size:12.5px;font-weight:600;color:var(--accent);border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 15px;height:34px;display:inline-flex;align-items:center;cursor:pointer;font-family:inherit}
+.jz-acct-act:active{transform:scale(.95)}
+#modelList .mn2{display:flex;align-items:center;flex-wrap:wrap;row-gap:4px}
+/* ② Liquid Wave 过渡层 */
+#jzWave{position:fixed;inset:0;z-index:999;pointer-events:none;clip-path:circle(135% at 50% 108%);transition:clip-path .72s cubic-bezier(.32,.72,0,1),opacity .28s ease}
+#jzWave.go{clip-path:circle(0% at 50% 108%)}
+#jzWave.out{opacity:0}
+@media (prefers-reduced-motion: reduce){#jzWave{display:none}}
+/* ③ API 节点显隐（界面清爽模式） */
+body.jz-hide-api #tabModels,body.jz-hide-api #jzModelPill,body.jz-hide-api #ctxRing{display:none!important}
+#jzApiToggleRow{display:flex;align-items:center;justify-content:space-between;padding:8px 16px 4px;font-size:13px;color:var(--muted)}
+/* ④ 协同派单入口 */
+#jzDispatchBtn{display:flex;align-items:center;gap:8px;width:calc(100% - 32px);margin:8px 16px 4px;height:44px;padding:0 18px 0 13px;border:none;border-radius:999px;background:linear-gradient(135deg,#4B67B4,#6f8fd0);color:#fff;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;box-shadow:0 6px 16px rgba(75,103,180,.28)}
+#jzDispatchBtn:active{transform:scale(.97)}
+#jzDispatchBtn .ic{width:18px;height:18px;flex:none}
+#jzDispatchBtn .jz-dsub{margin-left:auto;font-size:12px;font-weight:400;opacity:.85}
+</style>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+/* ① 账号连接卡片化：包装 renderModelsTab，行→卡+状态徽标+操作按钮（登录态口径诚实标注） */
+if(typeof renderModelsTab==="function"&&!renderModelsTab.__jz470){
+  var prevRender=renderModelsTab;
+  var wrapped=function(){
+    prevRender.apply(this,arguments);
+    var box=$("modelList");if(!box)return;
+    var apiKey="";try{apiKey=(DB.settings.api&&DB.settings.api.key)||"";}catch(e){}
+    var rows=box.querySelectorAll(".modelrow");
+    rows.forEach(function(row,i){
+      row.classList.add("jz-acct-card");
+      var mn=row.querySelector(".mn2"),mc=row.querySelector(".mc2");
+      if(!mn||row.querySelector(".jz-acct-badge"))return;
+      var badge=document.createElement("span");badge.className="jz-acct-badge";
+      var name=mn.textContent;
+      if(name.indexOf("全员群聊")===0){badge.textContent="群聊";badge.classList.add("ok");}
+      else if(mc&&/· 风格人设$/.test(mc.textContent)){
+        if(apiKey){badge.textContent="API 已配置";badge.classList.add("ok");}
+        else badge.textContent="风格人设 · 未配 API";
+      }else{badge.textContent="官网账号";badge.classList.add("web");
+        if(mc)mc.textContent+=" · 登录态由官网管理，本应用不读取";}
+      mn.appendChild(badge);
+      var off=row.querySelector(".offbtn");
+      if(off){off.className="jz-acct-act";off.textContent="官网打开";}
+      else if(name.indexOf("全员群聊")!==0&&!row.querySelector(".jz-acct-act")){
+        var act=document.createElement("span");act.className="jz-acct-act";act.textContent="打开官网 ›";
+        row.appendChild(act);
+      }
+    });
+  };
+  wrapped.__jz470=true;renderModelsTab=wrapped;
+}
+/* ② 深浅切换 Liquid Wave：波浪扩散中途换主题，减动效/关动画时直切 */
+if(typeof setTheme==="function"&&!setTheme.__jz470){
+  var prevSet=setTheme;
+  var waveSet=function(key){
+    var reduce=false;
+    try{reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}
+    var animOff=false;try{animOff=!!(DB.settings.perf&&DB.settings.perf.animations===false);}catch(e){}
+    if(reduce||animOff||$("jzWave")){prevSet(key);return;}
+    /* 旧主题色波浪层盖满后退潮式收缩，露出已切换的新主题（切换本身同步落盘） */
+    var bg="#eef2fb";
+    try{
+      var cur=(DB.settings.appearance||{}).theme||"mist";
+      var vars=(typeof themeVarsFor==="function")?themeVarsFor(cur):null;
+      if(vars&&vars["--bg2"])bg=vars["--bg2"];
+    }catch(e){}
+    var w=document.createElement("div");w.id="jzWave";w.style.background=bg;
+    document.body.appendChild(w);
+    prevSet(key);
+    requestAnimationFrame(function(){requestAnimationFrame(function(){w.classList.add("go");});});
+    setTimeout(function(){if(w.parentNode)w.parentNode.removeChild(w);},780);
+  };
+  waveSet.__jz470=true;setTheme=waveSet;
+}
+/* ③ 侧边栏 API 节点显隐开关（清爽模式，本地保存） */
+function applyApiNodes(){
+  var show=true;try{show=localStorage.getItem("jzShowApiNodes")!=="0";}catch(e){}
+  document.body.classList.toggle("jz-hide-api",!show);
+  var t=$("jzApiToggle");if(t)t.checked=show;
+  return show;
+}
+(function(){
+  var pane=$("allPane");if(!pane||$("jzApiToggleRow"))return;
+  var row=document.createElement("div");row.id="jzApiToggleRow";
+  row.innerHTML="<span>显示 API 节点<span style='display:block;font-size:11.5px;opacity:.75'>模型页签 / 模型胶囊 / 上下文环</span></span><span class='switch'><input type='checkbox' id='jzApiToggle'><i></i></span>";
+  pane.insertBefore(row,pane.firstChild);
+  row.querySelector("#jzApiToggle").addEventListener("change",function(e){
+    try{localStorage.setItem("jzShowApiNodes",e.target.checked?"1":"0");}catch(err){}
+    applyApiNodes();
+    if(typeof toast==="function")toast(e.target.checked?"API 节点已显示":"清爽模式：API 节点已隐藏");
+  });
+  applyApiNodes();
+})();
+/* ④ 协同派单显眼入口：抽屉搜索下方，一键开分工协作 */
+(function(){
+  var pane=$("allPane");if(!pane||$("jzDispatchBtn"))return;
+  var btn=document.createElement("button");btn.id="jzDispatchBtn";btn.type="button";
+  btn.innerHTML='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-users"/></svg>协同派单<span class="jz-dsub">分工协作 · 总指挥派活</span>';
+  var anchor=$("jzApiToggleRow");
+  if(anchor&&anchor.nextSibling)pane.insertBefore(btn,anchor.nextSibling);
+  else pane.insertBefore(btn,pane.firstChild);
+  btn.addEventListener("click",function(){
+    var conv=(typeof currentConv==="function")?currentConv():null;
+    if(!conv&&typeof newConversation==="function")conv=newConversation(true);
+    if(conv){conv.mode="commander";if(typeof saveData==="function")saveData();}
+    if(typeof renderAll==="function")renderAll();
+    if(typeof closeDrawerMobile==="function")closeDrawerMobile();
+    if(typeof toast==="function")toast("已开启协同派单（分工协作）：说出任务，总指挥来分工");
+    var input=$("input");if(input)setTimeout(function(){input.focus();},350);
+  });
+})();
+window.__jz470={version:"v4.9.3",applyApiNodes:applyApiNodes,
+  cards:function(){return document.querySelectorAll("#modelList .jz-acct-card").length;}};
+})();
+</script>
 
 </body>
 </html>

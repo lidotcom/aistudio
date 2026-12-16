@@ -9,9 +9,9 @@
  "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
  "hostVersion": "1.4.0",
  "minPageVersion": "v4.4.0",
- "notes": "1.11.2 小修复：官方渠道提示点×/Esc/遮罩/下滑关闭也算看过，不再反复弹；胶囊设计整改（图标中心对齐端部圆心、文字边距Δ补偿、左右不等距：标题/模型/权限/新对话/筛选chip/sticker/润色/通用钮/小标签）；权限胶囊图标改SVG。页面v4.9.2，主机1.4.0不变。",
+ "notes": "1.11.3：官方提示关闭算看过+胶囊整改（同1.11.2）；Liquid Agent Hub借鉴：账号连接卡片化（状态徽标/说明/操作，登录态诚实标注）、深浅切换Liquid Wave波浪过渡、侧边栏API节点显隐开关、协同派单显眼入口。页面v4.9.3，主机1.4.0不变。",
  "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
- "pageVersion": "v4.9.2",
- "versionCode": 58,
- "versionName": "1.11.2"
+ "pageVersion": "v4.9.3",
+ "versionCode": 59,
+ "versionName": "1.11.3"
 }
