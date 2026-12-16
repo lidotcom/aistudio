@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.5.0 -->
+<!-- aistudio-page v4.5.1 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -1754,7 +1754,7 @@ body[data-theme="night"] h2,body[data-theme="night"] h3,body[data-theme="night"]
         <button class="setrow" data-page="help"><span class="sic" style="background:#fdf3e0;color:#e0a32e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l1.7 4.6 4.8 1.4-4.8 1.4L12 16l-1.7-4.6L5.5 10l4.8-1.4z"/><path d="M18.6 15.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/></svg></span><span class="srn">使用帮助</span><span class="srv">问 AI</span><span class="chev">›</span></button>
         <button class="setrow" data-page="community"><span class="sic" style="background:#fdeaf1;color:#d6577a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c1.2-3 3.2-4.3 5.5-4.3s4.3 1.3 5.5 4.3"/><path d="M15.6 5.7a3.2 3.2 0 010 5.9M17.6 14.9c1.4.7 2.4 2 3 4.1"/></svg></span><span class="srn">社区</span><span class="srv"></span><span class="chev">›</span></button>
         <button class="setrow" data-page="diagnostics"><span class="sic" style="background:#fdeeee;color:#c2504d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5V9a4 4 0 008 0V3.5"/><path d="M10 16.8v.6a4.6 4.6 0 009.2 0v-2.2"/><circle cx="19.2" cy="12.4" r="1.9"/><path d="M4.2 3.5H6M14 3.5h1.8"/></svg></span><span class="srn">诊断</span><span class="srv"></span><span class="chev">›</span></button>
-        <button class="setrow" data-page="about"><span class="sic" style="background:#eef2f8;color:#7c8aa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="srn">关于聚智</span><span class="srv"></span><span class="newbadge" id="aboutVerBadge">v4.5.0</span><span class="chev">›</span></button>
+        <button class="setrow" data-page="about"><span class="sic" style="background:#eef2f8;color:#7c8aa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="srn">关于聚智</span><span class="srv"></span><span class="newbadge" id="aboutVerBadge">v4.5.1</span><span class="chev">›</span></button>
       </div>
 
       <div class="setwm">聚智</div>
@@ -2217,8 +2217,8 @@ ins:"按 ECC save-session 的格式整理一份会话交接：1) 在建什么（
 keys:[], desc:"专找被吞掉的错误：空 catch、静默回退、失败装成功、默认值掩盖异常。方法源自 ECC（Affaan Mustafa，MIT）。",
 ins:"你本轮是 ECC 的静默失败猎手：专门审查代码或方案里被吞掉的失败。逐处找：空 catch 或只记日志不处理的异常、失败后静默回退到默认值/假数据、把未完成标成已完成、超时或报错被转成空结果、重试耗尽后不报错。每处给出：位置、被吞的是什么错误、用户会看到什么假象、最坏后果、以及应该如何显式暴露（报错/状态标记/重试上限提示）。只报有具体触发场景的，不报臆测。"},
 { id:"context-state-pack", name:"上下文状态包", cat:"工作方法", trigger:"manual", suitable:["host","chatgpt","claude","gemini","grok","copilot"],
-keys:[], desc:"长会话压缩成交接状态包：意图/状态/文件/决策/错误/约束/待办/原样保留片段，附探针验证。不承诺固定压缩率，原文保留可回溯。",
-ins:"把当前长会话压缩成一份可跨模型续聊的「结构化状态包」，严格按八栏输出，缺栏写「无」不许跳过：1) 意图与成功标准（用户原话要点）；2) 当前状态（已完成/进行中/未开始，附证据）；3) 文件与精确路径（含各自状态）；4) 关键决策与理由；5) 错误与修复（报错原文+确切原因，避免重踩）；6) 约束与偏好（数值、版本、禁区，一字不改）；7) 待办与唯一下一步（精确到可直接执行）；8) 必须原样保留的片段（ID、数值、原话、代码片段，逐字抄录不改写）。最后附 3-5 个探针问题（答案只能来自状态包），供接手模型自检关键事实是否还在。明示：这是有损压缩，不承诺任何固定压缩率；原文会话保留存档，状态包只是续聊入口。不要用「总结一下」式的泛泛概括替代结构化抽取。"},
+keys:[], desc:"长会话压缩成结构化交接摘要开新会话：目标/决策/约束/未决/文件状态为纲，展开八栏+探针验证。不承诺固定压缩率，原文保留可回溯。",
+ins:"把当前长会话压缩成一份结构化交接摘要（目标/决策/约束/未决/文件状态）开新会话续聊，展开为可跨模型续聊的「结构化状态包」，严格按八栏输出，缺栏写「无」不许跳过：1) 意图与成功标准（用户原话要点）；2) 当前状态（已完成/进行中/未开始，附证据）；3) 文件与精确路径（含各自状态）；4) 关键决策与理由；5) 错误与修复（报错原文+确切原因，避免重踩）；6) 约束与偏好（数值、版本、禁区，一字不改）；7) 待办与唯一下一步（精确到可直接执行）；8) 必须原样保留的片段（ID、数值、原话、代码片段，逐字抄录不改写）。最后附 3-5 个探针问题（答案只能来自状态包），供接手模型自检关键事实是否还在。明示：这是有损压缩，不承诺任何固定压缩率；原文会话保留存档，状态包只是续聊入口。不要用「总结一下」式的泛泛概括替代结构化抽取。"},
 { id:"design-check-unslop", name:"设计体检 · unslop", cat:"设计", trigger:"manual", suitable:["host","claude","chatgpt","gemini"],
 keys:[], desc:"先诊断不修改、定方向等确认、九轮精修（间距→配色→图标→文案→字体→布局→细节→视觉→动效）。方法源自 heydamir/unslop（Damir Sokolovsky，CC-BY-4.0，https://github.com/heydamir/unslop）。",
 ins:"按 unslop 流程做界面设计体检（方法来源：Damir Sokolovsky 的 unslop，CC-BY-4.0）：第一步只诊断不修改——对照「AI 味」征象清单逐项指出问题（无意义渐变/发光、emoji 当图标、间距无阶梯、对齐线多条、字号档位失控、圆角嵌套不同心、阴影滥用、文案空泛），每条给出位置与证据；第二步给出 2-3 个改版方向并停下等用户确认，不抢跑；第三步确认后按九轮顺序精修并逐轮汇报：间距→配色→图标→文案→字体→布局→细节→视觉→动效。诊断阶段禁止直接改代码或产出成品；所有建议落到具体数值（px/色值/时长），不用「更高级一点」这类空话。"},
@@ -2259,7 +2259,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.5.0";
+var PAGE_VERSION = "v4.5.1";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -3309,7 +3309,7 @@ function projectById(id){
 var $ = function(id){ return document.getElementById(id);};
 function toast(text, ms){
 var t = $("toast"); t.textContent = text; t.classList.add("show");
-clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove("show");}, ms||2600);
+clearTimeout(t._h); t._h = setTimeout(function(){ t.classList.remove("show");}, ms||2000);
 }
 function showNotice(text, kind){
 var n = $("notice");
@@ -33779,7 +33779,7 @@ body.lt-perf-saver .hcard:active, body.lt-perf-saver .featcard:active{ transform
       t.classList.remove("show"); toastBusy = false;
       var next = toastQueue.shift();
       if (next) { toastBusy = true; setTimeout(function(){ showToast(next.text, next.ms, next.kind); }, 140); }
-    }, ms || 2600);
+    }, ms || 2000);
   }
   var toastShownAt = 0, toastKindNow = "";
   function jzToast(text, ms, kind){
@@ -34233,7 +34233,7 @@ body.lt-perf-saver #drawer{transition:none !important}
   function lang(){ try { return (window.DB && DB.settings && DB.settings.uiLang) || "zh"; } catch(e){ return "zh"; } }
   function reduced(){ try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); } catch(e){ return false; } }
   function saver(){ return document.body.classList.contains("lt-perf-saver"); }
-  function toastSafe(t,k){ if (typeof window.toast === "function") window.toast(t,2600,k); }
+  function toastSafe(t,k){ if (typeof window.toast === "function") window.toast(t,2000,k); }
 
   /* ===== 通知九型：Toast/Snackbar+撤销/NoticeBar/Modal/BottomSheet/InlineError/Tooltip/CoachMark/Badge ===== */
   var snackTimer = null;
@@ -34597,6 +34597,127 @@ body.lt-perf-saver #drawer{transition:none !important}
     pressScale: 0.89, overshootScale: 1.12, spring: "cubic-bezier(.34,1.56,.64,1)",
     springMs: 500, attentionMs: 300
   };
+})();
+</script>
+<style id="jz451">
+/* v4.5.1 音频补抓硬细节：通知参数/弹性开关/圆环接力/宽度档/配色组参考 */
+:root{
+  --jz-toast-ms:2000; --jz-tooltip-delay:300ms;
+  --jz-modal-w-sm:400px; --jz-modal-w-md:520px; --jz-modal-w-lg:720px;
+  --jz-hint-bg:#eaf1fd; --jz-hint-r:12px;
+  --jz-pal-sunset-1:#FF8A3D; --jz-pal-sunset-2:#B48CFF;
+  --jz-pal-tide-1:#103FAE; --jz-pal-tide-2:#DB392B; --jz-pal-tide-3:#F6C21B;
+  --jz-pal-press-1:#E8DFC4; --jz-pal-fragrance-1:#E4C9A6;
+  --jz-pal-health-1:#1F78FF; --jz-pal-health-3:#FF6A1F;
+  --jz-r-diagonal:6.1px; --jz-r-fixed-inner:6px;
+}
+[data-jz-tooltip]::after{ transition-delay:var(--jz-tooltip-delay); }
+#modalBox .hint{ background:var(--jz-hint-bg); border-radius:var(--jz-hint-r); padding:10px 12px; }
+#modalBox .btnrow{ justify-content:flex-end; }
+.jz-modal-400{ max-width:var(--jz-modal-w-sm); } .jz-modal-520{ max-width:var(--jz-modal-w-md); }
+.jz-modal-720{ max-width:var(--jz-modal-w-lg); }
+@keyframes jzElasticSwitch{ 0%{width:100%} 45%{width:164%} 100%{width:100%} }
+.jz-elastic-switch{ animation:jzElasticSwitch 500ms cubic-bezier(.34,1.56,.64,1); }
+.jz-ring-check{ stroke-dasharray:100; stroke-dashoffset:100; transition:stroke-dashoffset 500ms cubic-bezier(.34,1.56,.64,1); }
+#jzDrawerResize{ position:absolute; top:0; right:-3px; width:6px; height:100%; cursor:col-resize; z-index:5; }
+@media (max-width:1023px){ #jzDrawerResize{ display:none; } }
+.jz-popconfirm{ position:fixed; z-index:1300; background:var(--surface,#fff); border:1px solid var(--border,#e5e9f2);
+  border-radius:14px; box-shadow:0 12px 32px rgba(20,30,60,.18); padding:12px; max-width:280px; }
+.jz-side-drawer{ position:fixed; top:0; right:0; height:100dvh; width:min(400px,92vw); z-index:1250;
+  background:var(--surface,#fff); box-shadow:-16px 0 40px rgba(20,30,60,.16); padding:18px; overflow:auto;
+  transform:translateX(105%); transition:transform 420ms cubic-bezier(.34,1.56,.64,1); }
+.jz-side-drawer.show{ transform:none; }
+@media (prefers-reduced-motion:reduce){ .jz-elastic-switch{animation:none} .jz-side-drawer{transition:none} }
+</style>
+<script>
+(function(){
+"use strict";
+if (window.__jz451) return;
+function $(id){ return document.getElementById(id); }
+function badgeText(n){ n = Number(n) || 0; return n <= 0 ? "" : (n > 99 ? "99+" : String(n)); }
+/* Badge >99 显示 99+、为 0 隐藏：包装既有 badge */
+if (window.jzNotify && window.jzNotify.badge){
+  var origBadge = window.jzNotify.badge;
+  window.jzNotify.badge = function(el, n){
+    var r = origBadge(el, n);
+    if (el){ var b = el.querySelector(".jz-badge,.unreadbadge,[data-jz-badge]");
+      if (b){ b.textContent = badgeText(n); b.style.display = n > 0 ? "" : "none"; } }
+    return r;
+  };
+}
+/* 描边接力圆环：0-50% 画环，50-82% 画对勾，82-100% 收尾 */
+function ringSegments(p){
+  p = Math.max(0, Math.min(100, Number(p) || 0));
+  return { ring: Math.min(p, 50) / 50, check: p <= 50 ? 0 : Math.min(p, 82) >= 82 ? 1 : (p - 50) / 32,
+    done: p >= 100 };
+}
+/* 嵌套圆角补充：间距 6-15 时内圆角固定 6；斜向间距约直边×1.525（4→6.1） */
+function nestedRadius2(outer, border, inset){
+  if (inset >= 6 && inset <= 15) return 6;
+  return Math.max(0, outer - border - inset);
+}
+function diagonalInset(straight){ return Math.round(straight * 1.525 * 10) / 10; }
+/* Popconfirm：高频小确认锚定浮层（能撤销就别二次确认，能撤销走 Snackbar） */
+function popconfirm(anchor, text, verb){
+  return new Promise(function(resolve){
+    document.querySelectorAll(".jz-popconfirm").forEach(function(e){ e.remove(); });
+    var box = document.createElement("div"); box.className = "jz-popconfirm"; box.setAttribute("role","alertdialog");
+    box.innerHTML = "<div style='font-size:14px;margin-bottom:10px'></div>" +
+      "<div style='display:flex;gap:8px;justify-content:flex-end'>" +
+      "<button class='ghostbtn' data-jz-pc='no'>取消</button>" +
+      "<button class='primarybtn' data-jz-pc='yes'></button></div>";
+    box.firstChild.textContent = text;
+    box.querySelector("[data-jz-pc='yes']").textContent = verb || "继续操作";
+    document.body.appendChild(box);
+    var r = anchor && anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : {left:16,bottom:80};
+    box.style.left = Math.max(8, Math.min(r.left, innerWidth - 296)) + "px";
+    box.style.top = (r.bottom + 8) + "px";
+    box.querySelector("[data-jz-pc='yes']").onclick = function(){ box.remove(); resolve(true); };
+    box.querySelector("[data-jz-pc='no']").onclick = function(){ box.remove(); resolve(false); };
+  });
+}
+/* Drawer：边看边改的侧边抽屉 */
+function sideDrawer(html){
+  var d = $("jzSideDrawer");
+  if (!d){ d = document.createElement("aside"); d.id = "jzSideDrawer"; d.className = "jz-side-drawer";
+    d.setAttribute("role","complementary"); document.body.appendChild(d); }
+  d.innerHTML = "<button class='ghostbtn' id='jzSideDrawerClose' aria-label='关闭抽屉'>关闭</button>" + html;
+  requestAnimationFrame(function(){ d.classList.add("show"); });
+  var c = $("jzSideDrawerClose"); if (c) c.onclick = function(){ d.classList.remove("show"); };
+  return d;
+}
+/* 侧栏拖拽调宽（桌面）：240-420px 持久化 */
+function installDrawerResize(){
+  var drawer = $("drawer"); if (!drawer || $("jzDrawerResize")) return;
+  var saved = 0; try { saved = Number(localStorage.getItem("jzDrawerWidth")) || 0; } catch(e){}
+  if (saved >= 240 && saved <= 420 && innerWidth >= 1024) drawer.style.width = saved + "px";
+  var handle = document.createElement("div"); handle.id = "jzDrawerResize";
+  handle.setAttribute("role","separator"); handle.setAttribute("aria-label","拖拽调整侧栏宽度");
+  drawer.appendChild(handle);
+  handle.addEventListener("pointerdown", function(ev){
+    if (innerWidth < 1024) return;
+    ev.preventDefault();
+    var move = function(e){
+      var w = Math.max(240, Math.min(420, e.clientX));
+      drawer.style.width = w + "px";
+      try { localStorage.setItem("jzDrawerWidth", String(w)); } catch(err){}
+    };
+    var up = function(){ removeEventListener("pointermove", move); removeEventListener("pointerup", up); };
+    addEventListener("pointermove", move); addEventListener("pointerup", up);
+  });
+}
+setTimeout(installDrawerResize, 600);
+/* 远程配置模块化：images/flags/notice/events/version，flags 真门控 */
+function configFlag(key, fallback){
+  var cfg = window.__jz450 && window.__jz450.readRemoteConfig ? window.__jz450.readRemoteConfig() : {};
+  var flags = (cfg.config && cfg.config.flags) || cfg.flags || {};
+  return flags[key] !== undefined ? flags[key] : fallback;
+}
+window.__jz451 = { badgeText: badgeText, ringSegments: ringSegments,
+  nestedRadius2: nestedRadius2, diagonalInset: diagonalInset,
+  popconfirm: popconfirm, sideDrawer: sideDrawer, configFlag: configFlag,
+  toastMs: 2000, tooltipDelayMs: 300, modalWidths: [400,520,720] };
+if (window.jzNotify){ window.jzNotify.popconfirm = popconfirm; window.jzNotify.drawer = sideDrawer; }
 })();
 </script>
 </body>

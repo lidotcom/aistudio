@@ -9,9 +9,9 @@
  "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
  "hostVersion": "1.4.0",
  "minPageVersion": "v4.4.0",
- "notes": "1.10.2 按27条抖音UI视频真实抓取复核：桌面收起68px窄图标栏、通知九型补齐（Snackbar撤销/InlineError/Tooltip/CoachMark）、动词确认弹窗、弹性按压.89/过冲1.12/500ms、弧形擦除300ms、卡片六型与加载环形、双击Esc/Ctrl+.急停、远程配置真拉取+强更、崩溃本地记录、骨架与假进度修复。页面v4.5.0，主机1.4.0不变。",
+ "notes": "1.10.3 音频补抓修正：Toast2秒/Tooltip300ms/Badge99+、弹性开关width164%、圆环接力50/82、Popconfirm与侧抽屉、侧栏拖拽调宽、弹窗宽度档400/520/720、hint浅蓝、配色组参考令牌、上下文交接摘要合并技能。页面v4.5.1，主机1.4.0不变。",
  "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
- "pageVersion": "v4.5.0",
- "versionCode": 48,
- "versionName": "1.10.2"
+ "pageVersion": "v4.5.1",
+ "versionCode": 49,
+ "versionName": "1.10.3"
 }
