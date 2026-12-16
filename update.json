@@ -9,9 +9,9 @@
  "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
  "hostVersion": "1.4.0",
  "minPageVersion": "v4.4.0",
- "notes": "1.11.4：官方提示关闭算看过+胶囊整改+Liquid借鉴四项（同1.11.3）；Leo 9细节：嵌套圆角同心、彩色底半透明描边、渐变多色标、图标线宽分档、横滚边缘渐隐、状态切换模糊过渡、深色层次L15/22/30、图片正片叠底、100dvh。页面v4.9.4，主机1.4.0不变。",
+ "notes": "1.11.5：视觉对齐整改（抽屉边距统一、居中/左对齐规范、不对称图标光学偏移：播放右挪/星标下载上提等）；后端生产级加固（健康探针与摘除口径、Cache-Aside缓存、写串行、限流Retry-After、超时、优雅停机，服务端1.1.0）。页面v4.9.5，主机1.4.0不变。",
  "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
- "pageVersion": "v4.9.4",
- "versionCode": 60,
- "versionName": "1.11.4"
+ "pageVersion": "v4.9.5",
+ "versionCode": 61,
+ "versionName": "1.11.5"
 }

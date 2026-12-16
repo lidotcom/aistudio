@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.9.4 -->
+<!-- aistudio-page v4.9.5 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2276,7 +2276,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.9.4";
+var PAGE_VERSION = "v4.9.5";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -37454,6 +37454,30 @@ html,body{height:100vh;height:100dvh}
 #sheet,#modalBox{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
 </style>
 <script>window.__jz471={version:"v4.9.4"};</script>
+
+<!-- v4.9.5 视觉对齐整改：左右边距统一/居中/同列左对齐 + 不对称图标光学偏移 -->
+<style id="jz472">
+/* 抽屉内边距统一到 --jz-line-inset(10px)：派单钮原 16px 与搜索/小聚行/筛选 chip 不齐 */
+#jzDispatchBtn{width:calc(100% - 20px);margin-left:10px;margin-right:10px}
+/* 账号卡片与抽屉内边距对齐（原 margin 0 2px，靠容器 padding 凑） */
+#modelList .modelrow.jz-acct-card{margin-left:0;margin-right:0}
+/* 同列文字左对齐：设置行/模型卡说明/抽屉行统一左对齐，防继承居中 */
+.setrow,.modelrow .msub,#drawer .sessrow,#drawer .dcpin{text-align:left}
+/* 该居中的居中：空状态/加载/弹窗标题区保持居中 */
+.empty-note,.jz-empty{text-align:center}
+/* 不对称图标光学偏移（视觉重心修正，非几何居中）：
+   播放三角重心偏左→右挪；星标/下载重心偏下→上提；发送箭头重心偏上→下沉；
+   下拉箭头→下沉；搜索镜柄在右下→左上提；音量波纹在右→左挪；麦克风底座偏下→上提 */
+svg.ic:has(use[href="#i-play"]){transform:translateX(7%)}
+svg.ic:has(use[href="#i-star"]){transform:translateY(-4%)}
+svg.ic:has(use[href="#i-download"]){transform:translateY(-4%)}
+svg.ic:has(use[href="#i-send"]){transform:translateY(3%)}
+svg.ic:has(use[href="#i-chevron-down"]){transform:translateY(6%)}
+svg.ic:has(use[href="#i-search"]){transform:translate(-3%,-3%)}
+svg.ic:has(use[href="#i-volume"]){transform:translateX(-3%)}
+svg.ic:has(use[href="#i-mic"]){transform:translateY(-2%)}
+</style>
+<script>window.__jz472={version:"v4.9.5"};</script>
 
 </body>
 </html>
