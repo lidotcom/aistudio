@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.9.0 -->
+<!-- aistudio-page v4.9.1 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2276,7 +2276,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.9.0";
+var PAGE_VERSION = "v4.9.1";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -23541,6 +23541,92 @@ window.__v370 = { porch: porch, parsePorchCode: parsePorchCode, porchCardCode: p
 ================================================================================
 
 插入位置：整段原样插入 aistudio.html 的 
+<!-- v4.9.1：输入框细节精修（对照用户 DSH 截图圈注，只学参数自有实现）
+     ①+圆钮底圆 ②上下文环+%手机端恢复显示 ③权限胶囊常显+小聚探头 ④模型胶囊尺寸文字 -->
+<style id="jz468">
+#composer{padding:2px 12px calc(8px + env(safe-area-inset-bottom))}
+/* ③ 权限胶囊常显 + 伙伴探头 */
+#jzPermWrap{position:relative;display:inline-flex;flex-direction:column;align-items:flex-start;margin:0 0 8px 2px}
+#jzPeek{width:34px;height:22px;margin:0 0 -3px 14px;border:none;background:none;padding:0;cursor:pointer;overflow:hidden;border-radius:17px 17px 0 0;display:block}
+#jzPeek svg{display:block;width:34px;height:34px}
+#composer #permPill{display:inline-flex!important;align-items:center;gap:6px;height:36px!important;font-size:14px!important;padding:0 14px;margin:0;border-radius:999px;border:none;background:#E4F0E6;color:#2e6b3e;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;box-shadow:0 2px 8px rgba(11,21,45,.06)}
+#permPill.warn{background:#F6E7C1;color:#7A5A12}
+#permPill .jz-chev{opacity:.55;font-weight:400}
+body[data-theme="night"] #permPill{background:rgba(80,180,110,.18);color:#9fd8ae}
+body[data-theme="night"] #permPill.warn{background:rgba(230,190,90,.2);color:#ecd28f}
+/* 框体 */
+.inputcard{border-radius:28px;padding:8px;border:1px solid rgba(30,35,46,.06);box-shadow:0 10px 30px rgba(11,21,45,.08),0 2px 6px rgba(11,21,45,.05)}
+.inputcard.jz-expanded{border-radius:22px}
+#input{font-size:16px;line-height:1.5;padding:6px 12px 4px;max-height:150px}
+.jz-footrow{display:flex;align-items:center;gap:8px;min-height:40px;padding:2px 0 0}
+/* ① + 圆钮：浅灰底圆 */
+#composer #moreBtn{width:38px!important;height:38px!important;border-radius:50%;border:none!important;background:rgba(30,35,46,.05)!important;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+#moreBtn .ic{width:22px;height:22px}
+body[data-theme="night"] #moreBtn{background:rgba(255,255,255,.08)}
+/* ④ 模型胶囊 */
+#composer #jzModelPill{height:36px!important;font-size:14px!important;padding:0 14px;border-radius:999px;border:none;background:rgba(30,35,46,.05);color:var(--ink);font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;max-width:48%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+body[data-theme="night"] #jzModelPill{background:rgba(255,255,255,.08)}
+#pc2PolishBtn{height:36px;padding:0 12px;font-size:13px}
+/* ② 上下文环 + 百分比：手机端必须显示（覆盖旧窄屏隐藏） */
+#composer #ctxRing{display:inline-flex!important;align-items:center;gap:5px;flex:none;color:#646974}
+#ctxRing svg{width:20px;height:20px}
+#ctxRingTxt{font-size:13px;color:#646974;white-space:nowrap}
+.micbtn{width:38px;height:38px}
+#composer #sendBtn{width:40px!important;height:40px!important;border-radius:50%;flex:none;background:#4B67B4;color:#fff;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(75,103,180,.32)}
+#sendBtn .ic{width:20px;height:20px}
+#sendBtn:disabled{background:#B9C8E8;box-shadow:none;opacity:1}
+/* 全页细节：抽屉层级/头部/对齐/主机栏双行 */
+#drawer{z-index:60!important}
+#drawer .d-head{padding:14px 10px 8px 16px!important;gap:6px!important}
+#drawer .diconbtn{width:40px!important;height:40px!important}
+#drawer .newbtn{height:42px!important;padding:0 13px 0 10px!important;font-size:14px!important}
+#drawer #cpPin{padding:0 10px!important;margin:0 10px!important}
+#drawer #cpPin .da{margin-left:0!important}
+#drawer .hostseg{min-height:48px!important}
+#drawer .hostname{display:block!important}
+#drawer .hoststatus{display:flex!important}
+header .roundbtn{width:44px;height:44px}
+.msg .bubble{font-size:16px;line-height:1.65}
+.setrow{padding:0 16px}
+.featcard .ft{font-size:15px}
+#drawer #cpPin .ms-cp-ava{display:none!important}
+#drawer #cpPin{gap:6px!important}
+#statBar{padding:0 10px 4px;font-size:11px;color:#8a8f9a}
+</style>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+/* 权限胶囊常显：连主机显示真实档位（原逻辑），本机显示真实状态，不挂假权限 */
+var pill=$("permPill");
+if(pill&&!$("jzPermWrap")){
+  var wrap=document.createElement("span");wrap.id="jzPermWrap";
+  var peek=document.createElement("button");peek.id="jzPeek";peek.type="button";peek.title="小聚在看着你 · 打开伙伴小屋";
+  peek.innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="26" r="17" fill="#7fb6d9"/><path d="M7 26a17 17 0 0 1 34 0l-4-9a19 19 0 0 0-26 0z" fill="#4B67B4"/><circle cx="18" cy="26" r="2.2" fill="#1E232E"/><circle cx="30" cy="26" r="2.2" fill="#1E232E"/><circle cx="14" cy="31" r="2.6" fill="#f2b8c6" opacity=".8"/><circle cx="34" cy="31" r="2.6" fill="#f2b8c6" opacity=".8"/><path d="M21 32q3 2.4 6 0" stroke="#1E232E" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>';
+  peek.addEventListener("click",function(){var t=$("cpPin");if(t)t.click();});
+  pill.parentNode.insertBefore(wrap,pill);
+  wrap.appendChild(peek);wrap.appendChild(pill);
+  function syncPerm(){
+    if(pill.classList.contains("show")&&pill.textContent.trim())return; /* 主机档位由原逻辑渲染 */
+    pill.classList.remove("warn");
+    pill.innerHTML='<span aria-hidden="true">✓</span> 本机模式 <span class="jz-chev">›</span>';
+  }
+  syncPerm();setInterval(syncPerm,1600);
+}
+/* 模型胶囊文字：模式 · 成员数（真实状态，非假模型名） */
+function syncPill2(){
+  var mp=$("jzModelPill");if(!mp)return;
+  var sub=$("capSub");
+  var txt=sub?sub.textContent.trim():"";
+  mp.textContent=txt||"群聊成员";
+}
+syncPill2();setInterval(syncPill2,400);
+window.__jz468={version:"v4.9.1",
+  ringVisible:function(){var r=$("ctxRing");return !!r&&getComputedStyle(r).display!=="none";},
+  permVisible:function(){var p=$("permPill");return !!p&&getComputedStyle(p).display!=="none";}};
+})();
+</script>
+
 </body> 之前（最后一个 </script> 之后）。
 本块自带 <style>+<script>，零依赖。另需一处最小锚点替换（见下），其余不改原函数。
 原因（已实测）：evalFormula/bindCards/drawChart/S 位于 v3.7.0 起的 IIFE 闭包内，
