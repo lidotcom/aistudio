@@ -9,9 +9,9 @@
  "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
  "hostVersion": "1.4.0",
  "minPageVersion": "v4.4.0",
- "notes": "1.10.8 双层顶栏修复：撤销原生壳顶栏，页面导航栏为唯一顶栏；更新入口移入导航栏（唯一入口，有新版红点提示，点击直达检查更新）；状态栏沉浸雾蓝+深色图标，其他原生页统一。页面v4.7.1，主机1.4.0不变。",
+ "notes": "1.10.9 Lancer思路整合：共享工作区（共用材料、各取所需、省量口径标注）、材料交接条、并行分组（国内/海外/整合者）+交付包三件套（报告md/对比表csv/引用json，可写入主机工作区）、业务模块架（竞品调研/视频复刻/论文查询/GitHub研究/小红书/SEO·GEO，可自建）、光线连接视觉。页面v4.8.0，主机1.4.0不变。",
  "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
- "pageVersion": "v4.7.1",
- "versionCode": 54,
- "versionName": "1.10.8"
+ "pageVersion": "v4.8.0",
+ "versionCode": 55,
+ "versionName": "1.10.9"
 }

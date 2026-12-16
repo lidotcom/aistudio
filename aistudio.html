@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.7.1 -->
+<!-- aistudio-page v4.8.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2276,7 +2276,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.7.1";
+var PAGE_VERSION = "v4.8.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -2363,6 +2363,7 @@ function emptyDataset(){
     memory: [],
     files: [],
     produced: [],
+    sharedWs: {},
     feedback: [],
     companionHome: defaultCompanionHome(),
     tavern: { cards: [], chats: [] },
@@ -2492,6 +2493,21 @@ function normalizeDataset(d){
   if (Array.isArray(d.memory)) base.memory = d.memory;
   if (Array.isArray(d.files)) base.files = d.files;
   if (Array.isArray(d.produced)) base.produced = d.produced.filter(function(p){ return p && p.name; }).slice(0, 100);
+  if (d.sharedWs && typeof d.sharedWs === "object" && !Array.isArray(d.sharedWs)){
+    base.sharedWs = {};
+    Object.keys(d.sharedWs).slice(0, 200).forEach(function(cid){
+      var arr = d.sharedWs[cid];
+      if (!Array.isArray(arr)) return;
+      base.sharedWs[cid] = arr.filter(function(it){ return it && it.id && it.name; }).slice(0, 100).map(function(it){
+        return { id: String(it.id), name: String(it.name).slice(0, 120),
+          kind: (it.kind === "deliverable" || it.kind === "file")? it.kind: "material",
+          from: String(it.from || "user"), ts: it.ts || 0,
+          size: (typeof it.size === "number")? it.size: 0,
+          note: String(it.note || "").slice(0, 500),
+          readers: Array.isArray(it.readers)? it.readers.filter(function(r){ return typeof r === "string"; }).slice(0, 20): [] };
+      });
+    });
+  }
   if (Array.isArray(d.feedback)) base.feedback = d.feedback;
   base.companionHome = sanitizeCompanionHome(d.companionHome);
   base.tavern = sanitizeTavern(d.tavern);
@@ -3025,6 +3041,22 @@ function mergeDatasets(local, remote){
   }
   if (remote.porch && typeof mergePorch === "function"){
     out.porch = mergePorch(out.porch, sanitizePorch(remote.porch));
+  }
+  if (remote.sharedWs && typeof remote.sharedWs === "object"){
+    if (!out.sharedWs || typeof out.sharedWs !== "object") out.sharedWs = {};
+    Object.keys(remote.sharedWs).forEach(function(cid){
+      var rArr = remote.sharedWs[cid];
+      if (!Array.isArray(rArr)) return;
+      var byId = {};
+      (out.sharedWs[cid] || []).forEach(function(it){ byId[it.id] = it; });
+      rArr.forEach(function(it){
+        if (!it || !it.id) return;
+        var cur = byId[it.id];
+        if (!cur || (it.ts || 0) > (cur.ts || 0)) byId[it.id] = it;
+      });
+      out.sharedWs[cid] = Object.keys(byId).map(function(k){ return byId[k]; })
+        .sort(function(a,b){ return (b.ts||0)-(a.ts||0); }).slice(0, 100);
+    });
   }
   if (remote.settings && ["work","companion","tavern"].indexOf(remote.settings.appMode) >= 0) out.settings.appMode = remote.settings.appMode;
   return out;
@@ -35064,7 +35096,7 @@ body.lt-rebound button:active{transform:scale(.97)}
     wrappedOpen.__jz460 = true;
     window[pair[0]] = wrappedOpen;
   });
-  window.__jz460 = { version: "v4.7.1" };
+  window.__jz460 = { version: "v4.8.0" };
 })();
 </script>
 <!-- v4.6.1 发布轮次（随 1.10.6 发布）：三项自有实现
@@ -35483,7 +35515,7 @@ if (state.appliedKey){
 }
 injectLab();
 setTimeout(injectLab, 900); setInterval(injectLab, 5000);
-window.__jz461 = { version:"v4.7.1", generateDirections:generateDirections,
+window.__jz461 = { version:"v4.8.0", generateDirections:generateDirections,
   contrastRatio:contrastRatio, applyDirection:applyDirection,
   restoreDefault:restoreDefault,
   getState:function(){ return JSON.parse(JSON.stringify(state)); },
@@ -35696,7 +35728,7 @@ try {
     new MutationObserver(apply).observe(document.body,
       { attributes:true, attributeFilter:["class"] });
 } catch(e){}
-window.__jz462 = { version:"v4.7.1", setEnabled:setEnabled, apply:apply,
+window.__jz462 = { version:"v4.8.0", setEnabled:setEnabled, apply:apply,
   isEffective:isEffective, degradeReason:degradeReason,
   getPref:function(){ return JSON.parse(JSON.stringify(pref)); },
   tokens:{ tint:0.62, saturation:1.5, blurPx:8, blurRefPx:3, rimShine:0.74,
@@ -36118,7 +36150,7 @@ if (followState()) setTimeout(function(){
   if (window.AiStudioNative && typeof window.AiStudioNative.checkUpdate === "function")
     window.AiStudioNative.checkUpdate();
 }, 3000);
-window.__jz463 = { version:"v4.7.1", passwordScore:passwordScore,
+window.__jz463 = { version:"v4.8.0", passwordScore:passwordScore,
   validateField:validateField, handleDropFile:handleDropFile,
   openSignature:openSignature, toggleFollow:toggleFollow, followState:followState,
   foldLongBodies:foldLongBodies,
@@ -36498,11 +36530,477 @@ if (convBox && typeof MutationObserver !== "undefined"){
   }).observe(convBox, { childList:true });
 }
 
-window.__jz464 = { version:"v4.7.1", quotaReport:quotaReport,
+window.__jz464 = { version:"v4.8.0", quotaReport:quotaReport,
   dashCards:dashCards, layouts:LAYOUTS, pairCommand:pairCommand,
   detectHost:detectHost, setDrawerWidth:setDrawerWidth,
   foldedGroups:function(){ return foldedGroups; },
   convOrder:function(){ return convOrder; } };
+})();
+</script>
+<!-- v4.8.0：Lancer 思路整合（自有实现，审查见 lancer-audit-20261216.md）
+     共用工作区不共享上下文 / 材料交接条 / 并行分组 / 业务模块架 / 光线连接 -->
+<style id="jz466">
+#jzFlowBar{display:none;margin:0 12px 6px;padding:7px 10px;border:1px solid var(--line);
+  border-radius:14px;background:var(--card);font-size:12px;color:var(--muted);
+  overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+#jzFlowBar.show{display:block}
+#jzFlowBar .fl-node{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;
+  border-radius:999px;border:1px solid var(--line);background:var(--bg2,#f2f4fa);
+  color:var(--ink);font-weight:650}
+#jzFlowBar .fl-dot{width:7px;height:7px;border-radius:50%;flex:none}
+#jzFlowBar .fl-node[data-st="done"] .fl-dot{box-shadow:0 0 6px 1px currentColor}
+#jzFlowBar .fl-node[data-st="wait"]{opacity:.62}
+#jzFlowBar .fl-arrow{margin:0 4px;color:var(--muted)}
+#jzFlowBar .fl-st{font-weight:500;color:var(--muted);font-size:11px}
+.jz-ws-item{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;background:var(--card)}
+.jz-ws-item .wi-h{display:flex;align-items:center;gap:8px}
+.jz-ws-item .wi-name{font-weight:700;font-size:13.5px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jz-ws-item .wi-meta{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.55}
+.jz-ws-readers{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.jz-ws-readers button{border:1px solid var(--line);background:var(--bg2,#f2f4fa);color:var(--muted);
+  border-radius:999px;padding:3px 10px;font:inherit;font-size:11.5px;cursor:pointer}
+.jz-ws-readers button.on{background:var(--accent,#4B67B4);border-color:var(--accent,#4B67B4);color:#fff;font-weight:700}
+.jz-ws-kind{flex:none;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:6px;
+  background:var(--bg2,#f2f4fa);color:var(--accent,#4B67B4)}
+.jz-mod-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+@media (max-width:560px){.jz-mod-grid{grid-template-columns:1fr}}
+.jz-mod-card{text-align:left;border:1px solid var(--line);border-radius:16px;padding:13px;
+  background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.jz-mod-card .mc-t{font-weight:800;font-size:14.5px}
+.jz-mod-card .mc-d{font-size:12px;color:var(--muted);line-height:1.6;margin-top:4px}
+.jz-mod-card .mc-g{font-size:11px;color:var(--accent,#4B67B4);font-weight:700;margin-top:7px}
+.jz-grp-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.jz-grp-row:last-child{border-bottom:none}
+.jz-grp-row .gr-name{flex:1;font-weight:700;font-size:13px}
+.jz-grp-row select{font:inherit;font-size:12.5px;border:1px solid var(--line);border-radius:9px;
+  padding:5px 8px;background:var(--card);color:var(--ink)}
+#jzLightTree{width:100%;height:150px;display:block;margin:4px 0 2px}
+#jzLightTree .lt-line{fill:none;stroke-width:1.6;opacity:.75}
+#jzLightTree .lt-flow{stroke-dasharray:5 7;animation:jzLtFlow 1.6s linear infinite}
+@keyframes jzLtFlow{to{stroke-dashoffset:-24}}
+@media (prefers-reduced-motion:reduce){#jzLightTree .lt-flow{animation:none}}
+body.jz-noanim #jzLightTree .lt-flow{animation:none}
+</style>
+<script id="jz466js">
+(function(){
+if (window.__jz466) return;
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
+function lsGet(k, d){ try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } }
+function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+function conv(){ return (typeof currentConv === "function")? currentConv(): null; }
+function membersOf(c){
+  if (!c) return [];
+  return (c.members || []).map(function(id){ return memberById(id); });
+}
+function withHost(c){
+  var mems = membersOf(c);
+  if (c && c.mode === "commander" && !mems.some(function(m){ return m.id === "host"; }))
+    mems = [memberById("host")].concat(mems);
+  return mems;
+}
+function wsItems(c){
+  if (!c || !window.DB) return [];
+  if (!DB.sharedWs || typeof DB.sharedWs !== "object") DB.sharedWs = {};
+  if (!Array.isArray(DB.sharedWs[c.id])) DB.sharedWs[c.id] = [];
+  return DB.sharedWs[c.id];
+}
+function addItem(c, item){
+  var arr = wsItems(c);
+  item.id = item.id || ("ws" + Date.now().toString(36) + Math.random().toString(36).slice(2,7));
+  item.ts = item.ts || Date.now();
+  item.readers = item.readers || [];
+  arr.unshift(item);
+  DB.sharedWs[c.id] = arr.slice(0, 100);
+  if (typeof saveData === "function") saveData();
+  return item;
+}
+/* 按需读取的省量口径：全量材料字数 vs 每位成员实际勾选字数（字数估算，非真实 token） */
+function savingReport(c){
+  var items = wsItems(c), mems = withHost(c);
+  var total = items.reduce(function(s,it){ return s + (it.size || 0); }, 0);
+  var full = total * Math.max(1, mems.length);
+  var need = 0;
+  items.forEach(function(it){ need += (it.size || 0) * (it.readers || []).length; });
+  var pct = full > 0? Math.max(0, Math.round((1 - need / full) * 100)): 0;
+  return { total: total, full: full, need: need, pct: pct, count: items.length };
+}
+/* ---- 光线连接：成员节点 -> 工作区树（自有 SVG，低动效静态） ---- */
+function lightTreeSvg(c){
+  var mems = withHost(c).slice(0, 6);
+  var items = wsItems(c).slice(0, 5);
+  var W = 640, H = 150, x1 = 92, x2 = 470;
+  var noanim = document.body.classList.contains("jz-noanim") ||
+    (window.DB && DB.settings && DB.settings.perf && DB.settings.perf.animations === false);
+  var defs = "<defs>" + mems.map(function(m,i){
+    return "<linearGradient id='jzlt" + i + "' x1='0' x2='1'>" +
+      "<stop offset='0' stop-color='" + esc(m.color || "#4B67B4") + "'/>" +
+      "<stop offset='1' stop-color='#8fd3e6'/></linearGradient>";
+  }).join("") + "</defs>";
+  var lines = "", nodes = "";
+  mems.forEach(function(m, i){
+    var y1 = mems.length === 1? H/2: 22 + i * ((H - 44) / Math.max(1, mems.length - 1));
+    var y2 = H/2 + (i - (mems.length - 1) / 2) * 13;
+    lines += "<path class='lt-line" + (noanim? "": " lt-flow") + "' stroke='url(#jzlt" + i + ")' d='M" +
+      x1 + " " + y1 + " C " + (x1 + 150) + " " + y1 + ", " + (x2 - 150) + " " + y2 + ", " + x2 + " " + y2 + "'/>";
+    nodes += "<circle cx='" + x1 + "' cy='" + y1 + "' r='13' fill='" + esc(m.color || "#4B67B4") + "'/>" +
+      "<text x='" + x1 + "' y='" + (y1 + 4) + "' text-anchor='middle' font-size='11' font-weight='700' fill='#fff'>" +
+      esc((m.initial || m.name || "?").slice(0,1)) + "</text>" +
+      "<text x='" + (x1 - 20) + "' y='" + (y1 + 4) + "' text-anchor='end' font-size='11' fill='currentColor'>" +
+      esc(String(m.name || "").slice(0, 10)) + "</text>";
+  });
+  var tree = "<rect x='" + x2 + "' y='" + (H/2 - 34) + "' width='150' height='68' rx='14' " +
+    "fill='none' stroke='#4B67B4' stroke-width='1.6'/>" +
+    "<text x='" + (x2 + 75) + "' y='" + (H/2 - 12) + "' text-anchor='middle' font-size='12.5' font-weight='800' fill='currentColor'>共享工作区</text>" +
+    "<text x='" + (x2 + 75) + "' y='" + (H/2 + 8) + "' text-anchor='middle' font-size='11' fill='currentColor' opacity='.65'>" +
+    items.length + " 份材料 · 各取所需</text>" +
+    "<text x='" + (x2 + 75) + "' y='" + (H/2 + 26) + "' text-anchor='middle' font-size='11' fill='currentColor' opacity='.65'>不共享上下文</text>";
+  return "<svg id='jzLightTree' viewBox='0 0 " + W + " " + H + "' role='img' aria-label='成员与共享工作区的光线连接'>" +
+    defs + lines + nodes + tree + "</svg>";
+}
+/* ---- 共享工作区面板 ---- */
+function kindLabel(k){ return k === "deliverable"? "交付": (k === "file"? "文件": "材料"); }
+function openSharedWs(){
+  var c = conv();
+  if (!c){ openModal("<h2>共享工作区</h2><div class='empty-note'>先打开一个群聊会话，成员产出会汇入这个会话的共享工作区。</div>" +
+    "<div class='btnrow'><button class='primarybtn' onclick='closeModal()'>知道了</button></div>"); return; }
+  var items = wsItems(c), mems = withHost(c), rep = savingReport(c);
+  var html = "<h2>共享工作区</h2>" +
+    "<p class='hint'>共用工作区、不共享上下文：材料都放这里，每位成员只读勾选给他的那份，" +
+    "不用把全部历史塞给每个人。当前 " + rep.count + " 份材料共 " + rep.total + " 字；" +
+    "若全员全读约 " + rep.full + " 字，按需勾选约 " + rep.need + " 字，估算省 " + rep.pct +
+    "%（按字数估算，非真实 token）。</p>" + lightTreeSvg(c);
+  if (!items.length) html += "<div class='empty-note'>还没有材料。点下面「汇入最近产出」，把成员最近的回复收进来；也可以手动加一份。</div>";
+  items.forEach(function(it){
+    var from = it.from === "user"? "我": memberById(it.from).name;
+    html += "<div class='jz-ws-item'><div class='wi-h'><span class='jz-ws-kind'>" + kindLabel(it.kind) + "</span>" +
+      "<span class='wi-name'>" + esc(it.name) + "</span>" +
+      "<button class='ghostbtn' data-ws-del='" + esc(it.id) + "'>移除</button></div>" +
+      "<div class='wi-meta'>来自 " + esc(from) + " · " + (it.size || 0) + " 字" +
+      (it.note? " · " + esc(it.note): "") + "</div>" +
+      "<div class='jz-ws-readers'><span style='font-size:11.5px;color:var(--muted);align-self:center'>读者：</span>" +
+      mems.map(function(m){
+        var on = (it.readers || []).indexOf(m.id) >= 0;
+        return "<button class='" + (on? "on": "") + "' data-ws-read='" + esc(it.id) + "|" + esc(m.id) + "'>" + esc(m.name) + "</button>";
+      }).join("") + "</div></div>";
+  });
+  html += "<div class='field'><label>手动加材料（名称）</label><input id='jzWsName' placeholder='如：竞品价格表 / 访谈纪要'></div>" +
+    "<div class='field'><label>内容或备注</label><textarea id='jzWsNote' rows='3' placeholder='粘贴材料正文或写一句说明，字数会如实计入'></textarea></div>" +
+    "<div class='btnrow' style='flex-wrap:wrap'><button class='ghostbtn' id='jzWsCollect'>汇入最近产出</button>" +
+    "<button class='ghostbtn' id='jzWsPack'>打包交付包</button>" +
+    "<button class='ghostbtn' id='jzWsHost'>主机工作区</button>" +
+    "<button class='primarybtn' id='jzWsAdd'>加入工作区</button></div>" +
+    "<p class='hint'>连上电脑主机后，交付包可直接写入主机 juzhi-workspace（权限档位由主机强制）；未连接时下载到本机。</p>";
+  openModal(html);
+  var box = $("modalBox");
+  box.querySelectorAll("[data-ws-del]").forEach(function(b){
+    b.addEventListener("click", function(){
+      DB.sharedWs[c.id] = wsItems(c).filter(function(it){ return it.id !== b.getAttribute("data-ws-del"); });
+      saveData(); openSharedWs(); renderFlowBar();
+    });
+  });
+  box.querySelectorAll("[data-ws-read]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var parts = b.getAttribute("data-ws-read").split("|");
+      var it = wsItems(c).filter(function(x){ return x.id === parts[0]; })[0];
+      if (!it) return;
+      it.readers = it.readers || [];
+      var i = it.readers.indexOf(parts[1]);
+      if (i >= 0) it.readers.splice(i, 1); else it.readers.push(parts[1]);
+      it.ts = Date.now(); saveData(); openSharedWs();
+    });
+  });
+  $("jzWsAdd").addEventListener("click", function(){
+    var name = $("jzWsName").value.trim(), note = $("jzWsNote").value.trim();
+    if (!name){ toast("先给材料起个名字"); return; }
+    addItem(c, { name: name, kind: "material", from: "user", size: note.length, note: note.slice(0, 500) });
+    toast("已加入共享工作区"); openSharedWs(); renderFlowBar();
+  });
+  $("jzWsCollect").addEventListener("click", function(){ collectOutputs(c); openSharedWs(); renderFlowBar(); });
+  $("jzWsPack").addEventListener("click", function(){ openPack(c); });
+  $("jzWsHost").addEventListener("click", function(){
+    closeModal();
+    if (typeof openWorkspace === "function") openWorkspace();
+  });
+}
+function collectOutputs(c){
+  var seen = {};
+  wsItems(c).forEach(function(it){ seen[it.name] = 1; });
+  var added = 0;
+  (c.messages || []).slice(-30).forEach(function(m){
+    if (!m || m.memberId === "user" || !m.content) return;
+    var name = memberById(m.memberId).name + " 的产出 · " + String(m.content).replace(/\s+/g, " ").slice(0, 22);
+    if (seen[name]) return;
+    seen[name] = 1;
+    addItem(c, { name: name, kind: m.kind === "final"? "deliverable": "material",
+      from: m.memberId, size: String(m.content).length,
+      note: String(m.content).replace(/\s+/g, " ").slice(0, 160) });
+    added++;
+  });
+  toast(added? ("已汇入 " + added + " 份产出"): "没有新的成员产出可汇入");
+  return added;
+}
+/* ---- 并行分组 + 交付包 ---- */
+var GROUPS = ["国内组", "海外组", "整合者", "不参与"];
+function groupAssign(c){
+  var saved = lsGet("jzGroups", {});
+  var map = saved[c.id] || {};
+  membersOf(c).forEach(function(m, i){
+    if (!map[m.id]) map[m.id] = i === 0? "国内组": (i === 1? "海外组": "整合者");
+  });
+  return map;
+}
+function openGroups(c, moduleName){
+  c = c || conv();
+  if (!c){ toast("先打开一个群聊会话"); return; }
+  var map = groupAssign(c);
+  var html = "<h2>并行分组</h2><p class='hint'>调研类任务按组并行：国内组查中文渠道、海外组查英文渠道，" +
+    "整合者去重并交叉验证后出交付包。分组只决定提示词里的分工，不改变成员本身。</p>" +
+    membersOf(c).map(function(m){
+      return "<div class='jz-grp-row'><span class='gr-name'>" + esc(m.name) + "</span>" +
+        "<select data-grp='" + esc(m.id) + "'>" + GROUPS.map(function(g){
+          return "<option" + (map[m.id] === g? " selected": "") + ">" + g + "</option>";
+        }).join("") + "</select></div>";
+    }).join("") +
+    "<div class='field' style='margin-top:10px'><label>任务</label>" +
+    "<textarea id='jzGrpTask' rows='3' placeholder='如：调研三家竞品的定价与卖点，给出对比与结论'></textarea></div>" +
+    "<div class='btnrow'><button class='ghostbtn' onclick='closeModal()'>取消</button>" +
+    "<button class='primarybtn' id='jzGrpGo'>按分组生成分工</button></div>";
+  openModal(html);
+  $("jzGrpGo").addEventListener("click", function(){
+    var saved = lsGet("jzGroups", {}), m2 = {};
+    $("modalBox").querySelectorAll("[data-grp]").forEach(function(sel){
+      m2[sel.getAttribute("data-grp")] = sel.value;
+    });
+    saved[c.id] = m2; lsSet("jzGroups", saved);
+    var task = $("jzGrpTask").value.trim() || (moduleName? moduleName + "：请完成这项调研": "请完成这项调研任务");
+    var lines = membersOf(c).filter(function(m){ return m2[m.id] !== "不参与"; }).map(function(m){
+      var role = m2[m.id] === "国内组"? "查中文渠道与国内平台，给出可核查的事实与出处"
+        : m2[m.id] === "海外组"? "查英文渠道与海外平台，给出可核查的事实与出处"
+        : "等各组产出后去重、交叉验证冲突点，整合为最终交付";
+      return m.name + "：" + role;
+    });
+    c.mode = "commander"; c.updatedAt = Date.now(); saveData();
+    if (typeof renderAll === "function") renderAll();
+    var input = $("input");
+    if (input){
+      input.value = task + "\n（并行分组：材料放共享工作区，各组只读自己需要的；整合者最后去重交叉验证。）\n" + lines.join("\n");
+      input.focus();
+      if (typeof autoGrow === "function") autoGrow();
+    }
+    closeModal();
+    toast("已切到分工协作，分工提示已填入输入框，确认后发送");
+    renderFlowBar();
+  });
+}
+function buildPack(c){
+  var mems = membersOf(c), map = groupAssign(c);
+  var outs = (c.messages || []).filter(function(m){ return m && m.memberId !== "user" && m.content; });
+  var report = "# " + (c.title || "交付报告") + "\n\n生成时间：" + new Date().toLocaleString() +
+    "\n\n## 共享工作区材料\n" +
+    (wsItems(c).map(function(it){
+      return "- [" + kindLabel(it.kind) + "] " + it.name + "（来自 " +
+        (it.from === "user"? "我": memberById(it.from).name) + "，" + (it.size || 0) + " 字）";
+    }).join("\n") || "- （暂无）") +
+    "\n\n## 成员产出\n" +
+    (outs.map(function(m){
+      return "\n### " + memberById(m.memberId).name + "（" + (map[m.memberId] || "未分组") + "）\n\n" + m.content;
+    }).join("\n") || "\n（暂无成员产出）") + "\n";
+  var csvHead = "成员,分组,产出字数,首句\n";
+  var csv = csvHead + mems.map(function(m){
+    var mine = outs.filter(function(x){ return x.memberId === m.id; });
+    var chars = mine.reduce(function(s,x){ return s + String(x.content).length; }, 0);
+    var first = mine.length? String(mine[mine.length - 1].content).replace(/\s+/g, " ").slice(0, 60): "";
+    function q(s){ return "\"" + String(s).replace(/"/g, "\"\"") + "\""; }
+    return [q(m.name), q(map[m.id] || "未分组"), chars, q(first)].join(",");
+  }).join("\n") + "\n";
+  var refs = [];
+  outs.forEach(function(m){
+    (m.sources || []).forEach(function(s){
+      refs.push({ title: s.title || s.url, url: s.url, by: memberById(m.memberId).name });
+    });
+  });
+  return { report: report, csv: csv, refs: JSON.stringify({ generatedAt: new Date().toISOString(),
+    note: refs.length? "引用取自成员消息的真实来源标注": "本会话暂无来源标注，引用为空，不编造",
+    references: refs }, null, 2), refCount: refs.length };
+}
+function download(name, text, mime){
+  var blob = new Blob([text], { type: mime || "text/plain;charset=utf-8" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+function openPack(c){
+  c = c || conv();
+  if (!c){ toast("先打开一个群聊会话"); return; }
+  var pack = buildPack(c);
+  var connected = !!(window.DB && DB.settings && DB.settings.remote && DB.settings.remote.token);
+  openModal("<h2>交付包</h2><p class='hint'>三件套：报告.md（材料清单+成员产出）、对比表.csv" +
+    "（成员/分组/字数/首句）、引用.json（" + pack.refCount + " 条真实来源" +
+    (pack.refCount? "": "，暂无来源不编造") + "）。</p>" +
+    "<div class='btnrow'><button class='ghostbtn' id='jzPackDl'>下载三件套</button>" +
+    (connected? "<button class='primarybtn' id='jzPackHost'>写入主机工作区</button>":
+      "<button class='primarybtn' disabled title='未连接主机'>写入主机（未连接）</button>") +
+    "</div><div class='btnrow'><button class='ghostbtn' onclick='closeModal()'>关闭</button></div>" +
+    "<p class='hint' id='jzPackMsg'></p>");
+  $("jzPackDl").addEventListener("click", function(){
+    download("报告.md", pack.report, "text/markdown;charset=utf-8");
+    download("对比表.csv", pack.csv, "text/csv;charset=utf-8");
+    download("引用.json", pack.refs, "application/json;charset=utf-8");
+    addItem(c, { name: "交付包三件套", kind: "deliverable", from: "user",
+      size: pack.report.length + pack.csv.length + pack.refs.length, note: "已下载到本机" });
+    $("jzPackMsg").textContent = "已下载，并记入共享工作区。";
+    renderFlowBar();
+  });
+  var hostBtn = $("jzPackHost");
+  if (hostBtn && connected) hostBtn.addEventListener("click", async function(){
+    hostBtn.disabled = true;
+    var stamp = new Date().toISOString().slice(0, 10);
+    var files = [["juzhi-deliverables/" + stamp + "/报告.md", pack.report],
+      ["juzhi-deliverables/" + stamp + "/对比表.csv", pack.csv],
+      ["juzhi-deliverables/" + stamp + "/引用.json", pack.refs]];
+    var results = [];
+    for (var i = 0; i < files.length; i++){
+      var r = (typeof wsSubmitWrite === "function")?
+        await wsSubmitWrite(c, files[i][0], files[i][1]): { status: "denied", reason: "主机写入不可用" };
+      results.push(files[i][0] + "：" + (r.status === "applied"? "已写入":
+        r.status === "pending"? "待你在主机端批准": "未写入（" + (r.reason || r.status) + "）"));
+    }
+    addItem(c, { name: "交付包三件套", kind: "deliverable", from: "user",
+      size: pack.report.length + pack.csv.length + pack.refs.length, note: "写入主机 juzhi-workspace" });
+    $("jzPackMsg").textContent = results.join("；");
+    hostBtn.disabled = false;
+    renderFlowBar();
+  });
+}
+/* ---- 业务模块架 ---- */
+var MODULES = [
+  { id:"competitor", name:"竞品调研", desc:"国内/海外分组并行查定价、卖点、渠道，整合者去重交叉验证出对比表。",
+    prompt:"调研目标竞品（在下面补上名字）：定价、核心卖点、渠道与用户评价。国内组查中文平台，海外组查英文平台；每条事实标出处，查不到就说查不到。最后整合为对比表+结论。" },
+  { id:"video", name:"视频复刻", desc:"拆解参考视频的结构、节奏与话术，产出可拍的分镜与脚本（原创表达）。",
+    prompt:"复刻一条参考视频的打法（补上链接或描述）：先拆结构与节奏，再产出原创分镜脚本、口播稿与拍摄清单。不照搬原文案与画面。" },
+  { id:"paper", name:"论文查询", desc:"围绕主题找文献脉络、方法与结论，标注可核查出处与不确定点。",
+    prompt:"围绕下面主题做论文查询：研究脉络、代表方法、主要结论与争议点。每条引用标明出处信息，无法核实的明确标注，不编造文献。" },
+  { id:"github", name:"GitHub 研究", desc:"评估开源项目的许可证、活跃度、架构与可借鉴点，给出采用建议。",
+    prompt:"研究一个 GitHub 开源项目（补上仓库地址）：许可证、活跃度、架构要点、安全风险与可借鉴之处，最后给采用/借鉴/放弃的建议与理由。" },
+  { id:"xhs", name:"小红书内容", desc:"选题、关键词覆盖与种草帖结构，多成员分工出稿并互审。",
+    prompt:"做一轮小红书内容：先给选题与关键词覆盖表，再产出 3 篇种草帖草稿（标题/正文/标签），成员互审一遍去 AI 味。" },
+  { id:"seo", name:"SEO · GEO", desc:"站点结构、关键词与内容工厂规划，面向搜索与 AI 引用优化。",
+    prompt:"做 SEO/GEO 规划（补上站点与品类）：关键词分层、页面结构、内容选题表与内链建议；给出一个月可执行的排期与验收指标。" }
+];
+function allModules(){ return MODULES.concat(lsGet("jzModules", [])); }
+function openModules(){
+  var mods = allModules();
+  var html = "<h2>业务模块</h2><p class='hint'>一键开一个分工群聊：模板走现有群聊与分工协作，材料进共享工作区。" +
+    "预置模块可直接用，也能自建存本机。</p><div class='jz-mod-grid'>" +
+    mods.map(function(m, i){
+      return "<button class='jz-mod-card' data-mod='" + i + "'><div class='mc-t'>" + esc(m.name) + "</div>" +
+        "<div class='mc-d'>" + esc(m.desc || "") + "</div>" +
+        "<div class='mc-g'>并行分组 · 共享工作区 · 交付包</div></button>";
+    }).join("") + "</div>" +
+    "<div class='field'><label>自建模块（名称）</label><input id='jzModName' placeholder='如：众筹前测'></div>" +
+    "<div class='field'><label>模板提示词</label><textarea id='jzModPrompt' rows='3' placeholder='写清目标、分组方式与交付物'></textarea></div>" +
+    "<div class='btnrow'><button class='ghostbtn' onclick='closeModal()'>关闭</button>" +
+    "<button class='primarybtn' id='jzModAdd'>存为模块</button></div>";
+  openModal(html);
+  $("modalBox").querySelectorAll("[data-mod]").forEach(function(b){
+    b.addEventListener("click", function(){ startModule(mods[+b.getAttribute("data-mod")]); });
+  });
+  $("jzModAdd").addEventListener("click", function(){
+    var name = $("jzModName").value.trim(), prompt = $("jzModPrompt").value.trim();
+    if (!name || !prompt){ toast("名称和模板提示词都要填"); return; }
+    var custom = lsGet("jzModules", []);
+    custom.push({ id: "custom-" + Date.now().toString(36), name: name, desc: "自建模块", prompt: prompt });
+    lsSet("jzModules", custom);
+    toast("模块已存到本机"); openModules();
+  });
+}
+function startModule(m){
+  if (!m) return;
+  var c = (typeof newConversation === "function")? newConversation(true): conv();
+  if (!c) return;
+  c.title = m.name; c.mode = "commander"; c.updatedAt = Date.now();
+  saveData();
+  if (typeof renderAll === "function") renderAll();
+  closeModal();
+  openGroups(c, m.name);
+  var task = $("jzGrpTask");
+  if (task) task.value = m.prompt;
+}
+/* ---- 材料交接条 ---- */
+function flowState(c){
+  if (!c) return null;
+  var items = wsItems(c);
+  if (c.mode !== "commander" && !items.length) return null;
+  var msgs = c.messages || [];
+  var plan = null, final = null;
+  msgs.forEach(function(m){
+    if (m.kind === "plan") plan = m;
+    if (m.kind === "final") final = m;
+  });
+  var mems = withHost(c);
+  var nodes = mems.map(function(m){
+    var delivered = msgs.some(function(x){
+      return x.memberId === m.id && x.content && (!plan || (x.ts || 0) >= (plan.ts || 0));
+    });
+    return { id: m.id, name: m.name, color: m.color || "#4B67B4",
+      st: delivered? "done": "wait", label: delivered? "已交付": "待产出" };
+  });
+  return { nodes: nodes, items: items.length,
+    stage: final? "已整合交付": (plan? "分工进行中": (items.length? "材料已汇入": "待派工")) };
+}
+function renderFlowBar(){
+  var bar = $("jzFlowBar");
+  if (!bar){
+    var composer = $("composer");
+    if (!composer) return;
+    bar = document.createElement("div");
+    bar.id = "jzFlowBar";
+    composer.parentNode.insertBefore(bar, composer);
+  }
+  var c = conv(), st = flowState(c);
+  if (!st){ bar.className = ""; bar.innerHTML = ""; return; }
+  bar.className = "show";
+  bar.innerHTML = st.nodes.map(function(n){
+    return "<span class='fl-node' data-st='" + n.st + "' style='color:" + esc(n.color) + "'>" +
+      "<span class='fl-dot' style='background:" + esc(n.color) + "'></span>" +
+      "<span style='color:var(--ink)'>" + esc(n.name) + "</span>" +
+      "<span class='fl-st'>" + n.label + "</span></span>";
+  }).join("<span class='fl-arrow'>→</span>") +
+    "<span class='fl-arrow'>→</span><span class='fl-node' data-st='" + (st.items? "done": "wait") + "'>" +
+    "共享工作区 <span class='fl-st'>" + st.items + " 份</span></span>" +
+    "<span class='fl-arrow'>→</span><span class='fl-node' data-st='" + (st.stage === "已整合交付"? "done": "wait") + "'>" +
+    "交付 <span class='fl-st'>" + st.stage + "</span></span>" +
+    " <button class='ghostbtn' id='jzFlowOpen' style='padding:2px 10px'>打开工作区</button>";
+  var btn = $("jzFlowOpen");
+  if (btn) btn.addEventListener("click", openSharedWs);
+}
+/* ---- 入口注入 ---- */
+function injectEntries(){
+  if (typeof FEATURES !== "undefined" && !FEATURES.some(function(f){ return f.key === "sharedws"; })){
+    FEATURES.splice(2, 0, { key:"sharedws", sec:"当前对话", name:"共享工作区",
+      sub:"成员产出汇入同一处，各取所需", run:function(){ openSharedWs(); }});
+    FEATURES.push({ key:"modules", sec:"工具", name:"业务模块",
+      sub:"竞品调研/视频复刻等一键分工", run:function(){ openModules(); }});
+    if (typeof FEAT_ICONS !== "undefined"){ FEAT_ICONS.sharedws = "folder"; FEAT_ICONS.modules = "grid"; }
+  }
+}
+injectEntries();
+renderFlowBar();
+setInterval(renderFlowBar, 1600);
+var msgsBox = $("msgs");
+if (msgsBox && typeof MutationObserver !== "undefined"){
+  var pending = false;
+  new MutationObserver(function(){
+    if (pending) return; pending = true;
+    setTimeout(function(){ pending = false; renderFlowBar(); }, 120);
+  }).observe(msgsBox, { childList:true });
+}
+window.__jz466 = { version:"v4.8.0", openSharedWs:openSharedWs, openModules:openModules,
+  openGroups:openGroups, openPack:openPack, buildPack:buildPack, collectOutputs:collectOutputs,
+  savingReport:savingReport, flowState:flowState, renderFlowBar:renderFlowBar,
+  modules:allModules, addItem:addItem, wsItems:wsItems, lightTreeSvg:lightTreeSvg };
 })();
 </script>
 </body>
