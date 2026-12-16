@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.5.1 -->
+<!-- aistudio-page v4.5.2 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2259,7 +2259,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.5.1";
+var PAGE_VERSION = "v4.5.2";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -34718,6 +34718,123 @@ window.__jz451 = { badgeText: badgeText, ringSegments: ringSegments,
   popconfirm: popconfirm, sideDrawer: sideDrawer, configFlag: configFlag,
   toastMs: 2000, tooltipDelayMs: 300, modalWidths: [400,520,720] };
 if (window.jzNotify){ window.jzNotify.popconfirm = popconfirm; window.jzNotify.drawer = sideDrawer; }
+})();
+</script>
+<style id="jz452">
+.jz-approval-keys{ font-size:12px; color:var(--muted,#667); margin-top:8px; }
+.jz-approval-keys kbd{ border:1px solid var(--border,#d8deea); border-bottom-width:2px; border-radius:6px; padding:0 6px; }
+</style>
+<script>
+(function(){
+"use strict";
+if (window.__jz452) return;
+function $(id){ return document.getElementById(id); }
+function lang(){ return document.documentElement.lang === "en" ? "en" : "zh"; }
+/* 团队 Markdown：YAML frontmatter（name/role/engine/model）+ 正文人设，
+   多成员以 --- 分隔。只解析白名单字段，不执行任何内容。 */
+function parseTeamMarkdown(text){
+  var members = [];
+  var src = String(text || "");
+  var blocks = [];
+  var re = /---\n([\s\S]*?)\n---\n?([\s\S]*?)(?=\n---\n[A-Za-z_]+\s*:|$)/g, mm;
+  while ((mm = re.exec(src)) !== null) blocks.push("---\n" + mm[1] + "\n---\n" + mm[2]);
+  if (!blocks.length && src.trim()) blocks = [src];
+  blocks.forEach(function(block){
+    block = block.trim(); if (!block) return;
+    var fm = {}, body = block;
+    var m = block.match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+    if (m){ body = m[2] || "";
+      m[1].split("\n").forEach(function(line){
+        var kv = line.match(/^([A-Za-z_]+)\s*:\s*(.*)$/);
+        if (kv && ["name","role","engine","model","desc"].indexOf(kv[1]) >= 0)
+          fm[kv[1]] = kv[2].trim().replace(/^["']|["']$/g, "");
+      });
+    } else {
+      var h = block.match(/^#\s+(.+)$/m); if (h) fm.name = h[1].trim();
+    }
+    if (!fm.name) return;
+    members.push({ name: fm.name.slice(0,40), role: (fm.role || "").slice(0,60),
+      engine: (fm.engine || "").slice(0,30), model: (fm.model || "").slice(0,60),
+      desc: (fm.desc || "").slice(0,200), persona: body.trim().slice(0,4000) });
+  });
+  return members;
+}
+function importTeam(text){
+  var members = parseTeamMarkdown(text);
+  if (!members.length || !window.DB) return { added: 0, members: members };
+  if (!Array.isArray(DB.customMembers)) DB.customMembers = [];
+  var added = 0;
+  members.forEach(function(mb){
+    if (DB.customMembers.some(function(x){ return x.name === mb.name; })) return;
+    DB.customMembers.push({ id: "team-" + Date.now().toString(36) + "-" + added,
+      name: mb.name, role: mb.role || "团队成员", desc: mb.desc || mb.role || "",
+      persona: mb.persona, engine: mb.engine, model: mb.model, source: "team-markdown" });
+    added++;
+  });
+  if (typeof window.saveData === "function") window.saveData();
+  if (typeof window.renderAll === "function") window.renderAll();
+  return { added: added, members: members };
+}
+function exportTeam(){
+  var list = (window.DB && DB.customMembers) || [];
+  return list.map(function(mb){
+    return "---\nname: " + mb.name + "\nrole: " + (mb.role || "") +
+      (mb.engine ? "\nengine: " + mb.engine : "") +
+      (mb.model ? "\nmodel: " + mb.model : "") + "\n---\n" + (mb.persona || mb.desc || "");
+  }).join("\n---\n");
+}
+/* 高危审批卡：Allow/Deny + 快捷键 A/B，默认焦点 Deny 防误触 */
+function jzApproval(opts){
+  opts = opts || {};
+  return new Promise(function(resolve){
+    if (typeof window.openModal !== "function"){ resolve(false); return; }
+    var en = lang() === "en";
+    window.openModal("<h2>" + (opts.title || (en ? "Approval needed" : "需要你的批准")) + "</h2>" +
+      (opts.body ? "<p class='hint'></p>" : "") +
+      "<div class='btnrow'><button class='ghostbtn' id='jzApproveNo'>" +
+      (en ? "Deny" : "拒绝执行") + "</button>" +
+      "<button class='primarybtn' id='jzApproveYes' style='background:var(--jz-danger,#c92f2f)'>" +
+      (opts.allowVerb || (en ? "Allow once" : "批准这一次")) + "</button></div>" +
+      "<div class='jz-approval-keys'><kbd>A</kbd> " + (en ? "allow" : "批准") +
+      " · <kbd>B</kbd> " + (en ? "deny" : "拒绝") + "</div>");
+    if (opts.body){ var hint = document.querySelector("#modalBox .hint"); if (hint) hint.textContent = opts.body; }
+    var done = function(v){
+      document.removeEventListener("keydown", onKey, true);
+      if (typeof window.closeModal === "function") window.closeModal();
+      resolve(v);
+    };
+    var onKey = function(ev){
+      if (ev.key === "a" || ev.key === "A"){ ev.preventDefault(); done(true); }
+      else if (ev.key === "b" || ev.key === "B"){ ev.preventDefault(); done(false); }
+    };
+    document.addEventListener("keydown", onKey, true);
+    var yes = $("jzApproveYes"), no = $("jzApproveNo");
+    if (yes) yes.onclick = function(){ done(true); };
+    if (no){ no.onclick = function(){ done(false); }; no.focus(); }
+  });
+}
+/* 诊断页：团队导入/导出 + 本机 CLI 引擎状态（主机 /api/status.engines） */
+function injectTeamLab(){
+  var host = $("sp-diagnostics"); if (!host || $("jzTeamLab")) return;
+  var box = document.createElement("div"); box.id = "jzTeamLab"; box.className = "setcard";
+  box.innerHTML = "<div class='setrow'><div><b>团队 Markdown</b>" +
+    "<div class='hint'>YAML frontmatter 一键导入整个团队（name/role/engine/model + 人设正文），也可导出当前自定义成员。</div></div></div>" +
+    "<textarea id='jzTeamText' rows='5' style='width:100%' placeholder='---&#10;name: 研究员&#10;role: 资料核查&#10;engine: claude&#10;---&#10;你负责核查来源…'></textarea>" +
+    "<div class='btnrow'><button class='ghostbtn' id='jzTeamExport'>导出团队</button>" +
+    "<button class='primarybtn' id='jzTeamImport'>导入团队成员</button></div>" +
+    "<div class='hint' id='jzEngineState'>本机 CLI 引擎：连接电脑主机后显示 claude/codex/grok 可用性。</div>";
+  host.appendChild(box);
+  $("jzTeamImport").onclick = function(){
+    var r = importTeam($("jzTeamText").value);
+    if (typeof window.toast === "function")
+      window.toast(r.added ? ("已导入 " + r.added + " 位团队成员") : "没有可导入的新成员（检查 name 字段或已存在）", 2000);
+  };
+  $("jzTeamExport").onclick = function(){ $("jzTeamText").value = exportTeam() || "（暂无自定义成员）"; };
+}
+setTimeout(injectTeamLab, 900); setInterval(injectTeamLab, 5000);
+window.__jz452 = { parseTeamMarkdown: parseTeamMarkdown, importTeam: importTeam,
+  exportTeam: exportTeam, jzApproval: jzApproval };
+window.jzApproval = jzApproval;
 })();
 </script>
 </body>

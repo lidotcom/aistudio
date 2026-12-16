@@ -9,9 +9,9 @@
  "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
  "hostVersion": "1.4.0",
  "minPageVersion": "v4.4.0",
- "notes": "1.10.3 音频补抓修正：Toast2秒/Tooltip300ms/Badge99+、弹性开关width164%、圆环接力50/82、Popconfirm与侧抽屉、侧栏拖拽调宽、弹窗宽度档400/520/720、hint浅蓝、配色组参考令牌、上下文交接摘要合并技能。页面v4.5.1，主机1.4.0不变。",
+ "notes": "1.10.4 OpenMausBot对照整合：团队Markdown(YAML frontmatter)一键导入/导出成员、高危审批卡Allow/Deny+A/B快捷键、诊断页团队与CLI引擎状态。主机源码1.4.1新增claude/codex/grok引擎探测（EXE待重打，feed主机仍1.4.0）。页面v4.5.2。",
  "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
- "pageVersion": "v4.5.1",
- "versionCode": 49,
- "versionName": "1.10.3"
+ "pageVersion": "v4.5.2",
+ "versionCode": 50,
+ "versionName": "1.10.4"
 }
