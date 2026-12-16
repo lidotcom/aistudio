@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.3.0 -->
+<!-- aistudio-page v4.4.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -1754,7 +1754,7 @@ body[data-theme="night"] h2,body[data-theme="night"] h3,body[data-theme="night"]
         <button class="setrow" data-page="help"><span class="sic" style="background:#fdf3e0;color:#e0a32e"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l1.7 4.6 4.8 1.4-4.8 1.4L12 16l-1.7-4.6L5.5 10l4.8-1.4z"/><path d="M18.6 15.4l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/></svg></span><span class="srn">使用帮助</span><span class="srv">问 AI</span><span class="chev">›</span></button>
         <button class="setrow" data-page="community"><span class="sic" style="background:#fdeaf1;color:#d6577a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c1.2-3 3.2-4.3 5.5-4.3s4.3 1.3 5.5 4.3"/><path d="M15.6 5.7a3.2 3.2 0 010 5.9M17.6 14.9c1.4.7 2.4 2 3 4.1"/></svg></span><span class="srn">社区</span><span class="srv"></span><span class="chev">›</span></button>
         <button class="setrow" data-page="diagnostics"><span class="sic" style="background:#fdeeee;color:#c2504d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5V9a4 4 0 008 0V3.5"/><path d="M10 16.8v.6a4.6 4.6 0 009.2 0v-2.2"/><circle cx="19.2" cy="12.4" r="1.9"/><path d="M4.2 3.5H6M14 3.5h1.8"/></svg></span><span class="srn">诊断</span><span class="srv"></span><span class="chev">›</span></button>
-        <button class="setrow" data-page="about"><span class="sic" style="background:#eef2f8;color:#7c8aa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="srn">关于聚智</span><span class="srv"></span><span class="newbadge" id="aboutVerBadge">v4.3.0</span><span class="chev">›</span></button>
+        <button class="setrow" data-page="about"><span class="sic" style="background:#eef2f8;color:#7c8aa5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.2"/><circle cx="12" cy="7.9" r="1.1" fill="currentColor" stroke="none"/></svg></span><span class="srn">关于聚智</span><span class="srv"></span><span class="newbadge" id="aboutVerBadge">v4.4.0</span><span class="chev">›</span></button>
       </div>
 
       <div class="setwm">聚智</div>
@@ -2215,7 +2215,16 @@ keys:[], desc:"把当前进展写成交接：已验证有效的（附证据）�
 ins:"按 ECC save-session 的格式整理一份会话交接：1) 在建什么（几句话让零上下文的人能接手）；2) 已验证有效的——每条必须附证据（测试名/命令输出/观察结果），没证据的不许进这一节；3) 失败了的——写确切原因与报错原文，避免下次重踩；4) 还没试过的值得一试的做法；5) 每个动过的文件的状态（完成/进行中/损坏/未开始）与一句说明；6) 已做决策及理由；7) blockers 与未决问题；8) 唯一下一步（精确到可直接执行）。任何一节没内容就明写「无」，不要跳过。"},
 { id:"silent-failure-hunter-ecc", name:"静默失败猎手", cat:"代码", trigger:"manual", suitable:["claude","chatgpt","grok"],
 keys:[], desc:"专找被吞掉的错误：空 catch、静默回退、失败装成功、默认值掩盖异常。方法源自 ECC（Affaan Mustafa，MIT）。",
-ins:"你本轮是 ECC 的静默失败猎手：专门审查代码或方案里被吞掉的失败。逐处找：空 catch 或只记日志不处理的异常、失败后静默回退到默认值/假数据、把未完成标成已完成、超时或报错被转成空结果、重试耗尽后不报错。每处给出：位置、被吞的是什么错误、用户会看到什么假象、最坏后果、以及应该如何显式暴露（报错/状态标记/重试上限提示）。只报有具体触发场景的，不报臆测。"}
+ins:"你本轮是 ECC 的静默失败猎手：专门审查代码或方案里被吞掉的失败。逐处找：空 catch 或只记日志不处理的异常、失败后静默回退到默认值/假数据、把未完成标成已完成、超时或报错被转成空结果、重试耗尽后不报错。每处给出：位置、被吞的是什么错误、用户会看到什么假象、最坏后果、以及应该如何显式暴露（报错/状态标记/重试上限提示）。只报有具体触发场景的，不报臆测。"},
+{ id:"context-state-pack", name:"上下文状态包", cat:"工作方法", trigger:"manual", suitable:["host","chatgpt","claude","gemini","grok","copilot"],
+keys:[], desc:"长会话压缩成交接状态包：意图/状态/文件/决策/错误/约束/待办/原样保留片段，附探针验证。不承诺固定压缩率，原文保留可回溯。",
+ins:"把当前长会话压缩成一份可跨模型续聊的「结构化状态包」，严格按八栏输出，缺栏写「无」不许跳过：1) 意图与成功标准（用户原话要点）；2) 当前状态（已完成/进行中/未开始，附证据）；3) 文件与精确路径（含各自状态）；4) 关键决策与理由；5) 错误与修复（报错原文+确切原因，避免重踩）；6) 约束与偏好（数值、版本、禁区，一字不改）；7) 待办与唯一下一步（精确到可直接执行）；8) 必须原样保留的片段（ID、数值、原话、代码片段，逐字抄录不改写）。最后附 3-5 个探针问题（答案只能来自状态包），供接手模型自检关键事实是否还在。明示：这是有损压缩，不承诺任何固定压缩率；原文会话保留存档，状态包只是续聊入口。不要用「总结一下」式的泛泛概括替代结构化抽取。"},
+{ id:"design-check-unslop", name:"设计体检 · unslop", cat:"设计", trigger:"manual", suitable:["host","claude","chatgpt","gemini"],
+keys:[], desc:"先诊断不修改、定方向等确认、九轮精修（间距→配色→图标→文案→字体→布局→细节→视觉→动效）。方法源自 heydamir/unslop（Damir Sokolovsky，CC-BY-4.0，https://github.com/heydamir/unslop）。",
+ins:"按 unslop 流程做界面设计体检（方法来源：Damir Sokolovsky 的 unslop，CC-BY-4.0）：第一步只诊断不修改——对照「AI 味」征象清单逐项指出问题（无意义渐变/发光、emoji 当图标、间距无阶梯、对齐线多条、字号档位失控、圆角嵌套不同心、阴影滥用、文案空泛），每条给出位置与证据；第二步给出 2-3 个改版方向并停下等用户确认，不抢跑；第三步确认后按九轮顺序精修并逐轮汇报：间距→配色→图标→文案→字体→布局→细节→视觉→动效。诊断阶段禁止直接改代码或产出成品；所有建议落到具体数值（px/色值/时长），不用「更高级一点」这类空话。"},
+{ id:"frontend-design-base", name:"前端审美基础", cat:"设计", trigger:"manual", suitable:["host","claude","chatgpt","gemini","copilot"],
+keys:[], desc:"做页面/组件前的审美与一致性基线：先定方向再写代码、避开模板感、细节到位。方法源自 anthropics/skills 的 frontend-design（Apache-2.0）。",
+ins:"做任何页面或组件前先完成四件事再写代码（方法来源：Anthropic frontend-design，Apache-2.0）：1) 定方向——用一句话说清这个界面的气质与第一落点，选定后全程贯彻，不中途换风格；2) 定 token——配色五角色（背景/表面/主字/次字/强调）+状态色、字号三档、间距阶梯、圆角关系（内=外-间距）、动效三档时长（微交互100-200ms/常规200-300ms/大面300-500ms，进场减速、退场加速更短、不用 linear）；3) 避模板感——不用默认紫渐变、不用千篇一律的居中卡片堆、图标用统一线性风格不用 emoji 凑数；4) 细节清单——对齐线、按压反馈、空/载/错三态、焦点可见、对比度 WCAG AA（正文≥4.5:1）。产出后逐项自查这四件事，指出自己没做到的地方，不许只报喜。"}
 ];
 var SKILL_CATS = ["决策核查","学习思考","职场办公","写作传播","代码","求职"];
 function findSkill(id){
@@ -2250,7 +2259,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.3.0";
+var PAGE_VERSION = "v4.4.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -17988,6 +17997,13 @@ var EXTRA = {
 "轻量利弊分析：利/弊/未知三栏 + 关键变量。":"Lightweight pros/cons analysis: pros / cons / unknowns plus the key variables.",
 "拷问 · grill-me":"Grill-me",
 "把计划建成决策树逐轮拷问：每轮只问前提已定的问题，每问附推荐答案，直到没有未定假设。手动 $ 触发。方法源自 mattpocock/skills（MIT）。":"Builds your plan into a decision tree and grills it round by round: only questions whose premises are settled, each with a recommended answer, until no assumption is left open. Trigger manually with $. Method from mattpocock/skills (MIT).",
+"上下文状态包":"Context state pack",
+"长会话压缩成交接状态包：意图/状态/文件/决策/错误/约束/待办/原样保留片段，附探针验证。不承诺固定压缩率，原文保留可回溯。":"Compresses a long session into a handoff state pack: intent / status / files / decisions / errors / constraints / todos / verbatim fragments, with probe checks. No fixed compression ratio promised; the original stays traceable.",
+"设计体检 · unslop":"Design check · unslop",
+"设计":"Design",
+"先诊断不修改、定方向等确认、九轮精修（间距→配色→图标→文案→字体→布局→细节→视觉→动效）。方法源自 heydamir/unslop（Damir Sokolovsky，CC-BY-4.0，https://github.com/heydamir/unslop）。":"Diagnose first without changing anything, confirm a direction, then nine refinement rounds (spacing, color, icons, copy, type, layout, details, visuals, motion). Method from heydamir/unslop (Damir Sokolovsky, CC-BY-4.0, https://github.com/heydamir/unslop).",
+"前端审美基础":"Frontend design basics",
+"做页面/组件前的审美与一致性基线：先定方向再写代码、避开模板感、细节到位。方法源自 anthropics/skills 的 frontend-design（Apache-2.0）。":"A taste and consistency baseline before building pages/components: direction first, no template feel, details done right. Method from anthropics/skills frontend-design (Apache-2.0).",
 "苏格拉底导师":"Socratic tutor",
 "学习思考":"Learning & thinking",
 "不直接给答案，以提问链引导用户自己推导。":"No direct answers; guides you to derive it yourself through a chain of questions.",
@@ -27220,6 +27236,10 @@ function licenseEntries(){
       license: "MIT License", by: "mattpocock/skills", url: "https://github.com/mattpocock/skills" },
     { name: "ECC 工作流方法", use: "计划先行/验收后交付/测试先行/安全审查/会话交接/静默失败猎手 6 个技能的方法来源",
       license: "MIT License", by: "Affaan Mustafa（Everything Claude Code）", url: "" },
+    { name: "unslop 设计体检方法", use: "技能「设计体检 · unslop」的方法来源（提示词规程）",
+      license: "CC-BY-4.0", by: "Damir Sokolovsky", url: "https://github.com/heydamir/unslop" },
+    { name: "frontend-design 方法", use: "技能「前端审美基础」的方法来源（提示词规程）",
+      license: "Apache License 2.0", by: "Anthropic (anthropics/skills)", url: "https://github.com/anthropics/skills" },
     { name: "Chromium / Android WebView", use: "App 内页面与脚本插件沙箱（系统组件，随系统分发，未打包进 APK）",
       license: "BSD-style License", by: "The Chromium Authors", url: "" },
     { name: "Node.js 内置模块", use: "电脑主机端仅用 http/fs/crypto/zlib 等内置模块，无第三方 npm 依赖",
@@ -33542,6 +33562,518 @@ window.__jzBack = function(){
   } catch(e){}
   return false;
 };
+</script>
+<!-- v4.4.0 UI 参考主题落地层（对照表 ui-refs-20261215-compare.md）：
+     抽屉对齐线/桌面收起/固定开关、通知分型、弹窗分型、嵌套圆角同心、
+     加载动效、下拉刷新阻尼、卡片按压/展开、视觉层级、语义配色、热更新反馈。
+     地基不变：DSH 源码数值与聚智品牌色保留；新动效受 reduced-motion 与省电档管辖。 -->
+<style id="jz440">
+:root{
+  /* 两条对齐线：容器内缩 10，文字起始 20（=10+行内10） */
+  --jz-line-inset:10px; --jz-line-text:20px;
+  /* 字阶与间距阶梯 */
+  --jz-fs-display:26px; --jz-fs-title:19px; --jz-fs-head:15px; --jz-fs-body:14px;
+  --jz-fs-caption:12px; --jz-fs-eyebrow:12px;
+  --jz-sp-1:4px; --jz-sp-2:8px; --jz-sp-3:12px; --jz-sp-4:16px; --jz-sp-5:20px; --jz-sp-6:24px;
+  /* 嵌套圆角同心：内半径 = 外半径 − 间距（DSH 规格数值优先处为例外，见对照表） */
+  --jz-r-sheet:28px; --jz-r-panel:20px; --jz-r-panel-inner:calc(var(--jz-r-panel) - 6px); /* 20−6 */
+  --jz-r-card:14px; --jz-r-input:28px;
+  /* 语义配色（品牌 accent 不变，只把散落语义色令牌化） */
+  --jz-ok:#1c7c3c; --jz-ok-soft:#e5f4ea;
+  --jz-warn:#96660d; --jz-warn-soft:#fdf3e0;
+  --jz-danger:#c92f2f; --jz-danger-soft:#fdeaea;
+  --jz-info:#4B67B4; --jz-info-soft:#DEE8FF;
+  /* 动效 token：微交互100-200/常规200-300/大面300-500，进场减速退场加速更短，不用 linear */
+  --jz-dur-micro:150ms; --jz-dur-regular:260ms; --jz-dur-large:420ms;
+  --jz-ease-in:cubic-bezier(.3,0,.8,.15); --jz-ease-out:cubic-bezier(.05,.7,.1,1);
+}
+/* ---------- 抽屉：对齐线 + 分组可找 + 固定开关 ---------- */
+#drawer .d-head{ padding-left:var(--jz-line-text); padding-right:var(--jz-line-inset); }
+#drawer .d-tools{ padding-left:var(--jz-line-inset); padding-right:var(--jz-line-inset); }
+#drawer #cpPin.dcpin{ margin-left:var(--jz-line-inset); margin-right:var(--jz-line-inset); }
+#drawer .dmergerow{ padding-left:var(--jz-line-inset); padding-right:var(--jz-line-inset); }
+#drawer #statusChips{ padding-left:var(--jz-line-inset); padding-right:var(--jz-line-inset); }
+#convList{ padding-left:var(--jz-line-inset); padding-right:var(--jz-line-inset); }
+#drawer .dfoot{ padding-left:var(--jz-line-inset); padding-right:var(--jz-line-inset); }
+#convList .grouphead{
+  position:sticky; top:0; z-index:2;
+  font-size:var(--jz-fs-eyebrow); font-weight:600; letter-spacing:.8px;
+  padding:16px 10px 6px; margin:0 -2px;
+  background:color-mix(in srgb, var(--card,#fff) 86%, transparent);
+  backdrop-filter:blur(10px) saturate(1.3); -webkit-backdrop-filter:blur(10px) saturate(1.3);
+}
+#convList .conv{ transition:background-color var(--dz-dur-fast,180ms) var(--dz-ease-out,ease); }
+#convList .conv .chipn, #drawer #statusChips .chipn{ font-variant-numeric:tabular-nums; }
+/* 固定开关：尺寸位置锁定，开合不漂移、不点错 */
+#drawerBtn{ width:40px; height:40px; flex:none; position:relative; z-index:31; }
+#drawerBtn:active{ transform:scale(.92); }
+/* 桌面收起动画（思路二：宽度收起；手机为思路一：滑入+scrim） */
+@media (min-width:761px){
+  /* 桌面也显示固定开关（既有 CSS 在桌面隐藏它，收起功能须可达） */
+  #chat > header #drawerBtn{ display:flex; }
+  #drawer{ transition:width 380ms var(--dz-ease-drawer,cubic-bezier(.32,.72,0,1)),
+                     opacity 260ms var(--dz-ease-out,ease), margin 380ms var(--dz-ease-drawer,cubic-bezier(.32,.72,0,1)); }
+  body.jz-drawer-collapsed #drawer{ width:0 !important; opacity:0; margin-right:-12px; pointer-events:none; border-color:transparent; }
+}
+/* ---------- 视觉层级 ---------- */
+#modalBox h2, #sheet h2{ font-size:var(--jz-fs-title); font-weight:700; line-height:1.3; letter-spacing:-.01em; }
+#modalBox h3, #sheet h3{ font-size:var(--jz-fs-head); font-weight:600; line-height:1.4; }
+#modalBox .hint, #sheet .hint{ font-size:12.5px; line-height:1.65; color:var(--muted2,#646974); }
+#homeView .greet{ font-size:var(--jz-fs-display); font-weight:800; letter-spacing:-.02em; line-height:1.25; }
+#homeView .gsub{ font-size:var(--jz-fs-body); color:var(--muted2,#646974); }
+.hcard .ht, .featcard .fname{ font-size:var(--jz-fs-head); font-weight:600; line-height:1.35; }
+.hcard .hd, .featcard .fsub{ font-size:var(--jz-fs-caption); line-height:1.5; color:var(--muted2,#646974); }
+/* ---------- 卡片按压/展开/禁用 ---------- */
+.hcard, .featcard, body .cp-tile{ transition:transform var(--dz-dur-press,130ms) var(--dz-ease-out,ease),
+  box-shadow var(--dz-dur-fast,180ms) var(--dz-ease-out,ease); }
+.hcard:active, .featcard:active, body .cp-tile:active{ transform:scale(.98); }
+button:disabled, .hcard:disabled, .featcard:disabled{ opacity:.45; pointer-events:none; }
+details > summary{ cursor:pointer; transition:color var(--dz-dur-fast,180ms) ease; }
+details[open] > *:not(summary){ animation:jzExpand 300ms var(--dz-ease-out,ease) both; }
+@keyframes jzExpand{ from{ opacity:0; transform:translateY(-4px); } to{ opacity:1; transform:none; } }
+/* ---------- 嵌套圆角同心修正 ---------- */
+#acPanel{ border-radius:var(--jz-r-panel); }
+#acPanel .acitem{ border-radius:var(--jz-r-panel-inner); } /* 20−6=14 */
+.inputcard{ border-radius:var(--jz-r-input); } /* 内键圆形，天然同心 */
+#sheet, #modalBox{ border-radius:var(--jz-r-sheet) var(--jz-r-sheet) 0 0; }
+.pendchip{ border-radius:999px; }
+body .cp-stage{ border-radius:var(--jz-r-sheet); }
+body .cp-tile{ border-radius:var(--jz-r-card); }
+/* ---------- 通知分型：toast 四型 / banner / progress / badge / inline ---------- */
+#toast{ display:flex; align-items:center; gap:8px; max-width:min(92vw,480px); text-align:left; }
+#toast::before{ content:""; width:8px; height:8px; border-radius:50%; flex:none; background:#9fb4dd; }
+#toast[data-jz-kind="success"]::before{ background:#3ecf6e; }
+#toast[data-jz-kind="error"]::before{ background:#ff6b5e; }
+#toast[data-jz-kind="warn"]::before{ background:#f2b13c; }
+#toast[data-jz-kind="info"]::before{ background:#7ea2e8; }
+#jzBanner{
+  display:none; margin:0 12px 8px; padding:10px 12px 10px 14px; border-radius:16px;
+  font-size:13px; line-height:1.55; align-items:center; gap:10px;
+  background:var(--jz-warn-soft); color:var(--jz-warn); border:1px solid rgba(150,102,13,.22);
+}
+#jzBanner.show{ display:flex; animation:jzExpand 300ms var(--dz-ease-out,ease) both; }
+#jzBanner[data-jz-kind="error"]{ background:var(--jz-danger-soft); color:var(--jz-danger); border-color:rgba(201,47,47,.22); }
+#jzBanner[data-jz-kind="info"]{ background:var(--jz-info-soft); color:var(--jz-info); border-color:rgba(75,103,180,.22); }
+#jzBanner .jz-banner-text{ flex:1; min-width:0; }
+#jzBanner .jz-banner-close{ flex:none; width:28px; height:28px; border:none; border-radius:50%;
+  background:rgba(30,35,46,.06); color:inherit; cursor:pointer; font-size:14px; line-height:1; }
+#jzBanner .jz-banner-close:active{ transform:scale(.9); }
+#jzProgress{ position:fixed; top:0; left:0; right:0; height:3px; z-index:90; display:none;
+  background:rgba(75,103,180,.16); overflow:hidden; }
+#jzProgress.show{ display:block; }
+#jzProgress .jz-bar{ height:100%; width:0; background:var(--accent,#4B67B4);
+  border-radius:0 99px 99px 0; transition:width 300ms var(--dz-ease-out,ease); }
+#jzProgress.indeterminate .jz-bar{ width:38%; animation:jzIndet 1.15s ease-in-out infinite; }
+@keyframes jzIndet{ 0%{ transform:translateX(-110%);} 100%{ transform:translateX(290%);} }
+.jz-badge{ position:relative; }
+.jz-badge[data-jz-count]:not([data-jz-count="0"])::after{
+  content:attr(data-jz-count); position:absolute; top:-5px; right:-5px; min-width:17px; height:17px;
+  padding:0 4px; border-radius:99px; background:var(--jz-danger); color:#fff;
+  font-size:10.5px; font-weight:700; line-height:17px; text-align:center;
+  font-variant-numeric:tabular-nums; pointer-events:none;
+}
+#notice{ border-radius:14px; }
+#notice.err{ background:var(--jz-danger-soft); color:var(--jz-danger); border-color:rgba(201,47,47,.25); }
+#notice.warn{ background:var(--jz-warn-soft); color:var(--jz-warn); border-color:rgba(150,102,13,.25); }
+/* ---------- 弹窗分型：dialog / sheet / popover ---------- */
+#modalWrap[data-jz-kind="dialog"]{ align-items:center; padding:20px 16px; }
+#modalWrap[data-jz-kind="dialog"] #modalBox{
+  border-radius:24px; max-width:440px; width:100%; max-height:min(82dvh,720px);
+  animation:jzDialogIn 320ms var(--dz-ease-spring-soft,cubic-bezier(.34,1.22,.64,1)) both;
+}
+#modalWrap[data-jz-kind="dialog"] #modalBox::before{ display:none; }
+@keyframes jzDialogIn{ from{ opacity:0; transform:scale(.96) translateY(8px);} to{ opacity:1; transform:none;} }
+#modalBox{ position:relative; }
+.jz-modal-close{
+  position:absolute; top:12px; right:12px; width:32px; height:32px; border:none; border-radius:50%;
+  background:rgba(30,35,46,.06); color:var(--muted2,#646974); cursor:pointer; font-size:15px; line-height:1; z-index:3;
+}
+.jz-modal-close:active{ transform:scale(.9); background:rgba(30,35,46,.12); }
+#modalBox .btnrow, #sheet .btnrow{
+  position:sticky; bottom:0; padding:10px 0 2px; margin-top:14px;
+  background:linear-gradient(180deg, transparent, var(--card,#fff) 38%);
+}
+#acPanel{ box-shadow:var(--dz-shadow-pop,0 16px 44px rgba(11,21,45,.16)); }
+/* ---------- 加载动效：骨架微光 / 按钮 loading / typing / 流式光标 ---------- */
+.skel, .a410-skel .bar{
+  background:linear-gradient(100deg, rgba(30,35,46,.07) 40%, rgba(30,35,46,.13) 50%, rgba(30,35,46,.07) 60%);
+  background-size:220% 100%; animation:jzShimmer 1.4s ease-in-out infinite;
+}
+@keyframes jzShimmer{ from{ background-position:180% 0;} to{ background-position:-40% 0;} }
+.jz-spin{ animation:jzSpin .7s linear infinite, jzFadeIn .2s ease .3s both; display:inline-block; width:14px; height:14px; flex:none; border-radius:50%;
+  border:2px solid rgba(75,103,180,.25); border-top-color:var(--accent,#4B67B4); vertical-align:-2px; }
+@keyframes jzFadeIn{ from{ opacity:0;} to{ opacity:1;} }
+@keyframes jzSpin{ to{ transform:rotate(360deg);} }
+button.jz-loading{ opacity:.75; pointer-events:none; }
+button.jz-loading .jz-spin{ margin-right:7px; }
+.typing::after{ content:""; display:inline-block; width:22px; text-align:left; animation:jzDots 1.2s steps(4) infinite; }
+@keyframes jzDots{ 0%{ content:"";} 25%{ content:"·";} 50%{ content:"··";} 75%{ content:"···";} }
+/* ---------- 下拉刷新指示 ---------- */
+#jzPull{
+  position:fixed; left:50%; top:64px; z-index:40; transform:translate(-50%,-14px);
+  display:flex; align-items:center; gap:7px; padding:7px 14px; border-radius:999px;
+  background:var(--glass,rgba(255,255,255,.78)); color:var(--muted2,#646974);
+  border:1px solid rgba(11,21,45,.08); box-shadow:var(--dz-shadow-card,0 8px 24px rgba(11,21,45,.10));
+  backdrop-filter:blur(16px) saturate(1.4); -webkit-backdrop-filter:blur(16px) saturate(1.4);
+  font-size:12.5px; font-weight:600; opacity:0; pointer-events:none;
+  transition:opacity 180ms ease;
+}
+#jzPull.show{ opacity:1; }
+#jzPull .jz-pull-arrow{ display:inline-block; transition:transform 200ms var(--dz-ease-out,ease); }
+#jzPull.jz-spring{ transition:opacity 180ms ease, transform 460ms cubic-bezier(.34,1.4,.64,1); }
+#jzPull.armed .jz-pull-arrow{ transform:rotate(180deg); }
+/* ---------- 深夜主题对比修正 ---------- */
+body[data-theme="night"] #jzBanner{ background:rgba(242,177,60,.14); color:#f2c979; border-color:rgba(242,177,60,.3); }
+body[data-theme="night"] #jzBanner[data-jz-kind="error"]{ background:rgba(255,107,94,.14); color:#ff9d94; }
+body[data-theme="night"] #jzBanner[data-jz-kind="info"]{ background:rgba(126,162,232,.16); color:#a9c2f2; }
+body[data-theme="night"] #convList .grouphead{ background:rgba(24,30,44,.86); }
+body[data-theme="night"] .jz-modal-close{ background:rgba(255,255,255,.1); color:#c6cede; }
+/* ---------- reduced-motion 与省电档：新动效全覆盖 ---------- */
+@media (prefers-reduced-motion: reduce){
+  #jzBanner.show, details[open] > *:not(summary),
+  #modalWrap[data-jz-kind="dialog"] #modalBox{ animation:none !important; }
+  .skel, .a410-skel .bar, #jzProgress.indeterminate .jz-bar{ animation:none !important; }
+  .jz-spin{ animation-duration:1.6s; }
+  .typing::after{ animation:none; content:"···"; }
+  #drawer{ transition:none !important; }
+  .hcard:active, .featcard:active, body .cp-tile:active, #drawerBtn:active{ transform:none; }
+}
+body.lt-perf-saver #jzBanner.show, body.lt-perf-saver details[open] > *:not(summary),
+body.lt-perf-saver #modalWrap[data-jz-kind="dialog"] #modalBox{ animation:none !important; }
+body.lt-perf-saver .skel, body.lt-perf-saver .a410-skel .bar,
+body.lt-perf-saver #jzProgress.indeterminate .jz-bar{ animation:none !important; }
+body.lt-perf-saver #drawer{ transition:none !important; }
+body.lt-perf-saver .hcard:active, body.lt-perf-saver .featcard:active{ transform:none; }
+</style>
+<script>
+(function(){
+  "use strict";
+  if (window.__jz440) return;
+  var $ = function(id){ return document.getElementById(id); };
+  function lang(){ try { return (window.DB && DB.settings && DB.settings.uiLang) || "zh"; } catch(e){ return "zh"; } }
+  function reduced(){
+    try { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+    catch(e){ return false; }
+  }
+  function saver(){ return document.body.classList.contains("lt-perf-saver"); }
+
+  /* ===== 通知分型体系 =====
+     toast：短暂反馈，队列串行（不再互相覆盖）；banner：需知晓、可关闭；
+     badge：计数角标；progress：顶部进度（确定/不确定）；inline：#notice 分型着色。 */
+  var toastQueue = [], toastBusy = false;
+  function inferKind(text){
+    var t = String(text || "");
+    if (/失败|错误|无法|不能|拒绝|已满|离线|断开/.test(t)) return "error";
+    if (/成功|已保存|已完成|已更新|已复制|已归档|已取消|已开启|已关闭/.test(t)) return "success";
+    if (/注意|警告|请先|尚未|未配置|需要/.test(t)) return "warn";
+    return "info";
+  }
+  function showToast(text, ms, kind){
+    var t = $("toast"); if (!t) return;
+    t.textContent = text;
+    t.setAttribute("data-jz-kind", kind || inferKind(text));
+    t.setAttribute("role", "status"); t.setAttribute("aria-live", "polite");
+    t.classList.add("show");
+    clearTimeout(t._h);
+    t._h = setTimeout(function(){
+      t.classList.remove("show"); toastBusy = false;
+      var next = toastQueue.shift();
+      if (next) { toastBusy = true; setTimeout(function(){ showToast(next.text, next.ms, next.kind); }, 140); }
+    }, ms || 2600);
+  }
+  var toastShownAt = 0, toastKindNow = "";
+  function jzToast(text, ms, kind){
+    var k = kind || inferKind(text);
+    /* 状态型提示最新优先即时替换（聆听→错误不能排队）；但错误提示 1.2s 内
+       不被普通提示冲掉，期间的新提示只排一条，错误看清后再显示 */
+    if (toastBusy && toastKindNow === "error" && k !== "error" &&
+        Date.now() - toastShownAt < 1200){
+      toastQueue = [{ text: text, ms: ms, kind: k }]; return;
+    }
+    toastQueue = []; toastBusy = true; toastShownAt = Date.now(); toastKindNow = k;
+    showToast(text, ms, k);
+  }
+  /* 包装既有 toast：全站 500+ 调用点自动获得队列与分型，签名不变 */
+  if (typeof window.toast === "function" && !window.toast.__jz440){
+    var prevToast = window.toast;
+    var wrappedToast = function(text, ms, kind){ jzToast(text, ms, kind); };
+    wrappedToast.__jz440 = true; wrappedToast.__prev = prevToast;
+    window.toast = wrappedToast;
+  }
+  function ensureBanner(){
+    var b = $("jzBanner");
+    if (b) return b;
+    b = document.createElement("div");
+    b.id = "jzBanner"; b.setAttribute("role", "alert");
+    b.innerHTML = "<span class='jz-banner-text'></span>" +
+      "<button type='button' class='jz-banner-close' aria-label='关闭'>×</button>";
+    var header = document.querySelector("header");
+    if (header && header.parentNode) header.parentNode.insertBefore(b, header.nextSibling);
+    else document.body.insertBefore(b, document.body.firstChild);
+    b.querySelector(".jz-banner-close").addEventListener("click", function(){ b.classList.remove("show"); });
+    return b;
+  }
+  function jzBanner(text, kind){
+    var b = ensureBanner();
+    b.querySelector(".jz-banner-text").textContent = text;
+    b.setAttribute("data-jz-kind", kind || "warn");
+    b.classList.add("show");
+  }
+  function jzBannerHide(){ var b = $("jzBanner"); if (b) b.classList.remove("show"); }
+  function ensureProgress(){
+    var p = $("jzProgress");
+    if (p) return p;
+    p = document.createElement("div");
+    p.id = "jzProgress"; p.setAttribute("role", "progressbar");
+    p.innerHTML = "<div class='jz-bar'></div>";
+    document.body.appendChild(p);
+    return p;
+  }
+  function jzProgress(pct){ /* pct: 0-100 确定进度；null 不确定；-1 关闭 */
+    var p = ensureProgress(), bar = p.querySelector(".jz-bar");
+    if (pct === -1 || pct === undefined){ p.classList.remove("show", "indeterminate"); bar.style.width = "0";
+      clearTimeout(p._jzSlow); return; }
+    clearTimeout(p._jzSlow);
+    p._jzSlow = setTimeout(function(){
+      if (p.classList.contains("show"))
+        jzBanner(lang() === "en" ? "This is taking longer than usual. Check the network or try again."
+          : "等待时间偏长，请检查网络或稍后重试。", "warn");
+    }, 15000);
+    p.classList.add("show");
+    if (pct === null){ p.classList.add("indeterminate"); p.removeAttribute("aria-valuenow"); }
+    else {
+      p.classList.remove("indeterminate");
+      var v = Math.max(0, Math.min(100, pct));
+      bar.style.width = v + "%"; p.setAttribute("aria-valuenow", String(Math.round(v)));
+    }
+  }
+  function jzBadge(el, count){
+    if (!el) return;
+    el.classList.add("jz-badge");
+    el.setAttribute("data-jz-count", String(Math.max(0, count | 0)));
+  }
+  window.jzNotify = { toast: jzToast, banner: jzBanner, bannerHide: jzBannerHide,
+    progress: jzProgress, badge: jzBadge, inferKind: inferKind };
+
+  /* 断网/恢复：真实事件走 banner 分型 */
+  window.addEventListener("offline", function(){
+    jzBanner(lang() === "en" ? "You are offline. Sync and generation will resume when the network returns."
+      : "网络已断开，同步与生成会在网络恢复后继续。", "error");
+  });
+  window.addEventListener("online", function(){
+    jzBannerHide();
+    jzToast(lang() === "en" ? "Network restored" : "网络已恢复", 2000, "success");
+  });
+
+  /* ===== 弹窗分型：dialog（表单/确认）/ sheet（长内容）/ popover（锚定浮层） ===== */
+  var lastFocus = null;
+  function classifyModal(html){
+    var h = String(html || "");
+    if (/type\s*=\s*['"]password['"]/.test(h)) return "dialog";
+    if (/<input|<textarea|<select/.test(h) && h.length < 2600) return "dialog";
+    if (/删除|注销|清空|确认|Delete|Confirm/.test(h) && h.length < 1400) return "dialog";
+    return "sheet";
+  }
+  function decorateModal(){
+    var wrap = $("modalWrap"), box = $("modalBox");
+    if (!wrap || !box) return;
+    if (!box.querySelector(".jz-modal-close")){
+      var btn = document.createElement("button");
+      btn.type = "button"; btn.className = "jz-modal-close";
+      btn.setAttribute("aria-label", lang() === "en" ? "Close" : "关闭");
+      btn.textContent = "×";
+      btn.addEventListener("click", function(){ if (typeof window.closeModal === "function") closeModal(); });
+      box.appendChild(btn);
+    }
+    box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true");
+  }
+  if (typeof window.openModal === "function" && !window.openModal.__jz440){
+    var prevOpen = window.openModal;
+    var wrappedOpen = function(html){
+      lastFocus = document.activeElement;
+      var wrap = $("modalWrap");
+      if (wrap) wrap.setAttribute("data-jz-kind", classifyModal(html));
+      var r = prevOpen.apply(this, arguments);
+      decorateModal();
+      var box = $("modalBox");
+      if (box){
+        var first = box.querySelector("input, textarea, select, .primarybtn, button:not(.jz-modal-close)");
+        if (first && first.focus) { try { first.focus({ preventScroll: true }); } catch(e){} }
+      }
+      return r;
+    };
+    wrappedOpen.__jz440 = true; window.openModal = wrappedOpen;
+  }
+  if (typeof window.closeModal === "function" && !window.closeModal.__jz440){
+    var prevClose = window.closeModal;
+    var wrappedClose = function(){
+      var r = prevClose.apply(this, arguments);
+      if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch(e){} }
+      lastFocus = null;
+      return r;
+    };
+    wrappedClose.__jz440 = true; window.closeModal = wrappedClose;
+  }
+  document.addEventListener("keydown", function(ev){
+    if (ev.key !== "Escape") return;
+    var mw = $("modalWrap");
+    if (mw && mw.classList.contains("open") && typeof window.closeModal === "function") closeModal();
+  });
+  var ac = $("acPanel");
+  if (ac){ ac.setAttribute("role", "listbox"); ac.setAttribute("data-jz-kind", "popover"); }
+  var sheetWrap = $("sheetWrap");
+  if (sheetWrap) sheetWrap.setAttribute("data-jz-kind", "sheet");
+
+  /* ===== 抽屉固定开关：aria-expanded 同步 + 桌面收起 ===== */
+  var drawerBtn = $("drawerBtn"), drawer = $("drawer");
+  function syncDrawerBtn(){
+    if (!drawerBtn || !drawer) return;
+    var open = window.innerWidth <= 760
+      ? drawer.classList.contains("open")
+      : !document.body.classList.contains("jz-drawer-collapsed");
+    drawerBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    drawerBtn.setAttribute("aria-controls", "drawer");
+  }
+  if (drawerBtn && drawer){
+    try { if (localStorage.getItem("jzDrawerCollapsed") === "1" && window.innerWidth > 760)
+      document.body.classList.add("jz-drawer-collapsed"); } catch(e){}
+    drawerBtn.addEventListener("click", function(){
+      if (window.innerWidth > 760){
+        document.body.classList.toggle("jz-drawer-collapsed");
+        try { localStorage.setItem("jzDrawerCollapsed",
+          document.body.classList.contains("jz-drawer-collapsed") ? "1" : "0"); } catch(e){}
+      }
+      setTimeout(syncDrawerBtn, 0);
+    });
+    if (window.MutationObserver)
+      new MutationObserver(syncDrawerBtn).observe(drawer, { attributes: true, attributeFilter: ["class"] });
+    window.addEventListener("resize", syncDrawerBtn);
+    syncDrawerBtn();
+  }
+
+  /* ===== 按钮 loading 态 ===== */
+  function jzBtnLoading(btn, on, label){
+    if (!btn) return;
+    if (on){
+      if (btn.classList.contains("jz-loading")) return;
+      btn._jzHtml = btn.innerHTML;
+      btn.classList.add("jz-loading"); btn.setAttribute("aria-busy", "true"); btn.disabled = true;
+      btn.innerHTML = "<span class='jz-spin' aria-hidden='true'></span>" +
+        (label || btn.textContent.trim());
+    } else {
+      btn.classList.remove("jz-loading"); btn.removeAttribute("aria-busy"); btn.disabled = false;
+      if (btn._jzHtml !== undefined){ btn.innerHTML = btn._jzHtml; delete btn._jzHtml; }
+    }
+  }
+  window.jzBtnLoading = jzBtnLoading;
+
+  /* ===== 热更新反馈：检查更新 loading+进度+上次检查记录 ===== */
+  function lastCheckText(){
+    var ts = 0;
+    try { ts = parseInt(localStorage.getItem("jzLastUpdateCheck") || "0", 10) || 0; } catch(e){}
+    if (!ts) return lang() === "en" ? "Not checked yet on this device" : "本机尚未检查过";
+    var d = new Date(ts);
+    return (lang() === "en" ? "Last checked " : "上次检查 ") + d.toLocaleString();
+  }
+  function injectUpdateStatus(){
+    var about = $("sp-about");
+    if (!about || $("jzUpdateStatus")) return;
+    var div = document.createElement("div");
+    div.id = "jzUpdateStatus"; div.className = "statline";
+    div.textContent = (lang() === "en" ? "Page " : "页面 ") + (window.PAGE_VERSION || "") +
+      (lang() === "en" ? " · updates via the in-app channel (feed + release) · " : " · 经应用内更新通道（feed + Release）· ") +
+      lastCheckText();
+    about.appendChild(div);
+  }
+  var checkBtn = $("checkUpdateBtn");
+  if (checkBtn && !checkBtn.__jz440){
+    checkBtn.__jz440 = true;
+    checkBtn.addEventListener("click", function(){
+      try { localStorage.setItem("jzLastUpdateCheck", String(Date.now())); } catch(e){}
+      var st = $("jzUpdateStatus"); if (st) st.textContent =
+        (lang() === "en" ? "Page " : "页面 ") + (window.PAGE_VERSION || "") + " · " + lastCheckText();
+      if (window.AiStudioNative && typeof window.AiStudioNative.checkUpdate === "function"){
+        jzBtnLoading(checkBtn, true, lang() === "en" ? "Checking…" : "正在检查…");
+        jzProgress(null);
+        setTimeout(function(){ jzBtnLoading(checkBtn, false); jzProgress(-1); }, 6000);
+      }
+    }, true);
+  }
+  injectUpdateStatus();
+  setTimeout(injectUpdateStatus, 800);
+
+  /* ===== 下拉刷新：阻尼曲线 + 阈值 + 真刷新 ===== */
+  function damp(dy){ return 72 * (1 - Math.exp(-Math.max(0, dy) / 90)); }
+  var PULL_THRESHOLD = 56;
+  function ensurePull(){
+    var p = $("jzPull");
+    if (p) return p;
+    p = document.createElement("div");
+    p.id = "jzPull"; p.setAttribute("aria-hidden", "true");
+    p.innerHTML = "<span class='jz-pull-arrow'>↓</span><span class='jz-pull-text'></span>";
+    document.body.appendChild(p);
+    return p;
+  }
+  function doRefresh(){
+    var p = ensurePull();
+    p.querySelector(".jz-pull-arrow").outerHTML = "<span class='jz-spin' aria-hidden='true'></span>";
+    p.querySelector(".jz-pull-text").textContent = lang() === "en" ? "Refreshing…" : "正在刷新…";
+    p.classList.add("show");
+    var done = function(){
+      setTimeout(function(){
+        p.classList.remove("show", "armed");
+        p.innerHTML = "<span class='jz-pull-arrow'>↓</span><span class='jz-pull-text'></span>";
+        p.style.transform = "";
+      }, 420);
+    };
+    try {
+      if (window.__msSync && typeof window.__msSync.tick === "function") window.__msSync.tick();
+      if (typeof window.renderAll === "function") window.renderAll();
+      jzToast(lang() === "en" ? "Refreshed" : "已刷新", 1600, "success");
+    } catch(e){
+      jzToast((lang() === "en" ? "Refresh failed: " : "刷新失败：") + e.message, 3200, "error");
+    }
+    done();
+  }
+  function bindPull(el){
+    if (!el || el.__jzPull) return;
+    el.__jzPull = true;
+    var startY = 0, startX = 0, dy = 0, tracking = false;
+    el.addEventListener("touchstart", function(ev){
+      if (ev.touches.length !== 1 || el.scrollTop > 0){ tracking = false; return; }
+      startY = ev.touches[0].clientY; startX = ev.touches[0].clientX; dy = 0; tracking = true;
+    }, { passive: true });
+    el.addEventListener("touchmove", function(ev){
+      if (!tracking || ev.touches.length !== 1) return;
+      var mx = ev.touches[0].clientX - startX;
+      dy = ev.touches[0].clientY - startY;
+      if (dy <= 0 || Math.abs(mx) > Math.abs(dy)){ dy = 0; return; }
+      var p = ensurePull(), d = damp(dy);
+      p.classList.add("show");
+      p.classList.toggle("armed", d >= PULL_THRESHOLD);
+      p.querySelector(".jz-pull-text").textContent =
+        d >= PULL_THRESHOLD ? (lang() === "en" ? "Release to refresh" : "松开刷新")
+                            : (lang() === "en" ? "Pull to refresh" : "下拉刷新");
+      if (!reduced() && !saver())
+        p.style.transform = "translate(-50%," + Math.round(d - 14) + "px)";
+    }, { passive: true });
+    function end(){
+      if (!tracking) return;
+      tracking = false;
+      var p = $("jzPull");
+      if (damp(dy) >= PULL_THRESHOLD){ doRefresh(); }
+      else if (p){ p.classList.add("jz-spring"); p.classList.remove("show", "armed");
+        p.style.transform = ""; setTimeout(function(){ p.classList.remove("jz-spring"); }, 480); }
+      dy = 0;
+    }
+    el.addEventListener("touchend", end, { passive: true });
+    el.addEventListener("touchcancel", end, { passive: true });
+  }
+  bindPull($("convList"));
+  bindPull($("homeView"));
+  window.__jz440 = { damp: damp, threshold: PULL_THRESHOLD, classifyModal: classifyModal,
+    inferKind: inferKind, refresh: doRefresh, syncDrawerBtn: syncDrawerBtn };
+})();
 </script>
 </body>
 </html>

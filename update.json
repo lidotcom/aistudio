@@ -4,9 +4,9 @@
  "hostSize": 94211689,
  "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
  "hostVersion": "1.4.0",
- "notes": "1.10.0 总规格五块：DSH框架/UI动态交互对齐、GitHub Agent成员包安装、一账号三端同步四态+扫码票据一步登录、无API网页自动派发（主机专用浏览器，DeepSeek/ChatGPT）、手机操控规则进引擎+授权全自动。页面 v4.3.0，主机 1.4.0（与App同批，配对码5分钟过期）。",
+ "notes": "1.10.1 UI 参考主题落地：抽屉对齐线/桌面收起/固定开关、通知分型（toast/banner/badge/进度）、弹窗分型（dialog/sheet/popover）、嵌套圆角同心、加载动效、下拉刷新阻尼、卡片按压展开、视觉层级与语义配色、热更新反馈；新增上下文状态包/设计体检·unslop/前端审美基础三技能（技能架30）。页面 v4.4.0，主机 1.4.0 不变。",
  "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
- "pageVersion": "v4.3.0",
- "versionCode": 46,
- "versionName": "1.10.0"
+ "pageVersion": "v4.4.0",
+ "versionCode": 47,
+ "versionName": "1.10.1"
 }
