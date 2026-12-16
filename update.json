@@ -9,9 +9,9 @@
  "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
  "hostVersion": "1.4.0",
  "minPageVersion": "v4.4.0",
- "notes": "1.10.4 OpenMausBot对照整合：团队Markdown(YAML frontmatter)一键导入/导出成员、高危审批卡Allow/Deny+A/B快捷键、诊断页团队与CLI引擎状态。主机源码1.4.1新增claude/codex/grok引擎探测（EXE待重打，feed主机仍1.4.0）。页面v4.5.2。",
+ "notes": "1.10.6 丝滑专项+设计体检+液态玻璃+极简组件：顶栏44圆钮与胶囊对齐、页脚inset12、抽屉开340/关240跟手拖拽、按压90ms统一、sheet入380/出260退出动画、入场交错300+30ms、功能格圆角20、滚动防穿透；诊断页设计体检/风格方向（品牌资产→四方向预览+WCAG对比度→应用主题）、弹窗规格统一（宽min(560,100%-32)/圆角20）、子页转场blur6/scale.98 280ms；液态玻璃质感（导航胶囊/输入卡/弹窗/开关，界面设置可关，省电自动降级）；极简组件八项（密码强度/校验提示/拖放上传/签名板/订阅按钮/新消息胶囊/回顶部/长回复展开）。页面v4.6.1，主机1.4.0不变。",
  "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
- "pageVersion": "v4.5.2",
- "versionCode": 50,
- "versionName": "1.10.4"
+ "pageVersion": "v4.6.1",
+ "versionCode": 52,
+ "versionName": "1.10.6"
 }
