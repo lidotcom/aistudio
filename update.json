@@ -9,9 +9,9 @@
  "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
  "hostVersion": "1.4.0",
  "minPageVersion": "v4.4.0",
- "notes": "1.11.3：官方提示关闭算看过+胶囊整改（同1.11.2）；Liquid Agent Hub借鉴：账号连接卡片化（状态徽标/说明/操作，登录态诚实标注）、深浅切换Liquid Wave波浪过渡、侧边栏API节点显隐开关、协同派单显眼入口。页面v4.9.3，主机1.4.0不变。",
+ "notes": "1.11.4：官方提示关闭算看过+胶囊整改+Liquid借鉴四项（同1.11.3）；Leo 9细节：嵌套圆角同心、彩色底半透明描边、渐变多色标、图标线宽分档、横滚边缘渐隐、状态切换模糊过渡、深色层次L15/22/30、图片正片叠底、100dvh。页面v4.9.4，主机1.4.0不变。",
  "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
- "pageVersion": "v4.9.3",
- "versionCode": 59,
- "versionName": "1.11.3"
+ "pageVersion": "v4.9.4",
+ "versionCode": 60,
+ "versionName": "1.11.4"
 }

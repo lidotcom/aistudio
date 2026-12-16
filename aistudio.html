@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.9.3 -->
+<!-- aistudio-page v4.9.4 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2276,7 +2276,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.9.3";
+var PAGE_VERSION = "v4.9.4";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -37409,6 +37409,51 @@ window.__jz470={version:"v4.9.3",applyApiNodes:applyApiNodes,
   cards:function(){return document.querySelectorAll("#modelList .jz-acct-card").length;}};
 })();
 </script>
+<!-- v4.9.4 Leo 9细节对照整改 -->
+<style id="jz471">
+/* ① 嵌套圆角同心：内圆角 = 外圆角 − 边框 − 间距（已有 acPanel 公式，推广到卡片/弹层/输入框） */
+:root{--jz-r-card:20px;--jz-r-card-inner:calc(var(--jz-r-card) - 1px - 9px);--jz-r-sheet2:28px;--jz-r-sheet-inner:calc(var(--jz-r-sheet2) - 1px - 13px)}
+.setcard,.hcard,.featcard,.skillcard,.memcard,.tplcard,.homecard{border-radius:var(--jz-r-card)}
+.setcard .setrow:first-child{border-radius:var(--jz-r-card-inner) var(--jz-r-card-inner) 0 0}
+.setcard .setrow:last-child{border-radius:0 0 var(--jz-r-card-inner) var(--jz-r-card-inner)}
+#sheet{border-radius:var(--jz-r-sheet2) var(--jz-r-sheet2) 0 0}
+#modalBox{border-radius:20px}
+#modalWrap[data-jz-kind="sheet"] #modalBox{border-radius:var(--jz-r-sheet2) var(--jz-r-sheet2) 0 0}
+#modalBox .setcard,#sheet .setcard{border-radius:var(--jz-r-sheet-inner)}
+.inputcard{border-radius:28px}.inputcard.jz-expanded{border-radius:22px}
+.jz-acct-card{border-radius:20px}
+/* ② 彩色底描边改半透明（不用纯色硬边） */
+#drawer .newbtn,#jzDispatchBtn,.primarybtn,#composer #sendBtn{border:1px solid rgba(255,255,255,.28)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px rgba(75,103,180,.26)}
+.chip.on{border:1px solid rgba(255,255,255,.25)!important}
+.avatar{border-color:rgba(255,255,255,.35)!important}
+/* ③ 渐变多色标防中段发灰：关键渐变补中间色标 */
+#jzDispatchBtn{background:linear-gradient(135deg,#3f5da6 0%,#4B67B4 38%,#5f7fc2 68%,#7d9bd4 100%)}
+body{background:linear-gradient(180deg,var(--bg1) 0%,var(--bg2) 42%,var(--bg2) 58%,var(--bg3) 100%)!important}
+/* ④ 图标线宽与文字笔画一致：小图标加粗、大图标收细 */
+.ic{stroke-width:1.8}
+#permPill .ic,#drawer .newbtn .ic{stroke-width:2}
+.sticker .ic{stroke-width:2.2}
+header .roundbtn .ic{stroke-width:1.7}
+/* ⑤ 横向滚动行边缘渐隐 */
+#statusChips,#drawer .chips,.jz-carousel,.heatwrap{-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
+/* ⑥ 状态切换模糊过渡 */
+@keyframes jzBlurIn{from{opacity:.35;filter:blur(6px)}to{opacity:1;filter:blur(0)}}
+#allPane,#modelPane{animation:jzBlurIn .32s ease}
+.chip{transition:background-color .2s ease,color .2s ease,filter .2s ease,transform .15s ease}
+@media (prefers-reduced-motion: reduce){#allPane,#modelPane{animation:none}}
+/* ⑦ 深色模式层次：Page L15 / Card L22 / Menu L30（hsl 220,32%） */
+body[data-theme="night"]{background:linear-gradient(180deg,hsl(220,32%,17%) 0%,hsl(220,32%,15%) 55%,hsl(220,32%,13%) 100%)!important}
+body[data-theme="night"] .setcard,body[data-theme="night"] .hcard,body[data-theme="night"] .featcard,body[data-theme="night"] .skillcard,body[data-theme="night"] .memcard,body[data-theme="night"] .tplcard,body[data-theme="night"] .homecard,body[data-theme="night"] .jz-acct-card{background:hsl(220,32%,22%)!important}
+body[data-theme="night"] #drawer,body[data-theme="night"] #sheet,body[data-theme="night"] #modalBox{background:hsl(220,32%,30%)!important}
+/* ⑧ 图片正片叠底融背景（装饰/插图类；深色改滤色） */
+.cp-stage img,.empty-art img,.hcard img.illus{mix-blend-mode:multiply}
+body[data-theme="night"] .cp-stage img,body[data-theme="night"] .empty-art img,body[data-theme="night"] .hcard img.illus{mix-blend-mode:screen}
+/* ⑨ 动态视口 100dvh 防底部遮挡（vh 兜底） */
+html,body{height:100vh;height:100dvh}
+#drawer{height:100vh;height:100dvh}
+#sheet,#modalBox{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
+</style>
+<script>window.__jz471={version:"v4.9.4"};</script>
 
 </body>
 </html>
