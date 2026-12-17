@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.11.0 -->
+<!-- aistudio-page v4.12.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -1614,7 +1614,7 @@ body[data-theme="night"] h2,body[data-theme="night"] h3,body[data-theme="night"]
       <div class="inputcard">
         <div class="inputrow">
           <button id="moreBtn" title="更多"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-plus"/></svg></button>
-          <textarea id="input" rows="1" placeholder="输入消息… 打 / 用模板、$ 点名技能、@ 指定成员"></textarea>
+          <textarea id="input" rows="1" placeholder="输入消息… / 模板 · @ 成员"></textarea>
           <span id="ctxRing"><svg width="24" height="24" viewBox="0 0 24 24"><circle class="crbg" cx="12" cy="12" r="9.5"/><circle id="ctxRingFg" class="crfg" cx="12" cy="12" r="9.5"/></svg><span id="ctxRingTxt"></span></span>
           <button id="micBtn" class="micbtn" title="语音输入"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-mic"/></svg></button>
           <button id="sendBtn" title="发送"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#i-send"/></svg></button>
@@ -2276,7 +2276,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.11.0";
+var PAGE_VERSION = "v4.12.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -3472,7 +3472,8 @@ box.appendChild(gh);
 var div = document.createElement("div");
 div.className = "conv" + (c.id===currentId &&!showHome? " active": "");
 var last = c.messages.length? c.messages[c.messages.length-1]: null;
-var preview = last? (memberById(last.memberId).name + "：" + last.content): "（暂无消息）";
+var preview = last? ((last.memberId === "user"? "我": memberById(last.memberId).name) + "：" + String(last.content || "").replace(/\s+/g, " ")): "（暂无消息）";
+if (last && (c.title || "") && String(last.content || "").trim() === String(c.title).trim()) preview = (last.memberId === "user"? "我": memberById(last.memberId).name) + " 已发送 · 等待回复";
 div.innerHTML = '<div class="ct"><span class="title"></span><button class="del" title="删除会话">' + icon("x", 12) + '</button></div><div class="cm"></div><div class="cmeta"></div>';
 div.querySelector(".title").textContent = c.title || "未命名会话";
 if ((c.unreadCount || 0) > 0){
@@ -3641,7 +3642,7 @@ box.innerHTML = '<div class="empty-note">从左侧选择一个会话，或新建
 return;
 }
 if (!conv.messages.length){
-box.innerHTML = '<div class="empty-note">还没有消息。在下方输入并发送，参与的成员会按当前模式回答。<br>（需先在设置里配置你自己的 API，否则无法生成回复。）</div>';
+box.innerHTML = '<div class="empty-note">还没有消息。在下方输入并发送。<br>没接 API 也能用：发送后可一键走自动派单（你的已登录账号）/ 官方直达 / 免费渠道。</div>';
 return;
 }
 if (lastMsgConvId !== conv.id){ lastMsgConvId = conv.id; showAllMsgs = false; }
@@ -8212,7 +8213,7 @@ function renderCtxRing(conv){
 var ring = $("ctxRing"), hint = $("compactHint");
 if (!ring) return;
 var win = null, pct = 0, usage = null, ringModel = "";
-if (conv && !showHome){
+if (conv && !showHome && apiConfigured()){
 var fm = (conv.members || []).filter(function(id){ return id !== "host"; })[0];
 ringModel = resolveModel(DB.settings, fm || null).model;
 win = contextWindowFor(DB.settings.api, ringModel);
@@ -8314,8 +8315,10 @@ function updateCtlRow(){
 var r = resolveModel(DB.settings, null);
 var sm = $("statModel");
 if (sm){
-sm.textContent = r.model;
-sm.title = "当前生效模型：" + r.model + "（来源：" + (r.source === "member"? "成员配置": (r.source === "current"? "手动选择": "默认")) + "）。在输入框「＋ → 模型与推理」里切换";
+sm.textContent = apiConfigured()? r.model: "未接模型 · 发送后选通道";
+sm.title = apiConfigured()? ("当前生效模型：" + r.model): "尚未接入任何生成通道。发送消息后可选择自动派单 / 官方直达 / 免费渠道 / 填 Key";
+if (!apiConfigured()){ /* 无通道不显示默认模型名，避免误导 */ }
+else sm.title = "当前生效模型：" + r.model + "（来源：" + (r.source === "member"? "成员配置": (r.source === "current"? "手动选择": "默认")) + "）。在输入框「＋ → 模型与推理」里切换";
 }
 }
 
@@ -11563,7 +11566,7 @@ function translateAll(target){
     });
   });
   var si = $("searchInput"); if (si) si.placeholder = (target === "en")? "Search chats…" : "搜索对话…";
-  var inp = $("input"); if (inp) inp.placeholder = (target === "en")? "Type a message… / for templates, $ to mention" : "输入消息… 打 / 用模板、$ 点名指定成员";
+  var inp = $("input"); if (inp) inp.placeholder = (target === "en")? "Type a message… / templates · @ members" : "输入消息… / 模板 · @ 成员";
 }
 window.__applyLang = function(){ translateAll(DB.settings.uiLang || "zh"); };
 
@@ -37865,5 +37868,83 @@ window.__jz474={version:"v4.11.0",closeDrawer:closeDrawer,routeHint:routeHint};
 })();
 </script>
 
+
+<!-- ===== jz475 真机截图修复：无API三条路入口 + 抽屉/输入区打磨 (v4.12.0) ===== -->
+<style id="jz475-style">
+#input{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.45}
+#input::placeholder{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#notice.jz475-routes{background:var(--card,#fff);color:var(--ink,#1e232e);border:1px solid var(--line-soft,#e3e9f4);text-align:left}
+.jz475-t{font-weight:700;font-size:14.5px;margin-bottom:2px}
+.jz475-d{font-size:12.5px;color:var(--muted,#6b7686);line-height:1.55;margin-bottom:10px}
+.jz475-grid{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:560px){.jz475-grid{grid-template-columns:1fr 1fr 1fr}}
+.jz475-card{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:11px 12px;border-radius:14px;border:1px solid var(--line-soft,#e3e9f4);background:var(--bg-soft,#f4f7fd);color:inherit;font:inherit;cursor:pointer;min-height:44px}
+.jz475-card:active{transform:scale(.98)}
+.jz475-card b{font-size:13.5px}
+.jz475-card span{font-size:11.5px;color:var(--muted,#6b7686);line-height:1.45}
+.jz475-card.primary{background:var(--accent,#4b67b4);border-color:transparent;color:#fff}
+.jz475-card.primary span{color:rgba(255,255,255,.85)}
+.jz475-foot{margin-top:9px;font-size:12px;color:var(--muted,#6b7686)}
+.jz475-foot button{background:none;border:none;color:var(--accent,#4b67b4);font:inherit;font-size:12px;padding:4px 2px;cursor:pointer;text-decoration:underline}
+/* 抽屉打磨：会话卡单行预览、层级收紧、伙伴卡与主机栏 */
+.conv{border-radius:16px;padding:11px 12px;margin:0 2px 4px}
+.conv.active{box-shadow:inset 0 0 0 1px rgba(75,103,180,.18)}
+.conv .ct .title{font-size:14.5px;font-weight:650}
+.conv .cm{font-size:12.5px;margin-top:2px}
+.conv .cmeta{font-size:11px;opacity:.85;margin-top:3px}
+.conv .del{opacity:.45}
+#statusChips .chip{min-height:34px;padding:6px 14px}
+.grouphead{font-size:12px;font-weight:650;color:var(--muted,#6b7686);padding:12px 12px 5px}
+</style>
+<script id="jz475-js">
+(function(){
+function lastUserText475(){
+  try{ var c=(typeof currentConv==="function")?currentConv():null; if(!c)return "";
+    for(var i=c.messages.length-1;i>=0;i--){ if(c.messages[i].memberId==="user") return c.messages[i].content||""; }
+  }catch(e){} return "";
+}
+function openSettings475(page){
+  try{
+    var b=document.querySelector("[data-setpage='"+page+"']")||document.getElementById("settingsBtn");
+    if(b){ b.click(); }
+    setTimeout(function(){
+      var t=document.querySelector("[data-setpage='"+page+"']"); if(t)t.click();
+      var sec=document.getElementById(page==="model"?"jz-autodispatch-settings":"sp-model");
+      if(sec) sec.scrollIntoView({block:"start"});
+    },350);
+  }catch(e){}
+}
+window.__jz475Routes=function(){
+  var n=document.getElementById("notice"); if(!n)return;
+  n.className="warn jz475-routes"; n.style.display="block";
+  n.innerHTML='<div class="jz475-t">消息已保存，还差一个生成通道</div>'+
+   '<div class="jz475-d">成员是风格人设，回复需要真实模型。没 API 也能继续，三条路任选一条一键走通：</div>'+
+   '<div class="jz475-grid">'+
+   '<button class="jz475-card primary" data-jz475="dispatch"><b>自动派单</b><span>用你已登录的官方账号自动派发（需连电脑主机并在专用浏览器登录一次）</span></button>'+
+   '<button class="jz475-card" data-jz475="official"><b>官方直达</b><span>带上你的问题打开官方应用，用你的账号问，回答可粘贴回群</span></button>'+
+   '<button class="jz475-card" data-jz475="free"><b>免费渠道</b><span>Gemini / OpenRouter / Groq 免费额度预设，填免费 Key 即可群聊生成</span></button>'+
+   '</div><div class="jz475-foot">已有自己的接口？<button data-jz475="key">填 API Key</button></div>';
+  n.querySelectorAll("[data-jz475]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var k=btn.getAttribute("data-jz475");
+      if(k==="official"){ if(typeof openVerify==="function") openVerify(); }
+      else if(k==="dispatch"){ openSettings475("model"); if(typeof toast==="function")toast("在「模型」里开启自动派单并连接主机后，重新发送即可"); }
+      else { openSettings475("model"); if(typeof toast==="function")toast(k==="free"?"选免费渠道预设，填免费 Key 后重新发送":"填接口地址与 Key 后重新发送"); }
+    });
+  });
+};
+if(typeof showNotice==="function" && !showNotice.__jz475){
+  var prev=showNotice;
+  var wrapped=function(text,kind){
+    if(text && (/未配置 API/.test(text) || /已关闭 API 模式/.test(text)) && /无法/.test(text)){
+      window.__jz475Routes(); return;
+    }
+    var n=document.getElementById("notice"); if(n)n.classList.remove("jz475-routes");
+    return prev(text,kind);
+  };
+  wrapped.__jz475=true; showNotice=wrapped;
+}
+})();
+</script>
 </body>
 </html>
