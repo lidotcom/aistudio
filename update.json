@@ -9,9 +9,9 @@
  "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
  "hostVersion": "1.4.0",
  "minPageVersion": "v4.4.0",
- "notes": "1.11.5：视觉对齐整改（抽屉边距统一、居中/左对齐规范、不对称图标光学偏移：播放右挪/星标下载上提等）；后端生产级加固（健康探针与摘除口径、Cache-Aside缓存、写串行、限流Retry-After、超时、优雅停机，服务端1.1.0）。页面v4.9.5，主机1.4.0不变。",
+ "notes": "1.12.0：团队中枢（收件箱审批/交接+始终允许、蜂群并行派活合并、AI员工档案+派活规格、IM遥控渠道登记、只读文件夹共享登记、文档草稿快照导出）。页面v4.10.0，主机1.4.0不变。",
  "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
- "pageVersion": "v4.9.5",
- "versionCode": 61,
- "versionName": "1.11.5"
+ "pageVersion": "v4.10.0",
+ "versionCode": 62,
+ "versionName": "1.12.0"
 }
