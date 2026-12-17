@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.12.0 -->
+<!-- aistudio-page v4.12.1 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2276,7 +2276,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.12.0";
+var PAGE_VERSION = "v4.12.1";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -37944,6 +37944,72 @@ if(typeof showNotice==="function" && !showNotice.__jz475){
   };
   wrapped.__jz475=true; showNotice=wrapped;
 }
+})();
+</script>
+
+<!-- ===== jz476 圈注修复+字体层级审计 (v4.12.1) =====
+ 圈1 +钮 圈2 自己头像/气泡/时间 圈3 上下文环无通道隐藏 圈4 占位 圈5 发送钮
+ 字体：标题17/650 正文16/1.65 次级13.5 辅助12.5 说明11.5，字重只用400/500/650/700 -->
+<style id="jz476-style">
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;letter-spacing:.01em}
+#capTitle,.cap-title{font-size:17px!important;font-weight:650!important;line-height:1.3}
+#capSub{font-size:12px!important;line-height:1.35}
+#personaNote{font-size:12px!important;line-height:1.5;padding:6px 16px 2px}
+.msg .who .nm{font-size:13.5px;font-weight:650}
+.msg .who .time{font-size:11.5px;font-variant-numeric:tabular-nums;opacity:.8}
+.msg .body,.msg .bubble{font-size:16px;line-height:1.65}
+.msg .who .avatar{width:30px;height:30px;font-size:12.5px}
+/* 圈2 自己：头像贴右缘与气泡对齐，时间在头像左侧，「我」字隐藏去冗余 */
+.msg.user .who{justify-content:flex-end;gap:8px;margin-bottom:6px;padding-right:2px}
+.msg.user .who .nm{display:none}
+.msg.user .who .time{margin-left:0;order:1}
+.msg.user .who .avatar{order:2;width:32px;height:32px;font-size:13px}
+.msg.user .body{max-width:78%;padding:10px 16px;border-radius:20px;line-height:1.6}
+.msg.user .acts{padding-right:2px}
+/* 圈1/5 输入区按钮：+ 40灰盘居中，发送42蓝盘，麦克风40，触控≥40 */
+#composer #moreBtn{width:40px!important;height:40px!important}
+#moreBtn .ic{width:22px;height:22px;display:block}
+#composer #sendBtn{width:42px!important;height:42px!important}
+#sendBtn .ic{width:20px;height:20px;display:block;margin-left:1px}
+#composer .micbtn{width:40px!important;height:40px!important}
+.inputcard{padding:7px 8px}
+.inputrow{gap:7px;align-items:flex-end}
+#input{font-size:16px;line-height:1.5;padding:9px 6px 8px;min-height:24px}
+#input::placeholder{color:#98a2b3;font-size:15.5px}
+#statBar{font-size:11.5px;padding:0 12px 5px}
+#statModel{font-size:11.5px}
+/* 抽屉字体层级 */
+#drawer .brandname,#drawer .d-brand{font-size:17px;font-weight:700}
+#drawer #cpPin .da{font-size:16px;font-weight:650}
+#drawer #cpPin .db{font-size:12.5px;line-height:1.45}
+#searchInput{font-size:15px}
+#tabAll,#tabModels{font-size:15px}
+#statusChips .chip{font-size:13.5px;font-weight:550}
+.conv .ct .title{font-size:15px}
+.conv .cm{font-size:13px;line-height:1.45}
+.conv .cmeta{font-size:11.5px}
+#drawer .hostname{font-size:15px;font-weight:650}
+#drawer .hoststatus{font-size:12px}
+/* 设置/弹层/卡片层级 */
+#modalBox h2{font-size:18px;font-weight:700;line-height:1.35}
+#modalBox h3{font-size:15px;font-weight:650}
+#modalBox .hint{font-size:12.5px;line-height:1.65}
+.setrow{font-size:15px}
+.featcard .ft{font-size:15px;font-weight:650}
+.featcard .fd{font-size:12.5px;line-height:1.55}
+button{font-family:inherit}
+</style>
+<script id="jz476-js">
+(function(){
+/* 圈3：无生成通道时上下文环+估算%彻底隐藏（覆盖 jz468 强制显示），有通道恢复 */
+function syncRing(){
+  var r=document.getElementById("ctxRing"); if(!r)return;
+  var on=false; try{ on=(typeof apiConfigured==="function")&&apiConfigured(); }catch(e){}
+  if(on){ r.style.removeProperty("display"); }
+  else { r.style.setProperty("display","none","important"); }
+}
+syncRing(); setInterval(syncRing,1200);
+window.__jz476={version:"v4.12.1",syncRing:syncRing};
 })();
 </script>
 </body>
