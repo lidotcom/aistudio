@@ -9,9 +9,9 @@
  "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
  "hostVersion": "1.4.0",
  "minPageVersion": "v4.4.0",
- "notes": "1.13.4：DSH录屏逐页对照——抽屉会话平铺行、模型胶囊必显+麦克风/发送形态切换、选择模型渠道胶囊双列卡+思考深度+管理模型、首页建议卡、设置/功能格卡片层级；含1.13.2/1.13.3全部修复。页面v4.12.2，主机1.4.0不变。",
+ "notes": "1.15.0：蜂巢协作（多房间/席位权限/无中心指挥互问/共享任务/失败交接/蜂巢地图，房间状态经服务器跨设备同步）+统一渠道中心（文本/图片/视频按模态分组、官方登录/API/免费额度标注、快速切换与故障转移）+模型名册扩充（Grok Bot/GPT Image/Imagen/FLUX/Midjourney/Veo/Runway/可灵/Seedance等）+无API官方账号群聊自动派单。含1.14.0全部内容。页面v4.15.0，服务端1.3.0，主机EXE仍1.4.0。",
  "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
- "pageVersion": "v4.12.2",
- "versionCode": 67,
- "versionName": "1.13.4"
+ "pageVersion": "v4.15.0",
+ "versionCode": 69,
+ "versionName": "1.15.0"
 }
