@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.10.0 -->
+<!-- aistudio-page v4.11.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2276,7 +2276,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.10.0";
+var PAGE_VERSION = "v4.11.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -12413,7 +12413,7 @@ window.__fillSafeMode = function(){
   if (rb) rb.addEventListener("click", function(){
     if (!confirm("恢复到上次可用配置？当前设置会被快照覆盖（会话、记忆、文件不动）。")) return;
     var snap = S().safeMode.snapshot;
-    var keepRemote = S().remote, keepSafe = S().safeMode;
+    var keepRemote = DB.settings.remote, keepSafe = S().safeMode;
     DB.settings = normalizeDataset({ settings: snap }).settings;
     DB.settings.remote = keepRemote;         /* 登录态不回滚 */
     DB.settings.safeMode = keepSafe;
@@ -13094,7 +13094,7 @@ window.__sendToConnector = async function(id, text){
 };
 
 /* ---------- MCP 服务器（经主机） ---------- */
-function hostBase(){ var r = S().remote; return (r && r.address && r.token)? r: null; }
+function hostBase(){ var r = DB.settings.remote; return (r && r.address && r.token)? r: null; }
 async function mcpApi(path, opts){
   var r = hostBase(); if (!r) throw new Error("未连接远程主机");
   opts = opts || {};
@@ -13943,7 +13943,7 @@ if (typeof runCommander === "function" && typeof runIndependent === "function"){
 }
 function openTeamExec(){
   var conv = currentConv(); if (!conv){ toast("先打开一个会话"); return; }
-  var remote = !!(S().remote && S().remote.token);
+  var remote = !!(DB.settings.remote && DB.settings.remote.token);
   openModal("<h2>团队与执行主机</h2>" +
     "<div class='setcard'>" +
     switchRow("convTeamOn", "团队模式（本对话）", "关闭后分工协作按各答各的进行，已有队友与任务板完整保留", conv.teamOn !== false) +
@@ -14345,7 +14345,7 @@ document.addEventListener("click", function(e){
 /* ---------- 远程连接断线退避重连 ---------- */
 var _connWatch = { fails: 0, timer: null, wasDown: false };
 function connWatchTick(){
-  var r = S().remote;
+  var r = DB.settings.remote || {};
   if (!r.address || !r.token) { scheduleConnWatch(30000); return; }
   fetch(r.address + "/api/status").then(function(res){
     if (!res.ok) throw new Error("HTTP " + res.status);
@@ -14413,7 +14413,7 @@ window.__fillDevices = async function(){
     wrap = document.createElement("div"); wrap.id = "devicesBox";
     box.appendChild(wrap);
   }
-  var r = S().remote;
+  var r = DB.settings.remote || {};
   if (!r.address || !r.token){
     wrap.innerHTML = "<div class='setgrp'>已登录设备</div><p class='hint'>登录远程主机后，这里能看到你账号下所有已登录的设备，认不出的可以远程踢掉。</p>";
     return;
@@ -21901,9 +21901,16 @@ window.__v390c = {
    论坛/市场计数/OAuth 中转。无主机/无桥/无服务器时全部如实标注，不假装。 */
 var JUZHI_SERVER_DEFAULT = "https://li.tail6660a0.ts.net";
 function v4ServerCfg(){
-  if (!S().server || typeof S().server !== "object")
-    S().server = { address: "", token: "", username: "", userId: "", displayName: "", porchCode: "" };
-  return S().server;
+  /* S() 后层被重定义为 phoneCtl，服务器配置必须读 DB.settings；
+     旧版本误存 phoneCtl.server 的登录态迁移过来不丢。 */
+  if (!DB.settings.server || typeof DB.settings.server !== "object")
+    DB.settings.server = { address: "", token: "", username: "", userId: "", displayName: "", porchCode: "" };
+  try {
+    var legacy = DB.phoneCtl && DB.phoneCtl.server;
+    if (legacy && legacy.token && !DB.settings.server.token)
+      DB.settings.server = Object.assign({}, DB.settings.server, legacy);
+  } catch(e){}
+  return DB.settings.server;
 }
 function serverBase(){
   return String(v4ServerCfg().address || JUZHI_SERVER_DEFAULT).replace(/\/+$/, "");
@@ -22458,7 +22465,13 @@ return base;
 function v4ReportInstall(pluginId){
 if (!pluginId ||!serverConfigured()) return;
 var reportId = String(pluginId).replace(/^(custom|mcp|mcp-custom):/, "").replace(/[^A-Za-z0-9._-]/g, "-");
-serverApi("/api/market/install", { method: "POST", body: { pluginId: reportId}})
+var installId = "";
+try {
+  installId = localStorage.getItem("jz_install_id") || "";
+  if (!installId){ installId = "dev-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    localStorage.setItem("jz_install_id", installId); }
+} catch(e){}
+serverApi("/api/market/install", { method: "POST", body: { pluginId: reportId, installId: installId }})
 .catch(function(){ /* 计数上报失败不影响安装本身 */});
 }
 async function v4FetchMarketCounts(){
@@ -37502,7 +37515,73 @@ textarea.jz473-in{min-height:84px;resize:vertical}
 "use strict";
 var KEY="jz473_state_v1";
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){saveLocal();pushState();}
+/* v4.11.0 团队接线：登录聚智服务器（或已登录的远程主机本身就是聚智服务端）
+   后走 /api/team/state + /api/dispatch；未登录本地兜底并如实标注。 */
+var syncNote="本地模式：未登录聚智服务器，团队数据只存本机。登录后自动同步到服务器。";
+var pushTimer=null,pushChain=Promise.resolve(),pendingDispatch=null,pulledOnce=false;
+function teamTarget(){
+  try{
+    if(window.__v400&&__v400.serverLoggedIn())return{kind:"server"};
+    var r=window.DB&&DB.settings&&DB.settings.remote;
+    if(r&&r.address&&r.token)return{kind:"remote",base:String(r.address).replace(/\/+$/,""),token:r.token};
+  }catch(e){}
+  return null;
+}
+function teamApi(path,opts){
+  opts=opts||{};var t=teamTarget();if(!t)return Promise.reject(new Error("未登录"));
+  if(t.kind==="server")return window.__v400.serverApi(path,opts);
+  return fetch(t.base+path,{method:opts.method||"GET",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+t.token},
+    body:opts.body!==undefined?JSON.stringify(opts.body):undefined}).then(function(res){
+      return res.json().catch(function(){return null}).then(function(d){
+        if(!res.ok||!d||d.ok===false)throw new Error((d&&d.error)||("HTTP "+res.status));
+        return d;});
+    });
+}
+function setNote(txt){syncNote=txt;var el=document.getElementById("jz473SyncNote");if(el)el.textContent=txt;}
+function pushState(){
+  if(!teamTarget())return;
+  clearTimeout(pushTimer);
+  pushTimer=setTimeout(function(){
+    var snapshot=JSON.parse(JSON.stringify(S));
+    var disp=pendingDispatch;pendingDispatch=null;
+    pushChain=pushChain.then(function(){
+      return teamApi("/api/team/state",{method:"PUT",body:{state:snapshot}});
+    }).then(function(){
+      setNote("已同步到聚智服务器 · 派单为登记制，真实执行依赖你的主机/连接器。");
+      if(disp)return teamApi("/api/dispatch",{method:"POST",body:disp});
+    }).catch(function(e){
+      setNote("同步失败（"+e.message+"），已保留本机数据，联网/登录恢复后打开团队中枢重试。");
+    });
+  },350);
+}
+function pullState(){
+  if(!teamTarget()){setNote("本地模式：未登录聚智服务器，团队数据只存本机。登录后自动同步到服务器。");return Promise.resolve(false);}
+  return teamApi("/api/team/state").then(function(d){
+    var st=d.state||{};
+    var hasServer=(st.inbox&&st.inbox.length)||(st.employees&&st.employees.length)||
+      (st.shares&&st.shares.length)||st.swarm;
+    var hasLocal=S.inbox.length||S.employees.length||S.shares.length||S.swarm;
+    if(hasServer||!hasLocal){
+      S.inbox=st.inbox||[];S.always=st.always||{};S.swarm=st.swarm||null;
+      S.employees=st.employees||[];S.shares=st.shares||[];
+      S.channels=st.channels||{};S.doc=st.doc||{title:"",body:"",snaps:[]};
+      saveLocal();
+    }else{
+      pushState(); /* 服务器为空、本机有数据：把本机推上去，不丢 */
+    }
+    pulledOnce=true;
+    setNote("已同步到聚智服务器 · 派单为登记制，真实执行依赖你的主机/连接器。");
+    badge();
+    if(document.getElementById("jz473InTitle")||document.querySelector("[data-jz473tab]"))render();
+    return true;
+  }).catch(function(e){
+    setNote("拉取服务器团队数据失败（"+e.message+"），当前显示本机数据。");
+    return false;
+  });
+}
 var S=load();
 S.inbox=S.inbox||[];S.always=S.always||{};S.swarm=S.swarm||null;
 S.employees=S.employees||[];S.shares=S.shares||[];S.channels=S.channels||{};S.doc=S.doc||{title:"",body:"",snaps:[]};
@@ -37524,7 +37603,7 @@ function inboxHtml(){
   if(!S.inbox.length)h+='<div class="jz473-note">收件箱是空的。</div>';
   S.inbox.slice().reverse().forEach(function(i){
     h+='<div class="jz473-card"><h4>'+esc(i.title)+'</h4><div class="jz473-sub">来源 '+esc(i.from)+' · '+esc(i.kind)+' · '+
-      (i.status==="pending"?"待处理":i.status==="approved"?"已批准"+(i.auto?"（始终允许自动）":""):i.status==="changes"?"已要求修改":"已转派单")+'</div>';
+      (i.status==="pending"?"待处理":i.status==="approved"?"已批准"+(i.auto?"（始终允许自动）":""):i.status==="changes"?"已要求修改":"已转派单"+(i.assignee?" · 派给 "+esc(i.assignee):""))+'</div>';
     if(i.status==="pending"){
       h+='<div class="jz473-row"><button class="pri" data-jz473act="approve" data-id="'+i.id+'">批准</button>'+
          '<button data-jz473act="changes" data-id="'+i.id+'">要求修改</button>'+
@@ -37591,7 +37670,7 @@ function remoteHtml(){
 }
 function render(){
   var body=tab==="inbox"?inboxHtml():tab==="swarm"?swarmHtml():tab==="staff"?staffHtml():remoteHtml();
-  if(window.openModal)window.openModal("<h2>团队中枢</h2>"+tabsHtml()+body);
+  if(window.openModal)window.openModal("<h2>团队中枢</h2><div class=\"jz473-note\" id=\"jz473SyncNote\">"+esc(syncNote)+"</div>"+tabsHtml()+body);
   bind();
 }
 function val(id){var e=document.getElementById(id);return e?e.value.trim():""}
@@ -37610,7 +37689,9 @@ function bind(){
     var a=b.getAttribute("data-jz473act");
     if(a==="approve")i.status="approved";
     if(a==="changes")i.status="changes";
-    if(a==="dispatch"){i.status="dispatched";i.kind="派单"}
+    if(a==="dispatch"){i.status="dispatched";i.kind="派单";
+      i.assignee=i.assignee||(S.employees[0]?S.employees[0].name:"");
+      pendingDispatch={id:i.id,title:i.title,from:i.from,to:i.assignee,assignee:i.assignee,detail:i.detail||""};}
     if(a==="always"){if(S.always[i.from])delete S.always[i.from];else S.always[i.from]=true}
     save();render();badge();
   }});
@@ -37687,14 +37768,100 @@ function mount(){
   if(document.getElementById("jz473Btn"))return;
   var btn=document.createElement("button");btn.id="jz473Btn";btn.type="button";
   btn.innerHTML='团队中枢<span class="badge" id="jz473Badge" style="display:none"></span>';
-  btn.onclick=function(){tab="inbox";render()};
+  btn.onclick=function(){tab="inbox";render();pullState()};
   var anchor=document.getElementById("jzDispatchBtn");
   if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(btn,anchor.nextSibling);
   else{var d=document.getElementById("drawer");if(d)d.appendChild(btn);else document.body.appendChild(btn)}
   badge();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
-window.__jz473={version:"v4.10.0",state:function(){return S},pending:pending,open:function(t){tab=t||"inbox";render()}};
+window.__jz473={version:"v4.11.0",state:function(){return S},pending:pending,sync:pullState,note:function(){return syncNote},open:function(t){tab=t||"inbox";render();pullState()}};
+})();
+</script>
+
+<!-- v4.11.0 模拟器测试问题修复层（P2-P5）：
+     P2 面板开在抽屉后面 -> 弹层层级高于抽屉 + 打开面板自动关抽屉 + 点空白关抽屉
+     P3 底部胶囊压输入框/润色 -> 模型胶囊可收缩省略，润色钮不被压
+     P4 插件页完成按钮压卡文字 -> sticky 底栏实底 + 内容底部留白
+     P5 @成员补全 -> 打 @ 前缀出补全（原有），打完 @成员 后保留路由提示 -->
+<style id="jz474">
+#sheetWrap,#modalWrap{z-index:80!important}
+#drawerScrim{z-index:55!important}
+.pc2-modal{z-index:90!important}
+#acPanel{z-index:70!important}
+.jz-footrow{min-width:0;overflow:hidden}
+#composer #jzModelPill{flex:0 1 auto!important;min-width:0;max-width:36%!important}
+#pc2PolishBtn{flex:none!important;white-space:nowrap}
+.jz-footrow .jz-spacer{min-width:2px}
+#ctxRing{flex:none}
+@media (max-width:420px){#ctxRingTxt{display:none}}
+#modalBox .btnrow,#sheet .btnrow{
+  background:var(--bg2,#f0f4fd)!important;
+  box-shadow:0 -10px 18px -12px rgba(11,21,45,.18);
+  padding:10px 0 6px!important;border-top:1px solid rgba(30,35,46,.07);
+}
+body.jz-glass #modalBox .btnrow{background:var(--bg2,#f0f4fd)!important}
+#modalBox,#sheet{padding-bottom:20px}
+#modalBox .skillcard:last-of-type,#sheet .skillcard:last-of-type{margin-bottom:14px}
+.jz474-route{font-size:13px;padding:9px 11px}
+</style>
+<script>
+(function(){
+"use strict";
+function $(id){return document.getElementById(id);}
+function closeDrawer(){
+  var d=$("drawer");if(d)d.classList.remove("open");
+  var sc=$("drawerScrim");if(sc)sc.classList.remove("on");
+}
+/* P2：打开任何面板先关抽屉（桌面常驻抽屉不受影响：仅窄屏有 open 类语义） */
+["openModal","openSheet","openFeatures"].forEach(function(name){
+  var orig=window[name];
+  if(typeof orig!=="function"||orig.__jz474)return;
+  var wrapped=function(){ if(window.innerWidth<=860)closeDrawer(); return orig.apply(this,arguments); };
+  wrapped.__jz474=true;window[name]=wrapped;
+});
+/* 点抽屉外空白关闭（scrim 层级修复后可点；再加一层捕获兜底） */
+document.addEventListener("click",function(e){
+  if(window.innerWidth>860)return;
+  var d=$("drawer");if(!d||!d.classList.contains("open"))return;
+  if(d.contains(e.target))return;
+  var btn=$("drawerBtn");if(btn&&btn.contains(e.target))return;
+  var mw=$("modalWrap"),sw=$("sheetWrap");
+  if((mw&&mw.classList.contains("open")&&mw.contains(e.target))||
+     (sw&&sw.classList.contains("open")&&sw.contains(e.target)))return;
+  closeDrawer();
+},true);
+/* P5：@成员打完后保留路由提示；前缀补全走原 handleAc */
+var input=$("input");
+function routeHint(){
+  if(!input)return;
+  var v=input.value,caret=input.selectionStart||v.length;
+  var upto=v.slice(0,caret);
+  var m=upto.match(/(^|\s)@([^\s@]+)(\s[^\s@]*)?$/);
+  if(!m||typeof allMembers!=="function")return;
+  var name=m[2];
+  var hit=allMembers().filter(function(mm){return mm.name===name;})[0];
+  if(!hit)return; /* 前缀阶段交给原补全 */
+  var p=$("acPanel");if(!p)return;
+  p.innerHTML="";
+  var d=document.createElement("div");d.className="acitem jz474-route";
+  d.innerHTML="<div class='an'></div><div class='ad'></div>";
+  d.querySelector(".an").textContent="@"+hit.name+" 已指定";
+  d.querySelector(".ad").textContent="本条只发给该成员（风格人设）· 点这里收起提示";
+  d.addEventListener("click",function(){p.className="";p.innerHTML="";input.focus();});
+  p.appendChild(d);p.className="show";
+}
+if(input)input.addEventListener("input",function(){setTimeout(routeHint,0);});
+/* 登录态出现后自动拉团队数据（服务器账号或远程主机账号） */
+var wasLogged=false;
+setInterval(function(){
+  var logged=false;
+  try{logged=(window.__v400&&__v400.serverLoggedIn())||
+    !!(window.DB&&DB.settings&&DB.settings.remote&&DB.settings.remote.token);}catch(e){}
+  if(logged&&!wasLogged&&window.__jz473&&window.__jz473.sync)window.__jz473.sync();
+  wasLogged=logged;
+},2500);
+window.__jz474={version:"v4.11.0",closeDrawer:closeDrawer,routeHint:routeHint};
 })();
 </script>
 
