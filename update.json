@@ -9,9 +9,9 @@
  "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
  "hostVersion": "1.4.0",
  "minPageVersion": "v4.4.0",
- "notes": "1.13.3：圈注修复+字体层级——+钮40/发送42、自己头像贴右缘时间左置去「我」冗余、无通道隐藏上下文环与估算%、占位单行、全页字号字重行高层级统一；含1.13.2无API三条路。页面v4.12.1，主机1.4.0不变。",
+ "notes": "1.13.4：DSH录屏逐页对照——抽屉会话平铺行、模型胶囊必显+麦克风/发送形态切换、选择模型渠道胶囊双列卡+思考深度+管理模型、首页建议卡、设置/功能格卡片层级；含1.13.2/1.13.3全部修复。页面v4.12.2，主机1.4.0不变。",
  "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
- "pageVersion": "v4.12.1",
- "versionCode": 66,
- "versionName": "1.13.3"
+ "pageVersion": "v4.12.2",
+ "versionCode": 67,
+ "versionName": "1.13.4"
 }
