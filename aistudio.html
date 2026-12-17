@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.12.2 -->
+<!-- aistudio-page v4.15.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2276,7 +2276,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.12.2";
+var PAGE_VERSION = "v4.15.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -31384,7 +31384,7 @@ window.__agentPack = Object.assign({}, AGP, {
   </style>
   <h3>成员接入方式 · 网页自动</h3>
   <p class="jz-auto-route">用你已登录的官方账号，在电脑主机专用浏览器里自动发送问题并抓取回复回填群聊。
-    电脑关机时国外模型不可自动派发（国内模型 P1 起可走手机端）；出现人机验证时需要你本人点一下。</p>
+    十家适配器已接入但全部未真账号验证，首次开启需登录实测；Claude 封号风险最高，默认半自动预填，自动需显式开启并确认风险。出现人机验证时需要你本人点一下。</p>
   <div id="jz-autodispatch-rows"></div>
   <div id="jz-autodispatch-live" aria-live="polite" class="jz-auto-route"></div>
 </section>
@@ -31401,18 +31401,18 @@ window.__agentPack = Object.assign({}, AGP, {
     claude: 'Anthropic 条款明确禁止以脚本等自动化方式访问 Claude，封号风险为十家最高，默认建议只用半自动预填。',
     gemini: 'Gemini 与你的 Google 邮箱、云盘共用同一账号，账号受限可能连带影响这些服务。'
   };
-  // P0 真打通两家；其余按分期标待接入（开关禁用），不冒充可用。
+  // 十家主机适配器已接入（implemented），但全部未真账号验证：首次需登录实测，标注不冒充已验证。claude 最高风险默认半自动。
   var MODELS = [
-    { id: 'deepseek', name: 'DeepSeek', route: '电脑主机 / 手机（P1）', phase: 'P0', implemented: true },
-    { id: 'chatgpt', name: 'ChatGPT', route: '仅电脑主机（需电脑在线）', phase: 'P0', implemented: true },
-    { id: 'kimi', name: 'Kimi', route: '电脑主机 / 手机', phase: 'P1', implemented: false },
-    { id: 'qianwen', name: '通义千问', route: '电脑主机 / 手机', phase: 'P1', implemented: false },
-    { id: 'doubao', name: '豆包', route: '电脑主机 / 手机', phase: 'P1', implemented: false },
-    { id: 'zhipu', name: '智谱清言', route: '电脑主机 / 手机', phase: 'P1', implemented: false },
-    { id: 'gemini', name: 'Gemini', route: '仅电脑主机（需电脑在线）', phase: 'P2', implemented: false },
-    { id: 'grok', name: 'Grok', route: '仅电脑主机（需电脑在线）', phase: 'P2', implemented: false },
-    { id: 'copilot', name: 'Copilot', route: '仅电脑主机（需电脑在线）', phase: 'P2', implemented: false },
-    { id: 'claude', name: 'Claude', route: '默认半自动预填，自动需显式开启', phase: 'P3', implemented: false, defaultSemiAuto: true }
+    { id: 'deepseek', name: 'DeepSeek', route: '电脑主机 / 手机（P1）', phase: 'P0', implemented: true, verified: false },
+    { id: 'chatgpt', name: 'ChatGPT', route: '仅电脑主机（需电脑在线）', phase: 'P0', implemented: true, verified: false },
+    { id: 'kimi', name: 'Kimi', route: '电脑主机 / 手机', phase: 'P1', implemented: true, verified: false },
+    { id: 'qianwen', name: '通义千问', route: '电脑主机 / 手机', phase: 'P1', implemented: true, verified: false },
+    { id: 'doubao', name: '豆包', route: '电脑主机 / 手机', phase: 'P1', implemented: true, verified: false },
+    { id: 'zhipu', name: '智谱清言', route: '电脑主机 / 手机', phase: 'P1', implemented: true, verified: false },
+    { id: 'gemini', name: 'Gemini', route: '仅电脑主机（需电脑在线）', phase: 'P2', implemented: true, verified: false },
+    { id: 'grok', name: 'Grok', route: '仅电脑主机（需电脑在线）', phase: 'P2', implemented: true, verified: false },
+    { id: 'copilot', name: 'Copilot', route: '仅电脑主机（需电脑在线）', phase: 'P2', implemented: true, verified: false },
+    { id: 'claude', name: 'Claude', route: '默认半自动预填，自动需显式开启', phase: 'P3', implemented: true, verified: false, defaultSemiAuto: true }
   ];
   // 状态机 UI 文案：与主机引擎状态枚举一一对应
   var STATUS_LABEL = {
@@ -31499,7 +31499,7 @@ window.__agentPack = Object.assign({}, AGP, {
     return MODELS.map(function (m) {
       var s = settings[m.id] || { enabled: false };
       var cd = cooldowns[m.id];
-      var note = m.implemented ? m.route : m.route + ' · 待接入（' + m.phase + '）';
+      var note = m.implemented ? m.route + (m.verified ? '' : ' · 未真账号验证·首次需登录实测') + (m.defaultSemiAuto ? ' · 最高风险·默认半自动' : '') : m.route + ' · 待接入（' + m.phase + '）';
       if (cd) note += ' · 冷却中，' + formatCooldown(cd.until);
       return '<div class="jz-auto-row">' +
         '<span class="jz-auto-name">' + escapeHtml(m.name) + '</span>' +
@@ -38013,7 +38013,7 @@ window.__jz476={version:"v4.12.1",syncRing:syncRing};
 })();
 </script>
 
-<!-- ===== jz477 DSH录屏逐页对照 (v4.12.2) 自有实现 ===== -->
+<!-- ===== jz477 DSH录屏逐页对照 (v4.13.0) 自有实现 ===== -->
 <style id="jz477-style">
 /* 输入区：模型胶囊必显，麦克风/发送形态切换由JS控制 */
 #jzModelPill{display:inline-flex!important;align-items:center;min-width:64px;justify-content:center}
@@ -38101,8 +38101,1451 @@ function sugg(){
   hv.appendChild(d);
 }
 sugg(); setInterval(sugg,2000);
-window.__jz477={version:"v4.12.2",morph:morph};
+window.__jz477={version:"v4.13.0",morph:morph};
 })();
 </script>
+
+<!-- ===== jz478 无API官方账号互动闭环 (v4.13.0) 自有实现 =====
+原生契约: AiStudioNative.dispatchOfficial(id,name,url,prompt,callbackId)
+AiStudioNative.probeOfficial(id,name,url,callbackId)
+回调: window.__jzOfficialResult(JSON字符串) {callbackId,id,status,loggedIn,text,error}
+status: done|needs_human|login_required|failed|probed -->
+<style id="jz478-style">
+.jz478-badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(120,130,150,.14);color:var(--muted,#6b7686);white-space:nowrap}
+.jz478-badge.ok{background:rgba(22,163,74,.14);color:#15803d}
+.jz478-badge.warn{background:rgba(217,119,6,.15);color:#b45309}
+.jz478-badge.bad{background:rgba(220,38,38,.12);color:#b91c1c}
+.jz478-badge .jz478-t{font-weight:400;opacity:.75;font-size:10.5px}
+.jz478-badgeline{margin-top:3px}
+.jz478-acts{display:flex;gap:6px;flex:none;align-items:center}
+.jz478-btn{min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--line-soft,#dbe3f2);background:var(--card,#fff);color:var(--accent,#4b67b4);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.jz478-btn:active{transform:scale(.96)}
+.jz478-btn:disabled{opacity:.5;cursor:default}
+.jz478-btn.primary{background:var(--accent,#4b67b4);border-color:transparent;color:#fff}
+#modelList .modelrow{flex-wrap:wrap}
+#modelList .modelrow .minfo{flex:1 1 150px;min-width:150px}
+#modelList .jz478-acts{margin-left:auto}
+.jz478-card{margin:10px 16px;padding:13px 14px;border-radius:18px;border:1px solid var(--line-soft,#e3e9f4);background:var(--card,#fff);box-shadow:0 4px 16px rgba(30,45,90,.06)}
+.jz478-card .jz478-ct{font-size:14.5px;font-weight:700}
+.jz478-card .jz478-cd{font-size:12px;color:var(--muted,#6b7686);line-height:1.55;margin:2px 0 9px}
+.jz478-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line-soft,#eef1f8);font-size:13.5px}
+.jz478-row .jz478-nm{font-weight:650;min-width:74px}
+.jz478-row .jz478-st{color:var(--muted,#6b7686);font-size:12.5px;flex:1;line-height:1.45}
+.jz478-row .jz478-st.ok{color:#15803d}.jz478-row .jz478-st.warn{color:#b45309}.jz478-row .jz478-st.bad{color:#b91c1c}
+.jz478-sum{font-size:12.5px;color:var(--muted,#6b7686);margin-top:9px;line-height:1.55}
+.tag.jz478-official{background:rgba(22,163,74,.14);color:#15803d}
+</style>
+<script id="jz478-js">
+(function(){
+var LS_KEY="juzhi.official.state.v1";
+var MEMBER_IDS=["chatgpt","claude","gemini","grok","copilot"]; /* host 无官方账号，不派单 */
+var pending={}; /* callbackId -> {resolve,timer,id} */
+var seq=0;
+var timeouts={probe:45000,dispatch:240000};
+function $(id){return document.getElementById(id);}
+function bridge(){ try{return window.AiStudioNative||null;}catch(e){return null;}}
+function bridgeHas(m){ var b=bridge(); return!!(b&&typeof b[m]==="function");}
+function svcById(id){
+try{ if(typeof SERVICES!=="undefined"){ for(var i=0;i<SERVICES.length;i++) if(SERVICES[i].id===id) return SERVICES[i];}}catch(e){}
+try{ if(typeof OFFICIAL_URLS!=="undefined"&&OFFICIAL_URLS[id]) return {id:id,name:id,url:OFFICIAL_URLS[id]};}catch(e){}
+return null;
+}
+function loadState(){ try{ return JSON.parse(localStorage.getItem(LS_KEY)||"{}")||{};}catch(e){ return {};}}
+function saveState(st){ try{ localStorage.setItem(LS_KEY,JSON.stringify(st));}catch(e){}}
+function fmtT(ts){ if(!ts)return ""; var d=new Date(ts),now=new Date();
+var hm=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
+return (d.toDateString()===now.toDateString())?hm:((d.getMonth()+1)+"/"+d.getDate()+" "+hm);}
+/* 状态徽标：只认真实检测/派单结果，未检测就明说未检测 */
+function badgeInfo(id){
+var st=loadState()[id];
+if(!st||!st.status) return {text:"未检测",cls:"",ts:0};
+if(st.status==="done"||(st.status==="probed"&&st.loggedIn)) return {text:"已登录可互动",cls:"ok",ts:st.ts};
+if(st.status==="login_required"||(st.status==="probed"&&!st.loggedIn)) return {text:"未登录",cls:"warn",ts:st.ts};
+if(st.status==="needs_human") return {text:"需人工处理",cls:"warn",ts:st.ts};
+if(st.status==="failed") return {text:"检测/派单失败",cls:"bad",ts:st.ts};
+return {text:"未检测",cls:"",ts:st.ts||0};
+}
+function refreshBadges(){
+document.querySelectorAll("[data-jz478-badge]").forEach(function(el){
+var info=badgeInfo(el.getAttribute("data-jz478-badge"));
+el.className="jz478-badge"+(info.cls?" "+info.cls:"");
+el.innerHTML="";
+el.appendChild(document.createTextNode(info.text));
+if(info.ts){ var t=document.createElement("span"); t.className="jz478-t"; t.textContent=fmtT(info.ts); el.appendChild(t);}
+});
+}
+function recordResult(r){
+if(!r||!r.id) return;
+var st=loadState(); var prev=st[r.id]||{};
+st[r.id]={status:r.status||"failed",
+loggedIn:(r.status==="done")?true:(r.status==="login_required")?false:
+(typeof r.loggedIn==="boolean"?r.loggedIn:prev.loggedIn),
+error:r.error||"",ts:Date.now()};
+saveState(st); refreshBadges();
+}
+/* 原生回调入口（契约固定名） */
+window.__jzOfficialResult=function(payload){
+var r=null;
+try{ r=(typeof payload==="string")?JSON.parse(payload):payload;}catch(e){ return;}
+if(!r) return;
+recordResult(r);
+var p=r.callbackId&&pending[r.callbackId];
+if(p){ delete pending[r.callbackId]; clearTimeout(p.timer); p.resolve(r);}
+};
+function callNative(method,svc,prompt,timeoutMs){
+return new Promise(function(resolve){
+var cbId="jz478-"+(++seq)+"-"+Date.now();
+var timer=setTimeout(function(){
+delete pending[cbId];
+var r={callbackId:cbId,id:svc.id,status:"failed",error:"超时未返回（"+Math.round(timeoutMs/1000)+"秒）"};
+recordResult(r); resolve(r);
+},timeoutMs);
+pending[cbId]={resolve:resolve,timer:timer,id:svc.id};
+try{
+if(method==="dispatchOfficial") bridge().dispatchOfficial(svc.id,svc.name,svc.url,prompt,cbId);
+else bridge().probeOfficial(svc.id,svc.name,svc.url,cbId);
+}catch(e){
+delete pending[cbId]; clearTimeout(timer);
+var r2={callbackId:cbId,id:svc.id,status:"failed",error:"原生桥调用失败："+(e&&e.message||e)};
+recordResult(r2); resolve(r2);
+}
+});
+}
+function openOfficial(svc){
+if(bridgeHas("openService")){ try{ bridge().openService(svc.id,svc.name,svc.url); return;}catch(e){}}
+try{ if(typeof openServicePage==="function"){ openServicePage(svc); return;}}catch(e){}
+window.open(svc.url,"_blank");
+}
+function toast478(t){ if(typeof toast==="function") toast(t);}
+function probe(id){
+var svc=svcById(id); if(!svc) return Promise.resolve(null);
+if(!bridgeHas("probeOfficial")){
+toast478("网页版无法检测官方登录态，请在 App 内点「检测」；徽标保持真实状态，不假装已登录");
+return Promise.resolve(null);
+}
+toast478("正在检测 "+svc.name+" 登录态…");
+return callNative("probeOfficial",svc,null,timeouts.probe).then(function(r){
+var info=badgeInfo(id);
+toast478(svc.name+"："+info.text+(r&&r.error?"（"+r.error+"）":""));
+return r;
+});
+}
+/* ===== 模型卡 / 官方目录装饰：登录 + 检测 + 状态徽标 ===== */
+function decorateModels(){
+var box=$("modelList"); if(!box) return;
+var byName={};
+try{ (typeof SERVICES!=="undefined"?SERVICES:[]).forEach(function(s){ byName[s.name]=s;});}catch(e){}
+box.querySelectorAll(".modelrow").forEach(function(row){
+if(row.getAttribute("data-jz478")) return;
+var mn=row.querySelector(".mn2"); if(!mn) return;
+var label=(mn.textContent||"").trim();
+if(label==="全员群聊") return;
+var svc=null;
+Object.keys(byName).forEach(function(nm){ if(label===nm||label.indexOf(nm)===0) svc=byName[nm];});
+if(!svc){
+if(label.indexOf("Muse")===0){ /* 主持人：无官方账号，明说不派单 */
+row.setAttribute("data-jz478","host");
+var hb=document.createElement("div"); hb.className="jz478-badgeline";
+hb.innerHTML='<span class="jz478-badge">主持人 · 无官方账号不派单</span>';
+var hi=row.querySelector(".minfo"); if(hi) hi.appendChild(hb);
+}
+return;
+}
+row.setAttribute("data-jz478",svc.id);
+var info=row.querySelector(".minfo");
+if(info){
+var line=document.createElement("div"); line.className="jz478-badgeline";
+var badge=document.createElement("span"); badge.setAttribute("data-jz478-badge",svc.id);
+line.appendChild(badge); info.appendChild(line);
+}
+var acts=document.createElement("span"); acts.className="jz478-acts";
+var login=document.createElement("button"); login.className="jz478-btn"; login.textContent="登录";
+login.title="打开官方页登录（登录态在 App 内持久保存）";
+login.addEventListener("click",function(ev){ ev.stopPropagation(); openOfficial(svc);});
+var det=document.createElement("button"); det.className="jz478-btn"; det.textContent="检测";
+det.title="真实检测官方账号登录态";
+det.addEventListener("click",function(ev){
+ev.stopPropagation(); det.disabled=true; det.textContent="检测中…";
+probe(svc.id).then(function(){ det.disabled=false; det.textContent="检测";});
+});
+acts.appendChild(login); acts.appendChild(det); row.appendChild(acts);
+});
+refreshBadges();
+}
+if(typeof renderModelsTab==="function"&&!renderModelsTab.__jz478){
+var prevRMT=renderModelsTab;
+var wrappedRMT=function(){ prevRMT(); decorateModels();};
+wrappedRMT.__jz478=true; renderModelsTab=wrappedRMT;
+}
+/* ===== 官方账号回复徽标（渲染后装饰） ===== */
+function decorateMsgs(){
+var conv=null; try{ conv=(typeof currentConv==="function")?currentConv():null;}catch(e){}
+if(!conv) return;
+var byId={}; (conv.messages||[]).forEach(function(m){ byId[m.id]=m;});
+document.querySelectorAll("#msgs .msg[data-mid]").forEach(function(el){
+var m=byId[el.getAttribute("data-mid")];
+if(!m||!m.officialAccount) return;
+var who=el.querySelector(".who"); if(!who||who.querySelector(".jz478-official")) return;
+var persona=who.querySelector(".persona"); if(persona) persona.textContent="官方账号";
+var tag=document.createElement("span"); tag.className="tag jz478-official"; tag.textContent="官方账号";
+who.appendChild(tag);
+});
+}
+if(typeof renderMsgs==="function"&&!renderMsgs.__jz478){
+var prevRM=renderMsgs;
+var wrappedRM=function(){ var r=prevRM(); decorateMsgs(); return r;};
+wrappedRM.__jz478=true; renderMsgs=wrappedRM;
+}
+/* ===== 串行派单队列 ===== */
+function targetsOf(conv){
+return ((conv&&conv.members)||[]).filter(function(id){ return MEMBER_IDS.indexOf(id)>=0;});
+}
+var ROLES={chatgpt:"结构化方案与条理化结论",claude:"严谨审查：前提、风险与不确定性",gemini:"背景知识、发散角度与多方联系",grok:"反方挑刺：直言问题与不同立场",copilot:"可执行清单与落地步骤（涉及代码给示例）"};
+function modeOf(conv){ if(conv&&conv.blind) return "blind"; return (conv&&conv.mode)||"independent"; }
+function buildPrompt(conv,memberId,text,prior){
+  if((conv.members||[]).length===1) return text;
+  var name=memberId; try{ name=memberById(memberId).name; }catch(e){}
+  var mode=modeOf(conv);
+  if(mode==="relay"){
+    var p="【聚智群聊·接龙】你是 "+name+"。用户问："+text;
+    if(prior&&prior.length){
+      p+="\n\n前面成员已回复，请在他们基础上接续推进（补充、深化或修正，不要复述）：";
+      prior.forEach(function(x){ p+="\n· "+x.name+"："+String(x.text||"").slice(0,600); });
+    }else p+="\n\n你是第一棒，先给出你的回答，后面成员会接续。";
+    return p+"\n\n请直接给出你的回答。";
+  }
+  if(mode==="commander"){
+    return "【聚智群聊·分工协作】总指挥把任务按成员特长拆分，你是 "+name+"，负责："+(ROLES[memberId]||"你的专长部分")+
+      "。\n用户任务："+text+"\n\n请只完成你负责的这一部分，给出可直接汇总使用的结果，不要替其他成员作答。";
+  }
+  /* independent / debate / blind：同一内容派全部成员，各答各的，不喂他人回复 */
+  return "【聚智群聊】你是 "+name+"，请以你的身份独立回答用户的问题。\n用户问："+text+"\n\n请直接给出你的回答。";
+}
+function buildSummaryPrompt(conv,text,prior){
+  var p="【聚智群聊·总指挥汇总】用户问："+text+"\n\n各成员官方账号回复如下：";
+  prior.forEach(function(x){ p+="\n\n· "+x.name+"："+String(x.text||"").slice(0,1200); });
+  return p+"\n\n请汇总：提炼共识、指出分歧、给出可执行建议。不要编造成员没说过的内容。";
+}
+function humanNotice(svc,status){
+var n=$("notice"); if(!n) return;
+n.className="warn jz478-notice"; n.style.display="block"; n.innerHTML="";
+var span=document.createElement("span");
+span.textContent=(status==="login_required"
+? svc.name+" 官方账号未登录：点右侧打开官方页登录后，回来点「重试」即可。"
+: svc.name+" 官方页需要你人工处理（如验证码/确认弹窗）：点右侧打开处理后，回来点「重试」。");
+var btn=document.createElement("button"); btn.className="jz478-btn primary";
+btn.textContent="一键打开 "+svc.name; btn.style.marginLeft="10px";
+btn.addEventListener("click",function(){ openOfficial(svc);});
+n.appendChild(span); n.appendChild(btn);
+}
+async function runOfficialQueue(conv,userMsg,text){
+var targets=targetsOf(conv);
+var solo=(conv.members||[]).length===1;
+var card=document.createElement("div"); card.className="jz478-card"; card.id="jz478Card";
+var title=document.createElement("div"); title.className="jz478-ct";
+title.textContent=solo?"官方账号派单":"官方账号群聊派单 · 串行进行";
+var desc=document.createElement("div"); desc.className="jz478-cd";
+var mode=modeOf(conv);
+var modeDesc={independent:"各答各的：同一内容自动派给全部成员",blind:"盲评：同一内容自动派给全部成员",debate:"辩论：同一内容自动派给全部成员",relay:"接龙：前一成员回复自动拼进下一成员串行派发",commander:"分工协作：按成员特长拆子任务分别派发（无 API，本地规则拆分）"}[mode]||"同一内容自动派给全部成员";
+desc.textContent=solo
+? "无 API：把问题派给你的官方账号，回复以该成员身份回到这里。"
+: "无 API · "+modeDesc+"。你只发一次，系统全自动分发（串行队列，WebView 单通道如实执行，不假装并行；主持人无官方账号不派单）。单成员失败自动重试 1 次，仍失败跳过并标注，可手动重试，不阻塞其他成员。";
+card.appendChild(title); card.appendChild(desc);
+var rows={},prior=[],doneCount=0,inFlight={};
+targets.forEach(function(id){
+var svc=svcById(id);
+var row=document.createElement("div"); row.className="jz478-row"; row.setAttribute("data-jz478-row",id);
+var nm=document.createElement("span"); nm.className="jz478-nm"; nm.textContent=svc?svc.name:id;
+var st=document.createElement("span"); st.className="jz478-st"; st.textContent="排队中";
+row.appendChild(nm); row.appendChild(st); card.appendChild(row);
+rows[id]={row:row,st:st};
+});
+var sum=document.createElement("div"); sum.className="jz478-sum"; card.appendChild(sum);
+function attach(){ var box=$("msgs"); if(box&&card.parentNode!==box){ box.appendChild(card); box.scrollTop=box.scrollHeight;}}
+attach();
+function setRow(id,text2,cls){
+var r=rows[id]; if(!r) return;
+r.st.className="jz478-st"+(cls?" "+cls:""); r.st.textContent=text2;
+r.row.querySelectorAll(".jz478-btn").forEach(function(b){ b.remove();});
+}
+function addRowBtn(id,label,fn,primary){
+var r=rows[id]; if(!r) return;
+var b=document.createElement("button"); b.className="jz478-btn"+(primary?" primary":"");
+b.textContent=label; b.addEventListener("click",fn); r.row.appendChild(b);
+}
+async function dispatchMember(id){
+if(inFlight[id]) return null;
+inFlight[id]=true;
+var svc=svcById(id);
+setRow(id,"派单中…（官方账号生成中）","");
+var prompt=buildPrompt(conv,id,text,prior);
+var r=await callNative("dispatchOfficial",svc,prompt,timeouts.dispatch);
+if(r&&r.status==="failed"&&!/超时未返回/.test(r.error||"")){
+setRow(id,"失败（"+(r.error||"未返回")+"），自动重试中（1/1）…","warn");
+r=await callNative("dispatchOfficial",svc,prompt,timeouts.dispatch);
+}
+inFlight[id]=false;
+if(r&&r.status==="done"&&r.text){
+var msg=pushMsg(conv,id,r.text); msg.officialAccount=true; saveData();
+prior.push({name:svc.name,text:r.text}); doneCount++;
+renderMsgs(); decorateMsgs(); attach(); if(typeof renderConvList==="function")renderConvList();
+setRow(id,"已回复 ✓（官方账号）","ok");
+}else if(r&&(r.status==="needs_human"||r.status==="login_required")){
+setRow(id,r.status==="login_required"?"未登录，需先去官方页登录":"需人工处理（验证码/确认等）","warn");
+addRowBtn(id,r.status==="login_required"?"去登录":"去处理",function(){ openOfficial(svc);},true);
+addRowBtn(id,"重试",function(){ dispatchMember(id).then(finish);});
+humanNotice(svc,r.status);
+}else{
+setRow(id,"失败："+((r&&r.error)||"官方账号未返回内容"),"bad");
+addRowBtn(id,"重试",function(){ dispatchMember(id).then(finish);},true);
+addRowBtn(id,"打开官方页",function(){ openOfficial(svc);});
+}
+return r;
+}
+var summaryNote="";
+function finish(){
+sum.textContent="已完成 "+doneCount+" / "+targets.length+" 位成员的官方账号回复。"+
+(doneCount<targets.length?"未完成的成员可在上方逐个手动重试，或打开官方页处理后重试。":"")+summaryNote;
+if(userMsg){ userMsg.failed=doneCount===0; saveData();}
+}
+generating=true; activeConvs[conv.id]=true;
+if(typeof updateSendBtn==="function")updateSendBtn();
+if(typeof showNotice==="function")showNotice("");
+try{
+for(var i=0;i<targets.length;i++){ await dispatchMember(targets[i]); finish();}
+if(!solo&&conv.autoSummary){
+var cmdr=conv.commander||"host";
+if(MEMBER_IDS.indexOf(cmdr)>=0&&prior.length){
+var csvc=svcById(cmdr);
+var srow=document.createElement("div"); srow.className="jz478-row"; srow.setAttribute("data-jz478-row","summary");
+srow.innerHTML='<span class="jz478-nm">总指挥汇总</span><span class="jz478-st">派给 '+csvc.name+' 官方账号汇总中…</span>';
+card.insertBefore(srow,sum); attach();
+var sr=await callNative("dispatchOfficial",csvc,buildSummaryPrompt(conv,text,prior),timeouts.dispatch);
+if(sr&&sr.status==="done"&&sr.text){
+var smsg=pushMsg(conv,cmdr,sr.text,{kind:"verdict"}); smsg.officialAccount=true; saveData();
+renderMsgs(); decorateMsgs(); attach();
+srow.querySelector(".jz478-st").className="jz478-st ok";
+srow.querySelector(".jz478-st").textContent="已汇总 ✓（"+csvc.name+" 官方账号）";
+}else{
+srow.querySelector(".jz478-st").className="jz478-st bad";
+srow.querySelector(".jz478-st").textContent="汇总失败："+((sr&&sr.error)||(sr&&sr.status)||"未返回")+"（各成员回复已保留）";
+}
+}else{
+summaryNote=" 总指挥汇总已跳过：主持人无官方账号且当前无 API 汇总通道，不编造汇总。把总指挥设为某位成员后可由其官方账号自动汇总。";
+}
+}
+}finally{
+generating=false; delete activeConvs[conv.id];
+if(typeof updateSendBtn==="function")updateSendBtn();
+if(typeof renderConvList==="function")renderConvList();
+}
+finish(); attach();
+if(typeof notifyRoundEvent==="function")notifyRoundEvent(conv,doneCount>0);
+if(doneCount>0&&typeof maybeAutoTitle==="function")maybeAutoTitle(conv);
+return doneCount>0;
+}
+/* 发送接线：无 API + 原生桥可用 → 官方串行派单；有 API 保持原路；
+无桥（网页版）保持原路（三条路卡如实说明） */
+if(typeof runUserTurn==="function"&&!runUserTurn.__jz478){
+var prevTurn=runUserTurn;
+var wrappedTurn=async function(conv,userMsg,text){
+var hasApi=false; try{ hasApi=(typeof apiConfigured==="function")&&apiConfigured();}catch(e){}
+if(!hasApi&&conv&&conv.apiMode!==false&&bridgeHas("dispatchOfficial")&&targetsOf(conv).length){
+return runOfficialQueue(conv,userMsg,text);
+}
+return prevTurn(conv,userMsg,text);
+};
+wrappedTurn.__jz478=true; runUserTurn=wrappedTurn;
+}
+decorateModels();
+setInterval(function(){ var b=$("modelList"); if(b&&b.querySelector(".modelrow:not([data-jz478])")) decorateModels();},1500);
+window.__jz478={version:"v4.13.0",probe:probe,badgeInfo:badgeInfo,decorateModels:decorateModels,
+targetsOf:targetsOf,runOfficialQueue:runOfficialQueue,buildPrompt:buildPrompt,buildSummaryPrompt:buildSummaryPrompt,modeOf:modeOf,ROLES:ROLES,bridgeHas:bridgeHas,timeouts:timeouts,
+stateKey:LS_KEY};
+})();
+</script>
+
+<!-- ===== jz479 模型名册扩充:文本/图片/视频分组 (v4.14.0) 自有实现 =====
+核实(2026-12-17 web): Grok Bot=xAI独立AI队友App(Cursor账号,入口x.ai/bot下载,
+无网页聊天编辑器)->官方直达; Sora网页/App已于2026-04-26停服(仅导出页)->官方直达标注;
+Midjourney条款禁自动工具+付费->官方直达; FLUX官方Playground为开发者控制台(额度/API)
+->官方直达。其余图片/视频站网页可登录,自动派单为未真账号验证的尝试,失败如实标注,
+媒体文件抓不回时明说去官方页查看,不假装已生成。 -->
+<style id="jz479-style">
+.jz479-group{margin:14px 16px 2px;font-size:13px;font-weight:750;color:var(--text,#1c2433)}
+.jz479-groupnote{margin:0 16px 4px;font-size:11.5px;color:var(--muted,#6b7686);line-height:1.5}
+.jz479-note{font-size:11.5px;color:var(--muted,#6b7686);line-height:1.45;margin-top:2px}
+.tag.jz479-direct{background:rgba(217,119,6,.15);color:#b45309}
+.tag.jz479-auto{background:rgba(22,163,74,.13);color:#15803d}
+</style>
+<script id="jz479-js">
+(function(){
+/* 名册:domain text|image|video; mode auto=可自动派单(未真账号验证) direct=官方直达不自动派单 */
+var NEW=[
+{id:"grokbot",name:"Grok Bot",url:"https://x.ai/bot",color:"#111111",domain:"text",mode:"direct",note:"xAI 独立 AI 队友 App（Cursor 账号登录，云端电脑做事），无网页聊天页，下载 App 使用 · 官方直达"},
+{id:"gptimage",name:"GPT Image（ChatGPT生图）",url:"https://chatgpt.com",color:"#10a37f",domain:"image",mode:"auto",note:"OpenAI GPT Image，在 ChatGPT 官方账号里生图/改图"},
+{id:"imagen",name:"Imagen（Gemini生图）",url:"https://gemini.google.com",color:"#1a73e8",domain:"image",mode:"auto",note:"Google Imagen / Gemini 生图，Google 账号登录"},
+{id:"midjourney",name:"Midjourney",url:"https://www.midjourney.com",color:"#2b2f6b",domain:"image",mode:"direct",note:"付费订阅，Google/Discord 登录；官方条款禁自动工具 · 官方直达"},
+{id:"flux",name:"FLUX",url:"https://playground.bfl.ai",color:"#0f766e",domain:"image",mode:"direct",note:"Black Forest Labs 官方 Playground（开发者控制台，需账号/额度）· 官方直达"},
+{id:"jimeng-img",name:"即梦生图",url:"https://jimeng.jianying.com",color:"#5b5bd6",domain:"image",mode:"auto",note:"字节即梦 Seedream 生图，抖音/剪映账号登录"},
+{id:"wanxiang-img",name:"通义万相生图",url:"https://tongyi.aliyun.com/wanxiang",color:"#6c3ef5",domain:"image",mode:"auto",note:"阿里通义万相生图，阿里云/通义账号登录"},
+{id:"kling-img",name:"可灵生图",url:"https://klingai.com",color:"#ff5c39",domain:"image",mode:"auto",note:"快手可灵/可图生图，快手账号登录"},
+{id:"doubao-img",name:"豆包生图",url:"https://www.doubao.com/chat/",color:"#325ab4",domain:"image",mode:"auto",note:"字节豆包对话生图，抖音账号登录"},
+{id:"veo",name:"Veo（Gemini视频）",url:"https://gemini.google.com",color:"#4285f4",domain:"video",mode:"auto",note:"Google Veo 视频（Gemini 内，额度随 Google AI 套餐）"},
+{id:"sora",name:"Sora（已停服）",url:"https://sora.chatgpt.com/sunset",color:"#6b7280",domain:"video",mode:"direct",note:"Sora 网页/App 已于 2026-04-26 停服，此为官方导出页，不能再生成 · 官方直达"},
+{id:"runway",name:"Runway",url:"https://app.runway.com",color:"#00c853",domain:"video",mode:"auto",note:"Runway Gen 视频/图片，邮箱/Google 登录（一次性试用额度）"},
+{id:"kling-video",name:"可灵视频",url:"https://klingai.com",color:"#ff5c39",domain:"video",mode:"auto",note:"快手可灵 Kling 文/图生视频，快手账号登录"},
+{id:"jimeng-video",name:"即梦视频",url:"https://jimeng.jianying.com",color:"#5b5bd6",domain:"video",mode:"auto",note:"字节即梦 Seedance 文/图生视频，抖音/剪映账号登录"},
+{id:"hailuo-video",name:"海螺视频",url:"https://hailuoai.com/video",color:"#7c5cff",domain:"video",mode:"auto",note:"MiniMax 海螺 Hailuo 视频，手机号/邮箱登录"},
+{id:"pika",name:"Pika",url:"https://pika.art",color:"#e84393",domain:"video",mode:"auto",note:"Pika 文/图生视频，Google/Discord 登录"},
+{id:"luma",name:"Luma Dream Machine",url:"https://lumalabs.ai/dream-machine",color:"#111827",domain:"video",mode:"auto",note:"Luma Ray 视频，Google 登录（付费为主）"},
+{id:"vidu",name:"Vidu",url:"https://www.vidu.cn",color:"#2563eb",domain:"video",mode:"auto",note:"生数科技 Vidu 参考生视频，手机号登录"},
+{id:"wanxiang-video",name:"通义万相视频",url:"https://tongyi.aliyun.com/wanxiang",color:"#6c3ef5",domain:"video",mode:"auto",note:"阿里通义万相 Wan 视频，阿里云/通义账号登录"}
+];
+var ALIAS={chatgpt:"GPT",claude:"Claude",grok:"Grok",grokbot:"GrokBot"};
+var TEXT_NOTE={chatgpt:"GPT 系列 · OpenAI 官方账号",claude:"Anthropic 官方账号",grok:"xAI 官方账号"};
+function $(id){return document.getElementById(id);}
+function bridgeHas(m){try{var b=window.AiStudioNative;return!!(b&&typeof b[m]==="function");}catch(e){return false;}}
+function toast479(t){if(typeof toast==="function")toast(t);}
+/* 扩充 SERVICES（jz478 登录/检测/徽标自动覆盖新行） */
+var catalog=[];
+try{
+SERVICES.forEach(function(svc){
+if(!svc.domain){svc.domain="text";svc.mode="auto";svc.note=TEXT_NOTE[svc.id]||"官方账号登录";}
+catalog.push(svc);
+});
+NEW.forEach(function(n){
+if(!SERVICES.some(function(s){return s.id===n.id;})){SERVICES.push(n);catalog.push(n);}
+});
+}catch(e){}
+function byId(id){for(var i=0;i<catalog.length;i++)if(catalog[i].id===id)return catalog[i];return null;}
+function groups(){
+var g={text:[],image:[],video:[]};
+catalog.forEach(function(c){(g[c.domain]||g.text).push(c);});
+return g;
+}
+/* 成员身份:名册模型可单聊/进群,名字颜色取目录,不冒充五位人设 */
+if(typeof memberById==="function"&&!memberById.__jz479){
+var prevMB=memberById;
+var wrappedMB=function(id){
+var c=byId(id);
+if(c&&["chatgpt","claude","gemini","grok","copilot","host"].indexOf(id)<0){
+return {id:id,name:c.name,color:c.color,initial:c.name.slice(0,1),caps:c.note||"",
+persona:"你是 "+c.name+"（"+(c.domain==="image"?"图片生成":c.domain==="video"?"视频生成":"文本")+
+"模型）。无 API 时由官方账号派单；有 API 时为风格人设，并非官方本体。"};
+}
+return prevMB(id);
+};
+wrappedMB.__jz479=true; memberById=wrappedMB;
+}
+function openOfficial(svc){
+if(bridgeHas("openService")){try{window.AiStudioNative.openService(svc.id,svc.name,svc.url);return;}catch(e){}}
+try{if(typeof openServicePage==="function"){openServicePage(svc);return;}}catch(e){}
+window.open(svc.url,"_blank");
+}
+function addToGroup(id){
+var svc=byId(id); if(!svc)return null;
+var conv=null; try{conv=(typeof currentConv==="function")?currentConv():null;}catch(e){}
+if(!conv||(conv.members||[]).length<=1) conv=newConversation(true);
+if(conv.members.indexOf(id)<0) conv.members.push(id);
+conv.updatedAt=Date.now(); saveData();
+if(typeof renderMsgs==="function")renderMsgs();
+if(typeof renderConvList==="function")renderConvList();
+toast479("已加入群聊："+svc.name+(svc.mode==="direct"?"（官方直达，不自动派单）":"（群聊发需求将自动派单，未真账号验证）"));
+return conv;
+}
+/* 分组渲染:在 jz478 渲染+装饰后重排目录行 + 单聊/加群聊 + 直达标注 */
+var GROUP_META=[
+["text","文本模型","Claude / Grok / Grok Bot / GPT（ChatGPT）等，登录各自官方账号单聊或群聊派单"],
+["image","图片生成","领先生图模型；可加入群聊，发图需求自动派单（直达型除外），媒体去官方页查看"],
+["video","视频生成","领先视频模型；可加入群聊，发视频需求自动派单（直达型除外），媒体去官方页查看"]
+];
+function decorate479(){
+var box=$("modelList"); if(!box)return;
+var rows={};
+box.querySelectorAll(".modelrow[data-jz478]").forEach(function(r){
+var id=r.getAttribute("data-jz478");
+if(id&&id!=="host"&&byId(id)){ if(rows[id])rows[id].setAttribute("data-jz479-done","1"); rows[id]=r; }
+else r.setAttribute("data-jz479-done","1");
+});
+if(!Object.keys(rows).length)return;
+/* 旧「更多 AI」标题改名册标题 */
+box.querySelectorAll(".cathead").forEach(function(h){
+if(h.textContent.indexOf("更多 AI")>=0)h.textContent="模型名册（官方账号）";
+});
+GROUP_META.forEach(function(gm){
+var head=box.querySelector('[data-jz479-group="'+gm[0]+'"]');
+if(!head){
+head=document.createElement("div");head.className="jz479-group";
+head.setAttribute("data-jz479-group",gm[0]);head.textContent=gm[1];
+var note=document.createElement("div");note.className="jz479-groupnote";note.textContent=gm[2];
+box.appendChild(head);box.appendChild(note);
+}
+groups()[gm[0]].forEach(function(svc){
+var row=rows[svc.id]; if(!row)return;
+if(!row.getAttribute("data-jz479-done"))box.appendChild(row); row.setAttribute("data-jz479-done","1");
+var info=row.querySelector(".minfo");
+if(info&&!row.querySelector(".jz479-note")){
+var n=document.createElement("div");n.className="jz479-note";
+n.textContent=(ALIAS[svc.id]?ALIAS[svc.id]+" · ":"")+(svc.note||"")+
+(svc.mode==="direct"?"":" · 可自动派单（未真账号验证）");
+info.appendChild(n);
+var tag=document.createElement("span");
+tag.className="tag "+(svc.mode==="direct"?"jz479-direct":"jz479-auto");
+tag.textContent=svc.mode==="direct"?"官方直达":"可派单";
+var line=info.querySelector(".jz478-badgeline"); if(line)line.appendChild(tag);
+}
+var acts=row.querySelector(".jz478-acts");
+if(acts&&!acts.querySelector("[data-jz479-solo]")){
+if(svc.mode==="direct"){
+/* 直达型:检测无意义(无网页编辑器/禁自动/已停服),换官方直达;徽标明说 */
+acts.querySelectorAll(".jz478-btn").forEach(function(b){
+if(b.textContent==="检测"){
+b.textContent="官方直达";b.title=svc.note;
+var nb=b.cloneNode(true);b.parentNode.replaceChild(nb,b);
+nb.addEventListener("click",function(ev){ev.stopPropagation();openOfficial(svc);});
+}
+});
+var badge=row.querySelector("[data-jz478-badge]");
+if(badge){badge.className="jz478-badge warn";badge.textContent="官方直达 · 不自动派单";}
+}
+var solo=document.createElement("button");solo.className="jz478-btn";
+solo.setAttribute("data-jz479-solo",svc.id);solo.textContent="单聊";
+solo.addEventListener("click",function(ev){ev.stopPropagation();openSoloChat(svc.id);});
+var join=document.createElement("button");join.className="jz478-btn";
+join.setAttribute("data-jz479-join",svc.id);join.textContent="加群聊";
+join.addEventListener("click",function(ev){ev.stopPropagation();addToGroup(svc.id);});
+acts.appendChild(solo);acts.appendChild(join);
+}
+});
+});
+}
+if(typeof renderModelsTab==="function"&&!renderModelsTab.__jz479){
+var prevRMT=renderModelsTab;
+var wrappedRMT=function(){prevRMT();decorate479();};
+wrappedRMT.__jz479=true;renderModelsTab=wrappedRMT;
+}
+/* ===== 群聊/单聊派单（含图片/视频成员） ===== */
+var FIVE=["chatgpt","claude","gemini","grok","copilot"];
+function extraMembers(conv){
+return ((conv&&conv.members)||[]).filter(function(id){return!!byId(id)&&FIVE.indexOf(id)<0;});
+}
+function needs479(conv){return extraMembers(conv).length>0;}
+function buildMediaPrompt(svc,text){
+if(svc.domain==="image")
+return "\u3010聚智群聊·图片生成\u3011请直接生成图片，不要只给提示词或方案。\n图片需求："+text+
+"\n要求：按需求生成（未说明时默认横版、清晰、主体明确）；生成后用一句话说明画面内容。";
+if(svc.domain==="video")
+return "\u3010聚智群聊·视频生成\u3011请直接生成视频，不要只给脚本或方案。\n视频需求："+text+
+"\n要求：按需求生成（未说明时默认约5-10秒、横版、镜头运动自然）；生成后用一句话说明视频内容。";
+return "\u3010聚智群聊\u3011你是 "+svc.name+"，请以你的身份独立回答用户的问题。\n用户问："+text+"\n\n请直接给出你的回答。";
+}
+function buildPrompt479(conv,svc,text,prior){
+if(FIVE.indexOf(svc.id)>=0&&window.__jz478&&__jz478.buildPrompt)
+return __jz478.buildPrompt(conv,svc.id,text,prior);
+if((conv.members||[]).length===1&&(svc.domain==="text"))return text;
+return buildMediaPrompt(svc,text);
+}
+var pending={},seq=0;
+if(typeof window.__jzOfficialResult==="function"&&!window.__jzOfficialResult.__jz479){
+var prevRes=window.__jzOfficialResult;
+var wrappedRes=function(payload){
+prevRes(payload);
+var r=null;try{r=(typeof payload==="string")?JSON.parse(payload):payload;}catch(e){}
+if(r&&r.callbackId&&pending[r.callbackId]){
+var p=pending[r.callbackId];delete pending[r.callbackId];clearTimeout(p.timer);p.resolve(r);
+}
+};
+wrappedRes.__jz479=true;window.__jzOfficialResult=wrappedRes;
+}
+function callNative(svc,prompt){
+return new Promise(function(resolve){
+var cbId="jz479-"+(++seq)+"-"+Date.now();
+var timer=setTimeout(function(){
+delete pending[cbId];
+resolve({callbackId:cbId,id:svc.id,status:"failed",error:"超时未返回（240秒）"});
+},240000);
+pending[cbId]={resolve:resolve,timer:timer};
+try{window.AiStudioNative.dispatchOfficial(svc.id,svc.name,svc.url,prompt,cbId);}
+catch(e){delete pending[cbId];clearTimeout(timer);
+resolve({callbackId:cbId,id:svc.id,status:"failed",error:"原生桥调用失败："+(e&&e.message||e)});}
+});
+}
+async function runQueue479(conv,userMsg,text){
+var targets=((conv&&conv.members)||[]).filter(function(id){return!!byId(id);});
+var solo=(conv.members||[]).length===1;
+var card=document.createElement("div");card.className="jz478-card";card.id="jz479Card";
+var title=document.createElement("div");title.className="jz478-ct";
+title.textContent=solo?"官方账号派单":"官方账号群聊派单 · 含图片/视频成员（串行）";
+var desc=document.createElement("div");desc.className="jz478-cd";
+desc.textContent="你只发一次，系统串行派给各成员官方账号（未真账号验证，失败如实标注可重试）。"+
+"图片/视频的媒体文件抓不回聚智时只回填文本并标注去官方页查看，不假装已生成；官方直达型不自动派单。";
+card.appendChild(title);card.appendChild(desc);
+var rows={},prior=[],doneCount=0,autoCount=0;
+targets.forEach(function(id){
+var svc=byId(id); if(svc.mode!=="direct")autoCount++;
+var row=document.createElement("div");row.className="jz478-row";row.setAttribute("data-jz479-row",id);
+var nm=document.createElement("span");nm.className="jz478-nm";nm.textContent=svc.name;
+var st=document.createElement("span");st.className="jz478-st";st.textContent="排队中";
+row.appendChild(nm);row.appendChild(st);card.appendChild(row);
+rows[id]={row:row,st:st};
+});
+var sum=document.createElement("div");sum.className="jz478-sum";card.appendChild(sum);
+function attach(){var box=$("msgs");if(box&&card.parentNode!==box){box.appendChild(card);box.scrollTop=box.scrollHeight;}}
+attach();
+function setRow(id,t,cls){var r=rows[id];if(!r)return;r.st.className="jz478-st"+(cls?" "+cls:"");r.st.textContent=t;
+r.row.querySelectorAll(".jz478-btn").forEach(function(b){b.remove();});}
+function addBtn(id,label,fn,primary){var r=rows[id];if(!r)return;var b=document.createElement("button");
+b.className="jz478-btn"+(primary?" primary":"");b.textContent=label;
+b.addEventListener("click",fn);r.row.appendChild(b);}
+var inFlight={};
+async function dispatchOne(id){
+if(inFlight[id])return null; inFlight[id]=true;
+var svc=byId(id);
+if(svc.mode==="direct"){
+setRow(id,"官方直达 · 不自动派单（"+(svc.note||"")+"）","warn");
+addBtn(id,"打开官方页",function(){openOfficial(svc);},true);
+inFlight[id]=false; return {status:"direct",id:id};
+}
+setRow(id,"派单中…（官方账号"+(svc.domain==="image"?"生图中":svc.domain==="video"?"生成视频中":"生成中")+"）","");
+var prompt=buildPrompt479(conv,svc,text,prior);
+var r=await callNative(svc,prompt);
+if(r&&r.status==="failed"&&!/超时未返回/.test(r.error||"")){
+setRow(id,"失败（"+(r.error||"未返回")+"），自动重试中（1/1）…","warn");
+r=await callNative(svc,prompt);
+}
+inFlight[id]=false;
+if(r&&r.status==="done"&&r.text){
+var content=r.text;
+if(svc.domain==="image"||svc.domain==="video"){
+content+="\n\n（媒体文件未抓回聚智："+(svc.domain==="image"?"图片":"视频")+
+"生成结果请去官方页查看/下载："+svc.url+
+" 。以上为官方页回填文本，不代表媒体已在本页生成或展示。）";
+}
+var msg=pushMsg(conv,id,content);msg.officialAccount=true;
+if(svc.domain!=="text")msg.mediaDispatch={domain:svc.domain,url:svc.url,mediaFetched:false};
+saveData();prior.push({name:svc.name,text:r.text});doneCount++;
+renderMsgs();attach();if(typeof renderConvList==="function")renderConvList();
+setRow(id,svc.domain==="text"?"已回复 ✓（官方账号）":"已派单回填 ✓（媒体去官方页查看）","ok");
+if(svc.domain!=="text")addBtn(id,"去官方页看媒体",function(){openOfficial(svc);});
+}else if(r&&(r.status==="needs_human"||r.status==="login_required")){
+setRow(id,r.status==="login_required"?"未登录，需先去官方页登录":"需人工处理（验证码/确认等）","warn");
+addBtn(id,r.status==="login_required"?"去登录":"去处理",function(){openOfficial(svc);},true);
+addBtn(id,"重试",function(){dispatchOne(id).then(finish);});
+}else{
+setRow(id,"失败："+((r&&r.error)||"官方账号未返回内容"),"bad");
+addBtn(id,"重试",function(){dispatchOne(id).then(finish);},true);
+addBtn(id,"打开官方页",function(){openOfficial(svc);});
+}
+return r;
+}
+function finish(){
+sum.textContent="已完成 "+doneCount+" / "+autoCount+" 位可派单成员的官方账号回填。"+
+(targets.length>autoCount?"官方直达成员未自动派单，点其行按钮去官方页。":"")+
+(doneCount<autoCount?"未完成的成员可在上方逐个手动重试。":"");
+if(userMsg){userMsg.failed=autoCount>0&&doneCount===0;saveData();}
+}
+generating=true;activeConvs[conv.id]=true;
+if(typeof updateSendBtn==="function")updateSendBtn();
+if(typeof showNotice==="function")showNotice("");
+try{
+for(var i=0;i<targets.length;i++){await dispatchOne(targets[i]);finish();}
+if(!solo&&conv.autoSummary&&prior.length){
+var cmdr=conv.commander||"host";var csvc=byId(cmdr);
+if(csvc&&csvc.mode!=="direct"&&csvc.domain==="text"&&window.__jz478){
+var sr=await callNative(csvc,__jz478.buildSummaryPrompt(conv,text,prior));
+if(sr&&sr.status==="done"&&sr.text){
+var smsg=pushMsg(conv,cmdr,sr.text,{kind:"verdict"});smsg.officialAccount=true;saveData();
+renderMsgs();attach();
+}else sum.textContent+=" 汇总失败（各成员回复已保留）。";
+}else sum.textContent+=" 总指挥汇总已跳过：总指挥无可派单文本官方账号，不编造汇总。";
+}
+}finally{
+generating=false;delete activeConvs[conv.id];
+if(typeof updateSendBtn==="function")updateSendBtn();
+if(typeof renderConvList==="function")renderConvList();
+}
+finish();attach();
+if(typeof notifyRoundEvent==="function")notifyRoundEvent(conv,doneCount>0);
+if(doneCount>0&&typeof maybeAutoTitle==="function")maybeAutoTitle(conv);
+return doneCount>0;
+}
+if(typeof runUserTurn==="function"&&!runUserTurn.__jz479){
+var prevTurn=runUserTurn;
+var wrappedTurn=async function(conv,userMsg,text){
+var hasApi=false;try{hasApi=(typeof apiConfigured==="function")&&apiConfigured();}catch(e){}
+if(!hasApi&&conv&&conv.apiMode!==false&&bridgeHas("dispatchOfficial")&&needs479(conv))
+return runQueue479(conv,userMsg,text);
+return prevTurn(conv,userMsg,text);
+};
+wrappedTurn.__jz479=true;runUserTurn=wrappedTurn;
+}
+decorate479();
+setInterval(function(){var b=$("modelList");if(!b)return;
+if(b.querySelector(".modelrow[data-jz478]:not([data-jz479-done])"))decorate479();
+b.querySelectorAll("[data-jz478-badge]").forEach(function(el){
+var svc=byId(el.getAttribute("data-jz478-badge"));
+if(svc&&svc.mode==="direct"&&el.textContent.indexOf("官方直达")<0){
+el.className="jz478-badge warn";el.textContent="官方直达 · 不自动派单";}
+});},1500);
+window.__jz479={version:"v4.14.0",catalog:catalog,groups:groups,byId:byId,addToGroup:addToGroup,
+decorate479:decorate479,buildMediaPrompt:buildMediaPrompt,buildPrompt479:buildPrompt479,
+needs479:needs479,extraMembers:extraMembers,runQueue479:runQueue479,openOfficial:openOfficial};
+})();
+</script>
+<!-- ===== jz480 蜂巢协作 + 统一渠道中心 (v4.15.0) 自有实现 =====
+概念来源（只借概念与参数，不复制代码/文案/素材，审查见 hive-channels-audit-20261217.md）：
+DSH Go 2.1.0 蜂巢（AGPL-3.0）/ DS-Bot（Apache-2.0）/ cccc（Apache-2.0）/ codex-host（LGPL-3.0 仅概念）
+参数：wait≤150s、提问预算20、截断4000字、未读>12标省略、60轮停下问人、产物≤12、记录保留500 -->
+<style id="jz480-style">
+#jz480Btn,#jz480ChanBtn{display:flex;align-items:center;gap:8px;width:calc(100% - 20px);margin:4px 10px;height:44px;padding:0 18px 0 13px;border:0;border-radius:14px;background:rgba(217,164,65,.12);color:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
+#jz480ChanBtn{background:rgba(75,103,180,.10)}
+#jz480Btn:active,#jz480ChanBtn:active{transform:scale(.97)}
+#jz480Btn .badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#e5484d;color:#fff;font-size:12px;line-height:20px;text-align:center}
+.jz480-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.jz480-tabs button{height:34px;padding:0 14px;border-radius:17px;border:1px solid rgba(30,35,46,.14);background:transparent;font-size:14px;cursor:pointer;color:inherit}
+.jz480-tabs button.on{background:#1e232e;color:#fff;border-color:#1e232e}
+.jz480-note{font-size:13px;opacity:.68;margin:8px 0;text-align:left;line-height:1.55}
+.jz480-card{border:1px solid rgba(30,35,46,.10);border-radius:14px;padding:12px;margin:8px 0;text-align:left}
+.jz480-card h4{margin:0 0 4px;font-size:15px}
+.jz480-sub{font-size:13px;opacity:.68;line-height:1.5}
+.jz480-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.jz480-row button{min-height:34px;padding:4px 14px;border-radius:17px;border:1px solid rgba(30,35,46,.16);background:transparent;font-size:14px;cursor:pointer;color:inherit}
+.jz480-row button.pri{background:#4b67b4;color:#fff;border-color:#4b67b4}
+.jz480-row button:disabled{opacity:.45;cursor:default}
+.jz480-in{width:100%;box-sizing:border-box;border:1px solid rgba(30,35,46,.16);border-radius:12px;padding:10px 12px;font-size:15px;margin:6px 0;background:transparent;color:inherit}
+textarea.jz480-in{min-height:64px;resize:vertical}
+.jz480-sel{min-height:34px;border-radius:10px;border:1px solid rgba(30,35,46,.18);background:transparent;color:inherit;font-size:13.5px;padding:2px 6px}
+.jz480-tag{display:inline-block;padding:2px 9px;border-radius:9px;background:rgba(75,103,180,.12);font-size:12px;margin:2px 4px 2px 0}
+.jz480-tag.gold{background:rgba(217,164,65,.18)}
+.jz480-tag.ok{background:rgba(22,163,74,.14);color:#15803d}
+.jz480-tag.warn{background:rgba(217,119,6,.15);color:#b45309}
+.jz480-tag.bad{background:rgba(220,38,38,.12);color:#b91c1c}
+.jz480-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin:10px 0}
+.jz480-cell{border:1px solid rgba(217,164,65,.35);background:linear-gradient(160deg,rgba(217,164,65,.14),rgba(217,164,65,.03));border-radius:18px;padding:12px 10px;text-align:center;cursor:pointer}
+.jz480-cell .av{width:40px;height:40px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px}
+.jz480-cell .nm{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jz480-cell .st{font-size:11.5px;opacity:.7;margin-top:2px}
+.jz480-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:1px}
+.jz480-prog{height:6px;border-radius:3px;background:rgba(30,35,46,.10);overflow:hidden;margin-top:8px}
+.jz480-prog i{display:block;height:100%;background:linear-gradient(90deg,#d9a441,#e8bc5e);border-radius:3px}
+.jz480-msgs{max-height:46vh;overflow-y:auto;padding:4px 2px}
+.jz480-bub{max-width:88%;margin:8px 0;padding:9px 12px;border-radius:16px;background:rgba(75,103,180,.09);text-align:left;font-size:14.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.jz480-bub.me{margin-left:auto;background:rgba(75,103,180,.20)}
+.jz480-bub.sys{background:transparent;opacity:.65;font-size:12.5px;text-align:center;max-width:100%}
+.jz480-bub .who{font-size:12px;font-weight:700;opacity:.75;margin-bottom:2px}
+.jz480-bub .meta{font-size:11px;opacity:.6;margin-top:4px}
+.jz480-bub img{max-width:100%;border-radius:10px;margin-top:6px}
+.jz480-seat{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(30,35,46,.07);flex-wrap:wrap}
+.jz480-seat button{min-height:34px;padding:4px 14px;border-radius:17px;border:1px solid rgba(30,35,46,.16);background:transparent;font-size:13.5px;cursor:pointer;color:inherit}
+.jz480-seat .av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;flex:none}
+@media(min-width:900px){#modalBox.jz480-wide{max-width:920px;width:min(920px,94vw)}}
+</style>
+<script id="jz480-js">
+(function(){
+"use strict";
+var KEY="jz480_state_v1";
+var PARAMS={waitMaxMs:150000,askBudget:20,truncChars:4000,unreadOmit:12,roundPause:60,madeMax:12,talkKeep:500,stillMs:90000};
+var PERMS=[["readonly","只读"],["dispatch","可派活"],["approve","可审批"],["admin","管理员"]];
+function permRank(p){for(var i=0;i<PERMS.length;i++)if(PERMS[i][0]===p)return i;return 0}
+function permName(p){for(var i=0;i<PERMS.length;i++)if(PERMS[i][0]===p)return PERMS[i][1];return p}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+var S=load();
+S.rooms=Array.isArray(S.rooms)?S.rooms:[];S.audit=Array.isArray(S.audit)?S.audit:[];
+S.chan=S.chan||{};S.chan.active=S.chan.active||{};S.chan.fallback=S.chan.fallback||{};
+S.chan.custom=Array.isArray(S.chan.custom)?S.chan.custom:[];
+S.updatedAt=S.updatedAt||0;
+var syncNote="本地模式：未登录聚智服务器，蜂巢数据只存本机。登录后房间状态经服务器跨设备同步。";
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){S.updatedAt=Date.now();saveLocal();pushState();}
+function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function trunc(t){t=String(t||"");if(t.length<=PARAMS.truncChars)return t;return t.slice(0,PARAMS.truncChars)+"\n…（已截断，原 "+t.length+" 字）"}
+function firstLine(t){return String(t||"").split("\n")[0].slice(0,120)}
+function audit(action,detail){
+  var row={id:uid(),at:new Date().toISOString(),action:action,detail:String(detail||"").slice(0,300)};
+  S.audit.push(row);if(S.audit.length>500)S.audit=S.audit.slice(-500);
+  saveLocal();pushAudit(row);return row;
+}
+/* ---------- 渠道注册表：文本/图片/视频 × 官方登录/API/免费额度 ---------- */
+var BUILTIN_CHANNELS=[
+ /* 文本：官方登录（十家自动派单适配器已接入、未真账号验证） */
+ {id:"off-chatgpt",name:"ChatGPT / GPT",modality:"text",access:"official",memberId:"chatgpt",url:"https://chatgpt.com",status:"wired",note:"官方账号自动派单已接入，未真账号验证"},
+ {id:"off-claude",name:"Claude",modality:"text",access:"official",memberId:"claude",url:"https://claude.ai",status:"wired",note:"默认半自动预填，未真账号验证"},
+ {id:"off-gemini",name:"Gemini",modality:"text",access:"official",memberId:"gemini",url:"https://gemini.google.com",status:"wired",note:"官方账号自动派单已接入，未真账号验证"},
+ {id:"off-grok",name:"Grok",modality:"text",access:"official",memberId:"grok",url:"https://grok.com",status:"wired",note:"官方账号自动派单已接入，未真账号验证"},
+ {id:"off-grokbot",name:"Grok Bot（xAI）",modality:"text",access:"official",memberId:"grokbot",url:"https://x.ai/bot",status:"manual",note:"xAI 独立 AI 队友 App，无网页聊天页，官方直达下载使用"},
+ {id:"off-copilot",name:"Copilot",modality:"text",access:"official",memberId:"copilot",url:"https://copilot.microsoft.com",status:"wired",note:"官方账号自动派单已接入，未真账号验证"},
+ {id:"off-deepseek",name:"DeepSeek",modality:"text",access:"official",memberId:"deepseek",url:"https://chat.deepseek.com",status:"wired",note:"官方账号自动派单已接入，未真账号验证"},
+ {id:"off-kimi",name:"Kimi",modality:"text",access:"official",memberId:"kimi",url:"https://www.kimi.com",status:"wired",note:"官方账号自动派单已接入，未真账号验证"},
+ {id:"off-qianwen",name:"通义千问",modality:"text",access:"official",memberId:"qianwen",url:"https://www.tongyi.com/qianwen",status:"wired",note:"官方账号自动派单已接入，未真账号验证"},
+ {id:"off-doubao",name:"豆包",modality:"text",access:"official",memberId:"doubao",url:"https://www.doubao.com/chat/",status:"wired",note:"官方账号自动派单已接入，未真账号验证"},
+ {id:"off-zhipu",name:"智谱清言",modality:"text",access:"official",memberId:"zhipu",url:"https://chatglm.cn",status:"wired",note:"官方账号自动派单已接入，未真账号验证"},
+ {id:"api-text",name:"自配 API（OpenAI 兼容）",modality:"text",access:"api",status:"config",note:"在设置里配渠道/Key 后真调用，故障转移按下方顺序"},
+ {id:"free-text",name:"免费渠道预设",modality:"text",access:"free",status:"config",note:"免费额度渠道在设置中配置，未配置不产生回复"},
+ /* 图片（与模型名册 jz479 对齐：auto=官方账号派单未真验证，direct=官方直达） */
+ {id:"img-gpt",name:"GPT Image（ChatGPT生图）",modality:"image",access:"official",memberId:"gptimage",url:"https://chatgpt.com",status:"wired",note:"ChatGPT 官方账号生图，自动派单未真账号验证"},
+ {id:"img-imagen",name:"Imagen（Gemini生图）",modality:"image",access:"official",memberId:"imagen",url:"https://gemini.google.com",status:"wired",note:"Gemini 官方账号生图，自动派单未真账号验证"},
+ {id:"img-mj",name:"Midjourney",modality:"image",access:"official",memberId:"midjourney",url:"https://www.midjourney.com",status:"manual",note:"付费订阅且条款禁自动工具，官方直达手动回填"},
+ {id:"img-flux",name:"FLUX",modality:"image",access:"official",memberId:"flux",url:"https://playground.bfl.ai",status:"manual",note:"官方 Playground 为开发者控制台，官方直达"},
+ {id:"img-jimeng",name:"即梦生图",modality:"image",access:"official",memberId:"jimeng-img",url:"https://jimeng.jianying.com",status:"wired",note:"官方账号派单未真账号验证"},
+ {id:"img-wanxiang",name:"通义万相生图",modality:"image",access:"official",memberId:"wanxiang-img",url:"https://tongyi.aliyun.com/wanxiang",status:"wired",note:"官方账号派单未真账号验证"},
+ {id:"img-kling",name:"可灵生图",modality:"image",access:"official",memberId:"kling-img",url:"https://klingai.com",status:"wired",note:"官方账号派单未真账号验证"},
+ {id:"img-doubao",name:"豆包生图",modality:"image",access:"official",memberId:"doubao-img",url:"https://www.doubao.com/chat/",status:"wired",note:"官方账号派单未真账号验证"},
+ {id:"api-image",name:"自配图片 API（兼容 /images/generations）",modality:"image",access:"api",status:"config",note:"下方填 base+Key+模型后真调用"},
+ /* 视频 */
+ {id:"vid-veo",name:"Veo（Gemini视频）",modality:"video",access:"official",memberId:"veo",url:"https://gemini.google.com",status:"wired",note:"Gemini 官方账号生成视频，自动派单未真账号验证"},
+ {id:"vid-seedance",name:"Seedance（即梦视频）",modality:"video",access:"official",memberId:"jimeng-video",url:"https://jimeng.jianying.com",status:"wired",note:"即梦官方账号派单未真账号验证"},
+ {id:"vid-kling",name:"可灵视频",modality:"video",access:"official",memberId:"kling-video",url:"https://klingai.com",status:"wired",note:"官方账号派单未真账号验证"},
+ {id:"vid-runway",name:"Runway",modality:"video",access:"official",memberId:"runway",url:"https://app.runway.com",status:"wired",note:"官方账号派单未真账号验证"},
+ {id:"vid-hailuo",name:"海螺视频",modality:"video",access:"official",memberId:"hailuo-video",url:"https://hailuoai.com/video",status:"wired",note:"官方账号派单未真账号验证"},
+ {id:"vid-pika",name:"Pika",modality:"video",access:"official",memberId:"pika",url:"https://pika.art",status:"wired",note:"官方账号派单未真账号验证"},
+ {id:"vid-luma",name:"Luma Dream Machine",modality:"video",access:"official",memberId:"luma",url:"https://lumalabs.ai/dream-machine",status:"wired",note:"官方账号派单未真账号验证"},
+ {id:"vid-vidu",name:"Vidu",modality:"video",access:"official",memberId:"vidu",url:"https://www.vidu.cn",status:"wired",note:"官方账号派单未真账号验证"},
+ {id:"vid-wanxiang",name:"通义万相视频",modality:"video",access:"official",memberId:"wanxiang-video",url:"https://tongyi.aliyun.com/wanxiang",status:"wired",note:"官方账号派单未真账号验证"},
+ {id:"vid-sora",name:"Sora（已停服）",modality:"video",access:"official",memberId:"sora",url:"https://sora.chatgpt.com/sunset",status:"manual",note:"网页/App 已停服，仅导出页，官方直达标注"},
+ {id:"api-video",name:"自配视频 API（兼容端点）",modality:"video",access:"api",status:"config",note:"各家视频接口不统一，配置后尝试调用，未验证"}
+];
+function allChannels(){return BUILTIN_CHANNELS.concat(S.chan.custom)}
+function chanById(id){var l=allChannels();for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i];return null}
+function modalityName(m){return m==="image"?"图片":m==="video"?"视频":"文本"}
+function accessName(a){return a==="official"?"官方登录":a==="api"?"API":a==="free"?"免费额度":a}
+function statusName(s){return s==="wired"?"已接入·未真账号验证":s==="config"?"配置后可用":s==="manual"?"官方直达·手动回填":"待接入"}
+function chanReady(c){
+  if(!c)return false;
+  if(c.status==="wired")return true;
+  if(c.custom&&c.base&&c.key&&c.model)return true;
+  if(c.id==="api-text"||c.id==="free-text"){try{return typeof apiConfigured==="function"&&apiConfigured()}catch(e){return false}}
+  return false;
+}
+function resolveChain(modality){
+  var ids=[],act=S.chan.active[modality];
+  if(act)ids.push(act);
+  (S.chan.fallback[modality]||[]).forEach(function(id){if(ids.indexOf(id)<0)ids.push(id)});
+  return ids.map(chanById).filter(Boolean);
+}
+function setActiveChannel(modality,id){
+  S.chan.active[modality]=id;audit("channel_switch",modalityName(modality)+" 渠道切到 "+(chanById(id)?chanById(id).name:id));save();
+}
+function setFallback(modality,ids){S.chan.fallback[modality]=ids.slice();audit("channel_fallback",modalityName(modality)+" 故障转移顺序："+ids.join(" > "));save();}
+/* ---------- 房间 / 席位 / 任务 ---------- */
+function roomById(id){for(var i=0;i<S.rooms.length;i++)if(S.rooms[i].id===id)return S.rooms[i];return null}
+function seatById(room,sid){for(var i=0;i<room.seats.length;i++)if(room.seats[i].id===sid)return room.seats[i];return null}
+function createRoom(title,mode,seats){
+  var room={id:uid(),title:title||"未命名房间",mode:mode==="each"?"each":"split",
+    createdAt:Date.now(),lastAt:Date.now(),paused:false,rounds:0,askUsed:0,
+    seats:(seats||[]).map(function(s){return{id:uid(),name:s.name,memberId:s.memberId||"",channelId:s.channelId||"",
+      modality:s.modality||"text",perm:s.perm||"dispatch",harness:s.harness||"官方账号",state:"idle",lastActive:Date.now()}}),
+    tasks:[],msgs:[]};
+  S.rooms.push(room);sysMsg(room,"房间「"+room.title+"」已开（"+(room.mode==="each"?"各想各的":"分工做")+"），"+room.seats.length+" 个席位。无中心指挥，席位间可直接互问。");
+  audit("room_create",room.title+" / "+room.seats.length+" 席位");save();return room;
+}
+function sysMsg(room,text){pushMsg(room,{by:"sys",kind:"sys",text:text})}
+function pushMsg(room,m){
+  m.id=m.id||uid();m.at=m.at||Date.now();m.delivery=m.delivery||"delivered";
+  room.msgs.push(m);if(room.msgs.length>PARAMS.talkKeep)room.msgs=room.msgs.slice(-PARAMS.talkKeep);
+  room.lastAt=Date.now();return m;
+}
+function can(seat,action){
+  if(!seat)return false;var r=permRank(seat.perm);
+  if(action==="read")return r>=0;
+  if(action==="dispatch"||action==="ask"||action==="task")return r>=1;
+  if(action==="approve")return r>=2;
+  if(action==="admin")return r>=3;
+  return false;
+}
+function setSeatPerm(room,seat,perm,byName){
+  var old=seat.perm;seat.perm=perm;
+  audit("seat_perm",room.title+" · "+seat.name+" 权限 "+permName(old)+" → "+permName(perm)+(byName?"（"+byName+"）":""));
+  sysMsg(room,seat.name+" 的权限档改为「"+permName(perm)+"」，已留审计。权限不随消息传递，席位不能替人批准。");
+  save();
+}
+function addTask(room,title,details,modality,assigneeSeatId,bySeat){
+  if(bySeat&&!can(bySeat,"task"))throw new Error("该席位是只读档，不能派活");
+  var t={id:uid(),title:title,details:details||"",modality:modality||"text",state:"open",
+    assignee:assigneeSeatId||"",steps:[],evidence:"",made:[],needs:"",handoffFrom:"",createdAt:Date.now()};
+  room.tasks.push(t);
+  sysMsg(room,"新任务："+title+"（"+modalityName(t.modality)+"）"+(t.assignee?"，指定给 "+(seatById(room,t.assignee)||{}).name:"，等席位认领"));
+  audit("task_add",room.title+" · "+title);save();return t;
+}
+function taskById(room,tid){for(var i=0;i<room.tasks.length;i++)if(room.tasks[i].id===tid)return room.tasks[i];return null}
+function claimTask(room,task,seat){
+  if(!can(seat,"task"))throw new Error("只读席位不能认领任务");
+  if(task.assignee&&task.assignee!==seat.id)throw new Error("任务已指定给其他席位，做不下去或够不着时才放开");
+  task.assignee=seat.id;task.state="doing";seat.state="busy";seat.lastActive=Date.now();
+  sysMsg(room,seat.name+" 认领了「"+task.title+"」。");save();return task;
+}
+function stepTask(room,task,seat,text){
+  task.steps.push({at:Date.now(),by:seat?seat.name:"我",text:text});seat&&(seat.lastActive=Date.now());
+  pushMsg(room,{by:seat?seat.id:"me",kind:"say",text:"「"+task.title+"」进度："+text});save();
+}
+function doneTask(room,task,seat,evidence,made){
+  task.state="done";task.evidence=evidence||"";
+  task.made=(made||[]).slice(0,PARAMS.madeMax);
+  if(seat){seat.state="idle";seat.lastActive=Date.now()}
+  /* 自动回报（codex-host 概念）：完成即回房间气泡汇报，第一行结论 */
+  pushMsg(room,{by:seat?seat.id:"me",kind:"answer",
+    text:"「"+task.title+"」已完成。"+(evidence?"\n验收证据："+evidence:"")+
+      (task.made.length?"\n产物："+task.made.map(function(m){return m.name||m.url||m}).join("、"):"")});
+  audit("task_done",room.title+" · "+task.title);save();return task;
+}
+function handoffTask(room,task,fromSeat,toSeat,reason){
+  /* 成员失败交接：写明原因，手里的活转给其他席位 */
+  task.handoffFrom=fromSeat?fromSeat.name:"";task.assignee=toSeat?toSeat.id:"";
+  task.state=toSeat?"doing":"open";
+  if(fromSeat){fromSeat.state="trouble";fromSeat.lastActive=Date.now()}
+  if(toSeat){toSeat.state="busy";toSeat.lastActive=Date.now()}
+  sysMsg(room,(fromSeat?fromSeat.name:"原席位")+" 做不下去「"+task.title+"」："+(reason||"未说明")+
+    "。任务已交接给 "+(toSeat?toSeat.name:"待认领")+"。");
+  audit("task_handoff",room.title+" · "+task.title+" → "+(toSeat?toSeat.name:"待认领")+"（"+(reason||"")+"）");
+  save();return task;
+}
+function roomProgress(room){
+  if(!room.tasks.length)return 0;
+  return Math.round(room.tasks.filter(function(t){return t.state==="done"}).length/room.tasks.length*100);
+}
+function unreadFor(room,seatId){
+  return room.msgs.filter(function(m){return m.kind==="ask"&&m.to===seatId&&m.delivery!=="answered"&&m.delivery!=="read"}).length;
+}
+/* ---------- peers 互问：send / wait / read（自有语义） ---------- */
+var waiters={}; /* askId -> [resolve] */
+function settleWait(askId,val){(waiters[askId]||[]).forEach(function(r){r(val)});delete waiters[askId]}
+function sendAsk(room,fromSeat,toSeat,text,mode){
+  if(room.paused)throw new Error("房间已暂停，先恢复再派活");
+  if(fromSeat&&!can(fromSeat,"ask"))throw new Error("只读席位不能提问派活");
+  if(room.askUsed>=PARAMS.askBudget){
+    sysMsg(room,"本轮提问预算（"+PARAMS.askBudget+" 次）已用完，停下来等你决定是否继续。");
+    throw new Error("提问预算已用完（"+PARAMS.askBudget+"）");
+  }
+  room.askUsed++;room.rounds++;
+  var m=pushMsg(room,{by:fromSeat?fromSeat.id:"me",to:toSeat.id,kind:"ask",text:trunc(text),
+    mode:mode||"sendReply",delivery:"queued"});
+  if(room.rounds>=PARAMS.roundPause){
+    room.paused=true;sysMsg(room,"来回已满 "+PARAMS.roundPause+" 次而你一直没说话，房间暂停，等你开口再继续。");
+  }
+  save();
+  if(m.mode==="mail"){
+    /* Mail 模式（cccc 概念）：留收件箱不打断，不立即执行 */
+    m.delivery="delivered";mailToInbox(room,toSeat,text);save();
+    return Promise.resolve(m);
+  }
+  return execAsk(room,toSeat,m).then(function(){return m});
+}
+function mailToInbox(room,seat,text){
+  try{
+    var t=window.__jz473;if(!t)return;
+    var st=t.state();
+    st.inbox.push({id:uid(),title:"["+room.title+"] 给 "+seat.name+" 的留言："+firstLine(text),
+      from:room.title,kind:"决策",status:st.always&&st.always[room.title]?"approved":"pending",
+      auto:!!(st.always&&st.always[room.title])});
+  }catch(e){}
+}
+function waitAsk(askId,timeoutMs){
+  var ms=Math.min(timeoutMs||PARAMS.waitMaxMs,PARAMS.waitMaxMs);
+  return new Promise(function(resolve){
+    var done=false;
+    var timer=setTimeout(function(){if(!done){done=true;resolve({timeout:true,askId:askId})}},ms);
+    (waiters[askId]=waiters[askId]||[]).push(function(v){if(!done){done=true;clearTimeout(timer);resolve(v)}});
+  });
+}
+function readRoom(room,seatId,limit){
+  var list=room.msgs.slice(-(limit||50));
+  list.forEach(function(m){if(m.to===seatId&&m.delivery==="delivered")m.delivery="read"});
+  saveLocal();return list;
+}
+function answerAsk(room,askMsg,seat,text){
+  askMsg.delivery="answered";
+  var a=pushMsg(room,{by:seat.id,to:askMsg.by,kind:"answer",text:trunc(text),askId:askMsg.id,delivery:"delivered"});
+  seat.state="idle";seat.lastActive=Date.now();save();
+  settleWait(askMsg.id,{timeout:false,answer:a});
+  return a;
+}
+function failAsk(room,askMsg,seat,err){
+  askMsg.delivery="failed";seat.state="trouble";seat.lastActive=Date.now();
+  sysMsg(room,seat.name+" 没答上来："+err+"。可把手里的任务交接给其他席位。");
+  save();settleWait(askMsg.id,{timeout:false,failed:true,error:err});
+}
+/* 执行一条提问：API 真调用 / 官方账号桥 / 无通道如实排队。故障转移按渠道顺序。 */
+function bridgeHas(name){try{return !!(window.AiStudioNative&&typeof window.AiStudioNative[name]==="function")}catch(e){return false}}
+var officialPending={};
+function installOfficialChain(){
+  if(window.__jz480Chain)return;window.__jz480Chain=true;
+  var prev=window.__jzOfficialResult;
+  window.__jzOfficialResult=function(payload){
+    var d=null;try{d=typeof payload==="string"?JSON.parse(payload):payload}catch(e){}
+    if(d&&d.callbackId&&officialPending[d.callbackId]){
+      var cb=officialPending[d.callbackId];delete officialPending[d.callbackId];cb(d);return;
+    }
+    if(typeof prev==="function")prev(payload);
+  };
+}
+function execOfficial(seat,prompt){
+  return new Promise(function(resolve,reject){
+    installOfficialChain();
+    var cbId="jz480-"+uid();
+    var ch=chanById(seat.channelId);
+    var url=(ch&&ch.url)||"";
+    var timer=setTimeout(function(){delete officialPending[cbId];reject(new Error("官方账号派单超时"))},PARAMS.waitMaxMs);
+    officialPending[cbId]=function(d){
+      clearTimeout(timer);
+      if(d&&d.status==="done"&&d.text)resolve(d.text);
+      else reject(new Error((d&&(d.error||d.status))||"官方账号未返回"));
+    };
+    try{window.AiStudioNative.dispatchOfficial(seat.memberId,seat.name,url,prompt,cbId)}
+    catch(e){clearTimeout(timer);delete officialPending[cbId];reject(e)}
+  });
+}
+function execApi(seat,room,prompt){
+  var memberId=["chatgpt","claude","gemini","grok","copilot","host"].indexOf(seat.memberId)>=0?seat.memberId:"host";
+  var persona="你是蜂巢房间「"+room.title+"」的席位「"+seat.name+"」。无中心指挥，与其他席位平等协作。回答第一行写结论，细节在后。";
+  return callChat(memberId,persona,[{role:"user",content:prompt}]);
+}
+function execImage(chan,prompt){
+  if(!(chan&&chan.custom&&chan.base&&chan.key&&chan.model))
+    return Promise.reject(new Error("图片渠道未配置真接口（待接入），不造假生成"));
+  return fetch(chan.base.replace(/\/+$/,"")+"/images/generations",{method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+chan.key},
+    body:JSON.stringify({model:chan.model,prompt:prompt,n:1})}).then(function(res){
+      if(!res.ok)throw new Error("图片接口 HTTP "+res.status);
+      return res.json();
+    }).then(function(d){
+      var item=d&&d.data&&d.data[0];
+      if(!item)throw new Error("图片接口未返回产物");
+      return item.url||(item.b64_json?"data:image/png;base64,"+item.b64_json:"");
+    });
+}
+function execAsk(room,seat,askMsg){
+  askMsg.delivery="delivered";seat.state="busy";seat.lastActive=Date.now();save();renderIfOpen();
+  var prompt=askMsg.text;
+  var chain=resolveChain(seat.modality);
+  var attempts=[];
+  if(seat.modality==="image"||seat.modality==="video"){
+    var cands=chain.filter(chanReady);
+    if(seat.channelId&&chanReady(chanById(seat.channelId)))cands=[chanById(seat.channelId)].concat(cands);
+    if(!cands.length){
+      askMsg.delivery="queued";seat.state="waiting";save();renderIfOpen();
+      sysMsg(room,seat.name+" 的"+modalityName(seat.modality)+"渠道未接真接口（待接入），任务已排队，不造假产物。配好自配 API 或官方直达手动回填后可继续。");
+      save();renderIfOpen();return Promise.resolve(askMsg);
+    }
+    var tryNext=function(i){
+      if(i>=cands.length)throw new Error("全部"+modalityName(seat.modality)+"渠道失败："+attempts.join("；"));
+      var cand=cands[i];
+      var runOne=(cand.custom)?execImage(cand,prompt)
+        :(bridgeHas("dispatchOfficial")&&cand.memberId)
+          ?execOfficial({memberId:cand.memberId,name:cand.name,channelId:cand.id},prompt)
+          :Promise.reject(new Error(cand.name+" 需官方桥（App 内）或自配 API"));
+      return runOne.then(function(url){
+        var isUrl=/^(https?:|data:image)/.test(url||"");
+        var a=answerAsk(room,askMsg,seat,isUrl?"产物已生成（"+cands[i].name+"）。":("官方账号已派单（"+cands[i].name+"），回复："+url+"\n媒体文件若未抓回，请去官方页查看，不假装已生成。"));
+        if(isUrl)a.artifact=url;save();renderIfOpen();return askMsg;
+      }).catch(function(e){attempts.push(cands[i].name+"："+e.message);return tryNext(i+1)});
+    };
+    return tryNext(0).catch(function(e){failAsk(room,askMsg,seat,e.message);renderIfOpen();return askMsg});
+  }
+  var hasApi=false;try{hasApi=typeof apiConfigured==="function"&&apiConfigured()}catch(e){}
+  var hasBridge=bridgeHas("dispatchOfficial")&&seat.memberId;
+  var order=[];
+  /* 故障转移：当前渠道优先，其后按 fallback 顺序；官方席位先官方、API 兜底，反之亦然 */
+  if(hasBridge)order.push("official");
+  if(hasApi)order.push("api");
+  if(!order.length){
+    askMsg.delivery="queued";seat.state="waiting";save();
+    sysMsg(room,seat.name+" 暂无可用通道（无 API、官方桥不可用），提问已排队，不编造回复。登录官方账号或配置 API 后点「重试」。");
+    save();renderIfOpen();return Promise.resolve(askMsg);
+  }
+  var run=function(i){
+    if(i>=order.length)throw new Error(attempts.join("；"));
+    var p=order[i]==="official"?execOfficial(seat,prompt):execApi(seat,room,prompt);
+    return p.then(function(text){
+      answerAsk(room,askMsg,seat,text);renderIfOpen();return askMsg;
+    }).catch(function(e){
+      attempts.push((order[i]==="official"?"官方账号":"API")+"："+e.message);
+      if(i+1<order.length)sysMsg(room,seat.name+" 的"+(order[i]==="official"?"官方账号":"API")+"通道失败，故障转移到下一渠道…");
+      save();return run(i+1);
+    });
+  };
+  return run(0).catch(function(e){failAsk(room,askMsg,seat,e.message);renderIfOpen();return askMsg});
+}
+function retryQueued(room){
+  var n=0;
+  room.msgs.filter(function(m){return m.kind==="ask"&&m.delivery==="queued"}).forEach(function(m){
+    var seat=seatById(room,m.to);if(seat){n++;execAsk(room,seat,m)}
+  });
+  return n;
+}
+/* ---------- 跨设备中继：经现有团队状态接口（服务端 hive 键） ---------- */
+function teamTarget(){
+  try{
+    if(window.__v400&&__v400.serverLoggedIn())return{kind:"server"};
+    var r=window.DB&&DB.settings&&DB.settings.remote;
+    if(r&&r.address&&r.token)return{kind:"remote",base:String(r.address).replace(/\/+$/,""),token:r.token};
+  }catch(e){}
+  return null;
+}
+function teamApi(path,opts){
+  opts=opts||{};var t=teamTarget();if(!t)return Promise.reject(new Error("未登录"));
+  if(t.kind==="server")return window.__v400.serverApi(path,opts);
+  return fetch(t.base+path,{method:opts.method||"GET",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+t.token},
+    body:opts.body!==undefined?JSON.stringify(opts.body):undefined}).then(function(res){
+      return res.json().catch(function(){return null}).then(function(d){
+        if(!res.ok||!d||d.ok===false)throw new Error((d&&d.error)||("HTTP "+res.status));
+        return d;});
+    });
+}
+var pushTimer=null;
+function hiveSnapshot(){
+  /* 自配渠道 Key 只存本机，不进服务器同步包 */
+  var chan=JSON.parse(JSON.stringify(S.chan));
+  (chan.custom||[]).forEach(function(c){delete c.key});
+  return{rooms:S.rooms,audit:S.audit.slice(-200),chan:chan,updatedAt:S.updatedAt};
+}
+function pushState(){
+  if(!teamTarget())return;
+  clearTimeout(pushTimer);
+  pushTimer=setTimeout(function(){
+    var base={};
+    try{var t=window.__jz473;if(t){var st=t.state();
+      base={inbox:st.inbox,always:st.always,swarm:st.swarm,employees:st.employees,
+        shares:st.shares,channels:st.channels,doc:st.doc};}}catch(e){}
+    base.hive=hiveSnapshot();
+    teamApi("/api/team/state",{method:"PUT",body:{state:base}}).then(function(){
+      syncNote="已同步到聚智服务器：房间状态跨设备可见（同一账号）。派单执行仍依赖各设备自己的官方账号/API 通道。";
+      var el=document.getElementById("jz480SyncNote");if(el)el.textContent=syncNote;
+    }).catch(function(e){
+      syncNote="同步失败（"+e.message+"），已保留本机数据；旧版服务端不支持蜂巢键时也会如此，升级服务端后恢复。";
+      var el=document.getElementById("jz480SyncNote");if(el)el.textContent=syncNote;
+    });
+  },400);
+}
+function pullState(){
+  if(!teamTarget()){syncNote="本地模式：未登录聚智服务器，蜂巢数据只存本机。登录后房间状态经服务器跨设备同步。";return Promise.resolve(false)}
+  return teamApi("/api/team/state").then(function(d){
+    var hive=d&&d.state&&d.state.hive;
+    if(hive&&(hive.updatedAt||0)>S.updatedAt){
+      S.rooms=Array.isArray(hive.rooms)?hive.rooms:S.rooms;
+      S.audit=Array.isArray(hive.audit)?hive.audit:S.audit;
+      if(hive.chan)S.chan=hive.chan;
+      S.updatedAt=hive.updatedAt||S.updatedAt;saveLocal();
+      syncNote="已从服务器拉取蜂巢状态（跨设备同步）。";
+    }else{
+      syncNote="已连接服务器，蜂巢状态以本机较新版本为准并已回推。";
+      pushState();
+    }
+    renderIfOpen();return true;
+  }).catch(function(e){
+    syncNote="拉取蜂巢状态失败（"+e.message+"），当前显示本机数据。";return false;
+  });
+}
+function pushAudit(row){
+  if(!teamTarget())return;
+  teamApi("/api/team/audit",{method:"POST",body:{action:row.action,detail:row.detail}}).catch(function(){});
+}
+/* ---------- UI ---------- */
+var tab="map",curRoomId=null;
+function seatColor(seat){
+  try{var m=typeof memberById==="function"?memberById(seat.memberId):null;if(m&&m.color)return m.color}catch(e){}
+  return seat.modality==="image"?"#b45309":seat.modality==="video"?"#7c3aed":"#4b67b4";
+}
+function seatStateDot(seat){
+  var still=seat.state==="busy"&&Date.now()-seat.lastActive>PARAMS.stillMs;
+  var c=seat.state==="busy"?(still?"#d97706":"#16a34a"):seat.state==="waiting"?"#d9a441":seat.state==="trouble"?"#dc2626":"#9aa7bd";
+  var t=seat.state==="busy"?(still?Math.round((Date.now()-seat.lastActive)/60000)+" 分钟没动静":"在忙"):
+    seat.state==="waiting"?"等通道":seat.state==="trouble"?"做不下去":"空闲";
+  return{color:c,text:t};
+}
+function tabsHtml(){
+  var t=[["map","蜂巢地图"],["rooms","房间"],["chan","渠道中心"],["audit","审计"]];
+  return '<div class="jz480-tabs">'+t.map(function(x){
+    return '<button data-jz480tab="'+x[0]+'" class="'+(tab===x[0]?"on":"")+'">'+x[1]+"</button>";
+  }).join("")+"</div>";
+}
+function mapHtml(){
+  var h='<div class="jz480-note">无中心指挥：每个席位平等，可直接互问（send/wait/read）。格子=席位，蜜色进度=房间任务完成度，圆点=状态。</div>';
+  if(!S.rooms.length)h+='<div class="jz480-note">还没有房间。去「房间」页建一个，挑成员/多模态渠道坐席。</div>';
+  S.rooms.forEach(function(room){
+    h+='<div class="jz480-card"><h4>'+esc(room.title)+' <span class="jz480-tag gold">'+(room.mode==="each"?"各想各的":"分工做")+'</span>'+
+      (room.paused?'<span class="jz480-tag warn">已暂停</span>':"")+'</h4>'+
+      '<div class="jz480-sub">'+room.seats.length+" 席位 · "+room.tasks.filter(function(t){return t.state==="done"}).length+"/"+room.tasks.length+
+      " 任务完成 · 来回 "+room.rounds+" 次</div>"+
+      '<div class="jz480-prog"><i style="width:'+roomProgress(room)+'%"></i></div>'+
+      '<div class="jz480-map">'+room.seats.map(function(seat){
+        var d=seatStateDot(seat);var un=unreadFor(room,seat.id);
+        return '<div class="jz480-cell" data-jz480room="'+room.id+'"><div class="av" style="background:'+seatColor(seat)+'">'+esc(seat.name.slice(0,1))+'</div>'+
+          '<div class="nm">'+esc(seat.name)+'</div><div class="st"><span class="jz480-dot" style="background:'+d.color+'"></span>'+d.text+
+          (un?" · 未读 "+(un>PARAMS.unreadOmit?PARAMS.unreadOmit+"+":un):"")+'</div>'+
+          '<div class="st">'+modalityName(seat.modality)+" · "+permName(seat.perm)+"</div></div>";
+      }).join("")+"</div></div>";
+  });
+  return h;
+}
+function memberOptions(){
+  var list=[];
+  try{list=(typeof allMembers==="function"?allMembers():[]).map(function(m){return{id:m.id,name:m.name}})}catch(e){}
+  if(!list.length)list=[{id:"chatgpt",name:"ChatGPT"},{id:"claude",name:"Claude"},{id:"gemini",name:"Gemini"},{id:"grok",name:"Grok"},{id:"copilot",name:"Copilot"}];
+  return list;
+}
+function roomsHtml(){
+  var h='<div class="jz480-note">建房：挑席位（文本成员/图片/视频渠道），每席位有权限档。房间内群聊气泡、共享任务清单、失败交接都在房内。</div>';
+  h+='<input class="jz480-in" id="jz480RoomTitle" placeholder="房间名，如：新品发布蜂巢">';
+  h+='<div class="jz480-row"><select class="jz480-sel" id="jz480RoomMode"><option value="split">分工做</option><option value="each">各想各的</option></select>';
+  memberOptions().forEach(function(m){
+    h+='<label class="jz480-tag"><input type="checkbox" data-jz480seat="'+m.id+'" data-name="'+esc(m.name)+'" checked> '+esc(m.name)+"</label>";
+  });
+  h+='<label class="jz480-tag gold"><input type="checkbox" data-jz480seat-chan="api-image"> 图片席位</label>';
+  h+='<label class="jz480-tag gold"><input type="checkbox" data-jz480seat-chan="api-video"> 视频席位</label>';
+  h+='<button class="pri" id="jz480RoomCreate">建房</button></div>';
+  S.rooms.slice().reverse().forEach(function(room){
+    h+='<div class="jz480-card"><h4>'+esc(room.title)+'</h4><div class="jz480-sub">'+
+      room.seats.map(function(s){return esc(s.name)}).join("、")+" · 任务 "+room.tasks.length+
+      " · 进度 "+roomProgress(room)+'%</div><div class="jz480-row">'+
+      '<button class="pri" data-jz480open="'+room.id+'">进房间</button>'+
+      '<button data-jz480del="'+room.id+'">删除</button></div></div>';
+  });
+  return h;
+}
+function roomHtml(room){
+  var h='<div class="jz480-row"><button data-jz480back="1">← 全部房间</button><strong>'+esc(room.title)+"</strong>"+
+    '<span class="jz480-tag gold">'+(room.mode==="each"?"各想各的":"分工做")+"</span>"+
+    (room.paused?'<button class="pri" data-jz480resume="1">恢复房间</button>':'<button data-jz480pause="1">全部停下</button>')+
+    '<button data-jz480retry="1">重试排队提问</button></div>';
+  h+='<div class="jz480-note">席位与权限（变更留审计；与收件箱审批/始终允许打通：可审批席位的批准请求进收件箱）：</div>';
+  room.seats.forEach(function(seat){
+    var d=seatStateDot(seat);
+    h+='<div class="jz480-seat"><span class="av" style="background:'+seatColor(seat)+'">'+esc(seat.name.slice(0,1))+"</span>"+
+      "<span><strong>"+esc(seat.name)+"</strong> <span class='jz480-sub'>"+modalityName(seat.modality)+" · "+esc(seat.harness)+
+      ' · <span class="jz480-dot" style="background:'+d.color+'"></span>'+d.text+"</span></span>"+
+      '<select class="jz480-sel" data-jz480perm="'+seat.id+'">'+PERMS.map(function(p){
+        return '<option value="'+p[0]+'"'+(seat.perm===p[0]?" selected":"")+">"+p[1]+"</option>"}).join("")+"</select></div>";
+  });
+  h+='<div class="jz480-note">共享任务清单（结构化派活；完成附验收证据，产物至多 '+PARAMS.madeMax+' 个）：</div>';
+  h+='<input class="jz480-in" id="jz480TaskTitle" placeholder="任务，如：出三版主图（图片）">';
+  h+='<div class="jz480-row"><select class="jz480-sel" id="jz480TaskMod"><option value="text">文本活</option><option value="image">图片活</option><option value="video">视频活</option></select>'+
+     '<select class="jz480-sel" id="jz480TaskSeat"><option value="">等认领</option>'+
+     room.seats.map(function(s){return '<option value="'+s.id+'">指定 '+esc(s.name)+"</option>"}).join("")+
+     '</select><button class="pri" id="jz480TaskAdd">加任务</button></div>';
+  room.tasks.forEach(function(t){
+    var asg=t.assignee?(seatById(room,t.assignee)||{}).name:"未认领";
+    h+='<div class="jz480-card"><h4>'+esc(t.title)+' <span class="jz480-tag">'+modalityName(t.modality)+'</span>'+
+      '<span class="jz480-tag '+(t.state==="done"?"ok":t.state==="doing"?"warn":"")+'">'+
+      (t.state==="done"?"已完成":t.state==="doing"?"进行中":"待认领")+"</span></h4>"+
+      '<div class="jz480-sub">负责：'+esc(asg||"未认领")+(t.handoffFrom?" · 由 "+esc(t.handoffFrom)+" 交接":"")+
+      (t.evidence?"<br>验收证据："+esc(t.evidence):"")+
+      (t.made&&t.made.length?"<br>产物："+t.made.map(function(m){return esc(m.name||m.url||m)}).join("、"):"")+
+      (t.steps.length?"<br>进度："+t.steps.map(function(s){return esc(s.text)}).join(" → "):"")+"</div>";
+    if(t.state!=="done"){
+      h+='<div class="jz480-row"><select class="jz480-sel" data-jz480taskseat="'+t.id+'">'+
+        room.seats.map(function(s){return '<option value="'+s.id+'"'+(t.assignee===s.id?" selected":"")+">"+esc(s.name)+"</option>"}).join("")+"</select>"+
+        '<button data-jz480claim="'+t.id+'">认领/派给</button>'+
+        '<button data-jz480asktask="'+t.id+'">派活提问</button>'+
+        '<button data-jz480done="'+t.id+'">完成</button>'+
+        '<button data-jz480handoff="'+t.id+'">失败交接</button></div>';
+    }
+    h+="</div>";
+  });
+  h+='<div class="jz480-note">房间群聊（投递/已读/已回复分开记；Mail 留收件箱不打断）：</div><div class="jz480-msgs" id="jz480Msgs">';
+  room.msgs.slice(-80).forEach(function(m){
+    if(m.kind==="sys"){h+='<div class="jz480-bub sys">'+esc(m.text)+"</div>";return}
+    var who=m.by==="me"?"我":((seatById(room,m.by)||{}).name||m.by);
+    var to=m.to?(" → "+((seatById(room,m.to)||{}).name||"我")):"";
+    var dl=m.kind==="ask"?(" · "+({queued:"排队中",delivered:"已投递",read:"已读",answered:"已回复",failed:"失败"}[m.delivery]||m.delivery)+(m.mode==="mail"?" · Mail":"")):"";
+    h+='<div class="jz480-bub'+(m.by==="me"?" me":"")+'"><div class="who">'+esc(who+to)+"</div>"+esc(m.text)+
+      (m.artifact?'<br><img src="'+esc(m.artifact)+'" alt="产物">':"")+
+      '<div class="meta">'+new Date(m.at).toLocaleTimeString()+dl+"</div></div>";
+  });
+  h+='</div><div class="jz480-row"><select class="jz480-sel" id="jz480AskSeat">'+
+    room.seats.map(function(s){return '<option value="'+s.id+'">问 '+esc(s.name)+"</option>"}).join("")+"</select>"+
+    '<select class="jz480-sel" id="jz480AskMode"><option value="sendReply">发送+等回复</option><option value="send">发送</option><option value="mail">Mail 不打断</option></select></div>'+
+    '<textarea class="jz480-in" id="jz480AskText" placeholder="对席位说的话 / 提问（第一行写结论）"></textarea>'+
+    '<div class="jz480-row"><button class="pri" id="jz480AskSend">发送</button>'+
+    '<span class="jz480-sub">提问预算 '+room.askUsed+"/"+PARAMS.askBudget+" · 来回 "+room.rounds+"/"+PARAMS.roundPause+"</span></div>";
+  return h;
+}
+function chanHtml(){
+  var h='<div class="jz480-note">统一渠道中心：按模态分组，标注接入方式与真实状态。快速切换=设为当前；故障转移=失败时按顺序换下一渠道。无真渠道的标「待接入」，不造假。</div>';
+  ["text","image","video"].forEach(function(mod){
+    h+='<div class="jz480-card"><h4>'+modalityName(mod)+'渠道</h4>';
+    allChannels().filter(function(c){return c.modality===mod}).forEach(function(c){
+      var act=S.chan.active[mod]===c.id;
+      var fb=(S.chan.fallback[mod]||[]).indexOf(c.id);
+      h+='<div class="jz480-seat"><span style="flex:1;min-width:180px"><strong>'+esc(c.name)+"</strong> "+
+        '<span class="jz480-tag">'+accessName(c.access)+"</span>"+
+        '<span class="jz480-tag '+(c.status==="wired"?"ok":c.status==="pending"?"bad":"warn")+'">'+statusName(c.status)+"</span>"+
+        (act?'<span class="jz480-tag gold">当前</span>':"")+(fb>=0?'<span class="jz480-tag">转移序 '+(fb+1)+"</span>":"")+
+        '<div class="jz480-sub">'+esc(c.note||"")+"</div></span>"+
+        '<button data-jz480chan-act="'+c.id+'" data-mod="'+mod+'">快速切换</button>'+
+        '<button data-jz480chan-fb="'+c.id+'" data-mod="'+mod+'">'+(fb>=0?"移出转移链":"加入转移链")+"</button>"+
+        (c.url?'<button data-jz480chan-open="'+c.id+'">官方直达</button>':"")+"</div>";
+    });
+    h+="</div>";
+  });
+  h+='<div class="jz480-card"><h4>添加自配渠道（API）</h4>'+
+    '<input class="jz480-in" id="jz480CustName" placeholder="渠道名，如：我的图片接口">'+
+    '<div class="jz480-row"><select class="jz480-sel" id="jz480CustMod"><option value="text">文本</option><option value="image">图片</option><option value="video">视频</option></select></div>'+
+    '<input class="jz480-in" id="jz480CustBase" placeholder="接口地址 base，如 https://api.example.com/v1">'+
+    '<input class="jz480-in" id="jz480CustKey" type="password" placeholder="API Key（只存本机，不同步）">'+
+    '<input class="jz480-in" id="jz480CustModel" placeholder="模型名">'+
+    '<div class="jz480-row"><button class="pri" id="jz480CustAdd">添加渠道</button></div>'+
+    '<div class="jz480-note">本地协议互转网关（Anthropic/OpenAI/Gemini 互转）由桌面主机提供，见主机 /api/gateway/status；主机未升级或未验证时这里如实标注，不冒充可用。</div></div>';
+  return h;
+}
+function auditHtml(){
+  var h='<div class="jz480-note">审计留痕（只追加）：权限变更、渠道切换、任务交接都在这里；登录服务器后同步到服务端审计表。</div>';
+  if(!S.audit.length)h+='<div class="jz480-note">暂无记录。</div>';
+  S.audit.slice().reverse().slice(0,100).forEach(function(a){
+    h+='<div class="jz480-card"><div class="jz480-sub">'+esc(a.at)+" · "+esc(a.action)+"</div>"+esc(a.detail)+"</div>";
+  });
+  return h;
+}
+function render(){
+  var body;
+  if(curRoomId&&roomById(curRoomId))body=roomHtml(roomById(curRoomId));
+  else body=tab==="map"?mapHtml():tab==="rooms"?roomsHtml():tab==="chan"?chanHtml():auditHtml();
+  if(window.openModal)window.openModal("<h2>蜂巢协作</h2><div class=\"jz480-note\" id=\"jz480SyncNote\">"+esc(syncNote)+"</div>"+tabsHtml()+body);
+  var box=document.getElementById("modalBox");if(box)box.classList.add("jz480-wide");
+  bind();badge();
+  var msgs=document.getElementById("jz480Msgs");if(msgs)msgs.scrollTop=msgs.scrollHeight;
+}
+function renderIfOpen(){if(document.querySelector("[data-jz480tab]"))render()}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():""}
+function bind(){
+  document.querySelectorAll("[data-jz480tab]").forEach(function(b){b.onclick=function(){tab=b.getAttribute("data-jz480tab");curRoomId=null;render()}});
+  document.querySelectorAll("[data-jz480room]").forEach(function(b){b.onclick=function(){curRoomId=b.getAttribute("data-jz480room");tab="rooms";render()}});
+  document.querySelectorAll("[data-jz480open]").forEach(function(b){b.onclick=function(){curRoomId=b.getAttribute("data-jz480open");render()}});
+  document.querySelectorAll("[data-jz480del]").forEach(function(b){b.onclick=function(){
+    var id=b.getAttribute("data-jz480del");var r=roomById(id);
+    S.rooms=S.rooms.filter(function(x){return x.id!==id});audit("room_delete",r?r.title:id);save();render();}});
+  var create=document.getElementById("jz480RoomCreate");
+  if(create)create.onclick=function(){
+    var seats=[];
+    document.querySelectorAll("[data-jz480seat]:checked").forEach(function(cb){
+      var mid=cb.getAttribute("data-jz480seat");
+      seats.push({name:cb.getAttribute("data-name"),memberId:mid,channelId:"off-"+mid,modality:"text",perm:"dispatch",harness:"官方账号"});
+    });
+    document.querySelectorAll("[data-jz480seat-chan]:checked").forEach(function(cb){
+      var cid=cb.getAttribute("data-jz480seat-chan");var c=chanById(cid);
+      seats.push({name:c.name,memberId:"",channelId:cid,modality:c.modality,perm:"dispatch",harness:"API"});
+    });
+    if(!seats.length){if(window.toast)toast("至少选一个席位");return}
+    var room=createRoom(val("jz480RoomTitle")||"蜂巢房间",val("jz480RoomMode"),seats);
+    curRoomId=room.id;render();
+  };
+  var room=curRoomId?roomById(curRoomId):null;
+  if(room){
+    var back=document.querySelector("[data-jz480back]");if(back)back.onclick=function(){curRoomId=null;tab="rooms";render()};
+    var pause=document.querySelector("[data-jz480pause]");if(pause)pause.onclick=function(){room.paused=true;sysMsg(room,"你停下了整个房间，等你再开口。");save();render()};
+    var resume=document.querySelector("[data-jz480resume]");if(resume)resume.onclick=function(){room.paused=false;room.rounds=0;room.askUsed=0;sysMsg(room,"房间已恢复，提问预算重置。");save();render()};
+    var retry=document.querySelector("[data-jz480retry]");if(retry)retry.onclick=function(){var n=retryQueued(room);if(window.toast)toast(n?"重试 "+n+" 条排队提问":"没有排队提问");setTimeout(render,600)};
+    document.querySelectorAll("[data-jz480perm]").forEach(function(sel){sel.onchange=function(){
+      var seat=seatById(room,sel.getAttribute("data-jz480perm"));if(seat)setSeatPerm(room,seat,sel.value,"我");render();}});
+    var tadd=document.getElementById("jz480TaskAdd");
+    if(tadd)tadd.onclick=function(){
+      if(!val("jz480TaskTitle"))return;
+      addTask(room,val("jz480TaskTitle"),"",val("jz480TaskMod"),val("jz480TaskSeat"),null);render();};
+    document.querySelectorAll("[data-jz480claim]").forEach(function(b){b.onclick=function(){
+      var t=taskById(room,b.getAttribute("data-jz480claim"));
+      var sel=document.querySelector('[data-jz480taskseat="'+t.id+'"]');
+      var seat=seatById(room,sel?sel.value:"");
+      try{t.assignee="";claimTask(room,t,seat)}catch(e){if(window.toast)toast(e.message)}
+      render();}});
+    document.querySelectorAll("[data-jz480asktask]").forEach(function(b){b.onclick=function(){
+      var t=taskById(room,b.getAttribute("data-jz480asktask"));
+      var sel=document.querySelector('[data-jz480taskseat="'+t.id+'"]');
+      var seat=seatById(room,sel?sel.value:"")||room.seats[0];
+      if(!seat)return;
+      try{t.assignee="";claimTask(room,t,seat)}catch(e){}
+      sendAsk(room,null,seat,"任务："+t.title+"\n请完成并回报：第一行写结论，附验收证据。"+(t.modality!=="text"?"这是"+modalityName(t.modality)+"生成活，产物回填房间。":""),"sendReply")
+        .then(function(m){
+          if(m.delivery==="answered"){
+            var ans=room.msgs.filter(function(x){return x.askId===m.id})[0];
+            doneTask(room,t,seat,ans?firstLine(ans.text):"",ans&&ans.artifact?[{name:"产物",url:ans.artifact}]:[]);
+          }
+          render();
+        }).catch(function(e){if(window.toast)toast(e.message);render()});
+      render();}});
+    document.querySelectorAll("[data-jz480done]").forEach(function(b){b.onclick=function(){
+      var t=taskById(room,b.getAttribute("data-jz480done"));
+      var seat=t.assignee?seatById(room,t.assignee):null;
+      doneTask(room,t,seat,"手动标记完成（无自动证据）",[]);render();}});
+    document.querySelectorAll("[data-jz480handoff]").forEach(function(b){b.onclick=function(){
+      var t=taskById(room,b.getAttribute("data-jz480handoff"));
+      var sel=document.querySelector('[data-jz480taskseat="'+t.id+'"]');
+      var to=seatById(room,sel?sel.value:"");
+      var from=t.assignee?seatById(room,t.assignee):null;
+      if(to&&from&&to.id===from.id){if(window.toast)toast("先在下拉里选接手的席位");return}
+      handoffTask(room,t,from,to,"手动交接");render();}});
+    var send=document.getElementById("jz480AskSend");
+    if(send)send.onclick=function(){
+      var seat=seatById(room,val("jz480AskSeat"));var text=val("jz480AskText");
+      if(!seat||!text)return;
+      room.rounds=0; /* 人说话重置来回计数 */
+      sendAsk(room,null,seat,text,val("jz480AskMode")).then(function(){render()})
+        .catch(function(e){if(window.toast)toast(e.message);render()});
+      render();
+    };
+  }
+  document.querySelectorAll("[data-jz480chan-act]").forEach(function(b){b.onclick=function(){
+    setActiveChannel(b.getAttribute("data-mod"),b.getAttribute("data-jz480chan-act"));render();
+    if(window.toast)toast("已快速切换渠道");}});
+  document.querySelectorAll("[data-jz480chan-fb]").forEach(function(b){b.onclick=function(){
+    var mod=b.getAttribute("data-mod"),id=b.getAttribute("data-jz480chan-fb");
+    var list=(S.chan.fallback[mod]||[]).slice();
+    var i=list.indexOf(id);if(i>=0)list.splice(i,1);else list.push(id);
+    setFallback(mod,list);render();}});
+  document.querySelectorAll("[data-jz480chan-open]").forEach(function(b){b.onclick=function(){
+    var c=chanById(b.getAttribute("data-jz480chan-open"));if(!c||!c.url)return;
+    try{
+      if(window.AiStudioNative&&typeof window.AiStudioNative.openService==="function"){
+        window.AiStudioNative.openService(c.id,c.name,c.url);return;
+      }
+    }catch(e){}
+    window.open(c.url,"_blank");}});
+  var cust=document.getElementById("jz480CustAdd");
+  if(cust)cust.onclick=function(){
+    if(!val("jz480CustName")||!val("jz480CustBase")){if(window.toast)toast("渠道名和接口地址必填");return}
+    var c={id:"cust-"+uid(),name:val("jz480CustName"),modality:val("jz480CustMod"),access:"api",
+      status:"config",custom:true,base:val("jz480CustBase"),key:val("jz480CustKey"),model:val("jz480CustModel"),
+      note:"自配渠道"+(val("jz480CustKey")&&val("jz480CustModel")?"，可真调用":"，缺 Key/模型暂不可用")};
+    S.chan.custom.push(c);audit("channel_add",c.name+"（"+modalityName(c.modality)+"）");save();render();};
+}
+function pendingCount(){
+  var n=0;S.rooms.forEach(function(r){r.msgs.forEach(function(m){if(m.kind==="ask"&&m.delivery==="queued")n++})});return n;
+}
+function badge(){
+  var b=document.getElementById("jz480Badge");if(!b)return;
+  var n=pendingCount();b.textContent=n;b.style.display=n?"":"none";
+}
+function mount(){
+  if(document.getElementById("jz480Btn"))return;
+  var anchor=document.getElementById("jz473Btn");
+  var btn=document.createElement("button");btn.id="jz480Btn";btn.type="button";
+  btn.innerHTML='蜂巢协作<span class="badge" id="jz480Badge" style="display:none"></span>';
+  btn.onclick=function(){tab="map";curRoomId=null;render();pullState()};
+  var chan=document.createElement("button");chan.id="jz480ChanBtn";chan.type="button";
+  chan.textContent="渠道中心";
+  chan.onclick=function(){tab="chan";curRoomId=null;render();pullState()};
+  if(anchor&&anchor.parentNode){
+    anchor.parentNode.insertBefore(chan,anchor.nextSibling);
+    anchor.parentNode.insertBefore(btn,anchor.nextSibling);
+  }else{
+    var d=document.getElementById("drawer");
+    if(d){d.appendChild(btn);d.appendChild(chan)}else{document.body.appendChild(btn);document.body.appendChild(chan)}
+  }
+  badge();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
+setInterval(function(){if(!document.getElementById("jz480Btn"))mount();badge()},2500);
+window.__jz480={version:"v4.15.0",state:function(){return S},PARAMS:PARAMS,PERMS:PERMS,
+  channels:allChannels,chanById:chanById,chanReady:chanReady,resolveChain:resolveChain,
+  setActiveChannel:setActiveChannel,setFallback:setFallback,
+  createRoom:createRoom,roomById:roomById,addTask:addTask,claimTask:claimTask,stepTask:stepTask,
+  doneTask:doneTask,handoffTask:handoffTask,setSeatPerm:setSeatPerm,can:can,
+  sendAsk:sendAsk,waitAsk:waitAsk,readRoom:readRoom,retryQueued:retryQueued,
+  roomProgress:roomProgress,unreadFor:unreadFor,pendingCount:pendingCount,
+  sync:pullState,push:pushState,note:function(){return syncNote},
+  open:function(t){tab=t||"map";curRoomId=null;render();pullState()}};
+})();
+</script>
+
 </body>
 </html>
