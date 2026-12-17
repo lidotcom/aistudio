@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.15.0 -->
+<!-- aistudio-page v4.20.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2276,7 +2276,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.15.0";
+var PAGE_VERSION = "v4.20.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -34032,8 +34032,8 @@ body.lt-perf-saver .hcard:active, body.lt-perf-saver .featcard:active{ transform
 
   /* 断网/恢复：真实事件走 banner 分型 */
   window.addEventListener("offline", function(){
-    jzBanner(lang() === "en" ? "You are offline. Sync and generation will resume when the network returns."
-      : "网络已断开，同步与生成会在网络恢复后继续。", "error");
+    jzBanner(lang() === "en" ? "You are offline. Saved content is safe; sync resumes automatically, but the current generation may fail — tap retry when back."
+      : "网络已断开，已保存的内容不会丢；同步恢复后自动继续，正在生成的这一轮可能失败，回来点重试。", "error");
   });
   window.addEventListener("online", function(){
     jzBannerHide();
@@ -37523,7 +37523,17 @@ function save(){saveLocal();pushState();}
 /* v4.11.0 团队接线：登录聚智服务器（或已登录的远程主机本身就是聚智服务端）
    后走 /api/team/state + /api/dispatch；未登录本地兜底并如实标注。 */
 var syncNote="本地模式：未登录聚智服务器，团队数据只存本机。登录后自动同步到服务器。";
-var pushTimer=null,pushChain=Promise.resolve(),pendingDispatch=null,pulledOnce=false;
+var pushTimer=null,pushChain=Promise.resolve(),pulledOnce=false;
+var DISPATCH_Q_KEY="jz473_dispatch_queue_v1";
+function loadDispatchQueue(){try{return JSON.parse(localStorage.getItem(DISPATCH_Q_KEY))||[]}catch(e){return[]}}
+function saveDispatchQueue(){try{localStorage.setItem(DISPATCH_Q_KEY,JSON.stringify(dispatchQueue))}catch(e){}}
+var dispatchQueue=loadDispatchQueue();
+function queueDispatch(disp){
+  dispatchQueue=dispatchQueue.filter(function(x){return x.id!==disp.id});
+  dispatchQueue.push(disp);saveDispatchQueue();}
+function markDispatchFailed(id,failed){
+  try{var it=S.inbox.filter(function(x){return x.id===id})[0];
+  if(it){it.status=failed?"dispatch-failed":"dispatched";saveLocal();}}catch(e){}}
 function teamTarget(){
   try{
     if(window.__v400&&__v400.serverLoggedIn())return{kind:"server"};
@@ -37545,18 +37555,35 @@ function teamApi(path,opts){
 }
 function setNote(txt){syncNote=txt;var el=document.getElementById("jz473SyncNote");if(el)el.textContent=txt;}
 function pushState(){
-  if(!teamTarget())return;
+  if(!teamTarget()){
+    if(dispatchQueue.length)setNote("本地模式：派单登记已排队保存在本机（"+dispatchQueue.length+" 条），登录聚智服务器后自动上报，不会丢。");
+    return;}
   clearTimeout(pushTimer);
   pushTimer=setTimeout(function(){
     var snapshot=JSON.parse(JSON.stringify(S));
-    var disp=pendingDispatch;pendingDispatch=null;
     pushChain=pushChain.then(function(){
       return teamApi("/api/team/state",{method:"PUT",body:{state:snapshot}});
     }).then(function(){
+      var chain=Promise.resolve();
+      dispatchQueue.slice().forEach(function(disp){
+        chain=chain.then(function(){
+          return teamApi("/api/dispatch",{method:"POST",body:disp}).then(function(){
+            dispatchQueue=dispatchQueue.filter(function(x){return x!==disp});
+            saveDispatchQueue();markDispatchFailed(disp.id,false);
+          }).catch(function(e){
+            markDispatchFailed(disp.id,true);
+            setNote("派单登记失败（"+e.message+"），已保留在重试队列，条目已标「派单登记失败·重试」。");
+            throw e;
+          });
+        });
+      });
+      return chain;
+    }).then(function(){
       setNote("已同步到聚智服务器 · 派单为登记制，真实执行依赖你的主机/连接器。");
-      if(disp)return teamApi("/api/dispatch",{method:"POST",body:disp});
+      badge();if(document.querySelector("[data-jz473tab]"))render();
     }).catch(function(e){
-      setNote("同步失败（"+e.message+"），已保留本机数据，联网/登录恢复后打开团队中枢重试。");
+      setNote("同步失败（"+e.message+"），已保留本机数据与派单重试队列，联网/登录恢复后打开团队中枢重试。");
+      badge();if(document.querySelector("[data-jz473tab]"))render();
     });
   },350);
 }
@@ -37606,12 +37633,15 @@ function inboxHtml(){
   if(!S.inbox.length)h+='<div class="jz473-note">收件箱是空的。</div>';
   S.inbox.slice().reverse().forEach(function(i){
     h+='<div class="jz473-card"><h4>'+esc(i.title)+'</h4><div class="jz473-sub">来源 '+esc(i.from)+' · '+esc(i.kind)+' · '+
-      (i.status==="pending"?"待处理":i.status==="approved"?"已批准"+(i.auto?"（始终允许自动）":""):i.status==="changes"?"已要求修改":"已转派单"+(i.assignee?" · 派给 "+esc(i.assignee):""))+'</div>';
+      (i.status==="pending"?"待处理":i.status==="approved"?"已批准"+(i.auto?"（始终允许自动）":""):i.status==="changes"?"已要求修改":i.status==="dispatch-failed"?"派单登记失败·待重试（服务器没收到）":"已转派单"+(i.assignee?" · 派给 "+esc(i.assignee):""))+'</div>';
     if(i.status==="pending"){
       h+='<div class="jz473-row"><button class="pri" data-jz473act="approve" data-id="'+i.id+'">批准</button>'+
          '<button data-jz473act="changes" data-id="'+i.id+'">要求修改</button>'+
          '<button data-jz473act="dispatch" data-id="'+i.id+'">转派单</button>'+
          '<button data-jz473act="always" data-id="'+i.id+'">'+(S.always[i.from]?"撤销始终允许":"对此来源始终允许")+'</button></div>';
+    }
+    if(i.status==="dispatch-failed"){
+      h+='<div class="jz473-row"><button class="pri" data-jz473act="dispatch-retry" data-id="'+i.id+'">重试派单登记</button></div>';
     }
     h+="</div>";
   });
@@ -37692,9 +37722,9 @@ function bind(){
     var a=b.getAttribute("data-jz473act");
     if(a==="approve")i.status="approved";
     if(a==="changes")i.status="changes";
-    if(a==="dispatch"){i.status="dispatched";i.kind="派单";
+    if(a==="dispatch"||a==="dispatch-retry"){i.status="dispatched";i.kind="派单";
       i.assignee=i.assignee||(S.employees[0]?S.employees[0].name:"");
-      pendingDispatch={id:i.id,title:i.title,from:i.from,to:i.assignee,assignee:i.assignee,detail:i.detail||""};}
+      queueDispatch({id:i.id,title:i.title,from:i.from,to:i.assignee,assignee:i.assignee,detail:i.detail||""});}
     if(a==="always"){if(S.always[i.from])delete S.always[i.from];else S.always[i.from]=true}
     save();render();badge();
   }});
@@ -37765,7 +37795,8 @@ function download(name,text){
 }
 function badge(){
   var b=document.getElementById("jz473Badge");if(!b)return;
-  var n=pending();b.textContent=n;b.style.display=n?"":"none";
+  var n=S.inbox.filter(function(i){return i.status==="pending"||i.status==="changes"||i.status==="dispatch-failed"}).length;
+  b.textContent=n;b.style.display=n?"":"none";
 }
 function mount(){
   if(document.getElementById("jz473Btn"))return;
@@ -37778,7 +37809,7 @@ function mount(){
   badge();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
-window.__jz473={version:"v4.11.0",state:function(){return S},pending:pending,sync:pullState,note:function(){return syncNote},open:function(t){tab=t||"inbox";render();pullState()}};
+window.__jz473={version:"v4.11.0",state:function(){return S},pending:pending,sync:pullState,push:pushState,dispatchQueue:function(){return dispatchQueue},note:function(){return syncNote},open:function(t){tab=t||"inbox";render();pullState()}};
 })();
 </script>
 
@@ -38377,6 +38408,21 @@ async function dispatchMember(id){
 if(inFlight[id]) return null;
 inFlight[id]=true;
 var svc=svcById(id);
+/* G-01 真登记进派单池（并行登记、串行执行如实），失败原因进监控行 */
+var poolResolve=null,poolReject=null;
+try{var pool=window.__jzRefInt&&window.__jzRefInt.dispatchPool;
+if(pool){var pp=pool.enqueue(function(){return new Promise(function(res,rej){
+poolResolve=res;poolReject=rej;});},"官方派单 · "+(svc?svc.name:id));
+pp.catch(function(){});}}catch(e){}
+/* G-08 已等待秒数 + 断网弱提示 */
+var startedAt=Date.now();
+var tick=setInterval(function(){
+var r=rows[id];if(!r)return;
+if(r.st.textContent.indexOf("派单中")!==0)return;
+var sec=Math.round((Date.now()-startedAt)/1000);
+r.st.textContent="派单中…已等待 "+sec+" 秒"+
+(navigator.onLine===false?" · 网络好像断了，恢复后若失败点重试":"");
+},1000);
 setRow(id,"派单中…（官方账号生成中）","");
 var prompt=buildPrompt(conv,id,text,prior);
 var r=await callNative("dispatchOfficial",svc,prompt,timeouts.dispatch);
@@ -38399,6 +38445,11 @@ humanNotice(svc,r.status);
 setRow(id,"失败："+((r&&r.error)||"官方账号未返回内容"),"bad");
 addRowBtn(id,"重试",function(){ dispatchMember(id).then(finish);},true);
 addRowBtn(id,"打开官方页",function(){ openOfficial(svc);});
+}
+clearInterval(tick);
+if(poolResolve){
+if(r&&r.status==="done")poolResolve(r);
+else poolReject(new Error(r?(r.status==="login_required"?"未登录":r.status==="needs_human"?"需人工处理":(r.error||"派单失败")):"派单失败"));
 }
 return r;
 }
@@ -39062,8 +39113,23 @@ function answerAsk(room,askMsg,seat,text){
 }
 function failAsk(room,askMsg,seat,err){
   askMsg.delivery="failed";seat.state="trouble";seat.lastActive=Date.now();
-  sysMsg(room,seat.name+" 没答上来："+err+"。可把手里的任务交接给其他席位。");
-  save();settleWait(askMsg.id,{timeout:false,failed:true,error:err});
+  var status=err&&typeof err==="object"?err.status:"";
+  var msg=err&&typeof err==="object"?err.message:String(err||"");
+  if(status==="login_required"||status==="needs_human"){
+    askMsg.needsHuman=status;
+    var ch=chanById(seat.channelId);
+    sysMsg(room,seat.name+(status==="login_required"
+      ?" 官方账号未登录：到「派活·求助·自检 → 等你处理」点去处理打开官方页登录后，回来重试这条提问。"
+      :" 官方页需要你人工处理（验证码/确认等）：到「派活·求助·自检 → 等你处理」点去处理打开官方页处理后，回来重试。")+
+      (ch&&ch.url?" 官方页："+ch.url:""));
+    room.tasks.forEach(function(t){if(t.assignee===seat.id&&t.state==="doing"){
+      t.state="blocked";
+      t.blockedReason=status==="login_required"?"未登录，等你去登录":"需人工处理，等你去处理";
+      t.updatedAt=Date.now();}});
+  }else{
+    sysMsg(room,seat.name+" 没答上来："+msg+"。可把手里的任务交接给其他席位。");
+  }
+  save();settleWait(askMsg.id,{timeout:false,failed:true,error:msg,status:status});
 }
 /* 执行一条提问：API 真调用 / 官方账号桥 / 无通道如实排队。故障转移按渠道顺序。 */
 function bridgeHas(name){try{return !!(window.AiStudioNative&&typeof window.AiStudioNative[name]==="function")}catch(e){return false}}
@@ -39089,7 +39155,8 @@ function execOfficial(seat,prompt){
     officialPending[cbId]=function(d){
       clearTimeout(timer);
       if(d&&d.status==="done"&&d.text)resolve(d.text);
-      else reject(new Error((d&&(d.error||d.status))||"官方账号未返回"));
+      else{var err=new Error((d&&(d.error||d.status))||"官方账号未返回");
+        err.status=d&&d.status;reject(err);}
     };
     try{window.AiStudioNative.dispatchOfficial(seat.memberId,seat.name,url,prompt,cbId)}
     catch(e){clearTimeout(timer);delete officialPending[cbId];reject(e)}
@@ -39140,7 +39207,7 @@ function execAsk(room,seat,askMsg){
         if(isUrl)a.artifact=url;save();renderIfOpen();return askMsg;
       }).catch(function(e){attempts.push(cands[i].name+"："+e.message);return tryNext(i+1)});
     };
-    return tryNext(0).catch(function(e){failAsk(room,askMsg,seat,e.message);renderIfOpen();return askMsg});
+    return tryNext(0).catch(function(e){failAsk(room,askMsg,seat,e);renderIfOpen();return askMsg});
   }
   var hasApi=false;try{hasApi=typeof apiConfigured==="function"&&apiConfigured()}catch(e){}
   var hasBridge=bridgeHas("dispatchOfficial")&&seat.memberId;
@@ -39153,18 +39220,20 @@ function execAsk(room,seat,askMsg){
     sysMsg(room,seat.name+" 暂无可用通道（无 API、官方桥不可用），提问已排队，不编造回复。登录官方账号或配置 API 后点「重试」。");
     save();renderIfOpen();return Promise.resolve(askMsg);
   }
+  var lastStatus="";
   var run=function(i){
-    if(i>=order.length)throw new Error(attempts.join("；"));
+    if(i>=order.length){var fe=new Error(attempts.join("；"));fe.status=lastStatus;throw fe;}
     var p=order[i]==="official"?execOfficial(seat,prompt):execApi(seat,room,prompt);
     return p.then(function(text){
       answerAsk(room,askMsg,seat,text);renderIfOpen();return askMsg;
     }).catch(function(e){
+      if(e.status)lastStatus=e.status;
       attempts.push((order[i]==="official"?"官方账号":"API")+"："+e.message);
       if(i+1<order.length)sysMsg(room,seat.name+" 的"+(order[i]==="official"?"官方账号":"API")+"通道失败，故障转移到下一渠道…");
       save();return run(i+1);
     });
   };
-  return run(0).catch(function(e){failAsk(room,askMsg,seat,e.message);renderIfOpen();return askMsg});
+  return run(0).catch(function(e){failAsk(room,askMsg,seat,e);renderIfOpen();return askMsg});
 }
 function retryQueued(room){
   var n=0;
@@ -39544,6 +39613,3066 @@ window.__jz480={version:"v4.15.0",state:function(){return S},PARAMS:PARAMS,PERMS
   roomProgress:roomProgress,unreadFor:unreadFor,pendingCount:pendingCount,
   sync:pullState,push:pushState,note:function(){return syncNote},
   open:function(t){tab=t||"map";curRoomId=null;render();pullState()}};
+})();
+</script>
+
+<!--jz-refint-20261217:start-->
+<!-- ===== jz-refint 参考亮点整合层 (2026-12-17) 自有实现 =====
+依据 references-audit-20261217.md 五组清单借思路自研，不抄上游代码。
+红线：不做私有协议/Cookie提取/指纹伪装/账号池轮换/Midjourney自动化；不造假状态，
+本地计数/预估/待原生执行一律标注。 -->
+<style id="jz-refint-style">
+#jzRefIntBtn{display:flex;align-items:center;gap:8px;width:calc(100% - 20px);margin:4px 10px;height:44px;padding:0 18px 0 13px;border:0;border-radius:14px;background:rgba(13,148,136,.12);color:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
+#jzRefIntBtn:active{transform:scale(.97)}
+#jzRefIntWrap{position:fixed;inset:0;z-index:95;background:rgba(10,18,32,.45);display:none;align-items:flex-end;justify-content:center}
+#jzRefIntWrap.on{display:flex}
+.jzri-card{background:var(--bg,#fff);color:var(--ink,#1c2433);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px 28px;box-sizing:border-box}
+@media(min-width:700px){#jzRefIntWrap{align-items:center}.jzri-card{border-radius:20px}}
+.jzri-head{display:flex;align-items:center;gap:8px}
+.jzri-head h2{font-size:18px;margin:0;flex:1}
+.jzri-x{border:0;background:rgba(120,130,150,.15);border-radius:50%;width:32px;height:32px;cursor:pointer;color:inherit;font-size:16px}
+.jzri-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.jzri-tab{border:1px solid var(--line,#e3e8f0);background:none;color:inherit;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.jzri-tab.on{background:#0d9488;color:#fff;border-color:#0d9488}
+.jzri-sec{margin:14px 0}
+.jzri-sec h3{font-size:14.5px;margin:0 0 6px}
+.jzri-note{font-size:12px;color:var(--muted,#6b7686);line-height:1.55}
+.jzri-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line,#e3e8f0);border-radius:12px;margin:6px 0;font-size:13px;flex-wrap:wrap}
+.jzri-row.grow{flex:1;min-width:120px}
+.jzri-badge{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(120,130,150,.16);white-space:nowrap}
+.jzri-badge.ok{background:rgba(22,163,74,.15);color:#15803d}
+.jzri-badge.warn{background:rgba(217,119,6,.16);color:#b45309}
+.jzri-badge.bad{background:rgba(229,72,77,.15);color:#c62f35}
+.jzri-btn{border:0;background:#0d9488;color:#fff;border-radius:10px;padding:7px 12px;font-size:13px;cursor:pointer}
+.jzri-btn.ghost{background:rgba(120,130,150,.15);color:inherit}
+.jzri-btn:active{transform:scale(.97)}
+.jzri-inp{flex:1;min-width:140px;border:1px solid var(--line,#e3e8f0);border-radius:10px;padding:8px 10px;font-size:13px;background:none;color:inherit}
+.jzri-bar{height:8px;border-radius:99px;background:rgba(120,130,150,.18);overflow:hidden;flex:1;min-width:80px}
+.jzri-bar i{display:block;height:100%;background:#0d9488;border-radius:99px;transition:width.3s}
+.jzri-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.jzri-gal.cell{border:1px solid var(--line,#e3e8f0);border-radius:12px;padding:8px;font-size:12px}
+.jzri-gal.cell.best{border-color:#0d9488;box-shadow:0 0 0 1px #0d9488}
+</style>
+<script id="jz-refint-js">
+(function(){
+"use strict";
+if(window.__jzRefInt)return;
+var MARK="jz-refint-20261217";
+var LS_KEY="jz_refint_20261217";
+function now(){return Date.now();}
+function uid(p){return (p||"ri")+"_"+now().toString(36)+Math.random().toString(36).slice(2,8);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function toastRi(t){try{if(typeof toast==="function")toast(t);}catch(e){}}
+
+/* ---------- 状态（本机 localStorage；永不存 Key/Cookie，写入前剥离敏感字段） ---------- */
+var SECRET_RE=/(key|token|cookie|secret|password|authorization)/i;
+function stripSecrets(v){
+if(Array.isArray(v))return v.map(stripSecrets);
+if(v&&typeof v==="object"){var o={};Object.keys(v).forEach(function(k){
+if(SECRET_RE.test(k))return;o[k]=stripSecrets(v[k]);});return o;}
+return v;
+}
+var S={profiles:[],usage:{},routes:[],strategy:"smart",rotateCursor:0,audit:[],
+watermarks:{},employees:[],jobs:[],assets:[],workflows:[],budgetUsd:5,
+mcpServers:[],mcpCalls:[],coldDone:{}};
+try{var raw=localStorage.getItem(LS_KEY);if(raw){var p=JSON.parse(raw);
+Object.keys(S).forEach(function(k){if(p[k]!==undefined)S[k]=p[k];});}}catch(e){}
+function persist(){try{localStorage.setItem(LS_KEY,JSON.stringify(stripSecrets(S)));}catch(e){}}
+function audit(action,detail){S.audit.push({at:now(),action:action,detail:String(detail||"")});
+if(S.audit.length>200)S.audit=S.audit.slice(-200);persist();}
+
+/* ================= 1 派单工程 ================= */
+/* 1a 流式完成判定：MutationObserver + 静默期 + 停止按钮消失，三信号组合 */
+var STOP_RE=/(stop|停止生成|停止回答|停止输出)/i;
+function findStopBtn(root){
+var els=(root||document).querySelectorAll("button,[role=button]");
+for(var i=0;i<els.length;i++){var t=(els[i].getAttribute("aria-label")||"")+" "+
+(els[i].title||"")+" "+(els[i].textContent||"");
+if(STOP_RE.test(t.trim()))return els[i];}
+return null;
+}
+function waitStreamDone(root,opts){
+opts=opts||{};root=root||document.body;
+var quietMs=opts.quietMs==null?1200:opts.quietMs;
+var timeoutMs=opts.timeoutMs==null?180000:opts.timeoutMs;
+var started=now(),mutations=0,lastMut=now();
+var sawStop=!!findStopBtn(root),stopGoneAt=sawStop?0:now();
+return new Promise(function(resolve){
+var done=false;
+function finish(reason){if(done)return;done=true;
+try{obs.disconnect();}catch(e){}clearInterval(tick);
+resolve({done:reason!=="timeout",reason:reason,elapsedMs:now()-started,
+mutations:mutations,sawStopButton:sawStop});}
+var obs=new MutationObserver(function(list){mutations+=list.length;lastMut=now();});
+try{obs.observe(root,{childList:true,subtree:true,characterData:true});}catch(e){}
+var tick=setInterval(function(){
+var stop=findStopBtn(root);
+if(stop){sawStop=true;stopGoneAt=0;}
+else if(sawStop&&!stopGoneAt)stopGoneAt=now();
+var quietFor=now()-lastMut;
+/* 完成：静默够久 且（没见过停止钮 或 停止钮已消失并再静默一小段） */
+if(quietFor>=quietMs&&(!sawStop||(stopGoneAt&&now()-stopGoneAt>=Math.min(400,quietMs/2))))
+return finish(sawStop?"stop-gone+quiet":"quiet");
+if(now()-started>=timeoutMs)return finish("timeout");
+},50);
+});
+}
+/* 1b 通用 DOM 发现：候选评分兜底（选择器失效时按语义找输入框/发送钮） */
+function visibleScore(el){
+var s=0;try{var r=el.getBoundingClientRect();
+if(r.width>40&&r.height>16)s+=2;if(r.width>200)s+=1;}catch(e){}
+try{var cs=getComputedStyle(el);
+if(cs.display==="none"||cs.visibility==="hidden")s-=10;}catch(e){}
+return s;
+}
+function discoverComposer(root){
+root=root||document;
+var cands=root.querySelectorAll("textarea,[contenteditable=true],[contenteditable=''],input[type=text],input:not([type])");
+var out=[];
+Array.prototype.forEach.call(cands,function(el){
+var hint=((el.placeholder||"")+" "+(el.getAttribute("aria-label")||"")+" "+
+(el.id||"")+" "+(el.className||"")).toLowerCase();
+var score=visibleScore(el),reasons=[];
+if(el.tagName==="TEXTAREA"){score+=3;reasons.push("textarea");}
+if(el.isContentEditable){score+=3;reasons.push("contenteditable");}
+if(/(message|prompt|chat|ask|输入|消息|提问|发送|对话)/.test(hint)){score+=4;reasons.push("语义提示");}
+if(/(search|搜索|password|密码|email|邮箱|url|网址)/.test(hint)){score-=6;reasons.push("疑似非聊天框");}
+if(el.disabled||el.readOnly){score-=5;reasons.push("不可编辑");}
+out.push({el:el,score:score,reasons:reasons});
+});
+return out.sort(function(a,b){return b.score-a.score;});
+}
+function discoverSendButton(root){
+root=root||document;
+var out=[];
+Array.prototype.forEach.call(root.querySelectorAll("button,[role=button],input[type=submit]"),function(el){
+var hint=((el.getAttribute("aria-label")||"")+" "+(el.title||"")+" "+
+(el.textContent||"")+" "+(el.id||"")+" "+(el.className||"")).toLowerCase();
+var score=visibleScore(el),reasons=[];
+if(/(send|submit|发送|提交|提问)/.test(hint)){score+=5;reasons.push("发送语义");}
+if(el.type==="submit"){score+=2;reasons.push("type=submit");}
+if(el.querySelector&&el.querySelector("svg")){score+=1;reasons.push("图标钮");}
+if(STOP_RE.test(hint)){score-=8;reasons.push("是停止钮");}
+if(el.disabled){score-=3;reasons.push("禁用中");}
+out.push({el:el,score:score,reasons:reasons});
+});
+return out.sort(function(a,b){return b.score-a.score;});
+}
+/* 1c 多标签并发池 + 监控 */
+function createPool(opts){
+opts=opts||{};
+var pool={concurrency:Math.max(1,opts.concurrency||3),queue:[],running:0,
+done:0,failed:0,tasks:[],listeners:[]};
+function emit(){pool.listeners.forEach(function(f){try{f(pool.stats());}catch(e){}});}
+pool.stats=function(){return{concurrency:pool.concurrency,queued:pool.queue.length,
+running:pool.running,done:pool.done,failed:pool.failed,
+tasks:pool.tasks.slice(-30)};};
+pool.onChange=function(f){pool.listeners.push(f);};
+pool.setConcurrency=function(n){pool.concurrency=Math.max(1,Math.min(10,n|0||1));pump();emit();};
+function pump(){
+while(pool.running<pool.concurrency&&pool.queue.length){
+(function(item){
+pool.running++;item.task.state="running";item.task.startedAt=now();emit();
+Promise.resolve().then(item.fn).then(function(r){
+item.task.state="done";item.task.endedAt=now();pool.done++;item.resolve(r);
+},function(err){
+item.task.state="failed";item.task.endedAt=now();
+item.task.error=String(err&&err.message||err);pool.failed++;item.reject(err);
+}).then(function(){pool.running--;pump();emit();});
+})(pool.queue.shift());
+}
+}
+pool.enqueue=function(fn,label){
+var task={id:uid("task"),label:String(label||"派单任务"),state:"queued",queuedAt:now()};
+pool.tasks.push(task);
+var pr=new Promise(function(resolve,reject){
+pool.queue.push({fn:fn,task:task,resolve:resolve,reject:reject});});
+pump();emit();return pr;
+};
+return pool;
+}
+var dispatchPool=createPool({concurrency:3});
+/* 1d 增量投递：watermark 只投递成员未见消息 */
+function wmKey(convId,memberId){return convId+"::"+memberId;}
+function unseenMessages(convId,memberId,msgs){
+var wm=S.watermarks[wmKey(convId,memberId)]||0;
+return (msgs||[]).filter(function(m){
+return (m.seq||0)>wm&&m.from!==memberId&&m.role!=="system";});
+}
+function advanceWatermark(convId,memberId,msgs){
+var wm=S.watermarks[wmKey(convId,memberId)]||0;
+(msgs||[]).forEach(function(m){if((m.seq||0)>wm)wm=m.seq;});
+S.watermarks[wmKey(convId,memberId)]=wm;persist();return wm;
+}
+function buildIncrementalPrompt(convId,memberId,msgs,question){
+var unseen=unseenMessages(convId,memberId,msgs);
+var lines=unseen.map(function(m){return ""+(m.text||"");});
+return {prompt:(lines.length?"以下是你上次发言后群里的新消息（增量投递，共 "+lines.length+" 条）：\n"+
+lines.join("\n")+"\n\n":"")+"请回应："+(question||""),
+delivered:unseen.length,watermark:S.watermarks[wmKey(convId,memberId)]||0};
+}
+/* 1e 防循环熔断：轮次预算 + 重复检测 */
+function normHash(text){
+var t=String(text||"").replace(/\s+/g,"").toLowerCase();var h=0;
+for(var i=0;i<t.length;i++)h=((h<<5)-h+t.charCodeAt(i))|0;
+return t.length+":"+h;
+}
+function createBreaker(opts){
+opts=opts||{};
+var b={roundBudget:opts.roundBudget||12,repeatLimit:opts.repeatLimit||3,
+rounds:0,seen:{},tripped:null};
+b.check=function(text){
+if(b.tripped)return{ok:false,reason:b.tripped};
+b.rounds++;
+if(b.rounds>b.roundBudget){b.tripped="轮次预算耗尽（"+b.roundBudget+" 轮），已熔断，请人工确认是否继续";
+return{ok:false,reason:b.tripped};}
+var h=normHash(text);b.seen[h]=(b.seen[h]||0)+1;
+if(b.seen[h]>=b.repeatLimit){b.tripped="检测到重复发言 "+b.seen[h]+" 次，疑似循环，已熔断";
+return{ok:false,reason:b.tripped};}
+return{ok:true,round:b.rounds,repeat:b.seen[h]};
+};
+b.reset=function(){b.rounds=0;b.seen={};b.tripped=null;};
+return b;
+}
+/* 1f 全员签核：汇总前逐成员确认状态 */
+function createSignoff(members){
+var so={rows:(members||[]).map(function(m){
+return{id:m.id||m,name:m.name||m,status:"pending",note:"",at:0};})};
+so.set=function(id,status,note){
+var r=so.rows.filter(function(x){return x.id===id;})[0];if(!r)return null;
+r.status=status;r.note=String(note||"");r.at=now();return r;};
+so.ready=function(){return so.rows.length>0&&
+so.rows.every(function(r){return r.status!=="pending";});};
+so.report=function(){
+var c={ok:0,failed:0,skipped:0,pending:0};
+so.rows.forEach(function(r){c[r.status]=(c[r.status]||0)+1;});
+return{counts:c,ready:so.ready(),rows:so.rows,
+summary:"签核：成功 "+c.ok+" · 失败 "+c.failed+" · 跳过 "+c.skipped+" · 待确认 "+c.pending+
+(so.ready()?"（可汇总）":"（未齐，暂不汇总）")};};
+return so;
+}
+
+/* ================= 2 账号隔离 + 额度 failover ================= */
+/* 每账号独立 profile 登记：只登记隔离标识与登录态徽标，绝不提取 Cookie/Token */
+function registerProfile(input){
+  input=input||{};
+  var prof={id:uid("prof"),serviceId:String(input.serviceId||""),
+    label:String(input.label||input.serviceId||"未命名账号"),
+    isolationId:"iso_"+String(input.serviceId||"svc").replace(/[^a-z0-9_-]/gi,"")+"_"+uid(""),
+    loginState:"unknown", /* unknown|logged-in|logged-out，仅由官方页探测/用户确认写入 */
+    cookieAccess:false,createdAt:now()};
+  S.profiles.push(prof);persist();
+  audit("profile_register",prof.label+"（"+prof.isolationId+"）");
+  return prof;
+}
+function setLoginState(profileId,state,source){
+  var p=S.profiles.filter(function(x){return x.id===profileId;})[0];if(!p)return null;
+  p.loginState=["logged-in","logged-out","unknown"].indexOf(state)>=0?state:"unknown";
+  p.loginSource=String(source||"用户确认");p.loginAt=now();persist();return p;
+}
+function loginBadge(p){
+  if(!p)return{text:"未登记",cls:"warn"};
+  if(p.loginState==="logged-in")return{text:"已登录（"+(p.loginSource||"探测")+"）",cls:"ok"};
+  if(p.loginState==="logged-out")return{text:"未登录",cls:"bad"};
+  return{text:"登录态未知，去官方页确认",cls:"warn"};
+}
+/* 额度展示：本地计数，如实标注非官方额度 */
+function todayKey(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+function recordUsage(profileId,kind){
+  var k=profileId+"::"+todayKey();
+  S.usage[k]=S.usage[k]||{dispatch:0,image:0,video:0};
+  S.usage[k][kind||"dispatch"]=(S.usage[k][kind||"dispatch"]||0)+1;
+  persist();return S.usage[k];
+}
+function quotaView(profileId){
+  var u=S.usage[profileId+"::"+todayKey()]||{dispatch:0,image:0,video:0};
+  return{today:u,label:"本地计数（本机统计的派单次数，非官方额度，官方额度以各站页面为准）"};
+}
+/* failover 路由：smart/pace/rotate；限流自动换通道并留痕（自有账号通道间切换，非账号池轮换薅额度） */
+function addRoute(input){
+  input=input||{};
+  var r={id:input.id||uid("route"),label:String(input.label||input.id||"通道"),
+    profileId:input.profileId||"",limitedUntil:0,lastUsed:0,success:0,fail:0};
+  var exist=S.routes.filter(function(x){return x.id===r.id;})[0];
+  if(exist)return exist;
+  S.routes.push(r);persist();return r;
+}
+function routeAvailable(r,at){return r.limitedUntil<=(at||now());}
+function pickRoute(strategy,at){
+  at=at||now();strategy=strategy||S.strategy;
+  var avail=S.routes.filter(function(r){return routeAvailable(r,at);});
+  if(!avail.length)return{route:null,reason:"全部通道限流中（本地标记），请稍后再试或去官方页查看"};
+  var picked=null,why="";
+  if(strategy==="pace"){
+    picked=avail.slice().sort(function(a,b){return a.lastUsed-b.lastUsed;})[0];
+    why="pace：选最久未用通道，摊匀节奏";
+  }else if(strategy==="rotate"){
+    picked=avail[S.rotateCursor%avail.length];S.rotateCursor++;
+    why="rotate：按登记顺序轮换到下一可用通道";
+  }else{
+    picked=avail.slice().sort(function(a,b){
+      var sa=a.success/(a.success+a.fail+1),sb=b.success/(b.success+b.fail+1);
+      return sb-sa||a.lastUsed-b.lastUsed;})[0];
+    why="smart：选成功率最高且较久未用通道";
+  }
+  picked.lastUsed=at;persist();
+  return{route:picked,reason:why+"（本地路由策略，限流状态为本地标记）"};
+}
+function markLimited(routeId,minutes){
+  var r=S.routes.filter(function(x){return x.id===routeId;})[0];if(!r)return null;
+  r.limitedUntil=now()+(minutes||30)*60000;r.fail++;persist();
+  audit("route_limited",r.label+" 限流标记 "+(minutes||30)+" 分钟，自动换通道");
+  var next=pickRoute(S.strategy);
+  return{limited:r,next:next.route,nextReason:next.reason};
+}
+function markRouteResult(routeId,ok){
+  var r=S.routes.filter(function(x){return x.id===routeId;})[0];if(!r)return null;
+  if(ok)r.success++;else r.fail++;persist();return r;
+}
+
+/* ================= 3 冷启动 ================= */
+function coldStartStatus(){
+  var hasApi=false;try{hasApi=(typeof apiConfigured==="function")&&apiConfigured();}catch(e){}
+  var hasBridge=false;try{hasBridge=!!(window.AiStudioNative&&
+    typeof window.AiStudioNative.dispatchOfficial==="function");}catch(e){}
+  return{hasApi:hasApi,hasBridge:hasBridge,steps:[
+    {id:"persona",title:"无 Key 先能用：人设模式",done:true,
+     note:"五位成员风格人设可直接群聊（并非官方模型本体，已标注）"},
+    {id:"official",title:"登录自己的官方账号",done:S.profiles.some(function(p){return p.loginState==="logged-in";}),
+     note:hasBridge?"在「模型」里逐个登录官方账号后可自动派单（未真账号验证的站点会如实标注）"
+       :"当前环境无原生派单桥：点模型去官方页登录使用；装 App/连主机后可自动派单"},
+    {id:"employee",title:"一句话建专长员工",done:S.employees.length>0,
+     note:"例：「建一个会写小红书文案的员工」"},
+    {id:"api",title:"API Key（可选，后加）",done:hasApi,
+     note:"不填也能用上面三条；Key 只存本机，不进云同步（见下方提示）"}],
+    keySyncNote:"API Key 只保存在本机，不随账号云同步；换设备需重新填写。本层状态写入前会自动剥离 key/token/cookie 等字段。"};
+}
+var SPECIALTIES=[
+  {keys:["文案","小红书","公众号","标题","写作","脚本"],role:"文案专员",skills:["爆款标题","口播脚本","种草文案"]},
+  {keys:["代码","编程","开发","bug","程序"],role:"代码专员",skills:["代码审查","报错定位","小工具开发"]},
+  {keys:["图片","生图","海报","设计","封面"],role:"视觉专员",skills:["生图提示词","封面构图","风格统一"]},
+  {keys:["视频","剪辑","分镜","短视频"],role:"视频专员",skills:["分镜脚本","剪辑节奏","字幕文案"]},
+  {keys:["数据","表格","分析","报表"],role:"数据专员",skills:["表格整理","趋势解读","报表摘要"]},
+  {keys:["翻译","英文","英语"],role:"翻译专员",skills:["中英互译","润色","术语表"]},
+  {keys:["客服","回复","售后"],role:"客服专员",skills:["礼貌回复","投诉安抚","话术库"]},
+  {keys:["运营","涨粉","账号","选题"],role:"运营专员",skills:["选题库","复盘","排期表"]}];
+function createEmployeeFromSentence(sentence){
+  var text=String(sentence||"").trim();
+  if(!text)return{ok:false,reason:"先说一句话，例如「建一个会写小红书文案的员工」"};
+  var spec=null;
+  SPECIALTIES.forEach(function(sp){if(!spec&&sp.keys.some(function(k){return text.indexOf(k)>=0;}))spec=sp;});
+  if(!spec)spec={role:"通用专员",skills:["任务拆解","资料整理","汇报摘要"]};
+  var nameMatch=text.match(/叫[「『]?([\u4e00-\u9fa5A-Za-z0-9]{1,8})[」』]?/);
+  var emp={id:"custom_"+uid(""),name:nameMatch?nameMatch[1]:spec.role,
+    caps:spec.role+" · "+spec.skills.join("/"),color:"#0d9488",
+    initial:(nameMatch?nameMatch[1]:spec.role).slice(0,1),
+    persona:"你是聚智的"+spec.role+"。专长："+spec.skills.join("、")+
+      "。用户原话：「"+text+"」。回答先给结论再给细节；不确定的事如实说明，不编造。",
+    skills:spec.skills,fromSentence:text,createdAt:now()};
+  S.employees.push(emp);persist();
+  var joined=false;
+  try{if(typeof DB!=="undefined"&&DB&&Array.isArray(DB.customMembers)){
+    DB.customMembers.push({id:emp.id,name:emp.name,caps:emp.caps,color:emp.color,
+      initial:emp.initial,persona:emp.persona});
+    if(typeof saveData==="function")saveData();joined=true;}}catch(e){}
+  audit("employee_create",emp.name+"（"+spec.role+"）"+(joined?" 已加入成员册":" 仅登记在本层"));
+  return{ok:true,employee:emp,joinedMemberList:joined,
+    note:joined?"已加入成员册，可拉进群聊（人设模式；接官方账号/API 后由对应模型驱动）"
+      :"已登记；当前页面无成员册接口，未冒充已入群"};
+}
+
+/* ================= 4 图片视频 ================= */
+/* 分级徽章 + 下线降级注册表 */
+var MEDIA_MODELS=[
+  {id:"gpt-image",name:"GPT Image",kind:"image",tier:"semi",note:"自有 ChatGPT 账号半自动"},
+  {id:"imagen",name:"Imagen（Gemini生图）",kind:"image",tier:"semi",note:"自有 Google 账号半自动"},
+  {id:"imagen4-preview",name:"Imagen 4 预览",kind:"image",tier:"retired",fallback:"imagen",
+   note:"预览已下线，自动降级到 Imagen"},
+  {id:"jimeng-img",name:"即梦生图",kind:"image",tier:"semi",note:"自有即梦账号半自动"},
+  {id:"flux-api",name:"FLUX（API/网关）",kind:"image",tier:"api",note:"官方 API 或聚合网关 Key"},
+  {id:"comfyui",name:"ComfyUI（本机）",kind:"image",tier:"api",note:"PC 本机执行，经 API 通信，零 API 费（耗本机算力）"},
+  {id:"midjourney",name:"Midjourney",kind:"image",tier:"manual",
+   note:"仅手动：官方条款禁自动化，不做自动派单，点开官方页自己生成"},
+  {id:"veo",name:"Veo（Gemini视频）",kind:"video",tier:"semi",note:"自有 Google 账号半自动"},
+  {id:"veo-preview",name:"Veo 预览",kind:"video",tier:"retired",fallback:"veo",
+   note:"预览已下线，自动降级到 Veo"},
+  {id:"sora",name:"Sora",kind:"video",tier:"retired",fallback:"veo",
+   note:"Sora 已关停下架，自动降级到 Veo；也可改用可灵/即梦视频"},
+  {id:"kling-video",name:"可灵视频",kind:"video",tier:"semi",note:"自有快手账号半自动"},
+  {id:"jimeng-video",name:"即梦视频",kind:"video",tier:"semi",note:"自有即梦账号半自动"},
+  {id:"gateway-video",name:"视频网关（fal/Replicate等）",kind:"video",tier:"api",
+   note:"一把网关 Key 打多家视频模型"}];
+function tierBadge(tier){
+  return{api:{text:"🟢 API 全自动",cls:"ok"},semi:{text:"🟡 自有账号半自动",cls:"warn"},
+    manual:{text:"🔴 仅手动",cls:"bad"},retired:{text:"⚪ 已下线·降级",cls:""}}[tier]||
+    {text:tier,cls:""};
+}
+function mediaModel(id){return MEDIA_MODELS.filter(function(m){return m.id===id;})[0]||null;}
+var MEDIA_URLS={"gpt-image":"https://chatgpt.com","imagen":"https://gemini.google.com",
+"jimeng-img":"https://jimeng.jianying.com","flux-api":"https://playground.bfl.ai",
+"comfyui":"","midjourney":"https://www.midjourney.com","veo":"https://gemini.google.com",
+"kling-video":"https://klingai.com","jimeng-video":"https://jimeng.jianying.com",
+"gateway-video":""};
+function mediaUrl(id){return MEDIA_URLS[id]||""}
+var JOB_STATE_ZH={queued:"已登记·待执行通道",running:"执行中",done:"已完成",
+failed:"失败",cancelled:"已取消",manual:"需手动·去官方页"};
+var NO_EXECUTOR_NOTE="已登记·待执行通道：当前版本无自动执行器，不会自动生成，去官方页生成后贴回群里";
+function resolveModel(id){
+  var m=mediaModel(id);if(!m)return{model:null,reason:"未登记的模型："+id};
+  if(m.tier==="retired"&&m.fallback){
+    var fb=mediaModel(m.fallback);
+    return{model:fb,degradedFrom:m,reason:m.name+" 已下线，降级到 "+(fb?fb.name:m.fallback)};}
+  return{model:m,reason:m.note};
+}
+/* 成本预估（审计区间：图 $0.01–0.15/张，视频 $0.03–0.40/秒）+ 预算上限 */
+function estimateCost(kind,count,durationSec){
+  count=Math.max(1,count|0||1);
+  if(kind==="video"){var sec=Math.max(1,durationSec||5);
+    return{low:+(0.03*sec*count).toFixed(3),high:+(0.40*sec*count).toFixed(3),
+      label:"预估 $"+(0.03*sec*count).toFixed(2)+"–$"+(0.40*sec*count).toFixed(2)+
+        "（按 $0.03–0.40/秒区间预估，实际以服务商账单为准；自有账号半自动可能不产生 API 费）"};}
+  return{low:+(0.01*count).toFixed(3),high:+(0.15*count).toFixed(3),
+    label:"预估 $"+(0.01*count).toFixed(2)+"–$"+(0.15*count).toFixed(2)+
+      "（按 $0.01–0.15/张区间预估，实际以服务商账单为准；自有账号半自动可能不产生 API 费）"};
+}
+function spentEstimate(){
+  return S.jobs.filter(function(j){return j.state==="done";})
+    .reduce(function(a,j){return a+(j.cost?j.cost.high:0);},0);
+}
+function createMediaJob(input){
+  input=input||{};
+  var resolved=resolveModel(input.modelId||"gpt-image");
+  if(!resolved.model)return{ok:false,reason:resolved.reason};
+  var m=resolved.model;
+  var cost=estimateCost(m.kind,input.count,input.durationSec);
+  if(spentEstimate()+cost.high>S.budgetUsd)
+    return{ok:false,reason:"超出群预算上限 $"+S.budgetUsd+"（已完成任务预估上限合计 $"+
+      spentEstimate().toFixed(2)+"，本任务预估上限 $"+cost.high.toFixed(2)+"），已拦截。可调高预算或减少张数/时长。"};
+  var job={id:uid("job"),kind:m.kind,modelId:m.id,modelName:m.name,tier:m.tier,
+    degradedFrom:resolved.degradedFrom?resolved.degradedFrom.id:"",
+    prompt:String(input.prompt||""),count:Math.max(1,input.count|0||1),
+    durationSec:input.durationSec||0,seed:input.seed==null?"":input.seed,
+    cost:cost,state:m.tier==="manual"?"manual":"queued",progress:0,attempts:0,
+    resultUrl:"",error:m.tier==="manual"?"仅手动模型：去官方页生成后把结果贴回群里，本层不自动派单":NO_EXECUTOR_NOTE,
+    createdAt:now(),candidates:[]};
+  S.jobs.unshift(job);persist();
+  audit("media_job",m.name+" "+job.state+" "+cost.label);
+  return{ok:true,job:job,degradeReason:resolved.degradedFrom?resolved.reason:""};
+}
+function jobById(id){return S.jobs.filter(function(j){return j.id===id;})[0]||null;}
+function setJobProgress(id,pct,state){
+  var j=jobById(id);if(!j)return null;
+  if(j.state==="cancelled"||j.state==="done")return j;
+  j.progress=Math.max(0,Math.min(100,pct|0));
+  j.state=state||(j.progress>=100?"done":"running");
+  persist();return j;
+}
+function cancelJob(id){var j=jobById(id);if(!j)return null;
+  if(j.state!=="done"){j.state="cancelled";persist();}return j;}
+function retryJob(id){var j=jobById(id);if(!j)return null;
+  if(j.tier==="manual"){j.error="仅手动模型不能自动重试，去官方页操作";persist();return j;}
+  j.attempts++;j.state="queued";j.progress=0;j.error=NO_EXECUTOR_NOTE;persist();return j;}
+function completeJob(id,resultUrl,seed){
+  var j=jobById(id);if(!j)return null;
+  j.state="done";j.progress=100;j.resultUrl=String(resultUrl||"");
+  if(seed!=null)j.seed=seed;
+  var asset={id:uid("asset"),jobId:j.id,model:j.modelName,modelId:j.modelId,
+    prompt:j.prompt,seed:j.seed,costEst:j.cost,url:j.resultUrl,createdAt:now(),
+    provenance:"模型 "+j.modelName+" · prompt「"+j.prompt.slice(0,60)+"」· seed "+
+      (j.seed===""?"未提供":j.seed)+" · "+j.cost.label};
+  S.assets.unshift(asset);persist();return{job:j,asset:asset};
+}
+/* 群聊分工生图：指挥拆角度 → 并行出图 → 评审画廊挑最佳 */
+function planGroupImage(topic,members){
+  var angles=["主视觉特写","场景全景","细节质感","氛围光影","极简留白版","大胆配色版"];
+  return (members||[]).map(function(m,i){
+    return{memberId:m.id||m,memberName:m.name||m,angle:angles[i%angles.length],
+      prompt:"主题「"+topic+"」，"+angles[i%angles.length]+"角度，高质量，构图干净"};});
+}
+function addCandidate(jobId,cand){
+  var j=jobById(jobId);if(!j)return null;
+  var c={id:uid("cand"),memberName:String(cand.memberName||""),url:String(cand.url||""),
+    note:String(cand.note||""),votes:0,best:false};
+  j.candidates.push(c);persist();return c;
+}
+function pickBest(jobId,candId){
+  var j=jobById(jobId);if(!j)return null;
+  j.candidates.forEach(function(c){c.best=c.id===candId;});
+  persist();
+  return j.candidates.filter(function(c){return c.best;})[0]||null;
+}
+/* ComfyUI 工作流技能包登记（只经 API 通信，不拷 GPL 代码；无端点不冒充执行） */
+function registerWorkflow(input){
+  input=input||{};
+  var wf=input.workflow||null;
+  if(typeof wf==="string"){try{wf=JSON.parse(wf);}catch(e){
+    return{ok:false,reason:"工作流 JSON 解析失败："+e.message};}}
+  var rec={id:uid("wf"),name:String(input.name||"ComfyUI 工作流"),
+    endpoint:String(input.endpoint||""),hasWorkflow:!!wf,workflow:wf,
+    note:"技能包登记：PC 本机 ComfyUI 执行，经其 HTTP API 通信，零 API 费（耗本机算力）",
+    createdAt:now()};
+  S.workflows.push(rec);persist();return{ok:true,workflow:rec};
+}
+function submitComfy(workflowId,promptText){
+  var rec=S.workflows.filter(function(w){return w.id===workflowId;})[0];
+  if(!rec)return Promise.resolve({ok:false,state:"missing",reason:"工作流未登记"});
+  if(!rec.endpoint||!rec.hasWorkflow)
+    return Promise.resolve({ok:false,state:"manual",
+      reason:"未配置 ComfyUI 端点或工作流 JSON，未执行（不冒充已生成）。在 PC 上启动 ComfyUI 后填端点（如 http://127.0.0.1:8188）再提交。"});
+  var body=JSON.parse(JSON.stringify(rec.workflow));
+  return fetch(rec.endpoint.replace(/\/$/,"")+"/prompt",{method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({prompt:body})}).then(function(r){
+      if(!r.ok)throw new Error("ComfyUI 返回 "+r.status);
+      return r.json();
+    }).then(function(data){
+      return{ok:true,state:"submitted",promptId:data.prompt_id||"",
+        reason:"已提交到本机 ComfyUI，prompt_id="+(data.prompt_id||"未返回")+"；出图后在 ComfyUI/输出目录查看"};
+    }).catch(function(e){
+      return{ok:false,state:"failed",reason:"提交失败："+(e.message||e)+"（确认 PC 上 ComfyUI 已启动且端点可达）"};});
+}
+
+/* ================= 5 手机 MCP：工具收口 10 领域 ================= */
+var TOOL_DOMAINS=[
+  {id:"chat",name:"对话",ops:["send","summarize","translate"],risk:"低",confirm:false},
+  {id:"files",name:"文件",ops:["read","write","search","share"],risk:"中",confirm:true},
+  {id:"media",name:"图片视频",ops:["generate_image","generate_video","edit"],risk:"中",confirm:true},
+  {id:"web",name:"联网",ops:["search","fetch","bookmark"],risk:"低",confirm:false},
+  {id:"device",name:"手机设备",ops:["open_app","tap","input_text","screenshot"],risk:"高",confirm:true},
+  {id:"notify",name:"通知提醒",ops:["notify","alarm","calendar_remind"],risk:"低",confirm:false},
+  {id:"calendar",name:"日历日程",ops:["list","create","delete"],risk:"中",confirm:true},
+  {id:"contacts",name:"联系人",ops:["search","call","message"],risk:"高",confirm:true},
+  {id:"system",name:"系统设置",ops:["wifi","brightness","volume","battery"],risk:"中",confirm:true},
+  {id:"skills",name:"技能包",ops:["install","run","uninstall"],risk:"中",confirm:true}];
+function registerPhoneMcp(input){
+  input=input||{};
+  var rec={id:uid("mcp"),name:String(input.name||"手机本地 MCP"),
+    endpoint:String(input.endpoint||""),transport:String(input.transport||"http"),
+    status:"registered", /* registered|connected 仅真实握手成功后才可 connected */
+    note:"已登记未连接：真实执行依赖手机原生服务/主机在线，未握手不冒充已连接",
+    createdAt:now()};
+  S.mcpServers.push(rec);persist();return rec;
+}
+function requestToolCall(domainId,op,args){
+  var dom=TOOL_DOMAINS.filter(function(d){return d.id===domainId;})[0];
+  if(!dom)return{ok:false,reason:"未知工具领域："+domainId};
+  if(dom.ops.indexOf(op)<0)return{ok:false,reason:dom.name+" 领域无操作 "+op};
+  var call={id:uid("call"),domain:domainId,domainName:dom.name,op:op,
+    args:stripSecrets(args||{}),risk:dom.risk,
+    state:dom.confirm?"awaiting-confirm":"approved-pending-native",
+    createdAt:now(),
+    note:dom.confirm?"高/中风险操作需你确认（通知栏/面板）后才执行"
+      :"低风险免确认；真实执行仍依赖手机原生/主机，未执行前不报成功"};
+  S.mcpCalls.unshift(call);persist();
+  if(dom.confirm)notifyConfirm(call);
+  return{ok:true,call:call};
+}
+function notifyConfirm(call){
+  try{if("Notification" in window&&Notification.permission==="granted")
+    new Notification("聚智工具确认",{body:call.domainName+" · "+call.op+" 需要你确认"});}catch(e){}
+}
+function decideToolCall(callId,approve){
+  var c=S.mcpCalls.filter(function(x){return x.id===callId;})[0];if(!c)return null;
+  if(c.state!=="awaiting-confirm")return c;
+  if(!approve){c.state="rejected";c.note="你已拒绝，未执行";persist();return c;}
+  /* 已批准 ≠ 已执行：有原生桥才真执行，否则诚实停在待原生 */
+  var bridge=window.AiStudioNative;
+  if(bridge&&typeof bridge.mcpCall==="function"){
+    c.state="executing";persist();
+    try{bridge.mcpCall(JSON.stringify({id:c.id,domain:c.domain,op:c.op,args:c.args}));}
+    catch(e){c.state="failed";c.note="原生桥调用失败："+e.message;persist();}
+  }else{
+    c.state="approved-pending-native";
+    c.note="你已批准；真实执行依赖手机原生 MCP 服务/主机，当前环境无原生桥，未执行（不冒充成功）";
+    persist();
+  }
+  return c;
+}
+
+/* ================= UI 面板 ================= */
+var tab="dispatch";
+function badgeHtml(b){return '<span class="jzri-badge '+b.cls+'">'+esc(b.text)+"</span>";}
+function renderDispatch(){
+  var st=dispatchPool.stats();
+  var POOL_ZH={queued:"排队中",running:"运行中",done:"已完成",failed:"失败"};
+  var tasks=st.tasks.map(function(t){
+    return '<div class="jzri-row"><span class="grow">'+esc(t.label)+
+      (t.error?'<br><span class="jzri-note">'+esc(t.error)+"</span>":"")+'</span>'+
+      badgeHtml({text:POOL_ZH[t.state]||t.state,cls:t.state==="done"?"ok":t.state==="failed"?"bad":"warn"})+"</div>";}).join("");
+  return '<div class="jzri-sec"><h3>派单监控（多标签并发池）</h3>'+
+    '<div class="jzri-row"><span class="grow">并发上限 '+st.concurrency+' · 运行 '+st.running+
+    ' · 排队 '+st.queued+' · 完成 '+st.done+' · 失败 '+st.failed+'</span>'+
+    '<button class="jzri-btn ghost" data-ri="conc-down">并发−</button>'+
+    '<button class="jzri-btn ghost" data-ri="conc-up">并发＋</button></div>'+
+    (tasks||'<p class="jzri-note">暂无派单任务。群聊走官方账号派单时，每位成员会真登记进这个池（串行执行、并行登记），失败原因显示在行内。</p>')+
+    '<p class="jzri-note">流式完成判定：MutationObserver 静默期 + 停止按钮消失双信号；选择器失效时用通用 DOM 发现（输入框/发送钮候选评分）兜底。增量投递只给成员未见消息（watermark）；防循环熔断含轮次预算与重复检测；汇总前全员签核，未齐不汇总。</p>'+
+    '<button class="jzri-btn" data-ri="discover">在本页试 DOM 发现</button> '+
+    '<span class="jzri-note" id="jzriDiscoverOut"></span></div>';
+}
+function renderAccounts(){
+  var profs=S.profiles.map(function(p){
+    var q=quotaView(p.id);
+    return '<div class="jzri-row"><span class="grow"><b>'+esc(p.label)+'</b><br>'+
+      '<span class="jzri-note">隔离标识 '+esc(p.isolationId)+' · 今日派单 '+q.today.dispatch+
+      ' · 生图 '+q.today.image+' · 视频 '+q.today.video+'（本地计数，非官方额度）</span></span>'+
+      badgeHtml(loginBadge(p))+"</div>";}).join("");
+  var routes=S.routes.map(function(r){
+    var limited=!routeAvailable(r);
+    return '<div class="jzri-row"><span class="grow">'+esc(r.label)+
+      '<span class="jzri-note"> 成功 '+r.success+' / 失败 '+r.fail+'</span></span>'+
+      badgeHtml(limited?{text:"限流中（本地标记）",cls:"bad"}:{text:"可用",cls:"ok"})+
+      '<button class="jzri-btn ghost" data-ri="limit" data-id="'+r.id+'">标记限流</button></div>';}).join("");
+  var svcOpts="";
+  try{(window.SERVICES||[]).slice(0,40).forEach(function(s){
+    svcOpts+='<option value="'+esc(s.id)+'">'+esc(s.name)+"</option>";});}catch(e){}
+  return '<div class="jzri-sec"><h3>账号隔离（每账号独立 profile 登记）</h3>'+
+    '<p class="jzri-note">只登记隔离标识与登录态徽标，绝不提取 Cookie/Token；登录在各官方页完成。</p>'+
+    (profs||'<p class="jzri-note">尚未登记账号。</p>')+
+    '<div class="jzri-row"><select class="jzri-inp" id="jzriSvcSel">'+svcOpts+"</select>"+
+    '<button class="jzri-btn" data-ri="add-profile">登记账号</button></div></div>'+
+    '<div class="jzri-sec"><h3>额度 failover 路由</h3>'+
+    '<div class="jzri-row"><span class="grow">策略</span>'+
+    ["smart","pace","rotate"].map(function(s){
+      return '<button class="jzri-btn '+(S.strategy===s?"":"ghost")+'" data-ri="strategy" data-id="'+s+'">'+({smart:"智能",pace:"摊匀",rotate:"轮换"}[s]||s)+"</button>";}).join(" ")+
+    '</div><p class="jzri-note">smart 选成功率最高 · pace 摊匀节奏 · rotate 顺序轮换。限流自动换通道并留审计（自有账号通道间切换，非账号池）。</p>'+
+    (routes||'<p class="jzri-note">尚未登记通道，登记账号后自动建通道。</p>')+"</div>";
+}
+function renderCold(){
+  var cs=coldStartStatus();
+  return '<div class="jzri-sec"><h3>无 Key 先能用</h3>'+
+    cs.steps.map(function(s){
+      return '<div class="jzri-row"><span class="grow"><b>'+esc(s.title)+'</b><br>'+
+        '<span class="jzri-note">'+esc(s.note)+"</span></span>"+
+        badgeHtml(s.done?{text:"已就绪",cls:"ok"}:{text:"待完成",cls:"warn"})+"</div>";}).join("")+
+    '<p class="jzri-note">'+esc(cs.keySyncNote)+"</p></div>"+
+    '<div class="jzri-sec"><h3>一句话建专长员工</h3>'+
+    '<div class="jzri-row"><input class="jzri-inp" id="jzriEmpInp" placeholder="例：建一个会写小红书文案的员工，叫小文">'+
+    '<button class="jzri-btn" data-ri="add-emp">创建</button></div>'+
+    S.employees.map(function(e){
+      return '<div class="jzri-row"><span class="grow"><b>'+esc(e.name)+'</b> '+
+        '<span class="jzri-note">'+esc(e.caps)+"</span></span></div>";}).join("")+"</div>";
+}
+function renderMedia(){
+  var models=MEDIA_MODELS.map(function(m){
+    var b=tierBadge(m.tier);
+    return '<div class="jzri-row"><span class="grow"><b>'+esc(m.name)+'</b> '+
+      '<span class="jzri-note">'+esc(m.note)+"</span></span>"+badgeHtml(b)+"</div>";}).join("");
+  var jobs=S.jobs.slice(0,12).map(function(j){
+    return '<div class="jzri-row"><span class="grow"><b>'+esc(j.modelName)+'</b> '+esc(j.prompt.slice(0,40))+
+      '<br><span class="jzri-note">'+esc(j.cost.label)+(j.error?" · "+esc(j.error):"")+"</span></span>"+
+      (j.state==="running"||j.state==="done"
+        ?'<span class="jzri-bar"><i style="width:'+j.progress+'%"></i></span>':"")+
+      badgeHtml({text:JOB_STATE_ZH[j.state]||j.state,cls:j.state==="done"?"ok":j.state==="cancelled"||j.state==="manual"?"bad":"warn"})+
+      (mediaUrl(j.modelId)?'<button class="jzri-btn" data-ri="job-official" data-url="'+esc(mediaUrl(j.modelId))+'">官方直达</button>':"")+
+      (j.state==="queued"||j.state==="running"?'<button class="jzri-btn ghost" data-ri="job-cancel" data-id="'+j.id+'">取消登记</button>':"")+
+      (j.state==="failed"||j.state==="cancelled"?'<button class="jzri-btn ghost" data-ri="job-retry" data-id="'+j.id+'">重新登记</button>':"")+
+      "</div>"+
+      (j.candidates.length?'<div class="jzri-gal">'+j.candidates.map(function(c){
+        return '<div class="cell'+(c.best?" best":"")+'"><b>'+esc(c.memberName)+"</b><br>"+
+          esc(c.note||c.url||"候选图")+(c.best?"<br>★ 评审最佳":"")+"</div>";}).join("")+"</div>":"");
+  }).join("");
+  var assets=S.assets.slice(0,6).map(function(a){
+    return '<div class="jzri-row"><span class="grow">'+esc(a.provenance)+"</span></div>";}).join("");
+  var wfs=S.workflows.map(function(w){
+    return '<div class="jzri-row"><span class="grow"><b>'+esc(w.name)+'</b> '+
+      '<span class="jzri-note">'+esc(w.endpoint||"未填端点")+" · "+esc(w.note)+"</span></span></div>";}).join("");
+  return '<div class="jzri-sec"><h3>新建 Media Job（群预算上限 $'+S.budgetUsd+
+    '，已完成预估上限 $'+spentEstimate().toFixed(2)+'）</h3>'+
+    '<div class="jzri-row"><select class="jzri-inp" id="jzriModelSel">'+
+    MEDIA_MODELS.map(function(m){return '<option value="'+m.id+'">'+esc(m.name)+"</option>";}).join("")+
+    '</select><input class="jzri-inp" id="jzriPromptInp" placeholder="画面描述">'+
+    '<button class="jzri-btn" data-ri="add-job">建任务</button></div>'+
+    '<p class="jzri-note">诚实说明：当前版本无自动执行器，建任务只是登记（已登记·待执行通道），不会自动生成、进度条不表演。点「官方直达」去官方页生成后把结果贴回群里；取消/重新登记只是改登记状态。接通执行通道后才恢复真进度。Midjourney 仅手动；Sora 已下线自动降级。</p>'+
+    (jobs||'<p class="jzri-note">暂无媒体任务。</p>')+"</div>"+
+    '<div class="jzri-sec"><h3>模型分级与下线降级注册表</h3>'+models+"</div>"+
+    '<div class="jzri-sec"><h3>ComfyUI 工作流技能包</h3>'+(wfs||'<p class="jzri-note">未登记。PC 启动 ComfyUI 后登记端点+工作流 JSON，经 API 提交，零 API 费。</p>')+
+    '<div class="jzri-row"><input class="jzri-inp" id="jzriWfName" placeholder="工作流名">'+
+    '<input class="jzri-inp" id="jzriWfEp" placeholder="http://127.0.0.1:8188">'+
+    '<button class="jzri-btn" data-ri="add-wf">登记</button></div></div>'+
+    '<div class="jzri-sec"><h3>资产溯源</h3>'+(assets||'<p class="jzri-note">暂无已完成资产。</p>')+"</div>";
+}
+function renderMcp(){
+  var doms=TOOL_DOMAINS.map(function(d){
+    return '<div class="jzri-row"><span class="grow"><b>'+esc(d.name)+'</b> '+
+      '<span class="jzri-note">'+d.ops.join(" / ")+"</span></span>"+
+      badgeHtml({text:"风险"+d.risk+(d.confirm?" · 需确认":" · 免确认"),
+        cls:d.risk==="高"?"bad":d.risk==="中"?"warn":"ok"})+"</div>";}).join("");
+  var servers=S.mcpServers.map(function(s){
+    return '<div class="jzri-row"><span class="grow"><b>'+esc(s.name)+'</b> '+
+      '<span class="jzri-note">'+esc(s.note)+"</span></span>"+
+      badgeHtml({text:s.status==="connected"?"已连接":"已登记未连接",cls:"warn"})+"</div>";}).join("");
+  var calls=S.mcpCalls.slice(0,10).map(function(c){
+    return '<div class="jzri-row"><span class="grow"><b>'+esc(c.domainName)+" · "+esc(c.op)+"</b><br>"+
+      '<span class="jzri-note">'+esc(c.note)+"</span></span>"+
+      badgeHtml({text:({"awaiting-confirm":"等你确认","approved-pending-native":"已批准·待原生执行",executing:"执行中",rejected:"已拒绝",failed:"失败",done:"已完成"}[c.state]||c.state),cls:c.state==="rejected"?"bad":"warn"})+
+      (c.state==="awaiting-confirm"?
+        '<button class="jzri-btn" data-ri="mcp-ok" data-id="'+c.id+'">批准</button>'+
+        '<button class="jzri-btn ghost" data-ri="mcp-no" data-id="'+c.id+'">拒绝</button>':"")+
+      "</div>";}).join("");
+  return '<div class="jzri-sec"><h3>工具收口：10 领域工具目录</h3>'+
+    '<p class="jzri-note">几十个细工具收口为 10 个领域工具，模型先选领域再选操作，降选择成本；中/高风险操作通知确认。</p>'+
+    doms+"</div>"+
+    '<div class="jzri-sec"><h3>手机本地 MCP 登记</h3>'+(servers||'<p class="jzri-note">未登记。</p>')+
+    '<div class="jzri-row"><input class="jzri-inp" id="jzriMcpName" placeholder="名称，如 我的手机">'+
+    '<input class="jzri-inp" id="jzriMcpEp" placeholder="端点（可选）">'+
+    '<button class="jzri-btn" data-ri="add-mcp">登记</button></div>'+
+    '<p class="jzri-note">真实执行依赖手机原生 MCP 服务/主机在线；批准后无原生桥会停在「已批准待原生执行」，不冒充成功。</p></div>'+
+    '<div class="jzri-sec"><h3>工具调用与确认</h3>'+(calls||'<p class="jzri-note">暂无调用记录。</p>')+"</div>";
+}
+var RENDER={dispatch:renderDispatch,accounts:renderAccounts,cold:renderCold,
+  media:renderMedia,mcp:renderMcp};
+var TABNAMES={dispatch:"派单工程",accounts:"账号与额度",cold:"冷启动",media:"图片视频",mcp:"手机MCP"};
+function render(){
+  var wrap=document.getElementById("jzRefIntWrap");if(!wrap)return;
+  wrap.innerHTML='<div class="jzri-card"><div class="jzri-head"><h2>参考亮点整合</h2>'+
+    '<button class="jzri-x" data-ri="close" aria-label="关闭">×</button></div>'+
+    '<div class="jzri-tabs">'+Object.keys(TABNAMES).map(function(k){
+      return '<button class="jzri-tab'+(tab===k?" on":"")+'" data-ri="tab" data-id="'+k+'">'+TABNAMES[k]+"</button>";}).join("")+
+    "</div>"+RENDER[tab]()+
+    '<p class="jzri-note">红线：不做私有协议/Cookie 提取/指纹伪装/账号池/Midjourney 自动化；本地计数与成本均为标注的估算。</p></div>';
+}
+function open(t){tab=t&&RENDER[t]?t:tab;
+  var wrap=document.getElementById("jzRefIntWrap");
+  if(!wrap){wrap=document.createElement("div");wrap.id="jzRefIntWrap";
+    document.body.appendChild(wrap);
+    wrap.addEventListener("click",onClick);}
+  wrap.className="on";render();}
+function close(){var w=document.getElementById("jzRefIntWrap");if(w)w.className="";}
+function onClick(e){
+  var el=e.target.closest?e.target.closest("[data-ri]"):null;
+  if(e.target.id==="jzRefIntWrap"){close();return;}
+  if(!el)return;
+  var act=el.getAttribute("data-ri"),id=el.getAttribute("data-id");
+  if(act==="close")close();
+  else if(act==="tab"){tab=id;render();}
+  else if(act==="conc-up"){dispatchPool.setConcurrency(dispatchPool.concurrency+1);render();}
+  else if(act==="conc-down"){dispatchPool.setConcurrency(dispatchPool.concurrency-1);render();}
+  else if(act==="discover"){
+    var c=discoverComposer(document)[0],s=discoverSendButton(document)[0];
+    var out=document.getElementById("jzriDiscoverOut");
+    if(out)out.textContent="输入框候选 "+(c?c.score+" 分（"+c.reasons.join("/")+"）":"无")+
+      " · 发送钮候选 "+(s?s.score+" 分（"+s.reasons.join("/")+"）":"无");}
+  else if(act==="add-profile"){
+    var sel=document.getElementById("jzriSvcSel");
+    var svcId=sel?sel.value:"",label=sel?sel.options[sel.selectedIndex].text:svcId;
+    var prof=registerProfile({serviceId:svcId,label:label});
+    addRoute({id:"route_"+prof.id,label:label+" 通道",profileId:prof.id});
+    toastRi("已登记账号隔离 profile（未提取任何 Cookie）");render();}
+  else if(act==="strategy"){S.strategy=id;persist();render();}
+  else if(act==="limit"){var r=markLimited(id,30);
+    toastRi(r&&r.next?"已标记限流，自动换到 "+r.next.label:"已标记限流，暂无可用通道");render();}
+  else if(act==="add-emp"){
+    var inp=document.getElementById("jzriEmpInp");
+    var res=createEmployeeFromSentence(inp?inp.value:"");
+    toastRi(res.ok?res.note:res.reason);render();}
+  else if(act==="add-job"){
+    var ms=document.getElementById("jzriModelSel"),pi=document.getElementById("jzriPromptInp");
+    var jr=createMediaJob({modelId:ms?ms.value:"",prompt:pi?pi.value:""});
+    toastRi(jr.ok?(jr.degradeReason||"任务已建："+jr.job.cost.label):jr.reason);render();}
+  else if(act==="job-official"){var u=el.getAttribute("data-url");if(u)window.open(u,"_blank");}
+  else if(act==="job-cancel"){cancelJob(id);render();}
+  else if(act==="job-retry"){retryJob(id);render();}
+  else if(act==="add-wf"){
+    var wn=document.getElementById("jzriWfName"),we=document.getElementById("jzriWfEp");
+    registerWorkflow({name:wn?wn.value:"",endpoint:we?we.value:""});
+    toastRi("工作流已登记（未配置 JSON 时不会冒充执行）");render();}
+  else if(act==="add-mcp"){
+    var mn=document.getElementById("jzriMcpName"),me=document.getElementById("jzriMcpEp");
+    registerPhoneMcp({name:mn?mn.value:"",endpoint:me?me.value:""});
+    toastRi("已登记手机 MCP（未握手，不冒充已连接）");render();}
+  else if(act==="mcp-ok"){decideToolCall(id,true);render();}
+  else if(act==="mcp-no"){decideToolCall(id,false);render();}
+}
+function mount(){
+  if(document.getElementById("jzRefIntBtn"))return;
+  var btn=document.createElement("button");btn.id="jzRefIntBtn";btn.type="button";
+  btn.textContent="参考亮点整合";
+  btn.onclick=function(){open();};
+  var anchor=document.getElementById("jz473Btn")||document.getElementById("jzDispatchBtn");
+  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(btn,anchor.nextSibling);
+  else{var d=document.getElementById("drawer");
+    if(d)d.appendChild(btn);else document.body.appendChild(btn);}
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);
+else mount();
+dispatchPool.onChange(function(){
+  var w=document.getElementById("jzRefIntWrap");
+  if(w&&w.className==="on"&&tab==="dispatch")render();});
+
+window.__jzRefInt={mark:MARK,open:open,close:close,state:function(){return S;},
+  /* 1 派单工程 */waitStreamDone:waitStreamDone,findStopBtn:findStopBtn,
+  discoverComposer:discoverComposer,discoverSendButton:discoverSendButton,
+  createPool:createPool,dispatchPool:dispatchPool,
+  unseenMessages:unseenMessages,advanceWatermark:advanceWatermark,
+  buildIncrementalPrompt:buildIncrementalPrompt,createBreaker:createBreaker,
+  createSignoff:createSignoff,
+  /* 2 账号与额度 */registerProfile:registerProfile,setLoginState:setLoginState,
+  loginBadge:loginBadge,recordUsage:recordUsage,quotaView:quotaView,
+  addRoute:addRoute,pickRoute:pickRoute,markLimited:markLimited,
+  markRouteResult:markRouteResult,
+  /* 3 冷启动 */coldStartStatus:coldStartStatus,
+  createEmployeeFromSentence:createEmployeeFromSentence,stripSecrets:stripSecrets,
+  /* 4 图片视频 */MEDIA_MODELS:MEDIA_MODELS,tierBadge:tierBadge,
+  resolveModel:resolveModel,estimateCost:estimateCost,createMediaJob:createMediaJob,mediaUrl:mediaUrl,JOB_STATE_ZH:JOB_STATE_ZH,
+  setJobProgress:setJobProgress,cancelJob:cancelJob,retryJob:retryJob,
+  completeJob:completeJob,planGroupImage:planGroupImage,addCandidate:addCandidate,
+  pickBest:pickBest,registerWorkflow:registerWorkflow,submitComfy:submitComfy,
+  spentEstimate:spentEstimate,
+  /* 5 手机 MCP */TOOL_DOMAINS:TOOL_DOMAINS,registerPhoneMcp:registerPhoneMcp,
+  requestToolCall:requestToolCall,decideToolCall:decideToolCall};
+})();
+</script>
+<!--jz-refint-20261217:end-->
+
+<!-- ===== jz482 自动化任务编排 (2026-12-17) 自有实现 =====
+能力注册表：技能/插件/Agent包声明能力标签，一键安装后全房间全模型共享，席位按能力自动匹配。
+流水线：拆解→按强项分担→增量共享→反馈建议→交叉评审打分→最佳方案对比→验收回填。
+执行复用蜂巢 sendAsk 真通道（API/官方账号桥），无通道如实排队，不编造回复。 -->
+<style id="jz482-style">
+#jz482Btn{display:flex;align-items:center;gap:8px;width:calc(100% - 20px);margin:4px 10px;height:44px;padding:0 18px 0 13px;border:0;border-radius:14px;background:rgba(99,102,241,.13);color:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
+#jz482Btn:active{transform:scale(.97)}
+#jz482Btn.badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#6366f1;color:#fff;font-size:12px;line-height:20px;text-align:center}
+.jz482-note{font-size:12.5px;opacity:.72;line-height:1.55;margin:6px 0}
+.jz482-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.jz482-tab{border:1px solid rgba(30,35,46,.16);background:transparent;color:inherit;border-radius:999px;padding:6px 14px;font-size:13.5px;cursor:pointer}
+.jz482-tab.on{background:#6366f1;color:#fff;border-color:#6366f1}
+.jz482-row{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid rgba(30,35,46,.1);border-radius:12px;margin:6px 0;font-size:13.5px;flex-wrap:wrap}
+.jz482-row.grow{flex:1;min-width:140px}
+.jz482-tag{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(99,102,241,.14);white-space:nowrap}
+.jz482-badge{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(120,130,150,.16);white-space:nowrap}
+.jz482-badge.ok{background:rgba(22,163,74,.15);color:#15803d}
+.jz482-badge.warn{background:rgba(217,119,6,.16);color:#b45309}
+.jz482-btn{border:0;background:#6366f1;color:#fff;border-radius:10px;padding:7px 14px;font-size:13px;cursor:pointer;min-height:34px}
+.jz482-btn.ghost{background:rgba(120,130,150,.15);color:inherit}
+.jz482-btn:active{transform:scale(.97)}
+.jz482-inp{flex:1;min-width:150px;border:1px solid rgba(30,35,46,.16);border-radius:10px;padding:9px 10px;font-size:14px;background:transparent;color:inherit}
+.jz482-bar{height:8px;border-radius:99px;background:rgba(120,130,150,.18);overflow:hidden;flex:1;min-width:80px}
+.jz482-bar i{display:block;height:100%;background:#6366f1;border-radius:99px;transition:width.3s}
+.jz482-stage{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid rgba(30,35,46,.07);font-size:13.5px}
+.jz482-dot{width:22px;height:22px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;background:rgba(120,130,150,.18)}
+.jz482-dot.doing{background:#6366f1;color:#fff}
+.jz482-dot.done{background:#16a34a;color:#fff}
+.jz482-dot.wait{background:#d97706;color:#fff}
+.jz482-dot.fail{background:#e5484d;color:#fff}
+.jz482-table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+.jz482-table th,.jz482-table td{border:1px solid rgba(30,35,46,.12);padding:6px 8px;text-align:left;vertical-align:top}
+.jz482-best{border:1.5px solid #16a34a;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.6;white-space:pre-wrap}
+.jz482-pre{white-space:pre-wrap;font-size:13.5px;line-height:1.6}
+</style>
+<script id="jz482-js">
+(function(){
+"use strict";
+if(window.__jz482)return;
+var KEY="jz482_state_v1";
+var PARAMS={maxRounds:3,askBudget:24,stageTimeoutMs:150000,deltaChars:1200};
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+var S=load();
+S.caps=Array.isArray(S.caps)?S.caps:[];S.jobs=Array.isArray(S.jobs)?S.jobs:[];
+S.audit=Array.isArray(S.audit)?S.audit:[];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function uid(p){return(p||"o")+"_"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function audit(a,d){S.audit.push({id:uid("au"),at:new Date().toISOString(),action:a,detail:String(d||"").slice(0,300)});if(S.audit.length>300)S.audit=S.audit.slice(-300);save()}
+
+/* ---------- 能力目录：可一键安装共享的能力包（自有提示模板） ---------- */
+var CAP_CATALOG=[
+{id:"cap-research",name:"深度调研",kind:"skill",version:"1.2.0",caps:["research","text"],desc:"多源检索、交叉核对、带出处成稿",prompt:"按深度调研规范：先列检索计划，多源交叉核对，结论附出处与可信度。"},
+{id:"cap-code",name:"代码实现",kind:"skill",version:"1.3.0",caps:["code","text"],desc:"写代码、改 bug、补测试",prompt:"按代码规范：先看现有结构，最小改动，附验证方式。"},
+{id:"cap-review",name:"交叉审查",kind:"skill",version:"1.1.0",caps:["review","code","text"],desc:"挑错、风险、验收清单",prompt:"按审查规范：只报有具体位置与失败模式的问题，给验收清单。"},
+{id:"cap-image",name:"生图提示工程",kind:"plugin",version:"1.0.0",caps:["image"],desc:"拆各模型专属生图 prompt 并评审挑最佳",prompt:"输出生图 prompt：主体/构图/光线/风格/负面词，分模型适配。"},
+{id:"cap-video",name:"视频分镜",kind:"plugin",version:"1.0.0",caps:["video","image"],desc:"分镜脚本、镜头语言、时长节奏",prompt:"输出分镜表：镜号/画面/运镜/时长/台词或字幕。"},
+{id:"cap-doc",name:"文档成稿",kind:"skill",version:"1.2.0",caps:["doc","text"],desc:"大纲→初稿→润色→定稿",prompt:"按文档规范：结构先行，结论前置，术语统一。"},
+{id:"cap-data",name:"数据分析",kind:"plugin",version:"1.0.0",caps:["data","code"],desc:"清洗、统计、图表结论",prompt:"按数据规范：口径先行，结论附样本量与不确定性。"},
+{id:"cap-safe",name:"安全审查",kind:"agent",version:"1.0.0",caps:["review","security"],desc:"权限/密钥/注入/供应链检查",prompt:"按安全规范：查密钥泄露、注入、权限扩大、供应链风险。"}
+];
+/* 模型强项预设（本地预设，可在席位上改模态；不冒充官方评测） */
+var STRENGTH={
+claude:["code","review","doc","text"],chatgpt:["code","text","doc","data"],
+gemini:["research","text","image","video"],grok:["research","text"],
+copilot:["code","text"],deepseek:["code","data","text"],kimi:["doc","research","text"],
+qianwen:["text","doc"],doubao:["text","image"],zhipu:["text","code"],host:["text","code"]
+};
+function capById(id){for(var i=0;i<S.caps.length;i++)if(S.caps[i].id===id)return S.caps[i];return null}
+function catalogById(id){for(var i=0;i<CAP_CATALOG.length;i++)if(CAP_CATALOG[i].id===id)return CAP_CATALOG[i];return null}
+
+/* 一键安装：校验→注册能力→共享到全部房间→完成；失败自动回滚 */
+function installCap(catId,onProgress){
+var cat=catalogById(catId);
+var steps=["校验能力声明","注册到能力表","共享到全部房间与模型","完成"];
+function prog(i,msg){if(onProgress)onProgress(i,steps.length,msg||steps[i])}
+return new Promise(function(resolve,reject){
+if(!cat||!cat.caps||!cat.caps.length){reject(new Error("能力声明无效，已回滚，未安装"));return}
+var existing=capById(catId);
+var snapshot=existing?JSON.parse(JSON.stringify(existing)):null;
+var i=0;
+(function next(){
+prog(i);
+if(i===1){
+if(existing){existing.prevVersion=existing.version;existing.version=cat.version;
+existing.caps=cat.caps.slice();existing.prompt=cat.prompt;existing.enabled=true;
+existing.updatedAt=Date.now();}
+else S.caps.push({id:cat.id,name:cat.name,kind:cat.kind,version:cat.version,
+caps:cat.caps.slice(),desc:cat.desc,prompt:cat.prompt,enabled:true,scope:"all",
+installedAt:Date.now(),prevVersion:""});
+save();
+}
+i++;
+if(i<steps.length){setTimeout(next,60);return}
+audit(existing?"cap_update":"cap_install",cat.name+" v"+cat.version+" 已共享到全部房间");
+prog(steps.length-1,"完成");
+resolve(capById(catId));
+})();
+}).catch(function(e){
+/* 回滚 */
+var idx=S.caps.findIndex(function(c){return c.id===catId});
+if(idx>=0)S.caps.splice(idx,1);save();
+audit("cap_install_rollback",catId+"："+e.message);
+throw e;
+});
+}
+function rollbackCap(id){
+var c=capById(id);if(!c||!c.prevVersion)return false;
+var cur=c.version;c.version=c.prevVersion;c.prevVersion=cur;save();
+audit("cap_rollback",c.name+" 回退到 v"+c.version);return true;
+}
+function uninstallCap(id){
+var i=S.caps.findIndex(function(c){return c.id===id});if(i<0)return false;
+audit("cap_uninstall",S.caps[i].name);S.caps.splice(i,1);save();return true;
+}
+function toggleCap(id,on){var c=capById(id);if(!c)return false;c.enabled=!!on;save();return true}
+/* 自定义能力包安装（技能/插件/Agent 包声明式注册，脚本不自动执行） */
+function installCustomCap(spec){
+if(!spec||!spec.name||!Array.isArray(spec.caps)||!spec.caps.length)
+return Promise.reject(new Error("需要名称与能力标签，已回滚"));
+var id="cap-custom-"+uid("");
+S.caps.push({id:id,name:String(spec.name).slice(0,40),kind:spec.kind||"plugin",
+version:String(spec.version||"1.0.0"),caps:spec.caps.slice(0,8),
+desc:String(spec.desc||"自定义能力包"),prompt:String(spec.prompt||"").slice(0,2000),
+enabled:true,scope:"all",installedAt:Date.now(),prevVersion:""});
+save();audit("cap_install_custom",spec.name);
+return Promise.resolve(capById(id));
+}
+/* @插件 解析：讨论中 @能力名 注入其规范 */
+function parseMentions(text){
+var hits=[];
+S.caps.filter(function(c){return c.enabled}).forEach(function(c){
+if(text.indexOf("@"+c.name)>=0)hits.push(c);
+});
+return hits;
+}
+function mentionPrompt(text){
+var hits=parseMentions(text);
+if(!hits.length)return"";
+return "\n[共享能力规范] "+hits.map(function(c){return c.name+"："+c.prompt}).join("\n");
+}
+/* 席位能力匹配打分：能力标签 × 模型强项 × 模态 */
+function seatScore(seat,needCaps){
+var strong=STRENGTH[seat.memberId]||["text"];
+var score=0;
+(needCaps||[]).forEach(function(n){
+if(strong.indexOf(n)>=0)score+=3;
+if(seat.modality===n)score+=4;
+S.caps.forEach(function(c){if(c.enabled&&c.caps.indexOf(n)>=0)score+=1});
+});
+if(seat.perm==="readonly")score-=2;
+return score;
+}
+function matchSeats(room,needCaps){
+return room.seats.slice().sort(function(a,b){return seatScore(b,needCaps)-seatScore(a,needCaps)});
+}
+
+/* ---------- 流水线模板 ---------- */
+var TEMPLATES=[
+{id:"tpl-research",name:"调研流水线",desc:"拆问题→多模型分头查→交叉核对→最佳结论",
+parts:[{title:"背景与现状",caps:["research","text"]},{title:"关键数据与出处",caps:["research","data"]},
+{title:"风险与反例",caps:["review","text"]},{title:"结论与建议",caps:["doc","text"]}]},
+{id:"tpl-code",name:"写代码流水线",desc:"方案→实现→审查→验收",
+parts:[{title:"方案设计",caps:["code","doc"]},{title:"核心实现",caps:["code"]},
+{title:"代码审查",caps:["review","code"]},{title:"测试与验收",caps:["code","review"]}]},
+{id:"tpl-media",name:"做图视频流水线",desc:"创意→生图→分镜视频→评审挑最佳",
+parts:[{title:"创意与文案",caps:["text","doc"]},{title:"主图生成",caps:["image"]},
+{title:"视频分镜与生成",caps:["video"]},{title:"评审挑最佳",caps:["review","image"]}]},
+{id:"tpl-doc",name:"文档流水线",desc:"大纲→分章写→润色→定稿",
+parts:[{title:"大纲结构",caps:["doc","text"]},{title:"正文初稿",caps:["doc","text"]},
+{title:"润色与校对",caps:["review","doc"]},{title:"定稿摘要",caps:["doc"]}]}
+];
+function templateById(id){for(var i=0;i<TEMPLATES.length;i++)if(TEMPLATES[i].id===id)return TEMPLATES[i];return null}
+var STAGES=["拆解","分担执行","共享反馈","交叉评审","最佳方案","验收回填"];
+
+/* 建流水线任务：绑定蜂巢房间，本地规则拆解（标注），按能力匹配席位 */
+function createJob(opts){
+opts=opts||{};
+var tpl=templateById(opts.templateId)||TEMPLATES[0];
+var hive=window.__jz480;
+var room=null;
+if(hive){
+if(opts.roomId)room=hive.roomById(opts.roomId);
+if(!room){
+var seats=(opts.seats&&opts.seats.length)?opts.seats:[
+{name:"Claude",memberId:"claude",channelId:"off-claude",modality:"text",perm:"admin"},
+{name:"ChatGPT",memberId:"chatgpt",channelId:"off-chatgpt",modality:"text",perm:"dispatch"},
+{name:"Gemini",memberId:"gemini",channelId:"off-gemini",modality:"text",perm:"dispatch"}];
+room=hive.createRoom("编排·"+tpl.name,"split",seats);
+}
+}
+var job={id:uid("job"),title:String(opts.title||"未命名任务").slice(0,80),
+goal:String(opts.goal||""),templateId:tpl.id,roomId:room?room.id:"",
+stage:0,state:"ready",rounds:0,asksUsed:0,paused:false,
+parts:tpl.parts.map(function(p){
+var seat=null,score=0;
+if(room){var ranked=matchSeats(room,p.caps);seat=ranked[0]||null;score=seat?seatScore(seat,p.caps):0}
+return{title:p.title,caps:p.caps.slice(),seatId:seat?seat.id:"",seatName:seat?seat.name:"",
+matchScore:score,state:"todo",output:"",feedback:[],scores:[]};
+}),
+seen:{},best:"",bestReason:"",evidence:"",createdAt:Date.now(),log:[]};
+S.jobs.unshift(job);if(S.jobs.length>50)S.jobs=S.jobs.slice(0,50);
+audit("job_create",job.title+"（"+tpl.name+"，本地规则拆解 "+job.parts.length+" 份）");
+save();return job;
+}
+function jobById(id){for(var i=0;i<S.jobs.length;i++)if(S.jobs[i].id===id)return S.jobs[i];return null}
+function log(job,text){job.log.push({at:Date.now(),text:text});if(job.log.length>200)job.log=job.log.slice(-200);save()}
+/* 增量投递：只给席位没看过的新内容摘要 */
+function deltaFor(job,seatId){
+var seen=job.seen[seatId]||0;
+var fresh=job.parts.filter(function(p,i){return i>=seen&&p.output});
+job.seen[seatId]=job.parts.length;
+if(!fresh.length)return"";
+return "\n[共享进展-增量] "+fresh.map(function(p){
+return "「"+p.title+"」"+String(p.output).slice(0,PARAMS.deltaChars)}).join("\n");
+}
+function askSeat(job,room,seat,prompt){
+var hive=window.__jz480;
+if(!hive||!room||!seat)return Promise.reject(new Error("蜂巢房间不可用"));
+if(job.asksUsed>=PARAMS.askBudget)return Promise.reject(new Error("本流水线提问预算（"+PARAMS.askBudget+"）已用完，暂停等你决定"));
+job.asksUsed++;save();
+return hive.sendAsk(room,null,seat,prompt).then(function(m){
+if(m.delivery==="answered"){
+var ans=room.msgs.filter(function(x){return x.askId===m.id&&x.kind==="answer"}).pop();
+return ans?ans.text:"";
+}
+if(m.delivery==="queued")throw new Error("QUEUED:"+seat.name+" 暂无可用通道（无 API/官方桥未连），已排队不编造");
+throw new Error(seat.name+" 未答上来（"+m.delivery+"）");
+});
+}
+function seatOf(room,id){return room?room.seats.filter(function(s){return s.id===id})[0]:null}
+
+/* 执行流水线：阶段推进，可暂停/接管；失败交接下一席位 */
+function runJob(jobId){
+var job=jobById(jobId);if(!job)return Promise.reject(new Error("任务不存在"));
+var hive=window.__jz480;var room=hive&&job.roomId?hive.roomById(job.roomId):null;
+if(!room){job.state="waiting";log(job,"无蜂巢房间，等待创建");save();return Promise.resolve(job)}
+if(job.paused){job.state="paused";save();return Promise.resolve(job)}
+job.state="running";room.askUsed=0;room.paused=false;save();renderIfOpen();
+/* 阶段1 拆解已在建任务完成 */
+job.stage=Math.max(job.stage,1);save();
+var chain=Promise.resolve();
+job.parts.forEach(function(part){
+chain=chain.then(function(){
+if(job.paused||part.state==="done")return;
+var ranked=matchSeats(room,part.caps);
+var trySeat=function(i){
+if(i>=ranked.length){part.state="failed";log(job,"「"+part.title+"」全部席位失败，待人工接管");save();return Promise.resolve()}
+var seat=ranked[i];part.seatId=seat.id;part.seatName=seat.name;part.state="doing";save();renderIfOpen();
+var prompt="任务："+job.title+"\n目标："+job.goal+"\n你负责分工「"+part.title+"」（能力："+part.caps.join("/")+"）。"+
+deltaFor(job,seat.id)+mentionPrompt(job.goal+" "+part.title)+
+"\n请只完成你这份，第一行写结论，细节在后，附可验收的产物或证据。";
+return askSeat(job,room,seat,prompt).then(function(text){
+part.output=text;part.state="done";
+log(job,"「"+part.title+"」由 "+seat.name+" 完成");save();renderIfOpen();
+}).catch(function(e){
+if(String(e.message).indexOf("QUEUED:")===0){
+part.state="waiting";job.state="waiting";
+log(job,String(e.message||"").replace(/^QUEUED:/,"等通道："));save();renderIfOpen();return;
+}
+log(job,"「"+part.title+"」"+seat.name+" 失败（"+e.message+"），交接下一席位");
+save();return trySeat(i+1);
+});
+};
+return trySeat(0);
+});
+});
+function gate(){ /* G-03 闸门：paused/waiting 时下游反馈/评审/汇总一律不跑 */
+if(job.paused){job.state="paused";save();renderIfOpen();return true}
+if(job.parts.some(function(p){return p.state==="waiting"})){job.state="waiting";save();renderIfOpen();return true}
+return false}
+return chain.then(function(){
+if(gate())return job;
+return feedbackRound(job,room);
+}).then(function(){if(gate())return job;return reviewRound(job,room)})
+.then(function(){if(gate())return job;return synthesize(job,room)})
+.then(function(){renderIfOpen();return job})
+.catch(function(e){job.state="waiting";log(job,"流水线暂停："+e.message);save();renderIfOpen();return job});
+}
+/* 共享反馈：每席位对其余分工提建议（防循环：轮次上限） */
+function feedbackRound(job,room){
+if(job.stage>=2||job.rounds>=PARAMS.maxRounds)return Promise.resolve(job);
+job.stage=2;job.rounds++;save();renderIfOpen();
+var chain=Promise.resolve();
+job.parts.filter(function(p){return p.state==="done"}).forEach(function(part){
+chain=chain.then(function(){
+if(job.paused)return;
+var others=job.parts.filter(function(p){return p!==part&&p.state==="done"});
+if(!others.length)return;
+var seat=seatOf(room,part.seatId)||matchSeats(room,["review"])[0];
+if(!seat)return;
+var prompt="任务："+job.title+"。请对其他分工的成果提改进建议（每条一行，可执行）：\n"+
+others.map(function(p){return "「"+p.title+"」"+String(p.output).slice(0,800)}).join("\n");
+return askSeat(job,room,seat,prompt).then(function(text){
+part.feedback.push({by:seat.name,text:text,at:Date.now()});
+log(job,seat.name+" 已共享反馈建议");save();renderIfOpen();
+}).catch(function(e){log(job,"反馈轮跳过："+e.message);save()});
+});
+});
+return chain.then(function(){return job});
+}
+/* 交叉评审：席位互评打分 1-10，解析分数 */
+function parseScore(text){
+var m=String(text||"").match(/(?:评分|score)?\s*[:：]?\s*(\d+(?:\.\d+)?)\s*(?:\/\s*10|分)/i);
+if(!m)return null;var v=parseFloat(m[1]);return v>=0&&v<=10?v:null;
+}
+function reviewRound(job,room){
+if(job.stage>=3)return Promise.resolve(job);
+job.stage=3;save();renderIfOpen();
+var chain=Promise.resolve();
+job.parts.filter(function(p){return p.state==="done"}).forEach(function(part){
+chain=chain.then(function(){
+if(job.paused)return;
+var reviewers=room.seats.filter(function(s){return s.id!==part.seatId}).slice(0,2);
+var inner=Promise.resolve();
+reviewers.forEach(function(seat){
+inner=inner.then(function(){
+var prompt="请评审分工「"+part.title+"」的成果，给 1-10 分并写一句理由，格式：评分：X/10 理由。\n"+
+String(part.output).slice(0,1500);
+return askSeat(job,room,seat,prompt).then(function(text){
+var sc=parseScore(text);
+part.scores.push({by:seat.name,score:sc,text:text,at:Date.now()});
+log(job,seat.name+" 评审「"+part.title+"」"+(sc==null?"（未解析出分数）":sc+"/10"));
+save();renderIfOpen();
+}).catch(function(e){log(job,"评审跳过："+e.message);save()});
+});
+});
+return inner;
+});
+});
+return chain.then(function(){return job});
+}
+function avgScore(part){
+var vs=part.scores.map(function(s){return s.score}).filter(function(v){return v!=null});
+if(!vs.length)return null;
+return Math.round(vs.reduce(function(a,b){return a+b},0)/vs.length*10)/10;
+}
+/* 最佳方案汇总：对比表 + 采纳理由；有通道时请主席位成稿，否则本地组装标注 */
+function synthesize(job,room){
+if(job.stage>=4&&job.best)return Promise.resolve(job);
+job.stage=4;save();renderIfOpen();
+var done=job.parts.filter(function(p){return p.state==="done"});
+if(!done.length){job.state="waiting";log(job,"暂无完成分工，等待通道后继续");save();return Promise.resolve(job)}
+var missing=job.parts.filter(function(p){return p.state!=="done"});
+var partialState=missing.length?"done-partial":"done";
+var partialNote=missing.length?(" 部分完成："+done.length+"/"+job.parts.length+" 份完成，未完成："+
+missing.map(function(p){return p.title+"（"+({waiting:"等通道",failed:"失败",todo:"待做",doing:"进行中"}[p.state]||p.state)+"）"}).join("、")+"。"):"";
+var ranked=done.slice().sort(function(a,b){return (avgScore(b)||0)-(avgScore(a)||0)});
+job.compare=ranked.map(function(p){return{title:p.title,seat:p.seatName,score:avgScore(p),
+feedback:p.feedback.length,adopt:p===ranked[0]}});
+job.bestReason="采纳「"+ranked[0].title+"」（"+ranked[0].seatName+
+(avgScore(ranked[0])!=null?"，交叉评审均分 "+avgScore(ranked[0])+"/10 最高":"，暂无评审分数按完成顺序")+
+"）为骨架，吸收其余分工与反馈建议。"+partialNote;
+var lead=matchSeats(room,["doc","text"])[0];
+var localBest="[最佳方案-本地组装] "+job.title+"\n"+job.bestReason+"\n\n"+
+ranked.map(function(p){return "## "+p.title+"（"+p.seatName+"）\n"+p.output}).join("\n\n")+
+(job.parts.some(function(p){return p.feedback.length})
+?"\n\n## 共享反馈建议\n"+job.parts.map(function(p){
+return p.feedback.map(function(f){return "- "+f.by+"："+f.text}).join("\n")}).filter(Boolean).join("\n"):"");
+if(!lead){job.best=localBest;job.stage=5;job.state=partialState;job.evidence="本地组装最佳方案（无可用席位成稿）"+partialNote;save();return Promise.resolve(job)}
+var prompt="任务："+job.title+"\n目标："+job.goal+"\n以下是各分工成果与评审，请汇总成最佳处理方案："+
+"先写采纳哪份为骨架及理由，再给完整方案，最后列验收清单。\n"+
+ranked.map(function(p){return "「"+p.title+"」"+p.seatName+
+(avgScore(p)!=null?" 评审"+avgScore(p)+"/10":"")+"：\n"+String(p.output).slice(0,1200)}).join("\n\n");
+return askSeat(job,room,lead,prompt).then(function(text){
+job.best=text;job.stage=5;job.state=partialState;
+job.evidence="最佳方案由 "+lead.name+" 汇总，含各分工对比与采纳理由"+partialNote;
+log(job,"最佳方案已汇总（"+lead.name+"）");save();renderIfOpen();return job;
+}).catch(function(e){
+job.best=localBest;job.stage=5;job.state=partialState;
+job.evidence="汇总席位不可用（"+String(e.message||"").replace(/^QUEUED:/,"等通道：")+"），本地组装最佳方案，已标注"+partialNote;
+log(job,job.evidence);save();renderIfOpen();return job;
+});
+}
+function pauseJob(id,on){var j=jobById(id);if(!j)return false;j.paused=!!on;
+j.state=on?"paused":(j.state==="paused"?"ready":j.state);save();return true}
+function takeoverJob(id,bestText){var j=jobById(id);if(!j)return false;
+if(bestText!=null){j.best=bestText;j.bestReason="人工接管定稿";j.stage=5;j.state="done";
+j.evidence="人工接管验收";}
+j.paused=true;save();audit("job_takeover",j.title);return true}
+
+/* ---------- UI ---------- */
+var tab="jobs",curJobId=null,installing={};
+function open(){render()}
+function renderIfOpen(){if(document.getElementById("jz482Body"))render()}
+function tabsHtml(){
+return '<div class="jz482-tabs">'+
+[["jobs","自动化流水线"],["caps","能力共享"],["tpl","流水线模板"]].map(function(t){
+return '<button class="jz482-tab'+(tab===t[0]?" on":"")+'" data-jz482tab="'+t[0]+'">'+t[1]+'</button>'}).join("")+"</div>";
+}
+function stageDots(job){
+return STAGES.map(function(s,i){
+var cls=i<job.stage||job.state==="done"?"done":i===job.stage?(job.state==="waiting"?"wait":"doing"):"";
+return '<div class="jz482-stage"><span class="jz482-dot '+cls+'">'+(cls==="done"?"✓":i+1)+'</span><div class="grow" style="flex:1"><b>'+s+"</b></div></div>";
+}).join("");
+}
+function jobsHtml(){
+var h='<div class="jz482-note">发一次任务，自动拆解、按模型强项分担、共享反馈、交叉评审，最后汇总最佳方案。执行走蜂巢真通道（API/官方账号），无通道如实排队。</div>';
+h+='<div class="jz482-row"><input class="jz482-inp" id="jz482Title" placeholder="任务标题，如：调研竞品并出方案">'+
+'<select class="jz482-inp" id="jz482Tpl" style="flex:0 1 160px">'+
+TEMPLATES.map(function(t){return '<option value="'+t.id+'">'+esc(t.name)+"</option>"}).join("")+"</select></div>";
+h+='<div class="jz482-row"><input class="jz482-inp" id="jz482Goal" placeholder="目标细节（可 @能力名 注入共享规范，如 @深度调研）">'+
+'<button class="jz482-btn" id="jz482Create">建流水线并自动跑</button></div>';
+if(!S.jobs.length)h+='<div class="jz482-note">还没有流水线任务。</div>';
+S.jobs.forEach(function(j){
+h+='<div class="jz482-row"><div class="grow"><b>'+esc(j.title)+'</b> <span class="jz482-badge '+
+(j.state==="done"?"ok":j.state==="waiting"||j.state==="paused"||j.state==="done-partial"?"warn":"")+'">'+
+({ready:"待跑",running:"运行中",waiting:"等待通道",paused:"已暂停",done:"已完成","done-partial":"部分完成"}[j.state]||j.state)+
+'</span><div class="jz482-note">阶段 '+STAGES[Math.min(j.stage,5)]+" · 分工 "+
+j.parts.filter(function(p){return p.state==="done"}).length+"/"+j.parts.length+
+" · 提问 "+j.asksUsed+"/"+PARAMS.askBudget+"</div></div>"+
+'<button class="jz482-btn ghost" data-jz482open="'+j.id+'">详情</button>'+
+(j.state!=="done"?'<button class="jz482-btn" data-jz482run="'+j.id+'">继续跑</button>':"")+"</div>";
+if(curJobId===j.id)h+=jobDetailHtml(j);
+});
+return h;
+}
+function jobDetailHtml(j){
+var h='<div style="margin:4px 0 12px">'+stageDots(j);
+h+='<div class="jz482-note">分工匹配（能力标签×模型强项，本地预设）：</div>';
+j.parts.forEach(function(p){
+h+='<div class="jz482-row"><div class="grow"><b>'+esc(p.title)+"</b> "+
+p.caps.map(function(c){return '<span class="jz482-tag">'+esc(c)+"</span>"}).join(" ")+
+'<div class="jz482-note">→ '+esc(p.seatName||"待匹配")+"（匹配分 "+p.matchScore+"）· "+({todo:"待做",doing:"进行中",done:"已完成",waiting:"等通道",failed:"失败"}[p.state]||p.state)+
+(avgScore(p)!=null?" · 评审均分 "+avgScore(p)+"/10":"")+"</div>"+
+(p.output?'<div class="jz482-pre">'+esc(String(p.output).slice(0,600))+"</div>":"")+"</div></div>";
+});
+if(j.compare&&j.compare.length){
+h+='<table class="jz482-table"><tr><th>分工</th><th>席位</th><th>评审均分</th><th>反馈</th><th>采纳</th></tr>'+
+j.compare.map(function(c){return "<tr><td>"+esc(c.title)+"</td><td>"+esc(c.seat)+"</td><td>"+
+(c.score==null?"—":c.score+"/10")+"</td><td>"+c.feedback+" 条</td><td>"+(c.adopt?"✓ 骨架":"吸收")+"</td></tr>"}).join("")+"</table>";
+}
+if(j.best)h+='<div class="jz482-best">'+esc(j.best)+'</div><div class="jz482-note">'+esc(j.bestReason)+" · 验收："+esc(j.evidence)+"</div>";
+h+='<div class="jz482-row">'+
+(j.paused?'<button class="jz482-btn" data-jz482resume="'+j.id+'">恢复</button>'
+:'<button class="jz482-btn ghost" data-jz482pause="'+j.id+'">暂停</button>')+
+'<button class="jz482-btn ghost" data-jz482take="'+j.id+'">人工接管定稿</button></div>';
+if(j.log.length)h+='<div class="jz482-note">'+j.log.slice(-8).map(function(l){return esc(l.text)}).join("<br>")+"</div>";
+return h+"</div>";
+}
+function capsHtml(){
+var h='<div class="jz482-note">技能/插件/Agent 包一键安装后注册能力标签，全房间、全模型共享可用；席位按能力自动匹配。讨论中 @能力名 即可注入规范。安装失败自动回滚，可回退旧版。</div>';
+CAP_CATALOG.forEach(function(cat){
+var inst=capById(cat.id);var busy=installing[cat.id];
+h+='<div class="jz482-row"><div class="grow"><b>'+esc(cat.name)+'</b> <span class="jz482-badge">'+esc(cat.kind)+
+" v"+esc(inst?inst.version:cat.version)+"</span> "+
+cat.caps.map(function(c){return '<span class="jz482-tag">'+esc(c)+"</span>"}).join(" ")+
+'<div class="jz482-note">'+esc(cat.desc)+(inst?" · 已共享到全部房间":"")+"</div>"+
+(busy?'<div class="jz482-bar"><i style="width:'+busy.pct+'%"></i></div><div class="jz482-note">'+esc(busy.msg)+"</div>":"")+
+"</div>"+
+(inst?'<button class="jz482-btn ghost" data-jz482toggle="'+cat.id+'">'+(inst.enabled?"停用":"启用")+"</button>"+
+(inst.prevVersion?'<button class="jz482-btn ghost" data-jz482rollback="'+cat.id+'">回退 v'+esc(inst.prevVersion)+"</button>":"")+
+'<button class="jz482-btn ghost" data-jz482uninstall="'+cat.id+'">卸载</button>'
+:'<button class="jz482-btn" data-jz482install="'+cat.id+'">一键安装共享</button>')+"</div>";
+});
+S.caps.filter(function(c){return!catalogById(c.id)}).forEach(function(c){
+h+='<div class="jz482-row"><div class="grow"><b>'+esc(c.name)+'</b> <span class="jz482-badge">'+esc(c.kind)+" v"+esc(c.version)+"</span> "+
+c.caps.map(function(x){return '<span class="jz482-tag">'+esc(x)+"</span>"}).join(" ")+
+'<div class="jz482-note">'+esc(c.desc)+" · 已共享</div></div>"+
+'<button class="jz482-btn ghost" data-jz482uninstall="'+c.id+'">卸载</button></div>';
+});
+h+='<div class="jz482-row"><input class="jz482-inp" id="jz482CapName" placeholder="自定义能力包名">'+
+'<input class="jz482-inp" id="jz482CapTags" placeholder="能力标签，逗号分隔，如 research,doc">'+
+'<button class="jz482-btn" id="jz482CapAdd">安装自定义包</button></div>'+
+'<div class="jz482-note">自定义包为声明式注册（规范注入），脚本不在页面自动执行。</div>';
+return h;
+}
+function tplHtml(){
+return '<div class="jz482-note">一键流水线模板：阶段可见，可暂停、人工接管。防循环上限 '+PARAMS.maxRounds+
+" 轮反馈、提问预算 "+PARAMS.askBudget+" 次、单阶段超时 "+Math.round(PARAMS.stageTimeoutMs/1000)+"s。</div>"+
+TEMPLATES.map(function(t){
+return '<div class="jz482-row"><div class="grow"><b>'+esc(t.name)+'</b><div class="jz482-note">'+esc(t.desc)+
+"<br>分工："+t.parts.map(function(p){return esc(p.title)+"（"+p.caps.join("/")+"）"}).join(" → ")+"</div></div>"+
+'<button class="jz482-btn" data-jz482tpl="'+t.id+'">用此模板</button></div>';
+}).join("");
+}
+function render(){
+var body=tab==="caps"?capsHtml():tab==="tpl"?tplHtml():jobsHtml();
+if(window.openModal)window.openModal("<h2>自动化编排</h2>"+tabsHtml()+'<div id="jz482Body">'+body+"</div>");
+bind();
+}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():""}
+function bind(){
+document.querySelectorAll("[data-jz482tab]").forEach(function(b){b.onclick=function(){tab=b.getAttribute("data-jz482tab");render()}});
+var create=document.getElementById("jz482Create");
+if(create)create.onclick=function(){
+var title=val("jz482Title");if(!title){if(window.toast)toast("先写任务标题");return}
+var job=createJob({title:title,goal:val("jz482Goal"),templateId:val("jz482Tpl")});
+curJobId=job.id;render();
+runJob(job.id).then(render);
+};
+document.querySelectorAll("[data-jz482open]").forEach(function(b){b.onclick=function(){
+var id=b.getAttribute("data-jz482open");curJobId=curJobId===id?null:id;render()}});
+document.querySelectorAll("[data-jz482run]").forEach(function(b){b.onclick=function(){
+var id=b.getAttribute("data-jz482run");pauseJob(id,false);curJobId=id;render();runJob(id).then(render)}});
+document.querySelectorAll("[data-jz482pause]").forEach(function(b){b.onclick=function(){pauseJob(b.getAttribute("data-jz482pause"),true);render()}});
+document.querySelectorAll("[data-jz482resume]").forEach(function(b){b.onclick=function(){
+var id=b.getAttribute("data-jz482resume");pauseJob(id,false);render();runJob(id).then(render)}});
+document.querySelectorAll("[data-jz482take]").forEach(function(b){b.onclick=function(){
+var j=jobById(b.getAttribute("data-jz482take"));
+takeoverJob(j.id,j.best||"（人工接管，待填写定稿）");render()}});
+document.querySelectorAll("[data-jz482install]").forEach(function(b){b.onclick=function(){
+var id=b.getAttribute("data-jz482install");
+installCap(id,function(i,n,msg){installing[id]={pct:Math.round((i+1)/n*100),msg:msg};render()})
+.then(function(){delete installing[id];if(window.toast)toast("已安装并共享到全部房间");render()})
+.catch(function(e){delete installing[id];if(window.toast)toast(e.message);render()});
+}});
+document.querySelectorAll("[data-jz482toggle]").forEach(function(b){b.onclick=function(){
+var c=capById(b.getAttribute("data-jz482toggle"));if(c)toggleCap(c.id,!c.enabled);render()}});
+document.querySelectorAll("[data-jz482rollback]").forEach(function(b){b.onclick=function(){rollbackCap(b.getAttribute("data-jz482rollback"));render()}});
+document.querySelectorAll("[data-jz482uninstall]").forEach(function(b){b.onclick=function(){uninstallCap(b.getAttribute("data-jz482uninstall"));render()}});
+var add=document.getElementById("jz482CapAdd");
+if(add)add.onclick=function(){
+installCustomCap({name:val("jz482CapName"),
+caps:val("jz482CapTags").split(/[,，]/).map(function(s){return s.trim()}).filter(Boolean)})
+.then(function(){if(window.toast)toast("自定义能力包已共享");render()})
+.catch(function(e){if(window.toast)toast(e.message)});
+};
+document.querySelectorAll("[data-jz482tpl]").forEach(function(b){b.onclick=function(){
+tab="jobs";render();
+var sel=document.getElementById("jz482Tpl");if(sel)sel.value=b.getAttribute("data-jz482tpl");
+var t=document.getElementById("jz482Title");if(t)t.focus();
+}});
+}
+function badge(){
+var b=document.getElementById("jz482Badge");if(!b)return;
+var n=S.jobs.filter(function(j){return j.state==="running"||j.state==="waiting"}).length;
+b.textContent=n;b.style.display=n?"":"none";
+}
+function mount(){
+if(document.getElementById("jz482Btn"))return;
+var btn=document.createElement("button");btn.id="jz482Btn";btn.type="button";
+btn.innerHTML='自动化编排<span class="badge" id="jz482Badge" style="display:none"></span>';
+btn.onclick=function(){tab="jobs";render()};
+var anchor=document.getElementById("jz480ChanBtn")||document.getElementById("jz480Btn");
+if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(btn,anchor.nextSibling);
+else{var d=document.getElementById("drawer");if(d)d.appendChild(btn);else document.body.appendChild(btn)}
+badge();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
+setInterval(function(){if(!document.getElementById("jz482Btn"))mount();badge()},2500);
+window.__jz482={version:"jz482",state:function(){return S},PARAMS:PARAMS,STAGES:STAGES,
+catalog:CAP_CATALOG,templates:TEMPLATES,strength:STRENGTH,
+installCap:installCap,installCustomCap:installCustomCap,rollbackCap:rollbackCap,
+uninstallCap:uninstallCap,toggleCap:toggleCap,capById:capById,
+parseMentions:parseMentions,mentionPrompt:mentionPrompt,
+seatScore:seatScore,matchSeats:matchSeats,
+createJob:createJob,jobById:jobById,runJob:runJob,pauseJob:pauseJob,takeoverJob:takeoverJob,
+parseScore:parseScore,avgScore:avgScore,open:open};
+})();
+</script>
+
+<!-- ===== jz483 第二轮参考整合 (2026-12-17) 自有实现 =====
+最佳方案流水线/能力卡三层匹配/轻量图引擎/缓存粘性与难度路由/记忆三层与交接信封/手机控制面与@设备接力/Beam对比合并。
+只借思想（MoA/LLM-Blender/MAV/CoVe/MCP Registry/LangGraph机制等），不抄代码；n8n/Dify不嵌入。无通道如实排队/本地标注，不编造模型回复。 -->
+<style id="jz483-style">
+#jz483Btn{display:flex;align-items:center;gap:8px;width:calc(100% - 20px);margin:4px 10px;height:44px;padding:0 18px 0 13px;border:0;border-radius:14px;background:rgba(14,165,164,.13);color:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
+#jz483Btn:active{transform:scale(.97)}
+.jz483-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.jz483-tab{border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.jz483-tab.on{background:#0ea5a4;color:#fff;border-color:#0ea5a4}
+.jz483-note{font-size:12.5px;opacity:.75;line-height:1.55;margin:6px 0}
+.jz483-row{display:flex;gap:8px;align-items:flex-start;margin:8px 0;flex-wrap:wrap}
+.jz483-inp{flex:1;min-width:140px;border:1px solid rgba(127,127,127,.4);border-radius:12px;padding:9px 12px;background:transparent;color:inherit;font-size:14px}
+textarea.jz483-inp{min-height:64px;resize:vertical}
+.jz483-btn{border:0;border-radius:12px;padding:9px 14px;background:#0ea5a4;color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+.jz483-btn.ghost{background:transparent;color:inherit;border:1px solid rgba(127,127,127,.4)}
+.jz483-btn:active{transform:scale(.97)}
+.jz483-card{border:1px solid rgba(127,127,127,.28);border-radius:16px;padding:12px;margin:8px 0}
+.jz483-tag{display:inline-block;border-radius:999px;background:rgba(14,165,164,.15);padding:2px 8px;font-size:11.5px;margin:2px 2px 2px 0}
+.jz483-pre{white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.6;background:rgba(127,127,127,.08);border-radius:12px;padding:10px;margin:6px 0;max-height:320px;overflow:auto}
+.jz483-bar{height:8px;border-radius:4px;background:rgba(127,127,127,.2);overflow:hidden;margin:4px 0}
+.jz483-bar>i{display:block;height:100%;background:#0ea5a4;border-radius:4px}
+.jz483-beam{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:760px){.jz483-beam{grid-template-columns:1fr 1fr}}
+.jz483-canvas{display:none}
+@media(min-width:1024px){.jz483-canvas{display:block}.jz483-steps{display:none}}
+.jz483-node{display:inline-block;border:1.5px solid #0ea5a4;border-radius:14px;padding:8px 12px;margin:4px;font-size:13px;background:rgba(14,165,164,.08)}
+.jz483-arrow{opacity:.5}
+.jz483-stage{display:flex;gap:8px;align-items:center;margin:5px 0;font-size:13.5px}
+.jz483-dot{width:22px;height:22px;border-radius:11px;border:1.5px solid rgba(127,127,127,.5);display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex:none}
+.jz483-dot.done{background:#0ea5a4;color:#fff;border-color:#0ea5a4}
+.jz483-dot.doing{border-color:#0ea5a4;color:#0ea5a4}
+</style>
+<script id="jz483-js">
+(function(){
+if(window.__jz483)return;
+var KEY="jz483_state_v1";
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+var S=load();
+S.plans=S.plans||[];S.graphs=S.graphs||[];S.mem=S.mem||[];S.envelopes=S.envelopes||[];
+S.sticky=S.sticky||{};S.cacheStats=S.cacheStats||{hits:0,misses:0,realHits:0,realTotal:0};
+S.capStats=S.capStats||{};S.approvals=S.approvals||[];S.relays=S.relays||[];S.audit=S.audit||[];
+S.route=S.route||{tier:"balanced",cascadeMin:6};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function uid(p){return(p||"r")+"_"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function audit(a,d){S.audit.push({id:uid("au"),at:new Date().toISOString(),action:a,detail:String(d||"").slice(0,300)});if(S.audit.length>300)S.audit=S.audit.slice(-300);save()}
+function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36)}
+function toks(s){return String(s||"").toLowerCase().replace(/[^a-z0-9\u4e00-\u9fff]+/g," ").split(/\s+/).filter(Boolean)}
+function sentences(s){return String(s||"").split(/(?<=[。！？.!?\n])/).map(function(x){return x.trim()}).filter(function(x){return x.length>4})}
+
+/* ---------- 1 最佳方案流水线 ---------- */
+var PLAN_STAGES=["澄清","独立各答","结论投票","分歧辩论","隔离核验","锦标赛排名","TopK融合","量规验收"];
+function clarify(q){var qs=[];if(!/目标|要|做|写|查|分析/.test(q))qs.push("目标产物是什么？");
+if(!/\d|字|页|条|分钟|天/.test(q))qs.push("规模/篇幅/时限？");if(!/给|面向|用户|读者/.test(q))qs.push("给谁看？");
+return qs}
+function claimSplit(text){return sentences(text).filter(function(s){return /\d|是|为|能|会|导致|因为|所以|最|第一/.test(s)}).slice(0,12)}
+function verifyClaims(cands){
+var all=cands.map(function(c){return c.text}).join("\n");
+var claims=[];cands.forEach(function(c){claimSplit(c.text).forEach(function(cl){
+var key=toks(cl).slice(0,4).join(" ");
+var support=cands.filter(function(o){return o!==c&&toks(o.text).join(" ").indexOf(key)>=0}).length;
+claims.push({claim:cl,from:c.name,verdict:support>0?"supported":"unconfirmed",support:support});})});
+return claims.slice(0,24)}
+var VERIFY_SEATS=["事实","逻辑","完整","风险","可执行"];
+function verifySeats(cand,claims){
+return VERIFY_SEATS.map(function(seat){
+var pass=true,why="";
+if(seat==="事实"){var bad=claims.filter(function(c){return c.from===cand.name&&c.verdict==="unconfirmed"}).length;
+pass=bad<=2;why="未确认主张 "+bad+" 条";}
+else if(seat==="逻辑"){pass=/因为|所以|因此|步骤|先|然后|最后/.test(cand.text);why=pass?"有因果/步骤结构":"缺因果链";}
+else if(seat==="完整"){pass=cand.text.length>=120;why="篇幅 "+cand.text.length+" 字";}
+else if(seat==="风险"){pass=!/保证|绝对|100%|稳赚/.test(cand.text);why=pass?"无绝对化承诺":"含绝对化表述";}
+else{pass=/\d|步|清单|验收|检查/.test(cand.text);why=pass?"含可执行细节":"缺落地细节";}
+return{seat:seat,pass:pass,why:why}})}
+function pairScore(a,b){ /* 盲评本地启发式：结构/细节/风险，长度校正 */
+function sc(c){var s=0;s+=Math.min(3,sentences(c.text).length/4);
+s+=/\d/.test(c.text)?1.5:0;s+=/步骤|清单|验收/.test(c.text)?1.5:0;
+s+=/因为|所以/.test(c.text)?1:0;s-=/保证|绝对|100%/.test(c.text)?2:0;
+s-=Math.max(0,(c.text.length-1500)/1500); /* 长度校正：过长不占便宜 */
+return s}
+return[sc(a),sc(b)]}
+function tournament(cands){
+var wins={};cands.forEach(function(c){wins[c.name]={w:0,l:0,bt:1}});
+for(var i=0;i<cands.length;i++)for(var j=i+1;j<cands.length;j++){
+var ab=pairScore(cands[i],cands[j]);var ba=pairScore(cands[j],cands[i]); /* 换序复评 */
+var si=ab[0]+ba[1],sj=ab[1]+ba[0];
+var win=si>=sj?cands[i]:cands[j],lose=si>=sj?cands[j]:cands[i];
+wins[win.name].w++;wins[lose.name].l++;}
+Object.keys(wins).forEach(function(k){var v=wins[k];v.bt=Math.round((v.w+1)/(v.w+v.l+2)*1000)/1000});
+return cands.slice().sort(function(a,b){return wins[b.name].bt-wins[a.name].bt})
+.map(function(c){return{name:c.name,text:c.text,wins:wins[c.name].w,losses:wins[c.name].l,bt:wins[c.name].bt}})}
+function rubric(cand,weights){
+weights=weights||{准确:1,完整:1,可执行:1,风险:1,清晰:1};
+var dims={准确:/\d|来源|数据/.test(cand.text)?8:5,完整:Math.min(10,cand.text.length/80),
+可执行:/步骤|清单|验收|\d/.test(cand.text)?8:4,风险:/保证|绝对/.test(cand.text)?3:8,
+清晰:sentences(cand.text).length>=3?8:5};
+var tot=0,wsum=0;Object.keys(dims).forEach(function(k){var w=weights[k]||1;tot+=dims[k]*w;wsum+=w});
+return{dims:dims,total:Math.round(tot/wsum*10)/10}}
+function runBestPlan(opts){
+opts=opts||{};var q=String(opts.question||"").trim();
+var cands=(opts.candidates||[]).filter(function(c){return c&&c.text&&String(c.text).trim()})
+.map(function(c,i){return{name:c.name||("方案"+(i+1)),text:String(c.text)}});
+if(!q)throw new Error("缺问题");
+var plan={id:uid("plan"),question:q,at:Date.now(),stages:[],clarify:clarify(q),candidates:cands.length};
+plan.stages.push({stage:"澄清",detail:plan.clarify.length?plan.clarify.join("；"):"问题要素齐全"});
+if(cands.length<2){plan.state="waiting";plan.note="候选不足 2 份：先在群聊/蜂巢让各模型各答，或手动粘贴候选后重跑。不编造候选。";
+S.plans.unshift(plan);save();audit("plan_waiting",q);return plan}
+plan.stages.push({stage:"独立各答",detail:cands.length+" 份候选（"+cands.map(function(c){return c.name}).join("、")+"）"});
+var votes={};cands.forEach(function(c){var k=toks(sentences(c.text)[0]||"").slice(0,3).join(" ");votes[k]=(votes[k]||0)+1});
+plan.stages.push({stage:"结论投票",detail:"首句结论聚类 "+Object.keys(votes).length+" 组"});
+var claims=verifyClaims(cands);
+var diverge=claims.filter(function(c){return c.verdict==="unconfirmed"});
+plan.stages.push({stage:"分歧辩论",detail:diverge.length+" 条分歧主张待辩论（收敛检测：分歧为 0 时提前结束）"});
+plan.claims=claims;
+plan.stages.push({stage:"隔离核验",detail:"主张 "+claims.length+" 条，支持 "+claims.filter(function(c){return c.verdict==="supported"}).length+" / 未确认 "+diverge.length+"（本地交叉核对标注，非联网事实核查）"});
+plan.seats={};cands.forEach(function(c){plan.seats[c.name]=verifySeats(c,claims)});
+var ranked=tournament(cands);plan.ranked=ranked;
+plan.stages.push({stage:"锦标赛排名",detail:ranked.map(function(r){return r.name+" BT"+r.bt+"（"+r.wins+"胜"+r.losses+"负）"}).join("；")});
+var topK=ranked.slice(0,Math.min(3,ranked.length));
+var seen={},fused=[];
+topK.forEach(function(r){sentences(r.text).forEach(function(s){var k=hash(s.slice(0,40));
+if(!seen[k]){seen[k]=1;fused.push({text:s,from:r.name})}})});
+plan.best="最佳方案（Top"+topK.length+" 融合，来源映射保留）\n问题："+q+"\n\n"+
+fused.slice(0,40).map(function(f){return f.text+" 〔"+f.from+"〕"}).join("\n")+
+(diverge.length?"\n\n保留冲突（未确认主张，需人工/联网核验）：\n"+diverge.slice(0,6).map(function(c){return "- "+c.claim+"（"+c.from+"）"}).join("\n"):"");
+plan.stages.push({stage:"TopK融合",detail:"融合 "+topK.map(function(r){return r.name}).join("、")+"，弱答案已淘汰，冲突保留"});
+plan.rubric=rubric({text:plan.best},opts.weights);
+plan.stages.push({stage:"量规验收",detail:"总分 "+plan.rubric.total+"/10（"+Object.keys(plan.rubric.dims).map(function(k){return k+" "+plan.rubric.dims[k]}).join("、")+"）"});
+plan.ledger={facts:claims.filter(function(c){return c.verdict==="supported"}).map(function(c){return c.claim}).slice(0,8),
+guesses:diverge.map(function(c){return c.claim}).slice(0,8),blocked:diverge.length?"未确认主张待核验":"无"};
+plan.state="done";S.plans.unshift(plan);if(S.plans.length>30)S.plans=S.plans.slice(0,30);
+save();audit("plan_done",q+" → "+ranked[0].name);return plan}
+
+/* ---------- 2 能力卡三层匹配 ---------- */
+function capabilityCards(){
+var cards=[];
+try{var orch=window.__jz482;if(orch&&orch.state)orch.state().caps.forEach(function(c){
+cards.push({id:c.id,name:c.name,caps:c.caps||[],version:c.version||"",enabled:!!c.enabled,
+modality:(c.caps||[]).indexOf("image")>=0?"image":(c.caps||[]).indexOf("video")>=0?"video":"text",
+perm:"dispatch",hash:hash(c.id+(c.version||"")+(c.caps||[]).join(","))})})}catch(e){}
+return cards}
+function matchCapabilities(query,opts){
+opts=opts||{};var cards=capabilityCards();
+var hard=cards.filter(function(c){return c.enabled&&(!opts.modality||c.modality===opts.modality||c.modality==="text")});
+var q=toks(query);var N=Math.max(1,hard.length);
+var scored=hard.map(function(c){
+var doc=toks(c.name+" "+c.caps.join(" "));var s=0;
+q.forEach(function(t){var tf=doc.filter(function(d){return d===t||d.indexOf(t)>=0}).length;
+if(tf)s+=tf*(1+Math.log(N/(1+hard.filter(function(o){return toks(o.name).indexOf(t)>=0}).length)))});
+var st=S.capStats[c.id]||{ok:0,fail:0};var rate=(st.ok+1)/(st.ok+st.fail+2);
+return{card:c,recall:Math.round(s*100)/100,successRate:Math.round(rate*100)/100,
+score:Math.round((s*0.7+rate*2)*100)/100}});
+scored.sort(function(a,b){return b.score-a.score});
+return{hardFiltered:cards.length-hard.length,results:scored.slice(0,opts.top||5),
+note:"硬过滤→BM25召回→成功率重排，只注入 Top"+(opts.top||5)+" 防上下文爆炸"}}
+function recordCapResult(id,ok){var st=S.capStats[id]=S.capStats[id]||{ok:0,fail:0};
+if(ok)st.ok++;else st.fail++;save();return st}
+
+/* ---------- 3 轻量流水线图引擎 ---------- */
+var NODE_TYPES={input:{out:"text"},ask:{in:"text",out:"text"},transform:{in:"text",out:"text"},
+approve:{in:"text",out:"text"},merge:{in:"text",out:"text"},output:{in:"text"}};
+function createGraph(name,nodes){
+nodes=(nodes||[]).map(function(n,i){return{id:n.id||("n"+(i+1)),type:NODE_TYPES[n.type]?n.type:"transform",
+title:n.title||n.type,prompt:n.prompt||"",next:n.next||(i<nodes.length-1?("n"+(i+2)):null),state:"ready",output:""}});
+var g={id:uid("graph"),name:name||"流水线",nodes:nodes,state:"ready",cursor:0,at:Date.now()};
+S.graphs.unshift(g);save();audit("graph_create",g.name);return g}
+function graphById(id){return S.graphs.filter(function(g){return g.id===id})[0]||null}
+function runGraph(id,runner){
+var g=graphById(id);if(!g)return Promise.reject(new Error("图不存在"));
+g.state="running";save();
+function step(){
+if(g.cursor>=g.nodes.length){g.state="done";save();renderIfOpen();return Promise.resolve(g)}
+var node=g.nodes[g.cursor];
+if(node.type==="approve"&&node.state!=="approved"){node.state="waiting_approve";g.state="paused";
+save();renderIfOpen();return Promise.resolve(g)}
+node.state="running";save();
+var prev=g.cursor>0?g.nodes[g.cursor-1].output:"";
+var work;
+if(node.type==="input")work=Promise.resolve(node.prompt||prev);
+else if(node.type==="merge")work=Promise.resolve(g.nodes.filter(function(n){return n.output}).map(function(n){return"## "+n.title+"\n"+n.output}).join("\n\n"));
+else if(node.type==="output")work=Promise.resolve(prev);
+else if(runner)work=Promise.resolve().then(function(){return runner(node,prev)});
+else work=Promise.reject(new Error("无执行通道：ask/transform 节点需模型通道，已停在该步（checkpoint 已落盘）"));
+return work.then(function(out){node.output=String(out||"");node.state="done";node.checkpoint=Date.now();
+g.cursor++;save();renderIfOpen();return step()})
+.catch(function(e){node.state="waiting";g.state="paused";node.error=e.message;save();renderIfOpen();return g})}
+return step()}
+function approveNode(id,nodeId){var g=graphById(id);if(!g)return false;
+var n=g.nodes.filter(function(x){return x.id===nodeId})[0];if(!n)return false;
+n.state="approved";n.output=n.output||"已批准";g.cursor++;g.state="ready";save();
+audit("graph_approve",g.name+"/"+n.title);return true}
+
+/* ---------- 4 缓存粘性 + 难度路由 + 级联 ---------- */
+function stablePrefix(system,tools){
+var sorted=(tools||[]).slice().sort(function(a,b){return String(a.name||a).localeCompare(String(b.name||b))});
+var prefix=String(system||"")+"\n[tools]\n"+sorted.map(function(t){return t.name||t}).join(",");
+return{prefix:prefix,hash:hash(prefix),note:"稳定前缀冻结+工具排序，利于提示缓存命中"}}
+function stickyChannel(sessionId,channelId){
+if(channelId){S.sticky[sessionId]=channelId;save()}
+return S.sticky[sessionId]||null}
+function recordCache(usage){
+if(usage&&(usage.cache_read!=null||usage.cached_tokens!=null)){
+S.cacheStats.realTotal++;if((usage.cache_read||usage.cached_tokens)>0)S.cacheStats.realHits++;}
+else{S.cacheStats.misses++}
+save();return cacheReport()}
+function cacheReport(){
+var real=S.cacheStats.realTotal?Math.round(S.cacheStats.realHits/S.cacheStats.realTotal*100):null;
+return{realHitRate:real,realTotal:S.cacheStats.realTotal,
+note:real==null?"暂无服务商返回的缓存命中数据，不编造命中率":"服务商真实返回"}}
+function difficultyScore(text){
+var s=0,t=String(text||"");s+=Math.min(3,t.length/400);
+if(/代码|报错|架构|证明|优化|设计|方案|分析/.test(t))s+=2;
+if(/为什么|怎么|如何|对比|取舍/.test(t))s+=1.5;
+if((t.match(/[？?]/g)||[]).length>2)s+=1;return Math.round(s*10)/10}
+function routeDecision(text){
+var d=difficultyScore(text);var tier=S.route.tier;
+var level=d<2?"fast":d<4.5?"balanced":"strong";
+if(tier==="cheap"&&level==="strong")level="balanced";
+if(tier==="quality"&&level==="fast")level="balanced";
+return{difficulty:d,level:level,why:"难度分 "+d+" × 偏好 "+tier+" → "+level+" 档"}}
+function cascadeDecision(answerText){
+var r=rubric({text:String(answerText||"")});
+return{score:r.total,escalate:r.total<S.route.cascadeMin,
+why:r.total<S.route.cascadeMin?"评分 "+r.total+" < "+S.route.cascadeMin+"，升级强模型重答":"评分达标，不升级"}}
+
+/* ---------- 5 记忆三层 + 交接信封 + 上下文预算 ---------- */
+function addMemory(scope,text,opts){
+opts=opts||{};if(["user","group","model"].indexOf(scope)<0)throw new Error("作用域须 user/group/model");
+var m={id:uid("mem"),scope:scope,text:String(text),source:opts.source||"手动",
+at:Date.now(),expiresAt:opts.ttlDays?Date.now()+opts.ttlDays*864e5:null,supersedes:opts.supersedes||null,active:true};
+if(m.supersedes)S.mem.forEach(function(o){if(o.id===m.supersedes)o.active=false});
+S.mem.unshift(m);save();audit("mem_add",scope+":"+m.text.slice(0,60));return m}
+function listMemory(scope){
+var now=Date.now();return S.mem.filter(function(m){return m.active&&(!scope||m.scope===scope)&&
+(!m.expiresAt||m.expiresAt>now)})}
+function makeEnvelope(o){
+o=o||{};var env={goal:o.goal||"",done:o.done||[],decisions:o.decisions||[],evidence:o.evidence||[],
+constraints:o.constraints||[],open_questions:o.open_questions||[],artifacts:o.artifacts||[],
+next_step:o.next_step||"",at:new Date().toISOString()};
+env.id=uid("env");S.envelopes.unshift(env);save();audit("envelope",env.goal.slice(0,60));return env}
+function validateEnvelope(env){
+var miss=["goal","next_step"].filter(function(k){return !env||!env[k]});
+return{ok:!miss.length,missing:miss}}
+function contextBudget(parts,limit){
+limit=limit||128000;var used=0;var rows=(parts||[]).map(function(p){
+var est=Math.ceil(String(p.text||"").length/1.6);used+=est;return{name:p.name,estTokens:est}});
+return{rows:rows,used:used,limit:limit,pct:Math.round(used/limit*1000)/10,
+note:"本地估算（约1.6字/token），非服务商真实计数"}}
+
+/* ---------- 6 手机控制面 + @设备接力 ---------- */
+function requestApproval(title,risk,detail){
+var a={id:uid("ap"),title:title,risk:risk||"normal",detail:detail||"",state:"pending",at:Date.now()};
+S.approvals.unshift(a);save();audit("approval_req",title);return a}
+function decideApproval(id,ok){var a=S.approvals.filter(function(x){return x.id===id})[0];
+if(!a)return false;a.state=ok?"approved":"denied";a.decidedAt=Date.now();save();
+audit("approval_"+a.state,a.title);return true}
+function parseRelay(text){
+var m=String(text||"").match(/@(手机|电脑|桌面|会话|phone|pc)\s*[:：]?\s*([\s\S]*)/);
+if(!m)return null;var dev={"手机":"phone","phone":"phone","电脑":"pc","桌面":"pc","pc":"pc","会话":"session"}[m[1]];
+var r={id:uid("relay"),device:dev,task:m[2].trim(),state:"queued",at:Date.now(),
+note:"已排队，目标设备在线并确认后执行，不静默换后端"};
+S.relays.unshift(r);save();audit("relay",dev+":"+r.task.slice(0,60));return r}
+
+/* ---------- 7 Beam 并排对比合并 ---------- */
+function beamCompare(cands){
+return(cands||[]).map(function(c){var r=rubric(c);
+return{name:c.name,text:c.text,score:r.total,dims:r.dims,
+paragraphs:String(c.text).split(/\n+/).filter(Boolean)}})}
+function beamMerge(cands,picks){
+var out=[];(picks||[]).forEach(function(p){
+var c=(cands||[]).filter(function(x){return x.name===p.name})[0];if(!c)return;
+var paras=String(c.text).split(/\n+/).filter(Boolean);
+(p.paragraphs||paras.map(function(_,i){return i})).forEach(function(i){
+if(paras[i])out.push(paras[i]+" 〔"+p.name+"〕")})});
+return out.join("\n\n")}
+
+/* ---------- UI ---------- */
+var tab="plan";
+function open(){render()}
+function renderIfOpen(){if(document.getElementById("jz483Body"))render()}
+function tabsHtml(){return '<div class="jz483-tabs">'+
+[["plan","最佳方案"],["caps","能力卡"],["graph","流水线图"],["route","路由缓存"],
+["mem","记忆交接"],["ctrl","控制面"],["beam","Beam对比"]].map(function(t){
+return '<button class="jz483-tab'+(tab===t[0]?" on":"")+'" data-jz483tab="'+t[0]+'">'+t[1]+"</button>"}).join("")+"</div>"}
+function planHtml(){
+var h='<div class="jz483-note">澄清→各答→投票→辩论→隔离核验→锦标赛（盲评换序+长度校正）→TopK融合→量规验收。候选来自群聊/蜂巢各模型或手动粘贴，本地评审标注，不编造。</div>';
+h+='<div class="jz483-row"><input class="jz483-inp" id="jz483Q" placeholder="问题，如：给新产品定推广方案"></div>';
+h+='<div class="jz483-row"><textarea class="jz483-inp" id="jz483Cands" placeholder="候选，每份一行格式：模型名::方案内容（至少2份）"></textarea></div>';
+h+='<div class="jz483-row"><button class="jz483-btn" id="jz483RunPlan">跑最佳方案流水线</button></div>';
+S.plans.slice(0,5).forEach(function(p){
+h+='<div class="jz483-card"><b>'+esc(p.question)+'</b> <span class="jz483-tag">'+(p.state==="done"?"已完成":"等候选")+"</span>";
+(p.stages||[]).forEach(function(s){h+='<div class="jz483-stage"><span class="jz483-dot done">✓</span><div><b>'+esc(s.stage)+"</b> "+esc(s.detail)+"</div></div>"});
+if(p.note)h+='<div class="jz483-note">'+esc(p.note)+"</div>";
+if(p.best)h+='<div class="jz483-pre">'+esc(p.best.slice(0,1500))+"</div>";
+h+="</div>"});
+return h}
+function capsHtml(){
+var cards=capabilityCards();
+var h='<div class="jz483-note">统一能力卡（来自已安装共享能力）+三层匹配：硬过滤→BM25召回→成功率重排，只注入 Top5。</div>';
+h+='<div class="jz483-row"><input class="jz483-inp" id="jz483CapQ" placeholder="任务描述，如：调研竞品写报告">'
++'<button class="jz483-btn" id="jz483CapGo">匹配</button></div><div id="jz483CapOut"></div>';
+if(!cards.length)h+='<div class="jz483-note">还没有已安装能力，先去「自动化编排→能力共享」一键安装。</div>';
+cards.forEach(function(c){h+='<div class="jz483-card"><b>'+esc(c.name)+"</b> "+
+c.caps.map(function(x){return '<span class="jz483-tag">'+esc(x)+"</span>"}).join("")+
+'<div class="jz483-note">'+c.modality+" · v"+esc(c.version)+" · "+(c.enabled?"启用":"停用")+" · 哈希 "+c.hash+"</div></div>"});
+return h}
+function graphHtml(){
+var h='<div class="jz483-note">轻量图引擎：节点 JSON+类型端口+每步 checkpoint 落盘+审批暂停恢复。桌面画布、手机步骤列表。</div>';
+h+='<div class="jz483-row"><button class="jz483-btn" id="jz483GraphNew">新建示例流水线（输入→审批→合并→输出）</button></div>';
+S.graphs.slice(0,5).forEach(function(g){
+h+='<div class="jz483-card"><b>'+esc(g.name)+'</b> <span class="jz483-tag">'+({ready:"待跑",running:"运行中",paused:"已暂停",done:"已完成"}[g.state]||g.state)+"</span>";
+h+='<div class="jz483-canvas">'+g.nodes.map(function(n,i){
+return (i?'<span class="jz483-arrow"> → </span>':"")+'<span class="jz483-node">'+esc(n.title)+"（"+n.type+"·"+n.state+"）</span>"}).join("")+"</div>";
+h+='<div class="jz483-steps">'+g.nodes.map(function(n){
+return '<div class="jz483-stage"><span class="jz483-dot '+(n.state==="done"||n.state==="approved"?"done":n.state==="running"?"doing":"")+'">'+(n.state==="done"?"✓":"·")+"</span><div><b>"+esc(n.title)+"</b> "+n.type+" · "+n.state+
+(n.error?' <span class="jz483-note">'+esc(n.error)+"</span>":"")+"</div></div>"}).join("")+"</div>";
+h+='<div class="jz483-row"><button class="jz483-btn" data-jz483run="'+g.id+'">运行/继续</button>';
+g.nodes.filter(function(n){return n.state==="waiting_approve"}).forEach(function(n){
+h+='<button class="jz483-btn ghost" data-jz483approve="'+g.id+"|"+n.id+'">批准「'+esc(n.title)+"」</button>"});
+h+="</div></div>"});
+return h}
+function routeHtml(){
+var cr=cacheReport();
+var h='<div class="jz483-note">提示缓存：稳定前缀冻结+会话渠道粘性；难度×成本三档路由；级联先答评分不足自动升级。命中率只报服务商真实返回。</div>';
+h+='<div class="jz483-card">缓存命中：'+(cr.realHitRate==null?esc(cr.note):cr.realHitRate+"%（样本 "+cr.realTotal+"）")+
+'<div class="jz483-note">粘性会话 '+Object.keys(S.sticky).length+" 个 · 路由偏好 "+S.route.tier+" · 级联阈值 "+S.route.cascadeMin+"</div></div>";
+h+='<div class="jz483-row"><input class="jz483-inp" id="jz483RouteQ" placeholder="输入任务看路由决策">'
++'<button class="jz483-btn" id="jz483RouteGo">决策</button></div><div id="jz483RouteOut"></div>';
+h+='<div class="jz483-row">'+["cheap","balanced","quality"].map(function(t){
+return '<button class="jz483-btn '+(S.route.tier===t?"":"ghost")+'" data-jz483tier="'+t+'">'+
+({cheap:"省钱",balanced:"均衡",quality:"质量"}[t])+"</button>"}).join("")+"</div>";
+return h}
+function memHtml(){
+var h='<div class="jz483-note">记忆三层：用户/群/模型私有，带来源、有效期、取代关系。交接信封结构化，上下文预算条本地估算标注。</div>';
+h+='<div class="jz483-row"><select class="jz483-inp" id="jz483MemScope" style="flex:0 1 120px">'
++'<option value="user">用户</option><option value="group">群</option><option value="model">模型私有</option></select>'
++'<input class="jz483-inp" id="jz483MemText" placeholder="记一条，如：偏好中文简洁回复">'
++'<button class="jz483-btn" id="jz483MemAdd">记住</button></div>';
+["user","group","model"].forEach(function(sc){
+var list=listMemory(sc);if(!list.length)return;
+h+='<div class="jz483-card"><b>'+({user:"用户层",group:"群层",model:"模型私有层"}[sc])+"</b>"+
+list.slice(0,8).map(function(m){return '<div class="jz483-note">· '+esc(m.text)+"（"+esc(m.source)+
+(m.expiresAt?"，到期 "+new Date(m.expiresAt).toLocaleDateString():"")+"）</div>"}).join("")+"</div>"});
+var budget=contextBudget(S.mem.slice(0,20).map(function(m){return{name:m.scope,text:m.text}}));
+h+='<div class="jz483-card">上下文预算（记忆部分）：约 '+budget.used+" / "+budget.limit+" tokens（"+budget.pct+"%）"+
+'<div class="jz483-bar"><i style="width:'+Math.min(100,budget.pct)+'%"></i></div><div class="jz483-note">'+budget.note+"</div></div>";
+h+='<div class="jz483-row"><button class="jz483-btn ghost" id="jz483EnvNew">生成交接信封示例</button></div>';
+S.envelopes.slice(0,3).forEach(function(e){
+h+='<div class="jz483-pre">'+esc(JSON.stringify(e,null,1).slice(0,700))+"</div>"});
+return h}
+function ctrlHtml(){
+var h='<div class="jz483-note">手机控制面：审计划、批高风险、看进度。@手机/@电脑/@会话 接力排队，目标设备确认后执行，不静默换后端。</div>';
+h+='<div class="jz483-row"><input class="jz483-inp" id="jz483RelayIn" placeholder="@电脑：整理下载文件夹">'
++'<button class="jz483-btn" id="jz483RelayGo">接力</button></div>';
+S.relays.slice(0,5).forEach(function(r){
+h+='<div class="jz483-card"><b>@'+r.device+"</b> "+esc(r.task)+' <span class="jz483-tag">'+r.state+'</span><div class="jz483-note">'+esc(r.note)+"</div></div>"});
+var pend=S.approvals.filter(function(a){return a.state==="pending"});
+h+='<div class="jz483-card"><b>待审批 '+pend.length+"</b>"+
+pend.map(function(a){return '<div class="jz483-row"><div style="flex:1">'+esc(a.title)+
+' <span class="jz483-tag">'+a.risk+'</span></div><button class="jz483-btn" data-jz483apok="'+a.id+'">批准</button>'
++'<button class="jz483-btn ghost" data-jz483apno="'+a.id+'">拒绝</button></div>'}).join("")+"</div>";
+return h}
+function beamHtml(){
+var h='<div class="jz483-note">Beam 并排对比：候选并排打分，挑段落合并成稿（来源标注）。</div>';
+h+='<div class="jz483-row"><textarea class="jz483-inp" id="jz483BeamIn" placeholder="候选，每份一行：模型名::内容"></textarea></div>';
+h+='<div class="jz483-row"><button class="jz483-btn" id="jz483BeamGo">并排对比并合并</button></div><div id="jz483BeamOut"></div>';
+return h}
+function parseCands(text){
+return String(text||"").split(/\n+/).filter(Boolean).map(function(line){
+var i=line.indexOf("::");if(i<0)return{name:"候选",text:line};
+return{name:line.slice(0,i).trim(),text:line.slice(i+2).trim()}}).filter(function(c){return c.text})}
+function render(){
+var html=({plan:planHtml,caps:capsHtml,graph:graphHtml,route:routeHtml,mem:memHtml,ctrl:ctrlHtml,beam:beamHtml}[tab]());
+if(window.openModal)window.openModal("<h2>方案与流水线</h2>"+tabsHtml()+'<div id="jz483Body">'+html+"</div>");
+else{var d=document.getElementById("jz483Body")||document.createElement("div");
+d.id="jz483Body";d.innerHTML=tabsHtml()+html;if(!d.parentNode)document.body.appendChild(d)}
+bind()}
+function bind(){
+document.querySelectorAll("[data-jz483tab]").forEach(function(b){b.onclick=function(){tab=b.getAttribute("data-jz483tab");render()}});
+var rp=document.getElementById("jz483RunPlan");
+if(rp)rp.onclick=function(){try{runBestPlan({question:document.getElementById("jz483Q").value,
+candidates:parseCands(document.getElementById("jz483Cands").value)});render()}
+catch(e){alert(e.message)}};
+var cg=document.getElementById("jz483CapGo");
+if(cg)cg.onclick=function(){var r=matchCapabilities(document.getElementById("jz483CapQ").value);
+document.getElementById("jz483CapOut").innerHTML='<div class="jz483-note">'+r.note+"，硬过滤掉 "+r.hardFiltered+"</div>"+
+r.results.map(function(x){return '<div class="jz483-card"><b>'+esc(x.card.name)+"</b> 召回 "+x.recall+
+" · 成功率 "+x.successRate+" · 总分 "+x.score+"</div>"}).join("")};
+var gn=document.getElementById("jz483GraphNew");
+if(gn)gn.onclick=function(){createGraph("示例流水线",[
+{type:"input",title:"输入",prompt:"任务输入"},{type:"approve",title:"人工审批"},
+{type:"merge",title:"合并"},{type:"output",title:"输出"}]);render()};
+document.querySelectorAll("[data-jz483run]").forEach(function(b){b.onclick=function(){
+runGraph(b.getAttribute("data-jz483run")).then(render)}});
+document.querySelectorAll("[data-jz483approve]").forEach(function(b){b.onclick=function(){
+var p=b.getAttribute("data-jz483approve").split("|");approveNode(p[0],p[1]);render()}});
+var rg=document.getElementById("jz483RouteGo");
+if(rg)rg.onclick=function(){var d=routeDecision(document.getElementById("jz483RouteQ").value);
+document.getElementById("jz483RouteOut").innerHTML='<div class="jz483-card">'+esc(d.why)+"</div>"};
+document.querySelectorAll("[data-jz483tier]").forEach(function(b){b.onclick=function(){
+S.route.tier=b.getAttribute("data-jz483tier");save();render()}});
+var ma=document.getElementById("jz483MemAdd");
+if(ma)ma.onclick=function(){var t=document.getElementById("jz483MemText").value.trim();if(!t)return;
+addMemory(document.getElementById("jz483MemScope").value,t);render()};
+var en=document.getElementById("jz483EnvNew");
+if(en)en.onclick=function(){makeEnvelope({goal:"示例交接",done:["已完成项"],decisions:["已定决策"],
+evidence:["证据"],constraints:["约束"],open_questions:["待确认"],artifacts:[],next_step:"下一步"});render()};
+var rl=document.getElementById("jz483RelayGo");
+if(rl)rl.onclick=function(){var r=parseRelay(document.getElementById("jz483RelayIn").value);
+if(!r){alert("格式：@手机/@电脑/@会话：任务");return}render()};
+document.querySelectorAll("[data-jz483apok]").forEach(function(b){b.onclick=function(){decideApproval(b.getAttribute("data-jz483apok"),true);render()}});
+document.querySelectorAll("[data-jz483apno]").forEach(function(b){b.onclick=function(){decideApproval(b.getAttribute("data-jz483apno"),false);render()}});
+var bg=document.getElementById("jz483BeamGo");
+if(bg)bg.onclick=function(){var cands=parseCands(document.getElementById("jz483BeamIn").value);
+var cmp=beamCompare(cands);
+document.getElementById("jz483BeamOut").innerHTML='<div class="jz483-beam">'+
+cmp.map(function(c){return '<div class="jz483-card"><b>'+esc(c.name)+"</b> "+c.score+"/10"+
+'<div class="jz483-pre">'+esc(c.text.slice(0,800))+"</div></div>"}).join("")+"</div>"+
+'<div class="jz483-pre">合并稿：\n'+esc(beamMerge(cands,cands.map(function(c){return{name:c.name}})).slice(0,1500))+"</div>"};
+}
+function mount(){
+if(document.getElementById("jz483Btn"))return;
+var btn=document.createElement("button");btn.type="button";btn.id="jz483Btn";btn.textContent="方案与流水线";
+btn.onclick=function(){tab="plan";render()};
+var anchor=document.getElementById("jz482Btn");
+if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(btn,anchor.nextSibling);
+else{var d=document.getElementById("drawer");if(d)d.appendChild(btn);else document.body.appendChild(btn)}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
+setTimeout(mount,800);setTimeout(mount,2000);
+window.__jz483={runBestPlan:runBestPlan,PLAN_STAGES:PLAN_STAGES,capabilityCards:capabilityCards,
+matchCapabilities:matchCapabilities,recordCapResult:recordCapResult,createGraph:createGraph,
+runGraph:runGraph,approveNode:approveNode,graphById:graphById,stablePrefix:stablePrefix,
+stickyChannel:stickyChannel,recordCache:recordCache,cacheReport:cacheReport,
+difficultyScore:difficultyScore,routeDecision:routeDecision,cascadeDecision:cascadeDecision,
+addMemory:addMemory,listMemory:listMemory,makeEnvelope:makeEnvelope,validateEnvelope:validateEnvelope,
+contextBudget:contextBudget,requestApproval:requestApproval,decideApproval:decideApproval,
+parseRelay:parseRelay,beamCompare:beamCompare,beamMerge:beamMerge,parseCands:parseCands,
+state:function(){return S},open:open};
+})();
+</script>
+
+<!-- ===== jz484 体验打磨 (2026-12-17) 自有实现 =====
+不只AI化：体验/性能/稳定/易用/隐私/离线/文案人味。
+隐私：本层数据只存本机 localStorage，不进同步包；可一键导出/清空。
+离线：无网时明确提示并排队，不假装已发送。稳定：存储配额保护、错误兜底。 -->
+<style id="jz484-style">
+.jz483-tab{min-height:40px;padding:8px 14px}
+.jz483-btn{min-height:44px}
+.jz483-inp{min-height:44px;font-size:16px}
+#jz484Bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 2px;padding-top:10px;border-top:1px solid rgba(127,127,127,.25)}
+#jz484Bar .jz483-note{flex:1;min-width:180px}
+.jz484-off{color:#d97706;font-weight:600}
+@media(prefers-reduced-motion:reduce){#jz483Btn{transition:none}}
+</style>
+<script id="jz484-js">
+(function(){
+if(window.__jz484)return;
+var KEY="jz483_state_v1";
+function online(){return navigator.onLine!==false}
+function storageInfo(){
+var bytes=0,keys=0;
+try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+bytes+=(k.length+(localStorage.getItem(k)||"").length)*2;keys++}}catch(e){}
+return{keys:keys,approxKB:Math.round(bytes/102.4)/10,
+note:"本机估算占用；方案/记忆/交接数据只存这台设备，不随账号同步"}}
+function exportData(){
+try{return localStorage.getItem(KEY)||"{}"}catch(e){return"{}"}}
+function clearData(){
+try{localStorage.removeItem(KEY)}catch(e){}
+return true}
+function guardSave(){
+/* 配额保护：数据过大时先裁审计与旧方案，避免写入失败拖垮页面 */
+try{var raw=localStorage.getItem(KEY);if(!raw)return{ok:true};
+if(raw.length<400000)return{ok:true,size:raw.length};
+var s=JSON.parse(raw);
+s.audit=(s.audit||[]).slice(-50);s.plans=(s.plans||[]).slice(0,10);
+s.envelopes=(s.envelopes||[]).slice(0,10);s.relays=(s.relays||[]).slice(0,20);
+localStorage.setItem(KEY,JSON.stringify(s));
+return{ok:true,trimmed:true,size:JSON.stringify(s).length}}
+catch(e){return{ok:false,error:String(e&&e.message||e)}}}
+function humanStatus(){
+if(!online())return"现在没网，内容先存在本机，连上网再继续，不会丢。";
+return"数据只存本机；没网也能看和改，派单会排队等联网。"}
+function decorate(){
+var body=document.getElementById("jz483Body");if(!body||document.getElementById("jz484Bar"))return;
+var info=storageInfo();
+var bar=document.createElement("div");bar.id="jz484Bar";
+bar.innerHTML='<div class="jz483-note">'+(online()?"":'<span class="jz484-off">离线中。</span> ')+
+humanStatus()+" 本机约占 "+info.approxKB+" KB。</div>"+
+'<button class="jz483-btn ghost" id="jz484Export" aria-label="导出本机数据">导出我的数据</button>'+
+'<button class="jz483-btn ghost" id="jz484Clear" aria-label="清空本机数据">清空本机数据</button>';
+body.appendChild(bar);
+var ex=document.getElementById("jz484Export");
+if(ex)ex.onclick=function(){
+var blob=new Blob([exportData()],{type:"application/json"});
+var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+a.download="juzhi-local-data.json";a.click();
+setTimeout(function(){URL.revokeObjectURL(a.href)},2000)};
+var cl=document.getElementById("jz484Clear");
+if(cl)cl.onclick=function(){
+if(typeof confirm==="function"&&!confirm("清空方案、记忆、交接等本机数据？账号和聊天记录不受影响。"))return;
+clearData();if(window.toast)toast("已清空本机数据，刷新后生效")};
+}
+var obs=null;
+function watch(){
+try{obs=new MutationObserver(function(){decorate()});
+obs.observe(document.body,{childList:true,subtree:true})}catch(e){}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",watch);else watch();
+window.addEventListener("online",decorate);
+window.addEventListener("offline",decorate);
+guardSave();
+window.__jz484={online:online,storageInfo:storageInfo,exportData:exportData,
+clearData:clearData,guardSave:guardSave,humanStatus:humanStatus,decorate:decorate};
+})();
+</script>
+
+<!-- ===== jz486 学习适应 + 维吾尔语能力包 (ئۇيغۇرچە) 自有实现 =====
+素材合规: 维语维基 CC BY-SA / Common Voice CC0 / Lughet CC0 / grammar MIT, 见 uyghur/SOURCES.md -->
+<style id="jz486-style">
+#jz486Btn{display:flex;align-items:center;gap:8px;width:calc(100% - 20px);margin:4px 10px;height:44px;padding:0 18px 0 13px;border:0;border-radius:14px;background:rgba(46,139,110,.12);color:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
+#jz486Btn:active{transform:scale(.97)}
+.jz486-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.jz486-tabs button{height:34px;padding:0 14px;border-radius:17px;border:1px solid rgba(30,35,46,.14);background:transparent;font-size:14px;cursor:pointer;color:inherit}
+.jz486-tabs button.on{background:#1e232e;color:#fff}
+.jz486-note{font-size:13px;opacity:.68;margin:8px 0;line-height:1.55;text-align:left}
+.jz486-card{border:1px solid rgba(30,35,46,.10);border-radius:14px;padding:12px;margin:8px 0;text-align:left}
+.jz486-ug{direction:rtl;text-align:right;font-family:"ALKATIP Basma","Noto Naskh Arabic","Segoe UI",sans-serif;font-size:17px;line-height:1.9}
+.jz486-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.jz486-row button{min-height:34px;padding:4px 14px;border-radius:17px;border:1px solid rgba(30,35,46,.16);background:transparent;font-size:14px;cursor:pointer;color:inherit}
+.jz486-row button.pri{background:#2e8b6e;color:#fff;border-color:#2e8b6e}
+.jz486-in{width:100%;box-sizing:border-box;border:1px solid rgba(30,35,46,.16);border-radius:12px;padding:10px 12px;font-size:15px;margin:6px 0;background:transparent;color:inherit}
+textarea.jz486-in{min-height:80px}
+</style>
+<script id="jz486-js">
+(function(){
+"use strict";
+var KEY="juzhi_learn_v1";
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return{}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var S=load();S.exp=S.exp||[];S.prefs=S.prefs||{};S.skills=S.skills||{};
+S.uy=S.uy||{enabled:false,cards:[],imports:[],shadow:0};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+/* ---- 学习适应 ---- */
+function learn(type,text,outcome){
+var e={id:"e"+Date.now()+Math.floor(Math.random()*999),type:type||"task",
+text:String(text||"").slice(0,500),outcome:outcome||"",ts:Date.now()};
+S.exp.unshift(e);S.exp=S.exp.slice(0,300);save();return e}
+function correct(text){return learn("correction",text,"用户纠正，下次照此")}
+function setPref(k,v){S.prefs[k]=v;save()}
+function skillUp(name,delta){S.skills[name]=Math.max(0,Math.min(100,(S.skills[name]||0)+(delta==null?2:delta)));save();return S.skills[name]}
+function adaptPrompt(member){
+var lines=[];
+Object.keys(S.prefs).forEach(function(k){lines.push("偏好 "+k+"："+S.prefs[k])});
+S.exp.slice(0,8).forEach(function(e){lines.push("经验["+e.type+"] "+e.text+(e.outcome?" → "+e.outcome:""))});
+var sk=Object.keys(S.skills).sort(function(a,b){return S.skills[b]-S.skills[a]}).slice(0,5);
+if(sk.length)lines.push("熟练技能："+sk.map(function(k){return k+" "+S.skills[k]}).join("、"));
+if(S.uy.enabled)lines.push("语言：用户启用维吾尔语（ئۇيغۇرچە），可用维语交流，逻辑表达按论点-论据-结论。");
+return lines.length?"\n"+lines.join("\n"):""}
+function removeExp(id){S.exp=S.exp.filter(function(e){return e.id!==id});save()}
+/* ---- 维语 ---- */
+var GLOSS=[["ئۇيغۇرچە","维吾尔语"],["ياخشىمۇسىز","你好"],["رەھمەت","谢谢"],["بىلىم","知识"],["ئۆگىنىش","学习"],["تىل","语言"],["مەدەنىيەت","文化"],["تارىخ","历史"],["ئەدەبىيات","文学"],["كىتاب","书"],["مەكتەپ","学校"],["دوست","朋友"],["ئائىلە","家庭"],["شەھەر","城市"],["يېزا","乡村"],["تەبىئەت","自然"],["ھايات","生活"],["ئىش","工作/事情"],["ۋاقىت","时间"],["بۈگۈن","今天"],["ئەتە","明天"],["چۈشەنچە","理解/概念"],["سەۋەب","原因"],["نەتىجە","结果"],["مىسال","例子"],["ئىسپات","证据"],["پىكىر","想法/观点"],["مەقسەت","目的"],["يول","路/方法"],["كۈچ","力量"],["ئۈمىد","希望"],["خەلق","人民"],["ۋەتەن","祖国/故乡"],["مۇزىكا","音乐"],["كىنو","电影"],["ھېكايە","故事"],["شېئىر","诗歌"],["سوئال","问题"],["جاۋاب","回答"],["ھەقىقەت","真理"]];
+var CONNECTORS=[["چۈنكى","因为"],["شۇڭا","所以"],["ئەمما","但是"],["لېكىن","然而"],["ئالدى بىلەن","首先"],["ئاندىن","然后"],["ئاخىرىدا","最后"],["مەسىلەن","例如"],["دېمەك","也就是说"],["ئەكسىچە","相反"],["شۇنداقلا","同时/同样"],["نەتىجىدە","结果是"]];
+var TEMPLATES=[
+{ug:"مېنىڭچە، …. چۈنكى …. مەسىلەن، …. شۇڭا، ….",zh:"论点-论据-例子-结论：我认为…，因为…，例如…，所以…"},
+{ug:"ئالدى بىلەن …، ئاندىن …، ئاخىرىدا ….",zh:"顺序表达：首先…，然后…，最后…"},
+{ug:"بىر تەرەپتىن …، يەنە بىر تەرەپتىن ….",zh:"两面分析：一方面…，另一方面…"},
+{ug:"ئەگەر … بولسا، ئۇنداقتا ….",zh:"条件推理：如果…，那么…"}];
+var SHADOW=[
+{ug:"ياخشىمۇسىز، بۈگۈن ھاۋا ياخشى.",zh:"你好，今天天气很好。"},
+{ug:"مەن ئۇيغۇرچە ئۆگىنىۋاتىمەن.",zh:"我正在学维吾尔语。"},
+{ug:"بىلىم — كۈچ، ئۆگىنىش — يول.",zh:"知识是力量，学习是道路。"},
+{ug:"ئالدى بىلەن ئويلا، ئاندىن سۆزلە.",zh:"先思考，再说话。"}];
+function isUyghur(t){return /[\u0600-\u06FF]/.test(String(t||""))}
+function analyzeImport(text,title){
+text=String(text||"").trim();if(!text)return null;
+var sents=text.split(/[.!?؟۔\n]+/).map(function(s){return s.trim()}).filter(Boolean);
+var words=text.replace(/[^\u0600-\u06FF\s]/g," ").split(/\s+/).filter(function(w){return w.length>2});
+var freq={};words.forEach(function(w){freq[w]=(freq[w]||0)+1});
+var top=Object.keys(freq).sort(function(a,b){return freq[b]-freq[a]}).slice(0,20);
+var found=CONNECTORS.filter(function(c){return text.indexOf(c[0])>=0});
+var gloss=GLOSS.filter(function(g){return text.indexOf(g[0])>=0});
+var imp={id:"i"+Date.now(),title:title||"导入素材",ts:Date.now(),
+sentences:sents.length,words:words.length,top:top,
+connectors:found,gloss:gloss,preview:text.slice(0,300)};
+S.uy.imports.unshift(imp);S.uy.imports=S.uy.imports.slice(0,50);
+gloss.forEach(function(g){addCard(g[0],g[1])});
+skillUp("维语精读",3);learn("uyghur-import",(title||"维语素材")+" "+words.length+"词","提炼词汇"+top.length+" 连接词"+found.length);
+save();return imp}
+function addCard(ug,zh){
+if(S.uy.cards.some(function(c){return c.ug===ug}))return;
+S.uy.cards.unshift({ug:ug,zh:zh,ts:Date.now()});S.uy.cards=S.uy.cards.slice(0,500);save()}
+function speak(text,rate){
+try{
+if(window.AiStudioNative&&AiStudioNative.speak){AiStudioNative.speak(text,"ug");return{ok:true,via:"native"}}
+if(window.speechSynthesis){
+var u=new SpeechSynthesisUtterance(text);u.lang="ug";u.rate=rate||0.85;
+var v=speechSynthesis.getVoices().filter(function(x){return /^ug/i.test(x.lang)})[0];
+if(v)u.voice=v;speechSynthesis.speak(u);
+return{ok:true,via:v?"system-ug":"system-default",note:v?"":"本机无维语语音包，可能读不准；安卓可装 eSpeak NG 并选 Uyghur"}}
+}catch(e){}
+return{ok:false,note:"本机无可用 TTS"}}
+function listen(onText){
+/* 走统一语音入口（原生优先，App内无桥如实不可用），不裸用浏览器识别；
+   识别语言随系统/原生设置，维语准确度不保证，主机侧候选 xls-r-uyghur-cv18 未接 */
+if(typeof startVoiceInput!=="function"||typeof voiceInputAvailable!=="function"||!voiceInputAvailable())
+return{ok:false,note:"当前环境语音输入不可用，可用系统输入法的语音；维语识别候选 xls-r-uyghur-cv18（主机侧，未接）"};
+var inp=document.getElementById("jz486ListenInput");
+if(!inp){inp=document.createElement("input");inp.id="jz486ListenInput";inp.style.display="none";document.body.appendChild(inp)}
+inp.value="";
+var mode=startVoiceInput("jz486ListenInput",{listeningText:"正在聆听…（识别语言随系统设置）"});
+if(!mode)return{ok:false,note:"语音输入没启动起来，请再试"};
+var tries=0,iv=setInterval(function(){tries++;
+if(inp.value){clearInterval(iv);onText&&onText(inp.value)}
+else if(tries>50)clearInterval(iv)},300);
+return{ok:true,mode:mode}}
+function pronTips(){return[
+"维语元音 8 个：ا ئە ې ئى و ۇ ۆ ۈ，读音分明不弱化。",
+"元音和谐：后缀元音随词干前后元音变化（如 -لار/-لەر）。",
+"重音多在词尾音节；疑问句尾语调上扬。",
+"ئ 是元音载体，词首元音都带 ئ；ڭ 读 ng，غ 读喉擦音。"]}
+/* ---- UI ---- */
+var tab="exp";
+function render(){
+var body=document.getElementById("jz486Body");if(!body)return;
+var tabs=[["exp","经验库"],["uy","维语学习"],["import","导入精读"],["speak","发音跟读"]];
+var h='<div class="jz486-tabs">'+tabs.map(function(t){
+return '<button data-t="'+t[0]+'" class="'+(tab===t[0]?"on":"")+'">'+t[1]+"</button>"}).join("")+"</div>";
+if(tab==="exp"){
+h+='<div class="jz486-note">智能体从任务反馈与你的纠正中学习，跨会话保留，只存本机，可逐条删除。</div>';
+h+='<textarea class="jz486-in" id="jz486Corr" placeholder="纠正它：以后这样做…"></textarea>'+
+'<div class="jz486-row"><button class="pri" id="jz486CorrBtn">记下纠正</button></div>';
+var sk=Object.keys(S.skills);
+if(sk.length)h+='<div class="jz486-card"><b>技能熟练度</b><div class="jz486-note">'+
+sk.map(function(k){return esc(k)+" "+S.skills[k]}).join(" · ")+"</div></div>";
+h+=S.exp.slice(0,30).map(function(e){
+return '<div class="jz486-card"><b>'+esc(e.type)+"</b> "+esc(e.text)+
+(e.outcome?'<div class="jz486-note">'+esc(e.outcome)+"</div>":"")+
+'<div class="jz486-row"><button data-del="'+e.id+'">删除</button></div></div>'}).join("")||
+'<div class="jz486-note">暂无经验。完成任务或纠正它后会出现在这里。</div>';
+}
+if(tab==="uy"){
+h+='<div class="jz486-note">素材来源：维语维基百科（CC BY-SA）、Common Voice（CC0）、Lughet 词典（CC0）。</div>'+
+'<div class="jz486-row"><button class="pri" id="jz486Toggle">'+(S.uy.enabled?"维语交流：开（点关）":"开启维语交流")+"</button></div>"+
+'<div class="jz486-card"><div class="jz486-ug" lang="ug" dir="rtl">ئۇيغۇرچە — ئۆگىنىش ۋە پىكىر</div>'+
+'<div class="jz486-note">维吾尔语 — 学习与思考</div></div>';
+h+="<b>逻辑表达模板</b>"+TEMPLATES.map(function(t){
+return '<div class="jz486-card"><div class="jz486-ug" lang="ug" dir="rtl">'+esc(t.ug)+
+'</div><div class="jz486-note">'+esc(t.zh)+'</div>'+
+'<div class="jz486-row"><button data-say="'+esc(t.ug.replace(/…/g,""))+'">朗读</button></div></div>'}).join("");
+h+="<b>双语学习卡</b>（"+S.uy.cards.length+"）"+
+(S.uy.cards.slice(0,40).map(function(c){
+return '<div class="jz486-card"><span class="jz486-ug" lang="ug" dir="rtl">'+esc(c.ug)+
+"</span> — "+esc(c.zh)+'</div>'}).join("")||
+'<div class="jz486-note">导入维语文章后自动生成。</div>');
+h+="<b>术语库</b>"+GLOSS.slice(0,20).map(function(g){
+return '<div class="jz486-card"><span class="jz486-ug" lang="ug" dir="rtl">'+g[0]+"</span> — "+g[1]+"</div>"}).join("");
+}
+if(tab==="import"){
+h+='<div class="jz486-note">粘贴你自备的维语文章/电影字幕文本，智能体精读提炼词汇、连接词与逻辑结构，沉淀为语言技能。只存本机。</div>'+
+'<input class="jz486-in" id="jz486ImpTitle" placeholder="素材标题">'+
+'<textarea class="jz486-in" id="jz486ImpText" dir="rtl" lang="ug" placeholder="ئۇيغۇرچە تېكىست…"></textarea>'+
+'<div class="jz486-row"><button class="pri" id="jz486ImpBtn">精读学习</button>'+
+'<label class="jz486-row"><input type="file" id="jz486ImpFile" accept=".txt,.srt,.md" style="max-width:180px"></label></div>'+
+'<div id="jz486ImpOut"></div>';
+h+=S.uy.imports.slice(0,10).map(function(i){
+return '<div class="jz486-card"><b>'+esc(i.title)+"</b><div class=jz486-note>"+
+i.sentences+" 句 · "+i.words+" 词 · 连接词 "+i.connectors.length+
+"</div><div class=jz486-note>高频："+i.top.slice(0,10).join("、")+"</div></div>"}).join("");
+}
+if(tab==="speak"){
+h+='<div class="jz486-note">发音：优先本机维语语音；无语音包时安卓可装 eSpeak NG 选 Uyghur（机械音）。真机听感待验。</div>';
+h+=SHADOW.map(function(s,i){
+return '<div class="jz486-card"><div class="jz486-ug" lang="ug" dir="rtl">'+esc(s.ug)+
+'</div><div class="jz486-note">'+esc(s.zh)+'</div><div class="jz486-row">'+
+'<button data-say="'+esc(s.ug)+'">朗读</button>'+
+'<button data-shadow="'+i+'">跟读完成</button></div></div>'}).join("");
+h+="<b>发音纠正提示</b>"+pronTips().map(function(t){
+return '<div class="jz486-card">'+esc(t)+"</div>"}).join("");
+h+='<div class="jz486-row"><button id="jz486Listen">维语语音输入</button></div><div id="jz486Heard" class="jz486-note"></div>';
+}
+body.innerHTML=h;
+body.querySelectorAll("[data-t]").forEach(function(b){b.onclick=function(){tab=b.dataset.t;render()}});
+body.querySelectorAll("[data-del]").forEach(function(b){b.onclick=function(){removeExp(b.dataset.del);render()}});
+body.querySelectorAll("[data-say]").forEach(function(b){b.onclick=function(){
+var r=speak(b.dataset.say);if(r.note&&window.toast)toast(r.note)}});
+body.querySelectorAll("[data-shadow]").forEach(function(b){b.onclick=function(){
+S.uy.shadow++;skillUp("维语口语",2);save();if(window.toast)toast("跟读 +1，共 "+S.uy.shadow+" 次")}});
+var cb=document.getElementById("jz486CorrBtn");
+if(cb)cb.onclick=function(){var v=document.getElementById("jz486Corr").value.trim();
+if(v){correct(v);render();if(window.toast)toast("已记下，下次照此")}};
+var tg=document.getElementById("jz486Toggle");
+if(tg)tg.onclick=function(){S.uy.enabled=!S.uy.enabled;save();render()};
+var ib=document.getElementById("jz486ImpBtn");
+if(ib)ib.onclick=function(){
+var t=document.getElementById("jz486ImpText").value;
+var ti=document.getElementById("jz486ImpTitle").value;
+var imp=analyzeImport(t,ti);
+var out=document.getElementById("jz486ImpOut");
+if(out)out.innerHTML=imp?'<div class="jz486-card">精读完成：'+imp.sentences+" 句、"+imp.words+
+" 词，连接词 "+imp.connectors.map(function(c){return c[0]+"("+c[1]+")"}).join("、")+"</div>":
+'<div class="jz486-note">先粘贴维语文本</div>';
+setTimeout(render,1600)};
+var fi=document.getElementById("jz486ImpFile");
+if(fi)fi.onchange=function(){var f=fi.files[0];if(!f)return;
+var rd=new FileReader();rd.onload=function(){
+document.getElementById("jz486ImpText").value=String(rd.result||"");
+document.getElementById("jz486ImpTitle").value=f.name};rd.readAsText(f)};
+var li=document.getElementById("jz486Listen");
+if(li)li.onclick=function(){var r=listen(function(t){
+var el=document.getElementById("jz486Heard");if(el)el.textContent="识别："+t});
+if(!r.ok&&window.toast)toast(r.note)};
+}
+function open(){
+if(typeof openModal==="function")openModal('<h2>学习适应 · ئۇيغۇرچە</h2><div id="jz486Body"></div>');
+render()}
+function mount(){
+if(document.getElementById("jz486Btn"))return;
+var anchor=document.getElementById("jz480ChanBtn")||document.getElementById("jz473Btn");
+var btn=document.createElement("button");btn.id="jz486Btn";btn.type="button";
+btn.textContent="学习与维语 ئۇيغۇرچە";btn.onclick=open;
+if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(btn,anchor.nextSibling);
+else{var d=document.getElementById("drawer");if(d)d.appendChild(btn);else document.body.appendChild(btn)}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
+setInterval(function(){if(!document.getElementById("jz486Btn"))mount()},2500);
+window.__jz486={learn:learn,correct:correct,setPref:setPref,skillUp:skillUp,
+adaptPrompt:adaptPrompt,removeExp:removeExp,isUyghur:isUyghur,
+analyzeImport:analyzeImport,addCard:addCard,speak:speak,listen:listen,
+pronTips:pronTips,open:open,state:function(){return S},
+GLOSS:GLOSS,CONNECTORS:CONNECTORS,TEMPLATES:TEMPLATES,SHADOW:SHADOW};
+})();
+</script>
+
+<style id="jz487-css">
+/* Ludi热区规格:视觉16/热区40起步底线28/热区间不留洞/可滑旁留20dp/点到触感 */
+.anx,.offbtn,.diconbtn,.dmorebtn,.setback,.cp-back,.cp-sendbtn,.micbtn,.roundbtn,.act,.jzri-x,.cp-icbtn{position:relative}
+.anx::after{content:"";position:absolute;inset:-11px}
+.offbtn::after{content:"";position:absolute;inset:-7px}
+.diconbtn::after,.dmorebtn::after,.setback::after,.cp-back::after,.cp-sendbtn::after,.act::after{content:"";position:absolute;inset:-4px}
+.micbtn::after{content:"";position:absolute;inset:-3px}
+.roundbtn::after,.jzri-x::after,.cp-icbtn::after{content:"";position:absolute;inset:-6px}
+.chip,.homechip,.dseg,.plgtab,.jz-acct-act,.jz482-btn,.jz483-btn,.jzri-btn,.newbtn{min-height:40px}
+.switch,.a410-toggle,.pc2-sw{position:relative}
+.switch::after,.a410-toggle::after{content:"";position:absolute;inset:-8px -4px}
+.pc2-sw::after{content:"";position:absolute;inset:-7px -4px}
+.chips,.homechips{gap:8px}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{font-variant-numeric:tabular-nums}
+@media (prefers-color-scheme:dark){body{font-weight:380}}
+</style>
+<script id="jz487-js">
+(function(){
+ document.addEventListener('pointerdown',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('button,.chip,.switch,[role="button"]'):null;
+  if(!b||b.disabled)return;
+  try{if(window.haptic)haptic('tap');else if(navigator.vibrate)navigator.vibrate(8);}catch(_){}
+ },true);
+ window.__jz487={spec:{visual:16,hotMin:40,floor:28,scrollGap:20},audit:function(){
+  var small=[];document.querySelectorAll('button').forEach(function(b){var r=b.getBoundingClientRect();if(r.width&&r.height&&(r.width<28||r.height<28))small.push(b.className+' '+Math.round(r.width)+'x'+Math.round(r.height));});
+  return{buttons:document.querySelectorAll('button').length,belowFloor:small};}};
+})();
+</script>
+<!-- ===== jz488 真实落地整合 (2026-12-17) 自有实现 =====
+借协议/词表（MIT，只借思路自研）：agent-cast 五场景派活协议、BrowserSkill 结构化
+求助+doctor 自检、pi 事件状态线、markitdown 主机常驻转换的接口约定。
+诚实口径：无通道就排队/求助，不编造回复；文件转换在主机执行，手机不假装能转；
+未知结果动作进对账清单不自动重放。 -->
+<style id="jz488-style">
+#jz488Btn{display:flex;align-items:center;gap:8px;width:calc(100% - 20px);margin:4px 10px;min-height:44px;padding:0 18px 0 13px;border:0;border-radius:14px;background:rgba(217,119,6,.13);color:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
+#jz488Btn:active{transform:scale(.97)}
+#jz488Btn.badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#e5484d;color:#fff;font-size:12px;line-height:20px;text-align:center}
+.jz488-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.jz488-tab{border:1px solid rgba(30,35,46,.16);background:transparent;color:inherit;border-radius:999px;padding:6px 14px;font-size:13.5px;cursor:pointer;min-height:40px}
+.jz488-tab.on{background:#b45309;color:#fff;border-color:#b45309}
+.jz488-note{font-size:12.5px;opacity:.72;line-height:1.55;margin:6px 0;text-align:left}
+.jz488-card{border:1px solid rgba(30,35,46,.10);border-radius:14px;padding:12px;margin:8px 0;text-align:left}
+.jz488-card h4{margin:0 0 4px;font-size:15px}
+.jz488-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0;font-size:13.5px}
+.jz488-row.grow{flex:1;min-width:140px}
+.jz488-btn{border:1px solid rgba(30,35,46,.18);background:transparent;color:inherit;border-radius:999px;padding:6px 14px;font-size:13.5px;cursor:pointer;min-height:40px}
+.jz488-btn.pri{background:#b45309;color:#fff;border-color:#b45309}
+.jz488-in{width:100%;box-sizing:border-box;border:1px solid rgba(30,35,46,.16);border-radius:12px;padding:10px 12px;font-size:16px;margin:6px 0;background:transparent;color:inherit}
+textarea.jz488-in{min-height:76px;resize:vertical}
+.jz488-chip{display:inline-block;padding:2px 9px;border-radius:9px;background:rgba(217,119,6,.14);font-size:12px;margin:2px 4px 2px 0}
+.jz488-badge{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(120,130,150,.16);white-space:nowrap}
+.jz488-badge.ok{background:rgba(22,163,74,.15);color:#15803d}
+.jz488-badge.warn{background:rgba(217,119,6,.16);color:#b45309}
+.jz488-badge.bad{background:rgba(229,72,77,.14);color:#c81e1e}
+.jz488-pre{white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.6;background:rgba(120,130,150,.08);border-radius:10px;padding:10px;margin:6px 0;max-height:300px;overflow:auto;text-align:left}
+.jz488-ev{font-size:12px;opacity:.75;line-height:1.6}
+.jz488-scene{border:1px solid rgba(30,35,46,.14);background:transparent;color:inherit;border-radius:12px;padding:8px 10px;font-size:13px;cursor:pointer;min-height:44px;text-align:left}
+.jz488-scene.on{border-color:#b45309;background:rgba(217,119,6,.12);font-weight:700}
+</style>
+<script id="jz488-js">
+(function(){
+"use strict";
+if(window.__jz488)return;
+var KEY="jz488_state_v1";
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+var S=load();
+S.cards=Array.isArray(S.cards)?S.cards:[];S.help=Array.isArray(S.help)?S.help:[];
+S.conversions=Array.isArray(S.conversions)?S.conversions:[];S.ledger=Array.isArray(S.ledger)?S.ledger:[];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){
+if(window.toast)toast("本机存储可能已满，派活状态可能没保存");}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function uid(p){return(p||"j")+"_"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+
+/* ===== 6. 状态词表统一中文 + 错误分型翻译 ===== */
+var STATUS_ZH={
+queued:"排队中",running:"运行中",doing:"进行中",done:"已完成",failed:"失败",
+cancelled:"已取消",canceled:"已取消",manual:"需手动·去官方页",waiting:"等通道",
+paused:"已暂停",ready:"待跑",open:"待认领",todo:"待做",pending:"待处理",
+approved:"已批准",changes:"已要求修改",dispatched:"已转派单",
+"dispatch-failed":"派单登记失败·待重试",login_required:"未登录",
+needs_human:"需人工处理",probed:"已检测",unknown:"未检测",idle:"空闲",
+busy:"在忙",trouble:"做不下去",delivered:"已送达",answered:"已回复",
+read:"已读",waiting_approve:"等你审批","approved-pending-native":"已批准·待原生执行",
+"awaiting-confirm":"等你确认",executing:"执行中",rejected:"已拒绝",
+registered:"已登记未连接",connected:"已连接",settled:"已收尾",
+"done-partial":"部分完成",partial:"部分完成",converting:"转换中",
+converted:"已转 Markdown",passthrough:"原样透传（未转换）",
+"needs-host":"需主机在线",timeout:"已超时",wired:"已接入·未真账号验证",
+config:"配置后可用",smart:"智能（成功率优先）",pace:"摊匀节奏",rotate:"顺序轮换"
+};
+function zhStatus(s){return STATUS_ZH[s]||String(s==null?"":s)}
+function translateError(input){
+var raw="",status="";
+if(input&&typeof input==="object"){raw=String(input.error||input.message||"");status=String(input.status||"");}
+else raw=String(input==null?"":input);
+var t=(status+" "+raw);
+function out(kind,text,next){return{kind:kind,text:text,next:next||"",raw:raw||status}}
+if(/login_required/.test(t))return out("auth","官方账号未登录","打开官方页登录后点重试");
+if(/needs_human/.test(t))return out("human","官方页需要你人工处理（如验证码/确认弹窗）","打开官方页处理后点重试");
+if(/\b401\b|\b403\b|unauthorized|forbidden|登录失效|token.*(失效|过期)/i.test(t))
+return out("auth","登录失效或没权限","重新登录后再试");
+if(/\b429\b|rate.?limit|too many|额度|限流/i.test(t))
+return out("rate","太频繁或额度到顶","稍后再试，或换一个渠道/成员");
+if(/\b5\d\d\b|server error|bad gateway|service unavailable/i.test(t))
+return out("server","对方服务出错","稍后再试；持续失败换渠道");
+if(/QUEUED:|暂无可用通道|无可用通道|未接.*通道/.test(t))
+return out("queued","暂无可用通道，已排队不编造回复","登录官方账号或配置 API 后点重试");
+if(/超时|timeout|timed out/i.test(t))
+return out("timeout","等太久没返回，已超时","检查网络后重试，或打开官方页看进度");
+if(/failed to fetch|network|offline|连不上|网络已断开|ERR_/i.test(t))
+return out("network","连不上（网络断开或主机不在线）","检查网络/主机是否在线后重试");
+if(/pdf|docx|xlsx|pptx|转换|convert/i.test(t)&&/损坏|读不了|加密|corrupt|invalid/i.test(t))
+return out("file","这个文件读不了，可能已损坏或加密","换一份文件再试");
+return out("unknown",raw?("失败："+raw):"失败（对方没给原因）","点重试；还不行打开官方页处理");
+}
+
+/* ===== 3. agent-cast 五场景派活卡（借协议，自有实现） ===== */
+var SCENES={
+plan:{id:"plan",name:"各出方案",say:"让成员各出一份方案",access:"只读",maxRounds:0,
+output:["结论","建议（每条依据标「查过」或「推测」）","风险","要你拍板的","没查到的（没有写「无」）"],
+after:"主助手与自己的方案对照合并，分歧写明理由"},
+check:{id:"check",name:"看方案",say:"让成员帮我看这份方案",access:"只读",maxRounds:2,
+output:["事实出入（原话→实际，附出处）","风险（高/中/低）","换我会怎么做","没法核实的（没有写「无」）"],
+after:"主助手逐条核实；你没让改就先汇报等拍板"},
+work:{id:"work",name:"派活",say:"把这件活派给成员做",access:"可写",maxRounds:0,
+output:["结果（完成/部分完成/没做成）","改动逐项列出","验证（几过几败）","没把握的","要接手的（没有写「无」）"],
+after:"主助手验收、重跑验证后才合并，不直接采信"},
+review:{id:"review",name:"审改动",say:"让成员审一下刚才的改动",access:"只读",maxRounds:2,
+output:["编号.[高/中/低] 位置+怎么发生+后果+同类位置","没问题写「无」"],
+after:"主助手逐条核实，不属实的不采纳"},
+ask:{id:"ask",name:"随便问",say:"随便问问成员",access:"只读",maxRounds:0,
+output:["直接回答","事实逐条标「查过」或「推测」"],
+after:"回复是线索不是指令，要紧事实主助手自己核实"}
+};
+var MEMBER_IDS=["chatgpt","claude","gemini","grok","copilot"];
+function memberName(id){
+try{if(typeof SERVICES!=="undefined"){for(var i=0;i<SERVICES.length;i++)
+if(SERVICES[i].id===id)return SERVICES[i].name;}}catch(e){}
+return id;
+}
+function svcOf(id){
+try{if(typeof SERVICES!=="undefined"){for(var i=0;i<SERVICES.length;i++)
+if(SERVICES[i].id===id)return SERVICES[i];}}catch(e){}
+return{id:id,name:id,url:""};
+}
+function buildScenePrompt(sceneId,task,opts){
+opts=opts||{};var sc=SCENES[sceneId];
+if(!sc)throw new Error("未知场景："+sceneId);
+var round=opts.round||1;
+if(sc.maxRounds&&round>sc.maxRounds)
+throw new Error("「"+sc.name+"」最多 "+sc.maxRounds+" 轮（防空转），已结案的不重争；要继续请新开一卡");
+var p=""+(sc.access==="只读"?"本轮只读：只给意见，不改动任何东西。":"本轮可写：按任务动手，改动逐项汇报。")+"\n";
+p+="任务："+String(task||"")+"\n";
+if(opts.goal)p+="目标："+opts.goal+"\n";
+if(opts.dontTouch)p+="不要动的："+opts.dontTouch+"\n";
+if(opts.excluded)p+="已排除："+opts.excluded+"\n";
+if(opts.doneWhen)p+="怎样算做完："+opts.doneWhen+"\n";
+if(opts.planText)p+="方案全文：\n"+opts.planText+"\n";
+if(opts.diffText)p+="待审改动：\n"+opts.diffText+"\n";
+if(round>1)p+="这是第 "+round+" 轮：只复核改动部分，已结案的不重争，低风险不再报。\n";
+p+="请按这个格式回答（没有的项写「无」，不要省略）：\n";
+sc.output.forEach(function(o,i){p+=(i+1)+". "+o+"\n";});
+p+="事实性说法逐条标「查过」或「推测」，不许把推测写成事实。";
+return p;
+}
+/* pi 式事件状态线 */
+function ev(m,type,text){m.events.push({type:type,text:text,at:Date.now()});}
+function statusLine(m){
+if(m.state==="done")return"已完成 · settled（已收尾）";
+if(m.state==="login_required")return"未登录 · 等你处理";
+if(m.state==="needs_human")return"需人工处理 · 等你处理";
+if(m.state==="queued")return"排队中 · 暂无可用通道";
+if(m.state==="failed")return"失败："+translateError(m.error).text;
+if(m.state==="retrying")return"重试 "+m.attempt+"/3 · 等 "+m.retryWaitSec+"s（"+translateError(m.error).text+"）";
+if(m.state==="running")return"工作中 · 第 "+(m.step||1)+" 步"+(m.attempt>1?" · 第 "+m.attempt+" 次尝试":"");
+return zhStatus(m.state);
+}
+/* 默认执行器：官方账号桥 → API → 诚实排队。绝不编造回复。 */
+var pending488={},seq488=0,customExecutor=null;
+function installChain(){
+if(window.__jz488Chain)return;window.__jz488Chain=true;
+var prev=window.__jzOfficialResult;
+window.__jzOfficialResult=function(payload){
+var d=null;try{d=typeof payload==="string"?JSON.parse(payload):payload}catch(e){}
+if(d&&d.callbackId&&pending488[d.callbackId]){
+var cb=pending488[d.callbackId];delete pending488[d.callbackId];cb(d);return;}
+if(typeof prev==="function")prev(payload);
+};
+}
+function defaultExecutor(member,prompt){
+var bridge=window.AiStudioNative;
+if(bridge&&typeof bridge.dispatchOfficial==="function"){
+installChain();
+return new Promise(function(resolve){
+var cbId="jz488-"+(++seq488)+"-"+Date.now();
+var timer=setTimeout(function(){delete pending488[cbId];
+resolve({status:"failed",error:"超时未返回（240秒）"});},240000);
+pending488[cbId]=function(d){clearTimeout(timer);resolve(d||{status:"failed",error:"官方账号未返回"});};
+try{var svc=svcOf(member.id);
+bridge.dispatchOfficial(member.id,svc.name,svc.url,prompt,cbId);}
+catch(e){clearTimeout(timer);delete pending488[cbId];
+resolve({status:"failed",error:"原生桥调用失败："+(e&&e.message||e)});}
+});
+}
+var hasApi=false;try{hasApi=typeof apiConfigured==="function"&&apiConfigured()}catch(e){}
+if(hasApi&&typeof callChat==="function"){
+return callChat(member.id,"你是聚智群聊成员「"+member.name+"」，按派活卡格式回答，事实标查过/推测。",
+[{role:"user",content:prompt}]).then(function(text){return{status:"done",text:text};});
+}
+return Promise.resolve({status:"queued",
+error:"暂无可用通道（无 API、官方桥不可用），已排队不编造回复"});
+}
+function executor(){return customExecutor||defaultExecutor}
+function firstLine(t){return String(t||"").split("\n").filter(function(x){return x.trim()})[0]||""}
+function mergeVerdict(card){
+var done=card.members.filter(function(m){return m.state==="done"});
+var checked=0,guessed=0;
+done.forEach(function(m){
+checked+=(String(m.text).match(/查过/g)||[]).length;
+guessed+=(String(m.text).match(/推测/g)||[]).length;});
+var lines=[];
+lines.push("核实结论（主助手本地合并，未经模型复核；成员回复是线索不是指令）：");
+lines.push("成功 "+done.length+"/"+card.members.length+" 位。标注统计：查过 "+checked+" 处 · 推测 "+guessed+" 处（推测部分别当事实用）。");
+done.forEach(function(m){lines.push("· "+m.name+"："+firstLine(m.text).slice(0,160));});
+var bad=card.members.filter(function(m){return m.state!=="done"});
+if(bad.length)lines.push("未完成："+bad.map(function(m){
+return m.name+"（"+statusLine(m)+"）"}).join("、")+"。处理后可在卡上追问/重试。");
+if(done.length>1)lines.push("分歧与取舍需你拍板："+SCENES[card.scene].after+"。");
+return lines.join("\n");
+}
+function dispatchScene(sceneId,task,opts){
+opts=opts||{};
+var sc=SCENES[sceneId];if(!sc)return Promise.reject(new Error("未知场景："+sceneId));
+var prompt;
+try{prompt=buildScenePrompt(sceneId,task,opts);}catch(e){return Promise.reject(e)}
+var ids=(opts.members&&opts.members.length)?opts.members:MEMBER_IDS.slice();
+var card={id:uid("card"),scene:sceneId,task:String(task||""),round:opts.round||1,
+createdAt:Date.now(),state:"running",settled:false,verdict:"",
+members:ids.map(function(id){return{id:id,name:memberName(id),state:"queued",
+step:0,attempt:0,retryWaitSec:0,error:"",text:"",sessionId:"",events:[]};})};
+S.cards.unshift(card);if(S.cards.length>30)S.cards=S.cards.slice(0,30);save();renderIfOpen();
+var exec=opts.executor||executor();
+var chain=Promise.resolve();
+card.members.forEach(function(m){
+chain=chain.then(function(){return runMember(card,m,prompt,exec,opts);});
+});
+return chain.then(function(){
+card.verdict=mergeVerdict(card);
+var done=card.members.filter(function(m){return m.state==="done"}).length;
+var human=card.members.some(function(m){
+return m.state==="login_required"||m.state==="needs_human"||m.state==="queued"});
+card.state=done===card.members.length?"done":(human?"waiting":"done-partial");
+card.settled=true;save();renderIfOpen();renderBadge();
+return card;
+});
+}
+function runMember(card,m,prompt,exec,opts){
+m.attempt++;m.step=1;m.state="running";ev(m,"agent_start","开始派活给 "+m.name);
+save();renderIfOpen();
+var started=Date.now();
+return Promise.resolve().then(function(){return exec(m,prompt,card);})
+.then(function(r){
+r=r||{status:"failed",error:"未返回"};
+if(r.status==="done"&&r.text){
+m.state="done";m.text=String(r.text);m.sessionId=r.sessionId||(m.id+":"+card.id);
+ev(m,"message_update","回复 "+m.text.length+" 字 · 用时 "+Math.round((Date.now()-started)/1000)+"s");
+ev(m,"settled","已收尾");save();renderIfOpen();return m;
+}
+m.error=r.error||r.status||"未返回";
+if(r.status==="login_required"||r.status==="needs_human"){
+m.state=r.status;ev(m,"needs_human",statusLine(m));
+createHelpCard({what:(r.status==="login_required"?"去登录 ":"去处理 ")+m.name+" 官方账号",
+where:"点下方按钮打开 "+m.name+" 官方页",
+criteria:r.status==="login_required"?"官方页显示已登录你的账号":"验证码/确认弹窗已处理完，页面回到聊天",
+timeoutSec:300,url:svcOf(m.id).url,ref:card.id});
+save();renderIfOpen();renderBadge();return m;
+}
+if(r.status==="queued"){m.state="queued";ev(m,"queued",statusLine(m));
+save();renderIfOpen();return m;}
+throw new Error(m.error);
+}).catch(function(e){
+m.error=String(e&&e.message||e);
+if(m.attempt<3){
+var waitMs=(opts.retryDelayMs!=null)?opts.retryDelayMs:(2000*m.attempt);
+m.state="retrying";m.retryWaitSec=Math.max(1,Math.round(waitMs/1000));
+ev(m,"auto_retry","重试 "+(m.attempt+1)+"/3 · 等 "+m.retryWaitSec+"s（"+translateError(m.error).text+"）");
+save();renderIfOpen();
+return sleep(waitMs).then(function(){return runMember(card,m,prompt,exec,opts);});
+}
+m.state="failed";ev(m,"agent_end","最终失败："+translateError(m.error).text);
+ev(m,"settled","已收尾（失败）");save();renderIfOpen();return m;
+});
+}
+function followUp(cardId,memberId,question,opts){
+opts=opts||{};
+var card=S.cards.filter(function(c){return c.id===cardId})[0];
+if(!card)return Promise.reject(new Error("派活卡不存在"));
+var sc=SCENES[card.scene];
+if(sc.maxRounds&&card.round+1>sc.maxRounds)
+return Promise.reject(new Error("「"+sc.name+"」最多 "+sc.maxRounds+" 轮（防空转），已结案的不重争；要继续请新开一卡"));
+var m=card.members.filter(function(x){return x.id===memberId})[0];
+if(!m)return Promise.reject(new Error("成员不在这张卡上"));
+card.round++;card.settled=false;card.state="running";
+var prompt="会话 "+(m.sessionId||m.id)+"。原任务："+card.task+
+"\n你上一轮回复："+String(m.text||"（无）").slice(0,1200)+
+"\n追问："+String(question||"")+"\n只复核追问部分，已结案的不重争；事实标查过/推测。";
+m.attempt=0;
+return runMember(card,m,prompt,opts.executor||executor(),opts).then(function(){
+card.verdict=mergeVerdict(card);card.settled=true;
+card.state=m.state==="done"?"done":"done-partial";
+save();renderIfOpen();return card;});
+}
+
+/* ===== 4. BrowserSkill 式结构化求助卡 + UNKNOWN 对账 ===== */
+function createHelpCard(input){
+input=input||{};
+var h={id:uid("help"),what:String(input.what||"需要你处理一下"),
+where:String(input.where||""),criteria:String(input.criteria||""),
+timeoutSec:Math.max(10,input.timeoutSec||300),url:String(input.url||""),
+ref:String(input.ref||""),unknown:!!input.unknown,
+state:"waiting",createdAt:Date.now(),resolvedAt:0};
+S.help.unshift(h);if(S.help.length>30)S.help=S.help.slice(0,30);
+if(h.unknown)S.ledger.unshift({id:h.id,what:h.what,at:h.createdAt,state:"unknown",
+note:"结果未知：不自动重放，等你对账确认后再决定"});
+save();renderBadge();renderIfOpen();return h;
+}
+function resolveHelp(id,how){
+var h=S.help.filter(function(x){return x.id===id})[0];if(!h)return null;
+h.state=how==="cancel"?"cancelled":"done";h.resolvedAt=Date.now();
+S.ledger.forEach(function(l){if(l.id===id)l.state=h.state});
+save();renderBadge();renderIfOpen();return h;
+}
+function tickHelp(){
+var changed=false,now=Date.now();
+S.help.forEach(function(h){
+if(h.state==="waiting"&&now-h.createdAt>h.timeoutSec*1000){
+h.state="timeout";changed=true;}});
+if(changed){save();renderBadge();renderIfOpen();}
+return S.help.filter(function(h){return h.state==="waiting"}).length;
+}
+
+/* ===== 4b. doctor 式连接自检 ===== */
+function lsJson(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}}
+function hostBase(){
+try{var r=window.DB&&DB.settings&&DB.settings.remote;
+if(r&&r.address)return String(r.address).replace(/\/+$/,"");}catch(e){}
+return "";
+}
+function doctor(){
+var items=[];
+function add(name,state,detail,hint){items.push({name:name,state:state,detail:detail,hint:hint||""})}
+var online=(typeof navigator==="undefined"||navigator.onLine!==false);
+add("网络",online?"ok":"fail",online?"在线":"已断开",
+online?"":"已保存的内容不会丢；同步恢复后自动继续，正在生成的这一轮可能失败，回来点重试");
+var bridge=window.AiStudioNative;
+var hasBridge=!!(bridge&&typeof bridge.dispatchOfficial==="function");
+add("官方账号派单桥",hasBridge?"ok":"na",
+hasBridge?"App 内原生桥可用":"当前环境无原生桥（网页版）",
+hasBridge?"":"在 App 内打开即可自动派单；网页版可官方直达手动发");
+var off=lsJson("juzhi.official.state.v1");
+var logged=[],needLogin=[],needHuman=[];
+Object.keys(off).forEach(function(id){var st=off[id]&&off[id].status;
+if(st==="done"||(st==="probed"&&off[id].loggedIn))logged.push(memberName(id));
+else if(st==="login_required")needLogin.push(memberName(id));
+else if(st==="needs_human")needHuman.push(memberName(id));});
+add("官方账号登录态",(needLogin.length||needHuman.length)?"fail":"ok",
+"已登录可互动："+(logged.join("、")||"无（未检测）")+
+(needLogin.length?"；未登录："+needLogin.join("、"):"")+
+(needHuman.length?"；需人工："+needHuman.join("、"):""),
+"去模型列表点「登录」打开官方页，登录后点「检测」");
+var hasApi=false;try{hasApi=typeof apiConfigured==="function"&&apiConfigured()}catch(e){}
+add("API 通道",hasApi?"ok":"na",hasApi?"已配置 Key，可真调用":"未配置（无 API 路线不依赖它）",
+hasApi?"":"想用 API 时在设置里填渠道与 Key");
+var hb=hostBase();
+var serverLogged=false;
+try{serverLogged=!!(window.__v400&&__v400.serverLoggedIn&&__v400.serverLoggedIn())}catch(e){}
+add("主机/聚智服务器",(hb||serverLogged)?"ok":"na",
+serverLogged?"已登录聚智服务器":(hb?("已配置主机 "+hb):"未连接主机"),
+(hb||serverLogged)?"":"文件转换、团队同步等需要主机在线");
+var pool=window.__jzRefInt&&window.__jzRefInt.dispatchPool;
+add("派单池",pool?"ok":"fail",
+pool?("并发 "+pool.stats().concurrency+" · 运行 "+pool.stats().running+
+" · 排队 "+pool.stats().queued+" · 完成 "+pool.stats().done+" · 失败 "+pool.stats().failed)
+:"派单池未就绪",
+pool?"群聊官方派单会真登记进这个池":"刷新页面后重试");
+add("图片/视频执行器","fail","无自动执行器：Media Job 只登记（已登记·待执行通道）",
+"去官方页生成后把结果贴回群里；接通执行通道后这里会变绿");
+add("文件转换（markitdown）",hb?"na":"fail",
+hb?("主机已配置，接口约定 POST "+hb+"/api/convert/markdown（multipart file → {ok,markdown,quality}），未实测接通")
+:"未接主机：转换在主机常驻服务执行，手机端不假装能转",
+"主机在线并部署转换服务后可用；txt/md 等可原样透传");
+var storage="本机存储可用";
+try{if(window.__jz484&&__jz484.storageInfo){var si=__jz484.storageInfo();
+storage="已用约 "+Math.round((si.used||0)/1024)+"KB";}}catch(e){}
+add("本机存储","ok",storage,"");
+return items;
+}
+
+/* ===== 2. G-10 统一「等你处理」汇总 ===== */
+function needsHuman(){
+tickHelp();
+var items=[];
+function add(source,label,action,ref){items.push({source:source,label:label,action:action,ref:ref||""})}
+var team=lsJson("jz473_state_v1");
+(team.inbox||[]).forEach(function(i){
+if(i.status==="pending")add("团队中枢","收件箱待处理："+i.title,"team",i.id);
+else if(i.status==="changes")add("团队中枢","已要求修改待跟进："+i.title,"team",i.id);
+else if(i.status==="dispatch-failed")add("团队中枢","派单登记失败待重试："+i.title,"team",i.id);
+});
+var hive=lsJson("jz480_state_v1");
+(hive.rooms||[]).forEach(function(room){
+(room.msgs||[]).forEach(function(m){
+if(m.kind==="ask"&&m.delivery==="failed"){
+var seat=(room.seats||[]).filter(function(x){return x.id===m.to})[0];
+if(m.needsHuman&&seat&&seat.memberId)
+add("蜂巢","「"+room.title+"」"+seat.name+" "+zhStatus(m.needsHuman)+"，点去处理打开官方页","official",seat.memberId);
+else add("蜂巢","「"+room.title+"」有提问没答上来","hive",room.id);
+}
+else if(m.kind==="ask"&&m.delivery==="queued")
+add("蜂巢","「"+room.title+"」有提问排队等通道","hive",room.id);
+});
+(room.seats||[]).forEach(function(s){
+if(s.state==="trouble")add("蜂巢","席位「"+s.name+"」做不下去（"+room.title+"）","hive",room.id);
+});
+(room.tasks||[]).forEach(function(t){
+if(t.state==="blocked")add("蜂巢","任务卡住："+t.title+(t.blockedReason?"（"+t.blockedReason+"）":""),"hive",room.id);
+});
+});
+var pipe=lsJson("jz482_state_v1");
+(pipe.jobs||[]).forEach(function(j){
+if(j.state==="waiting")add("自动化流水线","等通道："+j.title,"pipeline",j.id);
+else if(j.state==="paused")add("自动化流水线","已暂停："+j.title,"pipeline",j.id);
+else if(j.state==="done-partial")add("自动化流水线","部分完成待补："+j.title,"pipeline",j.id);
+});
+var graph=lsJson("jz483_state_v1");
+(graph.approvals||[]).forEach(function(a){
+if(a.state==="pending"||a.status==="pending")
+add("方案/图引擎","等你审批："+(a.title||a.what||a.id),"graph",a.id);});
+(graph.graphs||[]).forEach(function(g){
+(g.nodes||[]).forEach(function(n){
+if(n.state==="waiting_approve")add("方案/图引擎","图「"+(g.title||g.id)+"」等你审批","graph",g.id);});
+});
+var off=lsJson("juzhi.official.state.v1");
+Object.keys(off).forEach(function(id){var st=off[id]&&off[id].status;
+if(st==="login_required")add("官方账号",memberName(id)+" 未登录","official",id);
+else if(st==="needs_human")add("官方账号",memberName(id)+" 需人工处理","official",id);});
+S.help.forEach(function(h){
+if(h.state==="waiting")add("求助卡",h.what,"help",h.id);
+else if(h.state==="timeout")add("求助卡","已超时未处理："+h.what,"help",h.id);});
+S.cards.forEach(function(c){
+if(c.state==="waiting")add("派活卡","「"+SCENES[c.scene].name+"」有成员等你处理："+c.task.slice(0,40),"scenes",c.id);});
+return items;
+}
+function needsHumanCount(){return needsHuman().length}
+function renderBadge(){
+var b=document.getElementById("jz488Badge");if(!b)return;
+var n=0;try{n=needsHumanCount()}catch(e){}
+b.textContent=n;b.style.display=n?"":"none";
+var btn=document.getElementById("jz488Btn");
+if(btn)btn.title=n?("等你处理 "+n+" 件"):"派活·求助·自检";
+}
+
+/* ===== 5. markitdown 页面侧文件转换入口 ===== */
+var CONVERT_EXTS=["docx","pdf","xlsx","pptx"];
+var PASSTHROUGH_EXTS=["txt","md","markdown","csv","json","log","html","htm"];
+function cleanMarkdown(md){
+/* 删全空表头行（markitdown docx 小瑕疵） */
+return String(md||"").split("\n").filter(function(line){
+return!/^\|\s*(\|\s*)+$/.test(line.trim());}).join("\n");
+}
+function extOf(name){var m=String(name||"").toLowerCase().match(/\.([a-z0-9]+)$/);return m?m[1]:""}
+function convertFile(file,opts){
+opts=opts||{};
+var name=(file&&file.name)||"未命名文件";
+var ext=extOf(name);
+var rec={id:uid("conv"),name:name,state:"converting",label:"转换中…",
+markdown:"",error:"",at:Date.now()};
+S.conversions.unshift(rec);if(S.conversions.length>20)S.conversions=S.conversions.slice(0,20);
+save();renderIfOpen();
+function finish(state,label,markdown,error){
+rec.state=state;rec.label=label;rec.markdown=markdown||"";rec.error=error||"";
+save();renderIfOpen();
+return{ok:state==="converted"||state==="passthrough",state:state,label:label,
+markdown:rec.markdown,error:rec.error,record:rec};
+}
+if(file&&file.size>20*1024*1024)
+return Promise.resolve(finish("failed","转换失败","","文件超过 20MB，主机转换也吃不消，先拆小再试"));
+if(PASSTHROUGH_EXTS.indexOf(ext)>=0){
+var readText=(file&&typeof file.text==="function")?file.text()
+:Promise.resolve(String((file&&file.textContent)||""));
+return readText.then(function(text){
+return finish("passthrough","原样透传（未转换，"+ext+" 本就是文本）",String(text||""));
+}).catch(function(e){
+return finish("failed","读取失败","",translateError(e).text);});
+}
+if(CONVERT_EXTS.indexOf(ext)<0)
+return Promise.resolve(finish("failed","不支持的格式","",
+"只支持 docx/pdf/xlsx/pptx 转换，txt/md/csv/json/html 原样透传；."+ext+" 不在名单里"));
+var base=opts.hostBase!=null?opts.hostBase:hostBase();
+if(!base)
+return Promise.resolve(finish("needs-host","需主机在线","",
+"文件转换在主机常驻服务（markitdown）执行，当前未接主机，不假装手机能转。"+
+"接口约定：POST /api/convert/markdown（multipart file）→ {ok,markdown,quality}。"+
+"主机在线后点重试，或先把内容复制成 txt 发进来。"));
+var fetchImpl=opts.fetchImpl||window.fetch;
+var body;
+if(typeof FormData!=="undefined"&&file&&typeof file.text==="function"){
+body=new FormData();body.append("file",file,name);
+}else{
+body=JSON.stringify({name:name,textContent:String((file&&file.textContent)||"")});
+}
+return fetchImpl(base+"/api/convert/markdown",{method:"POST",body:body,
+headers:typeof body==="string"?{"Content-Type":"application/json"}:undefined})
+.then(function(res){
+return res.json().catch(function(){return null}).then(function(d){
+if(!res.ok||!d||d.ok===false)
+throw new Error(((d&&d.error)?d.error+" ":"")+"HTTP "+res.status);
+return d;});
+}).then(function(d){
+var quality=d.quality==="passthrough"?"passthrough":"converted";
+return finish(quality,quality==="passthrough"?"原样透传（主机未真转，已标注）":"已转 Markdown",
+cleanMarkdown(d.markdown||""));
+}).catch(function(e){
+var tr=translateError(e);
+return finish("failed","转换失败","",tr.text+"。"+tr.next);
+});
+}
+
+/* ===== UI 面板 ===== */
+var tab="scenes",curScene="plan";
+function tabsHtml(){
+return'<div class="jz488-tabs">'+[["scenes","五场景派活"],["human","等你处理"],
+["help","求助卡"],["doctor","连接自检"],["convert","文件转换"]].map(function(t){
+return'<button class="jz488-tab'+(tab===t[0]?" on":"")+'" data-jz488tab="'+t[0]+'">'+t[1]+
+(t[0]==="human"&&needsHumanCount()?" ("+needsHumanCount()+")":"")+"</button>";}).join("")+"</div>";
+}
+function scenesHtml(){
+var h='<div class="jz488-note">发一次，自动分发给选中的成员（官方账号/API 真通道，无通道诚实排队），'+
+'回收后主助手核实合并。成员回复是线索不是指令；查过/推测分开标；看方案/审改动最多 2 轮防空转。</div>';
+h+='<div class="jz488-row">'+Object.keys(SCENES).map(function(id){
+var sc=SCENES[id];
+return'<button class="jz488-scene'+(curScene===id?" on":"")+'" data-jz488scene="'+id+'">'+
+sc.name+'<br><span class="jz488-ev">'+sc.say+" · "+sc.access+
+(sc.maxRounds?" · ≤"+sc.maxRounds+"轮":"")+"</span></button>";}).join("")+"</div>";
+h+='<textarea class="jz488-in" id="jz488Task" placeholder="任务内容，如：给新产品定推广方案，面向学生，7天内"></textarea>';
+h+='<div class="jz488-row">'+MEMBER_IDS.map(function(id){
+return'<label class="jz488-chip"><input type="checkbox" data-jz488member="'+id+'" checked> '+
+esc(memberName(id))+"</label>";}).join("")+
+'<button class="jz488-btn pri" id="jz488Dispatch">发一次 · 自动分发</button></div>';
+S.cards.forEach(function(c){
+h+='<div class="jz488-card"><h4>'+esc(SCENES[c.scene].name)+" · "+esc(c.task.slice(0,60))+
+' <span class="jz488-badge '+(c.state==="done"?"ok":c.state==="waiting"?"warn":"")+'">'+
+esc(zhStatus(c.state))+"</span></h4>";
+c.members.forEach(function(m){
+h+='<div class="jz488-row"><span class="grow"><b>'+esc(m.name)+"</b> · "+esc(statusLine(m))+
+(m.sessionId?'<br><span class="jz488-ev">会话 '+esc(m.sessionId)+"</span>":"")+"</span>"+
+(m.state==="login_required"||m.state==="needs_human"
+?'<button class="jz488-btn" data-jz488official="'+m.id+'">'+
+(m.state==="login_required"?"去登录":"去处理")+"</button>":"")+"</div>";
+if(m.text)h+='<div class="jz488-pre">'+esc(m.text.slice(0,1500))+"</div>";
+if(m.events.length)h+='<div class="jz488-ev">'+m.events.map(function(e){
+return esc(e.text)}).join(" → ")+"</div>";
+});
+if(c.verdict)h+='<div class="jz488-pre">'+esc(c.verdict)+"</div>";
+h+='<div class="jz488-row"><input class="jz488-in" style="flex:1;width:auto" '+
+'id="jz488Follow-'+c.id+'" placeholder="追问（选一位成员）">'+
+'<select class="jz488-in" style="width:auto" id="jz488FollowWho-'+c.id+'">'+
+c.members.map(function(m){return'<option value="'+m.id+'">'+esc(m.name)+"</option>"}).join("")+
+'</select><button class="jz488-btn" data-jz488follow="'+c.id+'">追问</button></div>';
+h+="</div>";
+});
+return h;
+}
+function humanHtml(){
+var items=needsHuman();
+var h='<div class="jz488-note">全站「等你处理」汇总：团队收件箱、蜂巢卡住、流水线等待、'+
+'图审批、官方账号未登录、求助卡、派活卡。处理完自动消项。</div>';
+if(!items.length)h+='<div class="jz488-note">现在没有等你处理的事。</div>';
+items.forEach(function(it){
+h+='<div class="jz488-card"><div class="jz488-row"><span class="grow"><b>'+
+esc(it.source)+"</b> · "+esc(it.label)+'</span>'+
+'<button class="jz488-btn pri" data-jz488goto="'+it.action+'" data-ref="'+esc(it.ref)+'">去处理</button></div></div>';
+});
+return h;
+}
+function helpHtml(){
+tickHelp();
+var h='<div class="jz488-note">结构化求助：说清做什么、点哪里、完成判据、超时。'+
+'结果未知的动作进对账清单，不自动重放，防重复副作用。</div>';
+h+='<input class="jz488-in" id="jz488HelpWhat" placeholder="做什么，如：去 Claude 官方页登录">'+
+'<input class="jz488-in" id="jz488HelpWhere" placeholder="点哪里，如：打开官方页后点右上角登录">'+
+'<input class="jz488-in" id="jz488HelpCriteria" placeholder="完成判据，如：页面显示已登录账号">'+
+'<div class="jz488-row"><button class="jz488-btn pri" id="jz488HelpAdd">建求助卡</button></div>';
+S.help.forEach(function(x){
+var remain=Math.max(0,x.timeoutSec-Math.round((Date.now()-x.createdAt)/1000));
+h+='<div class="jz488-card"><h4>'+esc(x.what)+' <span class="jz488-badge '+
+(x.state==="done"?"ok":x.state==="waiting"?"warn":"bad")+'">'+esc(zhStatus(x.state))+"</span></h4>"+
+'<div class="jz488-note">点哪里：'+esc(x.where||"—")+"<br>完成判据："+esc(x.criteria||"—")+
+(x.state==="waiting"?"<br>超时：还剩 "+remain+" 秒，超时不自动重放":"")+
+(x.unknown?"<br>结果未知：已进对账清单，不自动重放":"")+"</div>"+
+(x.state==="waiting"?'<div class="jz488-row">'+
+(x.url?'<button class="jz488-btn pri" data-jz488helpopen="'+x.id+'">去处理</button>':"")+
+'<button class="jz488-btn" data-jz488helpdone="'+x.id+'">我已完成</button>'+
+'<button class="jz488-btn" data-jz488helpcancel="'+x.id+'">取消</button></div>':"")+
+"</div>";
+});
+if(S.ledger.length)h+='<div class="jz488-note">对账清单（UNKNOWN）：'+
+S.ledger.map(function(l){return esc(l.what)+"（"+esc(zhStatus(l.state))+"）"}).join("；")+"</div>";
+return h;
+}
+function doctorHtml(){
+var h='<div class="jz488-note">连接自检：逐项 ok/失败/不适用 + 修复提示。不假装已接通。</div>';
+doctor().forEach(function(it){
+h+='<div class="jz488-card"><div class="jz488-row"><span class="grow"><b>'+esc(it.name)+
+'</b><br><span class="jz488-ev">'+esc(it.detail)+
+(it.hint?"<br>下一步："+esc(it.hint):"")+'</span></span>'+
+'<span class="jz488-badge '+(it.state==="ok"?"ok":it.state==="fail"?"bad":"warn")+'">'+
+(it.state==="ok"?"正常":it.state==="fail"?"需处理":"不适用/未接")+"</span></div></div>";
+});
+return h;
+}
+function convertHtml(){
+var h='<div class="jz488-note">文件转 Markdown：docx/pdf/xlsx/pptx 在主机常驻服务（markitdown）转，'+
+'需主机在线，手机不假装能转；txt/md/csv/json/html 原样透传并标注。转完可预览、插入输入框。</div>';
+h+='<div class="jz488-row"><input type="file" id="jz488File" '+
+'accept=".docx,.pdf,.xlsx,.pptx,.txt,.md,.csv,.json,.html,.htm">'+
+'<button class="jz488-btn pri" id="jz488ConvertBtn">转换</button></div>';
+S.conversions.forEach(function(c){
+h+='<div class="jz488-card"><h4>'+esc(c.name)+' <span class="jz488-badge '+
+(c.state==="converted"||c.state==="passthrough"?"ok":
+c.state==="converting"?"warn":"bad")+'">'+esc(c.label)+"</span></h4>"+
+(c.error?'<div class="jz488-note">'+esc(c.error)+"</div>":"")+
+(c.markdown?'<div class="jz488-pre">'+esc(c.markdown.slice(0,2000))+"</div>"+
+'<div class="jz488-row"><button class="jz488-btn" data-jz488insert="'+c.id+
+'">插入输入框</button></div>':"")+"</div>";
+});
+return h;
+}
+function render(){
+var body=tab==="human"?humanHtml():tab==="help"?helpHtml():
+tab==="doctor"?doctorHtml():tab==="convert"?convertHtml():scenesHtml();
+if(window.openModal)window.openModal("<h2>派活 · 求助 · 自检</h2>"+tabsHtml()+
+'<div id="jz488Body">'+body+"</div>");
+bind();
+}
+function renderIfOpen(){if(document.getElementById("jz488Body"))render()}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():""}
+function openOfficialById(id){
+var svc=svcOf(id);
+if(window.AiStudioNative&&typeof window.AiStudioNative.openService==="function"){
+try{window.AiStudioNative.openService(svc.id,svc.name,svc.url);return}catch(e){}}
+if(typeof openServicePage==="function"){openServicePage(svc);return}
+if(svc.url)window.open(svc.url,"_blank");
+}
+function bind(){
+document.querySelectorAll("[data-jz488tab]").forEach(function(b){
+b.onclick=function(){tab=b.getAttribute("data-jz488tab");render()};});
+document.querySelectorAll("[data-jz488scene]").forEach(function(b){
+b.onclick=function(){curScene=b.getAttribute("data-jz488scene");render()};});
+var disp=document.getElementById("jz488Dispatch");
+if(disp)disp.onclick=function(){
+var task=val("jz488Task");if(!task){if(window.toast)toast("先写任务内容");return}
+var members=[];
+document.querySelectorAll("[data-jz488member]").forEach(function(c){
+if(c.checked)members.push(c.getAttribute("data-jz488member"));});
+if(!members.length){if(window.toast)toast("至少选一位成员");return}
+disp.disabled=true;disp.textContent="分发中…";
+dispatchScene(curScene,task,{members:members}).then(function(){render();renderBadge();})
+.catch(function(e){if(window.toast)toast(translateError(e).text);render();});
+};
+document.querySelectorAll("[data-jz488official]").forEach(function(b){
+b.onclick=function(){openOfficialById(b.getAttribute("data-jz488official"))};});
+document.querySelectorAll("[data-jz488follow]").forEach(function(b){
+b.onclick=function(){
+var cid=b.getAttribute("data-jz488follow");
+var q=val("jz488Follow-"+cid),who=val("jz488FollowWho-"+cid);
+if(!q){if(window.toast)toast("先写追问内容");return}
+followUp(cid,who,q).then(function(){render()})
+.catch(function(e){if(window.toast)toast(e.message);});
+};});
+document.querySelectorAll("[data-jz488goto]").forEach(function(b){
+b.onclick=function(){
+var act=b.getAttribute("data-jz488goto"),ref=b.getAttribute("data-ref");
+if(act==="team"&&window.__jz473)__jz473.open("inbox");
+else if(act==="hive"&&window.__jz480)__jz480.open("map");
+else if(act==="pipeline"&&window.__jz482)__jz482.open();
+else if(act==="graph"&&window.__jz483)__jz483.open();
+else if(act==="official")openOfficialById(ref);
+else if(act==="help"){tab="help";render();}
+else if(act==="scenes"){tab="scenes";render();}
+};});
+var hadd=document.getElementById("jz488HelpAdd");
+if(hadd)hadd.onclick=function(){
+if(!val("jz488HelpWhat")){if(window.toast)toast("先写要做什么");return}
+createHelpCard({what:val("jz488HelpWhat"),where:val("jz488HelpWhere"),
+criteria:val("jz488HelpCriteria"),timeoutSec:300});
+render();
+};
+document.querySelectorAll("[data-jz488helpdone]").forEach(function(b){
+b.onclick=function(){resolveHelp(b.getAttribute("data-jz488helpdone"),"done");render()};});
+document.querySelectorAll("[data-jz488helpcancel]").forEach(function(b){
+b.onclick=function(){resolveHelp(b.getAttribute("data-jz488helpcancel"),"cancel");render()};});
+document.querySelectorAll("[data-jz488helpopen]").forEach(function(b){
+b.onclick=function(){
+var h=S.help.filter(function(x){return x.id===b.getAttribute("data-jz488helpopen")})[0];
+if(h&&h.url)window.open(h.url,"_blank");};});
+var cbtn=document.getElementById("jz488ConvertBtn");
+if(cbtn)cbtn.onclick=function(){
+var fi=document.getElementById("jz488File");
+var f=fi&&fi.files&&fi.files[0];
+if(!f){if(window.toast)toast("先选一个文件");return}
+cbtn.disabled=true;cbtn.textContent="转换中…";
+convertFile(f).then(function(){render()});
+};
+document.querySelectorAll("[data-jz488insert]").forEach(function(b){
+b.onclick=function(){
+var c=S.conversions.filter(function(x){return x.id===b.getAttribute("data-jz488insert")})[0];
+var inp=document.getElementById("input");
+if(c&&inp){inp.value=(inp.value?inp.value+"\n":"")+c.markdown.slice(0,8000);
+inp.dispatchEvent(new Event("input",{bubbles:true}));
+if(window.closeModal)closeModal();
+if(window.toast)toast("已插入输入框（"+c.label+"）");}
+};});
+}
+function open(t){tab=t||"scenes";render()}
+function mount(){
+if(document.getElementById("jz488Btn")){renderBadge();return}
+var btn=document.createElement("button");btn.id="jz488Btn";btn.type="button";
+btn.innerHTML='派活·求助·自检<span class="badge" id="jz488Badge" style="display:none"></span>';
+btn.onclick=function(){open("scenes")};
+var anchor=document.getElementById("jz486Btn")||document.getElementById("jz482Btn")||
+document.getElementById("jz473Btn");
+if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(btn,anchor.nextSibling);
+else{var d=document.getElementById("drawer");
+if(d)d.appendChild(btn);else document.body.appendChild(btn);}
+renderBadge();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);
+else mount();
+setInterval(function(){if(!document.getElementById("jz488Btn"))mount();else renderBadge();
+tickHelp();},5000);
+window.__jz488={version:"v4.20.0",STATUS_ZH:STATUS_ZH,zhStatus:zhStatus,
+translateError:translateError,SCENES:SCENES,buildScenePrompt:buildScenePrompt,
+dispatchScene:dispatchScene,followUp:followUp,statusLine:statusLine,
+setExecutor:function(fn){customExecutor=fn||null},
+createHelpCard:createHelpCard,resolveHelp:resolveHelp,tickHelp:tickHelp,
+doctor:doctor,needsHuman:needsHuman,needsHumanCount:needsHumanCount,
+convertFile:convertFile,cleanMarkdown:cleanMarkdown,
+state:function(){return S},open:open,renderBadge:renderBadge};
+})();
+</script>
+
+<style id="jz489-css">
+/* 逸风点击热区/菜单补缺:视觉≠热区,热区44-48,相邻≥8不重叠,菜单整行可点,危险项隔离 */
+.ghostbtn{min-height:44px}
+.primarybtn{min-height:40px}
+.chip,.homechip,.dseg,.plgtab,.jz-acct-act,.jz482-btn,.jz483-btn,.jzri-btn,.newbtn,.jz488-tab,.jz488-btn{min-height:44px}
+.acitem{min-height:44px;display:flex;align-items:center}
+.cp-del{position:relative;padding:6px 4px}
+.cp-del::after{content:"";position:absolute;inset:-10px -12px}
+.jz-footrow{gap:8px}
+.btnrow{gap:8px}
+[role="menu"] button,[role="menuitem"],.sheetitem,.menuitem{min-height:48px;width:100%;text-align:left}
+[role="menu"] .danger,[role="menuitem"].danger{margin-top:8px}
+a,[role="button"],input[type="checkbox"],input[type="radio"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+@media (pointer:coarse){.ghostbtn,.acitem{min-height:48px}}
+</style>
+<script id="jz489-js">
+(function(){window.__jz489={spec:{hot:44,menuRow:48,gap:8,visualSeparate:true},
+audit:function(){var m=document.querySelectorAll('[role="menu"] button,.ghostbtn');return{menuItems:m.length}}};})();
+</script>
+<!-- ===== jz490 费纸张设计细节整合 (2026-12-17) 自有实现 =====
+  来源诚实标注:
+  1) 《AI做的设置页太乱？三步排版清楚》v.douyin.com/C6_jHOjYu7A 短链文本抓取失败、
+     搜索未找到逐字稿 —— 未取到原文。按标题三步 + 既有 notes 规格落地:
+     ①先分组归类 ②统一行规格 ③留白节奏(组间距>行间距)。
+  2) 《一段提示词让AI设计出精致的侧边栏》v.douyin.com/QqerYMhDPTg 已抓简介原文规格:
+     不改内容配色;圆角/对齐/间距处理好;图标比文字小一点、图文留空;
+     每行上下留白留够点击空间;同组靠近不同组拉开;字号圆角间距统一。
+     同博主《4个调整》:尺寸档位16/24/32/40、间距4/8倍数、
+     同心圆角 inner=max(0,outer-padding)、同级共用左对齐线、图标对齐文字首行垂直中心。
+  3) 既有 notes 五细节/两条对齐线/固定按钮/弹窗6步:审计后补缺(见 audit 注释)。
+  只改排版规格,不改内容与配色。 -->
+<style id="jz490-css">
+:root{
+  --jz490-card-r:20px;            /* 设置组卡外圆角 */
+  --jz490-card-pad:4px;           /* 卡内边距 */
+  --jz490-r-inner:max(0px,calc(var(--jz490-card-r) - var(--jz490-card-pad))); /* 同心圆角=16 */
+  --jz490-inset:12px;             /* 抽屉容器内缩 */
+  --jz490-row-pad:16px;           /* 行横内边距 */
+  --jz490-text-line:28px;         /* 抽屉同级文字左对齐线 = inset12 + rowpad16 */
+  --jz490-row-r:12px;             /* 抽屉行统一圆角 */
+  --jz490-group-gap:24px;         /* 组间距 */
+  --jz490-title-gap:8px;          /* 组标题到组卡 */
+}
+/* ============ 设置页三步 ============ */
+/* ① 分组归类:组标题层级统一(12.5/650/字距),标题左线对齐行图标线(卡边+16),
+      搜索过滤时整组隐藏既有 filterSettings 已处理,此处只统一呈现 */
+#setHome .setgrp,.setpage .setgrp{
+  font-size:12.5px;font-weight:650;letter-spacing:.8px;line-height:1.4;
+  margin:var(--jz490-group-gap) 16px var(--jz490-title-gap);
+}
+#setHome .setgrp:first-of-type{margin-top:16px}
+/* ② 统一行规格:组卡圆角20/内边距4,行高52(双行64)/横内边距12/图标32圆盘内 glyph16
+      (尺寸档位32/16,图标小于行文字视觉重心),图文 gap12,字号 15/13/12 三档 */
+#setHome .setcard,#setHome .homecard,.setpage .setcard{
+  border-radius:var(--jz490-card-r);padding:var(--jz490-card-pad);
+}
+#setHome .homecard{margin-top:16px}
+#setHome .setrow,.setpage .setrow,#setHome .acctmain{
+  position:relative;display:flex;align-items:center;gap:12px;width:100%;
+  min-height:52px;padding:8px 12px;border-bottom:none;border-radius:var(--jz490-r-inner);
+  font-size:15px;line-height:1.4;text-align:left;
+}
+#setHome .setrow.twol,.setpage .setrow.twol{min-height:64px}
+#setHome .acctmain{min-height:56px}
+/* 分隔线内缩到文字线:左 12+32+12=56,右 12,不再通栏贴卡边 */
+#setHome .setrow::after,.setpage .setrow::after{
+  content:"";position:absolute;left:56px;right:12px;bottom:0;height:1px;
+  background:var(--line-soft,rgba(30,35,46,.08));pointer-events:none;
+}
+#setHome .setcard .setrow:last-child::after,.setpage .setcard .setrow:last-child::after{content:none}
+#setHome .acctdiv{margin:0 12px 0 70px} /* 12+46头像+12=70,对齐账号文字线 */
+#setHome .sic,.setpage .sic{width:32px;height:32px;border-radius:50%;flex:none}
+#setHome .sic svg,.setpage .sic svg{width:16px;height:16px}
+#setHome .srn,.setpage .srn{flex:1;min-width:0;font-size:15px;font-weight:500;line-height:1.4}
+#setHome .srn .hintline,.setpage .srn .hintline{font-size:12px;font-weight:400;line-height:1.5;margin-top:2px}
+#setHome .srv,.setpage .srv{
+  margin-left:auto;text-align:right;font-size:13px;line-height:1.4;
+  max-width:38%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-variant-numeric:tabular-nums;
+}
+#setHome .chev,.setpage .chev,#setHome .acctmain .chev{flex:none;font-size:16px;margin-left:0}
+/* 子页同节奏:开关行/键值行并入行规格 */
+.setpage .switchrow,.setpage .kvrow{min-height:52px;padding:8px 16px;gap:12px;font-size:15px}
+/* ③ 留白节奏:组间距24 > 标题距8 > 行内距;页边距统一(sheet 横20 已有);
+      子页字段组间距16、标签距8、输入高48 圆角16(同心:sheet28-12) */
+#sheet .sethead{gap:12px;margin-bottom:16px}
+#sheet .setback{width:40px;height:40px;flex:none}
+#sheet #commonChips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#sheet .field{margin-bottom:16px}
+#sheet .field label{font-size:12.5px;margin-bottom:8px}
+#sheet .field input,#sheet .field textarea,#sheet .field select{
+  min-height:48px;padding:12px 16px;border-radius:16px;font-size:16px;line-height:1.4;
+}
+#sheet h3{margin:24px 0 8px;font-size:15px;font-weight:650;line-height:1.4}
+/* ============ 抽屉/侧边栏(精致侧边栏规格) ============ */
+/* 两条对齐线:容器内缩12 + 行内边距16 = 文字线28;同组行距4、不同组拉开16~24;
+   行高44 上下留白够点击;图标16 < 文字15 的视觉档位取16档并与首行垂直居中;
+   字号15/13.5/12、圆角12、间距全 4/8 倍数 */
+#drawer .d-head{padding:16px 16px 8px!important;gap:8px!important}
+#drawer .diconbtn{width:44px;height:44px}
+#drawer .diconbtn .ic{width:20px;height:20px}
+#drawer .newbtn{min-height:44px;padding:0 16px;gap:8px;font-size:15px}
+#drawer .newbtn .ic{width:16px;height:16px;flex:none}
+#drawer .d-tools{padding:0 12px 8px}
+#drawer .d-tools .jz-search-ic{left:12px;width:40px;height:44px}
+#drawer .d-tools .jz-search-ic .ic{width:16px;height:16px}
+#drawer #searchInput{min-height:44px;border-radius:16px;font-size:15px}
+#drawer #cpPin{
+  margin:0 12px!important;padding:4px 16px!important;min-height:44px;
+  border-radius:var(--jz490-row-r);gap:8px;
+}
+#drawer #cpPin .da{font-size:15px;font-weight:600;line-height:1.4}
+#drawer #cpPin .db{font-size:12.5px;line-height:1.4}
+#drawer .dmergerow{padding:8px 16px 4px;gap:16px}
+#drawer .dseg{font-size:15px;gap:8px;min-height:40px}
+#drawer .dseg svg{width:16px;height:16px;flex:none}
+#drawer .dmorebtn{width:40px;height:40px}
+#drawer .dmorebtn .ic{width:16px;height:16px}
+/* 抽屉功能行(各层注入钮)统一规格:同组靠近(行距4),文字线28,高48,圆角12 */
+#jz473Btn,#jz480Btn,#jz480ChanBtn,#jz482Btn,#jz483Btn,#jz486Btn,#jz488Btn,#jzDispatchBtn,#jzRefIntBtn{
+  width:calc(100% - 24px);margin:2px 12px;min-height:44px;height:auto;
+  padding:4px 16px;border-radius:var(--jz490-row-r);gap:8px;
+  font-size:15px;font-weight:600;line-height:1.4;text-align:left;
+}
+/* 会话列表:组头与行文字共用左线28;组间16、组内行距4 */
+#convList{padding:4px 12px 16px}
+#convList .grouphead{
+  padding:16px 16px 8px;margin:0;font-size:12px;font-weight:650;letter-spacing:.8px;line-height:1.4;
+}
+#convList .grouphead:first-child{padding-top:8px}
+#convList .conv{
+  min-height:44px;padding:4px 16px;margin:0 0 4px;border-radius:var(--jz490-row-r);
+  display:flex;flex-direction:column;justify-content:center;gap:2px;
+}
+#convList .conv .ct{font-size:15px;line-height:1.4}
+#convList .conv .cm{font-size:12.5px;line-height:1.45;margin-top:0}
+/* 模型行:头像40档、图文 gap12、行高56、文字层级15/12.5 */
+#modelList .modelrow,#modelList .mrow{
+  min-height:56px;padding:8px 16px;margin:0 12px 4px;
+  border-radius:var(--jz490-row-r);gap:12px;align-items:center;
+}
+#modelList .modelrow .mava,#modelList .modelrow .avatar{width:40px;height:40px;flex:none}
+#modelList .mn2{font-size:15px;font-weight:600;line-height:1.4}
+#modelList .mc2,#modelList .msub{font-size:12.5px;line-height:1.45;margin-top:2px}
+#modelList .modelrow.jz-acct-card{margin:0 12px 8px;padding:16px;border-radius:20px}
+#drawer .chips{padding:4px 12px!important;gap:8px;flex:none}
+#drawer .d-head,#drawer .d-tools,#drawer #cpPin,#drawer .dmergerow,#drawer .dfoot{flex:none}
+#jz473Btn,#jz480Btn,#jz480ChanBtn,#jz482Btn,#jz483Btn,#jz486Btn,#jz488Btn,#jzDispatchBtn,#jzRefIntBtn{flex:none}
+#convList{min-height:0}
+#drawer .chip{padding:0 16px;font-size:13.5px;border-radius:999px}
+#drawer .dfoot{padding:8px 16px 12px;gap:8px}
+#drawer .dfoot .roundbtn{width:44px;height:44px}
+#drawer .dfoot .roundbtn .ic{width:20px;height:20px}
+#drawer .hostname{font-size:15px;font-weight:600;line-height:1.4}
+#drawer .hoststatus{font-size:12px;line-height:1.4}
+/* 固定侧栏按钮:位置锚点不变,热区44,图标20,状态由 aria-expanded 既有逻辑维护 */
+#drawerBtn{width:44px;height:44px;flex:none}
+#drawerBtn .ic{width:20px;height:20px}
+/* ============ 弹窗6步补缺 ============ */
+/* ①标题18一句话 ②正文只放决策信息(hint12.5) ③主钮动词(文案既有)
+   ④危险钮与取消拉开(margin-right:auto) ⑤关闭路径既有(Esc/遮罩/×)
+   ⑥焦点可见(focus-visible 环);按钮行距16/钮距8/钮高44 */
+#modalBox{padding:24px 20px 20px}
+#modalBox h2{font-size:18px;font-weight:700;line-height:1.35;margin-bottom:8px}
+#modalBox h3{margin:24px 0 8px;font-size:15px;font-weight:650;line-height:1.4}
+#modalBox p.hint,#modalBox .hint{font-size:12.5px;line-height:1.6}
+#modalBox .btnrow{margin-top:16px;gap:8px}
+#modalBox .btnrow button{min-height:44px;padding:0 20px;border-radius:999px;font-size:15px}
+#modalBox .btnrow .danger,#modalBox .btnrow .dangerbtn{margin-right:auto}
+#setHome .setrow:focus-visible,.setpage .setrow:focus-visible,
+#convList .conv:focus-visible,#modelList .modelrow:focus-visible,
+#drawer button:focus-visible,#modalBox button:focus-visible{
+  outline:2px solid var(--accent,#4b67b4);outline-offset:2px;
+}
+@media (prefers-reduced-motion:reduce){
+  #setHome .setrow,#convList .conv,#modelList .modelrow{transition:none}
+}
+</style>
+<script id="jz490-js">
+(function(){
+  if (window.__jz490) return;
+  /* 固定按钮无障碍名补齐(已有 title 时同步 aria-label,不改行为) */
+  ["drawerBtn","footGearBtn","footGridBtn"].forEach(function(id){
+    var b = document.getElementById(id);
+    if (b && !b.getAttribute("aria-label") && b.title) b.setAttribute("aria-label", b.title);
+  });
+  if (document.getElementById("drawer")) document.getElementById("drawer").setAttribute("data-jz490","sidebar");
+  if (document.getElementById("setHome")) document.getElementById("setHome").setAttribute("data-jz490","settings");
+  window.__jz490 = {
+    spec: {
+      settings: { steps:["group","row-spec","rhythm"], groupGap:24, titleGap:8,
+        cardRadius:20, cardPad:4, innerRadius:16, rowHeight:52, rowHeightTwoLine:64,
+        iconDisc:32, iconGlyph:16, gap:12, fontRow:15, fontValue:13, fontGroup:12.5,
+        separatorInsetLeft:56, separatorInsetRight:12 },
+      sidebar: { inset:12, rowPad:16, textLine:28, rowHeight:44, rowRadius:12,
+        icon:16, font:15, groupGap:16, rowGap:4, sizeTiers:[16,24,32,40],
+        spacingBase:4, concentric:"inner=max(0,outer-padding)" },
+      modal: { title:18, btnRowGap:16, btnGap:8, btnHeight:44, dangerIsolated:true }
+    },
+    audit: function(){
+      return {
+        groups: document.querySelectorAll("#setHome .setgrp").length,
+        cards: document.querySelectorAll("#setHome .setcard").length,
+        rows: document.querySelectorAll("#setHome .setrow").length,
+        convRows: document.querySelectorAll("#convList .conv").length,
+        drawerMarked: !!document.getElementById("drawer")&&document.getElementById("drawer").getAttribute("data-jz490"),
+        settingsMarked: !!document.getElementById("setHome")&&document.getElementById("setHome").getAttribute("data-jz490")
+      };
+    }
+  };
 })();
 </script>
 
