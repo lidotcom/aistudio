@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.20.0 -->
+<!-- aistudio-page v4.21.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2276,7 +2276,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.20.0";
+var PAGE_VERSION = "v4.21.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -42452,7 +42452,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 else mount();
 setInterval(function(){if(!document.getElementById("jz488Btn"))mount();else renderBadge();
 tickHelp();},5000);
-window.__jz488={version:"v4.20.0",STATUS_ZH:STATUS_ZH,zhStatus:zhStatus,
+window.__jz488={version:"v4.21.0",STATUS_ZH:STATUS_ZH,zhStatus:zhStatus,
 translateError:translateError,SCENES:SCENES,buildScenePrompt:buildScenePrompt,
 dispatchScene:dispatchScene,followUp:followUp,statusLine:statusLine,
 setExecutor:function(fn){customExecutor=fn||null},
@@ -42673,6 +42673,147 @@ audit:function(){var m=document.querySelectorAll('[role="menu"] button,.ghostbtn
       };
     }
   };
+})();
+</script>
+
+<!-- jz491 真实落地整合残留修复（2026-12-17）：jz488 已落主体，本层补审计残留——
+     蜂巢 blocked 任务卡误显「待认领」且无原因/去处理钮、jz483 节点/接力英文状态直出、
+     蜂巢审计 action 英文原码、jz479 媒体派单行无已等待秒数、等你处理角标事件刷新。
+     自有实现，只追加，不改旧层。 -->
+<style id="jz491-css">
+.jz491-tag{background:rgba(229,72,77,.14)!important;color:#c81e1e!important}
+.jz491-reason{font-size:12.5px;color:#c81e1e;margin:4px 0;line-height:1.5}
+.jz491-go{border:1px solid rgba(229,72,77,.45);background:transparent;color:#c81e1e;
+  border-radius:999px;padding:6px 14px;font-size:13.5px;cursor:pointer;min-height:40px;margin:4px 0}
+.jz491-go:active{transform:scale(.97)}
+</style>
+<script id="jz491-js">
+(function(){
+"use strict";
+if(window.__jz491)return;
+/* 状态词表补全（jz488 STATUS_ZH 之外仍直出的：节点类型/路由档/审计动作/接力态） */
+var EXTRA_ZH={
+input:"输入",approve:"审批",merge:"合并",output:"输出",agent:"成员",tool:"工具",
+cheap:"省钱档",balanced:"均衡档",quality:"质量档",
+cap_install:"能力包安装",cap_update:"能力包更新",cap_install_rollback:"能力包安装回滚",
+cap_install_custom:"自建能力包安装",media_job:"媒体任务登记",
+blocked:"卡住·等你处理",relayed:"已接力",delivered:"已送达",acked:"已确认",
+high:"高风险",medium:"中风险",low:"低风险",text:"文字",image:"图片",video:"视频"
+};
+function zh(s){
+  if(window.__jz488&&window.__jz488.zhStatus){
+    var z=window.__jz488.zhStatus(s);if(z&&z!==s)return z;
+  }
+  return EXTRA_ZH[s]||s;
+}
+var TOKEN_RE=/\b(waiting_approve|approved-pending-native|awaiting-confirm|login_required|needs_human|done-partial|dispatch-failed|cap_install_rollback|cap_install_custom|cap_install|cap_update|media_job|queued|running|doing|done|failed|paused|ready|pending|approved|changes|dispatched|manual|cancelled|waiting|blocked|input|approve|merge|output|cheap|balanced|quality|relayed|acked)\b/g;
+function translateText(t){
+  return String(t).replace(TOKEN_RE,function(m){return zh(m);});
+}
+/* 只扫已知面板的状态位元素，不动用户内容 */
+var SWEEP_SEL=".jz483-node,.jz483-stage,.jz483-tag,.jz480-card .jz480-sub,"+
+  ".jz482-note,.jzri-badge,.jz473-tag";
+function sweep(root){
+  root=root||document;
+  var n=0;
+  root.querySelectorAll(SWEEP_SEL).forEach(function(el){
+    if(el.querySelector("input,textarea,select"))return;
+    el.childNodes.forEach(function(node){
+      if(node.nodeType!==3)return;
+      var before=node.nodeValue,after=translateText(before);
+      if(after!==before){node.nodeValue=after;n++;}
+    });
+    /* 阶段行里 type·state 在子 div 文本节点里，一并处理一层 */
+    el.querySelectorAll("div,span,b").forEach(function(sub){
+      sub.childNodes.forEach(function(node){
+        if(node.nodeType!==3)return;
+        var before=node.nodeValue,after=translateText(before);
+        if(after!==before){node.nodeValue=after;n++;}
+      });
+    });
+  });
+  return n;
+}
+/* 蜂巢 blocked 任务卡：旧渲染把 blocked 落进「待认领」分支，原因也不显示。
+   按 __jz480 真状态回填：标签改「卡住·等你处理」+原因行+去处理钮（进等你处理汇总）。 */
+function fixHiveCards(){
+  var H=window.__jz480;if(!H||!H.state)return 0;
+  var fixed=0;
+  var rooms=(H.state().rooms||[]);
+  rooms.forEach(function(room){
+    (room.tasks||[]).forEach(function(t){
+      if(t.state!=="blocked")return;
+      document.querySelectorAll(".jz480-card").forEach(function(card){
+        var h=card.querySelector("h4");if(!h)return;
+        if(h.textContent.indexOf(t.title)<0)return;
+        var tags=card.querySelectorAll(".jz480-tag");
+        tags.forEach(function(tag){
+          if(tag.textContent==="待认领"||tag.textContent==="进行中"){
+            tag.textContent="卡住·等你处理";tag.classList.add("jz491-tag");fixed++;
+          }
+        });
+        if(!card.querySelector(".jz491-reason")){
+          var r=document.createElement("div");r.className="jz491-reason";
+          r.textContent="卡住："+(t.blockedReason||"等你处理")+
+            (t.updatedAt?" · 已 "+Math.max(0,Math.round((Date.now()-t.updatedAt)/60000))+" 分钟":"");
+          h.parentNode.insertBefore(r,h.nextSibling);
+          var b=document.createElement("button");b.className="jz491-go";b.type="button";
+          b.textContent=/未登录/.test(t.blockedReason||"")?"去登录":"去处理";
+          b.onclick=function(){if(window.__jz488)window.__jz488.open("human");};
+          r.parentNode.insertBefore(b,r.nextSibling);
+        }
+      });
+    });
+  });
+  return fixed;
+}
+/* jz479 媒体派单行补已等待秒数（jz478 已自带，含「已等待」的行跳过）+断网弱提示 */
+function tickWaited(){
+  document.querySelectorAll(".jz478-st").forEach(function(el){
+    var t=el.textContent||"";
+    if(t.indexOf("派单中")<0){delete el.dataset.jz491Start;return;}
+    if(t.indexOf("已等待")>=0&&!el.dataset.jz491Start)return; /* jz478 自带计时 */
+    if(!el.dataset.jz491Start){
+      el.dataset.jz491Start=String(Date.now());
+      el.dataset.jz491Base=t;
+    }
+    var sec=Math.max(0,Math.round((Date.now()-Number(el.dataset.jz491Start))/1000));
+    var want=el.dataset.jz491Base+" · 已等待 "+sec+" 秒"+
+      (navigator.onLine===false?" · 网络好像断了，恢复后回来点重试":"");
+    if(el.textContent!==want)el.textContent=want;
+  });
+}
+function refreshBadge(){
+  if(window.__jz488&&window.__jz488.renderBadge)window.__jz488.renderBadge();
+}
+var sweeping=false;
+function run(){
+  if(sweeping)return;sweeping=true;
+  try{sweep(document);fixHiveCards();}catch(e){}
+  sweeping=false;
+}
+var debounce=null;
+function schedule(){clearTimeout(debounce);debounce=setTimeout(run,120);}
+if(window.MutationObserver){
+  var mo=new MutationObserver(function(muts){
+    for(var i=0;i<muts.length;i++){
+      if(muts[i].addedNodes&&muts[i].addedNodes.length){schedule();return;}
+    }
+  });
+  mo.observe(document.body,{childList:true,subtree:true});
+}
+setInterval(function(){tickWaited();},1000);
+setInterval(run,4000);
+["online","offline","storage"].forEach(function(ev){
+  window.addEventListener(ev,function(){refreshBadge();tickWaited();schedule();});
+});
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden){refreshBadge();run();}
+});
+run();refreshBadge();
+window.__jz491={version:"v4.21.0",EXTRA_ZH:EXTRA_ZH,zh:zh,
+  translateText:translateText,sweep:sweep,fixHiveCards:fixHiveCards,
+  tickWaited:tickWaited,refreshBadge:refreshBadge,run:run};
 })();
 </script>
 
