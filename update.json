@@ -9,9 +9,9 @@
  "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
  "hostVersion": "1.4.0",
  "minPageVersion": "v4.4.0",
- "notes": "1.13.0：修复模拟器测试问题（面板开在抽屉后、底部胶囊压润色、插件完成钮压字、@成员补全+路由提示、添加远程主机保存落盘）；团队中枢接线服务端（登录后同步收件箱/蜂群/员工/派单/共享，未登录本地兜底标注）；市场计数按设备去重。页面v4.11.0，主机1.4.0不变，服务端1.2.1。",
+ "notes": "1.13.1：远程主机登录凭据同步给页面（同步/团队接线闭环）；含1.13.0全部修复。页面v4.11.0，主机1.4.0不变，服务端1.2.2（/api/status主机探测）。",
  "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
  "pageVersion": "v4.11.0",
- "versionCode": 63,
- "versionName": "1.13.0"
+ "versionCode": 64,
+ "versionName": "1.13.1"
 }
