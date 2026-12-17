@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.22.0 -->
+<!-- aistudio-page v4.22.1 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2277,7 +2277,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.22.0";
+var PAGE_VERSION = "v4.22.1";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -2489,7 +2489,7 @@ function normalizeDataset(d){
   if (Array.isArray(d.projects)) base.projects = d.projects.filter(function(p){ return p && p.id && p.name;});
   if (Array.isArray(d.customTemplates)) base.customTemplates = d.customTemplates;
   if (Array.isArray(d.customSkills)) base.customSkills = d.customSkills;
-  if (Array.isArray(d.customMembers)) base.customMembers = d.customMembers;
+  if (Array.isArray(d.customMembers)) base.customMembers = d.customMembers.map(function(m){ if(m&&!/^#[0-9a-fA-F]{3,8}$/.test(m.color||"")) m.color="#7c8aa5"; return m; });
   if (d.equipped && typeof d.equipped === "object") base.equipped = d.equipped;
   if (Array.isArray(d.memory)) base.memory = d.memory;
   if (Array.isArray(d.files)) base.files = d.files;
@@ -3533,7 +3533,7 @@ return conv.revealedRounds.indexOf(msg.roundKey) >= 0;
    先整体转义再套格式，代码段用占位符保护，避免成员输出把页面结构冲坏。 */
 function escFull(s){
   return String(s === undefined || s === null? "": s)
-    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 function mdInline(escaped){
   var codes = [];
@@ -10569,7 +10569,7 @@ function openErrandDetail(id){
     e.sources.forEach(function(s){
       var depthLabel = s.depth === "deep"? "点进去细看了" : "只看了搜索摘要";
       var when = s.fetchedAt? " · 查看时间 " + new Date(s.fetchedAt).toLocaleString() : "";
-      html += "<div class='evrow'><span class='ex'><a href='" + escH(s.url) + "' target='_blank' rel='noopener'>" + escH(s.title) + "</a></span><span style='font-size:11.5px;color:var(--muted);white-space:nowrap'>" + depthLabel + when + "</span></div>";
+      html += "<div class='evrow'><span class='ex'><a href='" + escH(/^https?:\/\//i.test(s.url||"")?s.url:"#") + "' target='_blank' rel='noopener'>" + escH(s.title) + "</a></span><span style='font-size:11.5px;color:var(--muted);white-space:nowrap'>" + depthLabel + when + "</span></div>";
     });
   }
   html += "<div class='btnrow'>" + (e.status !== "running"? "<button class='ghostbtn' id='errRerun'>重新办一次</button>": "") + "<button class='ghostbtn' id='errDel' style='color:var(--danger)'>删除</button><button class='primarybtn' onclick='closeModal()'>关闭</button></div>";
@@ -35645,7 +35645,7 @@ apply();
 injectToggle();
 setTimeout(injectToggle, 900);
 /* 省电档 class / 性能设置变化时跟随降级（轻量轮询 + class 观察） */
-setInterval(apply, 3000);
+/*jz492 MO双驱动去轮询 setInterval(apply, 3000) */;
 try {
   if (window.MutationObserver && document.body)
     new MutationObserver(apply).observe(document.body,
@@ -36055,7 +36055,7 @@ function scan(){
   injectSignBtn(); injectCard(); bindMsgs();
 }
 scan();
-setTimeout(scan, 900); setInterval(scan, 4000);
+setTimeout(scan, 900); /*jz492 MO双驱动去轮询*/
 /* 服务器账号表单是动态渲染的：出现未挂载字段时立即补挂（节流） */
 try {
   if (window.MutationObserver){
@@ -36443,7 +36443,7 @@ function refresh(){
   catch(e){} finally { guard = false; }
 }
 refresh();
-setInterval(refresh, 1600);
+/*jz492 MO双驱动去轮询 setInterval(refresh, 1600) */;
 var convBox = $("convList");
 if (convBox && typeof MutationObserver !== "undefined"){
   var pending = false;
@@ -36911,7 +36911,7 @@ function injectEntries(){
 }
 injectEntries();
 renderFlowBar();
-setInterval(renderFlowBar, 1600);
+/*jz492 MO双驱动去轮询 setInterval(renderFlowBar, 1600) */;
 var msgsBox = $("msgs");
 if (msgsBox && typeof MutationObserver !== "undefined"){
   var pending = false;
@@ -37335,7 +37335,7 @@ var syncNote="本地模式：未登录聚智服务器，团队数据只存本机
 var pushTimer=null,pushChain=Promise.resolve(),pulledOnce=false;
 var DISPATCH_Q_KEY="jz473_dispatch_queue_v1";
 function loadDispatchQueue(){try{return JSON.parse(localStorage.getItem(DISPATCH_Q_KEY))||[]}catch(e){return[]}}
-function saveDispatchQueue(){try{localStorage.setItem(DISPATCH_Q_KEY,JSON.stringify(dispatchQueue))}catch(e){}}
+function saveDispatchQueue(){try{localStorage.setItem(DISPATCH_Q_KEY,JSON.stringify(dispatchQueue));return true}catch(e){setNote("本机存储已满，派单登记未保存，请清理空间后重试。");return false}}
 var dispatchQueue=loadDispatchQueue();
 function queueDispatch(disp){
   dispatchQueue=dispatchQueue.filter(function(x){return x.id!==disp.id});
@@ -41159,8 +41159,7 @@ return{name:line.slice(0,i).trim(),text:line.slice(i+2).trim()}}).filter(functio
 function render(){
 var html=({plan:planHtml,caps:capsHtml,graph:graphHtml,route:routeHtml,mem:memHtml,ctrl:ctrlHtml,beam:beamHtml}[tab]());
 if(window.openModal)window.openModal("<h2>方案与流水线</h2>"+tabsHtml()+'<div id="jz483Body">'+html+"</div>");
-else{var d=document.getElementById("jz483Body")||document.createElement("div");
-d.id="jz483Body";d.innerHTML=tabsHtml()+html;if(!d.parentNode)document.body.appendChild(d)}
+/* jz492:删jz483Body兜底死分支(双id风险),openModal恒存在 */
 bind()}
 function bind(){
 document.querySelectorAll("[data-jz483tab]").forEach(function(b){b.onclick=function(){tab=b.getAttribute("data-jz483tab");render()}});
@@ -42261,7 +42260,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 else mount();
 setInterval(function(){if(!document.getElementById("jz488Btn"))mount();else renderBadge();
 tickHelp();},5000);
-window.__jz488={version:"v4.22.0",STATUS_ZH:STATUS_ZH,zhStatus:zhStatus,
+window.__jz488={version:"v4.22.1",STATUS_ZH:STATUS_ZH,zhStatus:zhStatus,
 translateError:translateError,SCENES:SCENES,buildScenePrompt:buildScenePrompt,
 dispatchScene:dispatchScene,followUp:followUp,statusLine:statusLine,
 setExecutor:function(fn){customExecutor=fn||null},
@@ -42612,7 +42611,7 @@ if(window.MutationObserver){
   mo.observe(document.body,{childList:true,subtree:true});
 }
 setInterval(function(){tickWaited();},1000);
-setInterval(run,4000);
+/*jz492 MO双驱动去轮询 setInterval(run,4000) */;
 ["online","offline","storage"].forEach(function(ev){
   window.addEventListener(ev,function(){refreshBadge();tickWaited();schedule();});
 });
@@ -42620,7 +42619,7 @@ document.addEventListener("visibilitychange",function(){
   if(!document.hidden){refreshBadge();run();}
 });
 run();refreshBadge();
-window.__jz491={version:"v4.22.0",EXTRA_ZH:EXTRA_ZH,zh:zh,
+window.__jz491={version:"v4.22.1",EXTRA_ZH:EXTRA_ZH,zh:zh,
   translateText:translateText,sweep:sweep,fixHiveCards:fixHiveCards,
   tickWaited:tickWaited,refreshBadge:refreshBadge,run:run};
 })();
@@ -42717,7 +42716,7 @@ function executeMediaJob(jobId){
 function withBusy(btn,fn){if(!btn)return fn();btn.setAttribute("aria-busy","true");btn.disabled=true;
  return Promise.resolve().then(fn).then(function(r){btn.removeAttribute("aria-busy");btn.disabled=false;return r},
  function(e){btn.removeAttribute("aria-busy");btn.disabled=false;diag("busy-op",e&&e.message);throw e})}
-window.__jz492={version:"v4.22.0",esc:esc,safeColor:safeColor,diag:diag,
+window.__jz492={version:"v4.22.1",esc:esc,safeColor:safeColor,diag:diag,
  saveReport:saveReport,loadReport:loadReport,pendingOf:pendingOf,
  executeMediaJob:executeMediaJob,withBusy:withBusy};
 })();

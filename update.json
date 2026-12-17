@@ -1,21 +1,22 @@
 {
- "apkSha256": "915b73a4d735557fc82e49a4c160c8e9d331356d6de69ff7572e425bf4ccc0f9",
- "apkSize": 2400606,
- "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
- "config": {
-  "emergencyStop": true,
-  "feedbackLab": true
- },
- "hostSha256": "587c520619f97b972762a1b6afdd95e4f6935733c00f809f1795fad0cf796743",
- "hostSize": 94211689,
- "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
- "hostVersion": "1.4.0",
- "minPageVersion": "v4.4.0",
- "notes": "1.17.0：垃圾/毒瘤清除轮。页面P0安全(esc真转义/属性XSS面封堵/成员色校验/CSP)、施工残留与new Function样本清零、轮询收敛、阴影token/按钮四态/滑动弹簧细磨、Media真执行通道(官方桥有则真派单)、派单报告落盘;安卓导航闸/凭据Keystore加密/allowBackup关/更新链https+封顶+哈希/SSH指纹TOFU;插件commit锁定;服务端1.3.1已部署香港机。页面v4.22.0,主机EXE仍1.4.0(源码1.5.0待打包)。真账号派单待登录实测。",
- "pageSha256": "ffa6a7854bb58b73f7724dd6791ca0b54a1fbddf9ef765f6cc28975b8c5aa10c",
- "pageSize": 2632415,
- "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
- "pageVersion": "v4.22.0",
- "versionCode": 72,
- "versionName": "1.17.0"
+  "apkSha256": "68470953ca3c7b15c89ca9f6d9f110cc2071d2411f5b7c30b805fe292c2c628e",
+  "apkSize": 2400607,
+  "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
+  "config": {
+    "emergencyStop": true,
+    "feedbackLab": true
+  },
+  "hostSha256": "587c520619f97b972762a1b6afdd95e4f6935733c00f809f1795fad0cf796743",
+  "hostSize": 94211689,
+  "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
+  "hostVersion": "1.4.0",
+  "minPageVersion": "v4.4.0",
+  "notes": "1.17.1 垃圾清除收尾:双驱动轮询收敛、escFull单引号、成员颜色同步校验、jz483双id死分支删除、派单落盘失败明示、链接协议白名单。",
+  "pageSha256": "9d8b07facb92708abc4dea95d4962a0f3053faa25b15b6ff00bd29e1714508e7",
+  "pageSize": 2632713,
+  "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
+  "pageVersion": "v4.22.1",
+  "versionCode": 73,
+  "versionName": "1.17.0",
+  "version": "1.17.1"
 }
