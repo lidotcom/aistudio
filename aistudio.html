@@ -1,8 +1,9 @@
-<!-- aistudio-page v4.21.0 -->
+<!-- aistudio-page v4.22.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>聚智 · AI 群聊室</title>
 <style>
@@ -2276,7 +2277,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.21.0";
+var PAGE_VERSION = "v4.22.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -3365,7 +3366,7 @@ var n = $("notice");
 if (!text){ n.style.display = "none"; n.className = ""; n.textContent = ""; return;}
 n.textContent = text; n.className = kind || "warn"; n.style.display = "block";
 }
-function esc(s){ return String(s||"");}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function searchQuery(){ return $("searchInput").value.trim().toLowerCase();}
 function countHits(c, q){
 var n = 0;
@@ -4938,7 +4939,7 @@ if (!streamEl){
 tip.remove();
 streamEl = document.createElement("div");
 streamEl.className = "msg enter";
-streamEl.innerHTML = "<div class='who'><span class='avatar' style='background:" + member.color + "'>" + member.initial + "</span><span class='nm'>" + member.name + "</span></div>";
+streamEl.innerHTML = "<div class='who'><span class='avatar' style='background:" + (/^#[0-9a-fA-F]{3,8}$/.test(member.color||"")?member.color:"#888") + "'>" + escH(member.initial) + "</span><span class='nm'>" + escH(member.name) + "</span></div>";
 streamBody = document.createElement("div"); streamBody.className = "body md";
 streamEl.appendChild(streamBody);
 $("msgs").appendChild(streamEl);
@@ -5560,7 +5561,7 @@ var html = "<h2>成员与阵容</h2><p class='hint'>成员均为风格人设。�
 LINEUP_PRESETS.forEach(function(p, i){ html += "<button class='ghostbtn' data-lineup='" + i + "'>" + p.name + "</button>";});
 html += "</div><h3>全部成员</h3>";
 allMembers().forEach(function(m){
-html += "<div class='memcard'><div class='sh'><span class='avatar' style='background:" + m.color + "'>" + m.initial + "</span><span class='sn'>" + m.name + "</span>" +
+html += "<div class='memcard'><div class='sh'><span class='avatar' style='background:" + (/^#[0-9a-fA-F]{3,8}$/.test(m.color||"")?m.color:"#888") + "'>" + escH(m.initial) + "</span><span class='sn'>" + escH(m.name) + "</span>" +
 "<span class='tag gray'>" + (m.caps || "自定义成员") + "</span></div><div class='sd'>" + (m.persona || "").slice(0, 120) + "…</div>" +
 "<div class='btnrow'><button class='ghostbtn' data-share='" + m.id + "'>导出分享码</button>" +
 ((String(m.id).indexOf("custom_") === 0 || m.id === COMPANION_ID)? "<button class='ghostbtn' data-del='" + m.id + "'>删除</button>": "") + "</div></div>";
@@ -5609,7 +5610,7 @@ if (!code) return;
 try {
 var p = JSON.parse(decodeURIComponent(escape(atob(code.replace(/^AISTUDIO-MEMBER:/, "").trim()))));
 if (!p.name ||!p.persona) throw new Error("字段不完整");
-DB.customMembers.push({ id: "custom_" + uid(), name: p.name, caps: p.caps || "自定义成员", color: p.color || "#7c8aa5", initial: p.initial || p.name.slice(0,1), persona: p.persona});
+DB.customMembers.push({ id: "custom_" + uid(), name: p.name, caps: p.caps || "自定义成员", color: /^#[0-9a-fA-F]{3,8}$/.test(p.color||"")?p.color:"#7c8aa5", initial: p.initial || p.name.slice(0,1), persona: p.persona});
 saveData(); openMembers(); renderAll(); toast("成员已导入");
 } catch(e){ toast("分享码无效：" + e.message);}
 });
@@ -6000,7 +6001,7 @@ if (planIdx < 0){
   assigns.forEach(function(a){
     var done = conv.messages.some(function(m, i){ return i > planIdx && m.memberId === a.memberId; });
     var m = memberById(a.memberId);
-    html += "<div class='skillcard'><div class='sh'><span class='avatar' style='background:" + m.color + "'>" + escFull(m.initial) + "</span><span class='sn'>" + escFull(m.name) + "</span>" +
+    html += "<div class='skillcard'><div class='sh'><span class='avatar' style='background:" + (/^#[0-9a-fA-F]{3,8}$/.test(m.color||"")?m.color:"#888") + "'>" + escFull(m.initial) + "</span><span class='sn'>" + escFull(m.name) + "</span>" +
     (done? "<span class='tag green'>已交付</span>": "<span class='tag gold'>待完成</span>") + "</div>" +
     "<div class='sd'>" + escFull(a.task) + "</div><div class='btnrow'><button class='ghostbtn' data-solo='" + a.memberId + "'>接着聊（单聊）</button></div></div>";
   });
@@ -8453,7 +8454,7 @@ var trajLimit = 15;
 var teamTab = "members";
 var lastScrollTargetId = null;
 
-function escH(s){ return String(s === undefined || s === null? "": s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+function escH(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]}); }
 function truncText(s, n){ s = String(s || ""); return s.length > n? s.slice(0, n) + "…": s; }
 function fmtDur(ms){
 if (ms === null || ms === undefined || isNaN(ms) || ms < 0) return "—";
@@ -8816,7 +8817,7 @@ if (!keys.length){ box.innerHTML = "<div class='pv-empty'>本对话还没有成�
 var h = "";
 keys.forEach(function(k){
 var m = memberById(k), p = per[k];
-h += "<div class='trow' data-mfirst='" + conv.messages[p.firstIdx].id + "'><span class='avatar' style='background:" + m.color + "'>" + escH(m.initial) + "</span>" +
+h += "<div class='trow' data-mfirst='" + conv.messages[p.firstIdx].id + "'><span class='avatar' style='background:" + (/^#[0-9a-fA-F]{3,8}$/.test(m.color||"")?m.color:"#888") + "'>" + escH(m.initial) + "</span>" +
 "<span class='tinfo'><span class='tname'>" + escH(m.name) + "</span><div class='tsub'>首条发言在第 " + (p.firstIdx + 1) + " 条消息</div></span>" +
 "<span class='tcount'>" + p.count + " 条</span></div>";
 });
@@ -8831,7 +8832,7 @@ var ids = lineupIds(conv);
 var h2 = "";
 ids.forEach(function(id){
 var m = memberById(id), p = per[id];
-h2 += "<div class='trow' data-mlast='" + id + "'><span class='avatar' style='background:" + m.color + "'>" + escH(m.initial) + "</span>" +
+h2 += "<div class='trow' data-mlast='" + id + "'><span class='avatar' style='background:" + (/^#[0-9a-fA-F]{3,8}$/.test(m.color||"")?m.color:"#888") + "'>" + escH(m.initial) + "</span>" +
 "<span class='tinfo'><span class='tname'>" + escH(m.name) + "</span>" +
 "<div class='tsub'>" + escH(m.caps || "成员") + (p? (" · 最后发言于第 " + (p.lastIdx + 1) + " 条消息"): " · 尚未发言") + "</div></span>" +
 "<span class='tcount'>" + (p? p.count: 0) + " 条</span></div>";
@@ -8874,7 +8875,7 @@ var html = head;
 assigns.forEach(function(a){
 var done = (conv.messages || []).some(function(m, i){ return i > planIdx && m.memberId === a.memberId; });
 var m = memberById(a.memberId);
-html += "<div class='skillcard'><div class='sh'><span class='avatar' style='background:" + m.color + "'>" + escH(m.initial) + "</span><span class='sn'>" + escH(m.name) + "</span>" +
+html += "<div class='skillcard'><div class='sh'><span class='avatar' style='background:" + (/^#[0-9a-fA-F]{3,8}$/.test(m.color||"")?m.color:"#888") + "'>" + escH(m.initial) + "</span><span class='sn'>" + escH(m.name) + "</span>" +
 (done? "<span class='tag green'>已交付</span>": "<span class='tag gold'>待完成</span>") + "</div>" +
 "<div class='sd'>" + escH(a.task) + "</div></div>";
 });
@@ -12049,7 +12050,7 @@ function pcBridge(name, arg){
   } catch(e){ return null; }
 }
 function pcHas(name){ return !!(window.AiStudioNative && typeof window.AiStudioNative[name] === "function"); }
-function esc(s){ return String(s == null? "": s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 
 /* ---------- 视频通话：原生通话页借本管线生成她的回复 ---------- */
 window.__juzhiCallApiReady = function(){ try { return apiConfigured(); } catch(e){ return false; } };
@@ -14960,16 +14961,18 @@ async function pkgGhListSkills(parsed){
   }
   var commit = "";
   try {
-    var br = await pkgFetchJson("https://api.github.com/repos/" + owner + "/" + repo + "/branches/" + encodeURIComponent(ref));
-    if (br.commit && br.commit.sha) commit = br.commit.sha;
+    var br = await pkgFetchJson("https://api.github.com/repos/" + owner + "/" + repo + "/commits/" + encodeURIComponent(ref));
+    if (br.sha) commit = br.sha;
   } catch(e){}
+  if (!commit) throw new Error("无法解析仓库 commit（供应链锁定失败），已拒绝按可变分支安装。稍后重试或检查仓库地址。");
+  var pinnedRef = commit; /* jz492 commit锁:内容全部按SHA拉取 */
   var skills = [], errors = [];
   var capped = skillPaths.slice(0, 80);
   for (var i = 0; i < capped.length; i += 6){
     var batch = capped.slice(i, i + 6);
     var results = await Promise.all(batch.map(async function(path){
       try {
-        var txt = await pkgGhFetchFile(owner, repo, ref, path);
+        var txt = await pkgGhFetchFile(owner, repo, pinnedRef, path);
         var dir = path.indexOf("/") >= 0? path.slice(0, path.lastIndexOf("/")): "";
         var siblingPrefix = dir? (dir + "/"): "";
         var hasScripts = paths.some(function(p){
@@ -22682,14 +22685,17 @@ return { manifest: v4ParseManifestComment(code2), code: code2, source: { type: "
 }
 var parsed = pkgParseGithubSource(input);
 if (parsed.owner && parsed.repo){
-var manText = await pkgGhFetchFile(parsed.owner, parsed.repo, parsed.ref || "HEAD",
+var _sha = "";
+try { var _c = await pkgFetchJson("https://api.github.com/repos/" + parsed.owner + "/" + parsed.repo + "/commits/" + encodeURIComponent(parsed.ref || "HEAD")); if (_c.sha) _sha = _c.sha; } catch(e){}
+if (!_sha) throw new Error("无法解析仓库 commit（供应链锁定失败），已拒绝按可变分支安装脚本插件。");
+var manText = await pkgGhFetchFile(parsed.owner, parsed.repo, _sha,
 (parsed.path? parsed.path.replace(/\/$/, "") + "/": "") + "manifest.json");
 var manifest = JSON.parse(manText);
 var entry = String(manifest.entry || manifest.main || "main.js");
-var code3 = await pkgGhFetchFile(parsed.owner, parsed.repo, parsed.ref || "HEAD",
+var code3 = await pkgGhFetchFile(parsed.owner, parsed.repo, _sha,
 (parsed.path? parsed.path.replace(/\/$/, "") + "/": "") + entry);
 return { manifest: manifest, code: code3,
-source: { type: "github", repo: parsed.owner + "/" + parsed.repo, url: parsed.url}};
+source: { type: "github", repo: parsed.owner + "/" + parsed.repo, url: parsed.url, commit: _sha}};
 }
 throw new Error("认不出这个地址。脚本插件支持：单个.js 文件地址、github.com/.../blob/.../*.js，或含 manifest.json + main.js 的仓库");
 }
@@ -23560,12 +23566,6 @@ window.__v370 = { porch: porch, parsePorchCode: parsePorchCode, porchCardCode: p
   window.__dzDesign = { moveInk: moveInk, movePill: movePill, stagger: stagger, version: "v3.8.0" };
 })();
 </script>
-<!--
-================================================================================
-块A：dsh-ui 交互卡片第二/三档（页面 v4.1.0 集成块，2026-12-15）
-================================================================================
-
-插入位置：整段原样插入 aistudio.html 的 
 <!-- v4.9.1：输入框细节精修（对照用户 DSH 截图圈注，只学参数自有实现）
      ①+圆钮底圆 ②上下文环+%手机端恢复显示 ③权限胶囊常显+小聚探头 ④模型胶囊尺寸文字 -->
 <style id="jz468">
@@ -23645,83 +23645,13 @@ function syncPill2(){
   var txt=sub?sub.textContent.trim():"";
   mp.textContent=txt||"群聊成员";
 }
-syncPill2();setInterval(syncPill2,400);
+syncPill2();/* jz492轮询收敛:模型胶囊由syncModelPill统一管 */
 window.__jz468={version:"v4.9.1",
   ringVisible:function(){var r=$("ctxRing");return !!r&&getComputedStyle(r).display!=="none";},
   permVisible:function(){var p=$("permPill");return !!p&&getComputedStyle(p).display!=="none";}};
 })();
 </script>
 
-</body> 之前（最后一个 </script> 之后）。
-本块自带 <style>+<script>，零依赖。另需一处最小锚点替换（见下），其余不改原函数。
-原因（已实测）：evalFormula/bindCards/drawChart/S 位于 v3.7.0 起的 IIFE 闭包内，
-不是全局名，外部包装不到；renderMarkdown/renderMsgs/sendMessage/openModal/saveData
-与 window.__renderCardBlock/CARD_FORMAT_TEXT 是全局，可包装。bindCards/drawChart
-由 renderMsgs 链 + MutationObserver 覆盖，无需锚点；状态仓经全局 DB.settings.cardState 访问。
-【必须的锚点替换（仅此一处，让旧 calculator/plot 共用新公式解析器并去掉 new Function）】
-原文（aistudio.html 中 evalFormula 定义，整段）：
-function evalFormula(formula, vars){
-  if (!/^[0-9a-zA-Z_+\-*/%().\s]+$/.test(formula)) throw new Error("公式含不支持的字符");
-  var names = Object.keys(vars);
-  var fn = new Function(names.join(","), "return (" + formula + ");");
-  return fn.apply(null, names.map(function(n){ return vars[n]; }));
-}
-替换为：
-function evalFormula(formula, vars){
-  if (window.__a410) return window.__a410.evalFormula(formula, vars);
-  throw new Error("公式引擎未加载");
-}
-本块在主脚本之后、首次交互之前执行，运行时 __a410 必已就绪。
-原理：脚本在页面主脚本之后执行，用包装（wrap）接管/扩展现有钩子：
-window.__renderCardBlock —— 先判本块新类型/live/图表/超限，命中走新渲染器，
-其余（纯一档展示、quiz/checklist/timer/options/calculator/plot/旧 form/html 卡）
-原样委托给上一层包装（即一档 B2 包装 → 原始渲染器），行为不变。
-renderMarkdown —— 流式骨架：源码尾部有未闭合的 ```dsh-ui 围栏时，
-把该段替换为骨架卡再交给原渲染器；围栏闭合后自然变真卡。
-paintPartial/__inkPaint 都按全局名调用 renderMarkdown，故流式与落盘共用此路，
-不闪烁成代码块。最终消息若围栏始终未闭合，骨架卡内含「查看原始内容」可展开核对。
-evalFormula —— 经上锚点委托本块递归下降真解析器（超集）：旧 calculator/plot
-公式继续兼容，并新增 ^、比较、&&/||/!、三目、if 与常用函数；无 eval/new Function。
-renderMsgs —— 原逻辑后追加本块绑定（图表绘制、live 重算、控件监听）；
-另有 MutationObserver 兜底流式落盘后新出现的卡片。
-CARD_FORMAT_TEXT 在运行时追加新组件/图表/live 写法（含一例 live 卡），
-并同步 window.CARD_FORMAT_TEXT；模型提示拼接处按全局名读取，自动生效。
-
-新增：window.__a410（{version, evalFormula, parseFormula, formatValue, chartToCSV,
-renderCard, bindCards, skeletonHtml, downloadCSV, limits, lastCsv}）
-包装替换（保留原引用于 __a410.prev）：window.__renderCardBlock、renderMarkdown、
-renderMsgs；追加：CARD_FORMAT_TEXT。（evalFormula/drawChart/bindCards 为闭包名，
-本块同名赋值只作防御、无副作用，真实接管靠锚点+renderMsgs 链。）
-其余全部在 IIFE 内，不污染全局。卡片状态存 DB.settings.cardState["a410:"+源码hash]
-（与一档同仓、键前缀隔离，200 条封顶），同源码卡片共享状态（与一档口径一致）。
-
-输入 11 类：textField/number/stepper/toggle/slider/select/segmented/chips/date/time/rating，
-字段 name/label/value/min/max/step/options[{label,value}|字符串]/placeholder/multiline/max(评分星数)。
-可独立成卡或嵌 form/stack/row/grid/tabs/accordion/carousel；含输入的卡自动带提交行
-（submit:false 可关，submitLabel 改按钮名），提交文案与现有一致：
-"[dsh-ui reply] 标题\n提交：名=值；名=值"（chips 多值逗号连接，toggle 为 true/false）。
-live：根节点 data{名:初值} / calc{名:"公式"|{expr,digits,prefix,suffix}} /
-bind{名:"公式"}（与 calc 同义）；节点 bind:"变量名或公式"；
-任意值 {"=":"公式",digits,prefix,suffix}（metric/text/progress/badge/tag/keyValue/
-gauge value 等）；text 支持 {{公式}} 插值。输入变化即重算 calc 并刷新全部绑定点。
-容器补齐：carousel（children/items + 前后按钮+圆点）、timeline（items[{time,title,text}]）、
-accordion（items[{title,children|text}]，single:true 单开）。
-图表 14 种：bar/hbar/line/area/donut/scatter/radar/gauge/heatmap/gantt/funnel/
-waterfall/boxplot/candlestick。兼容单系列 data[{label,value}]；多系列
-labels+series[{name,values,kind}]，stacked:true 堆叠，series.kind 可 bar/line 组合。
-特殊形状：scatter series[{points:[[x,y]]}] 或 data[{x,y}]；gauge value/min/max；
-heatmap xLabels/yLabels/data 二维数组或 [{x,y,value}]；gantt data[{label,start,end}]
-（数值或日期串）；boxplot data[{label,min,q1,median,q3,max}] 或 {label,values[]}；
-candlestick data[{label,open,high,low,close}]。点按画布读数、全屏查看、导出 CSV（真下载）。
-上限：80 节点 / 8 层 / 24 条 calc / 16KiB，超限如实降级为代码块并标注原因。
-安全：全部文本 escA 转义（含属性引号）；公式不 eval；html 卡 sandbox 不变（委托原渲染器）。
-
-组件类型名与数据形状概念参照审计记录的 DSH 档案（只借类型名/形状，代码与文案独立实现，
-未复制 AGPL 代码）。图表交互（点按读数/图例/CSV）参照 Chart.js（MIT，审计已核 license）
-与 ECharts（Apache-2.0，审计已核）的数据形状思路，手写 canvas，未引入任何代码。
-公式解析为自写递归下降，未借用第三方实现。
-================================================================================
--->
 <style>
 .a410-field{margin:8px 0}
 .a410-field>label{display:block;font-size:13px;color:var(--muted,#667);margin-bottom:4px}
@@ -25704,63 +25634,7 @@ else bindCards410(document);
 })();
 </script>
 
-<!-- ================================================================
-聚智 块C：页面长尾功能包（v4.1.0 候选块，未发布；不改版本号）
-集成方式：先做下面 2 处必需锚点补丁，再把本块整段插入
-aistudio.html 的 </body> 之前。功能实现不改原函数源码：靠运行时
-包装（window 全局函数重赋值，页面内部调用走全局标识符解析，故
-包装对内部调用同样生效）+ DOM 锚点追加（#statusChips / .d-tools /
-#sp-perf / #sp-privacy / #sp-diagnostics / #sp-about / #sp-ui /
-#msgs / FEATURES 数组追加）。
 
-【必需锚点补丁 2 处，仅保数据字段】已实测：页面启动流程会在本块
-执行前 saveData() 落盘，原 normalize 丢弃的未知字段会被当场覆盖，
-块内事后恢复来不及。锚点原文已核对 v4.0.0 源码且唯一：
-补丁A（normalizeConv 保归档标记）锚点原文：
-    tlPriority: (c.tlPriority && typeof c.tlPriority === "object")? c.tlPriority: {},
-  替换为：
-    tlPriority: (c.tlPriority && typeof c.tlPriority === "object")? c.tlPriority: {},
-    archived: c.archived === true,
-    archivedAt: (typeof c.archivedAt === "number")? c.archivedAt: 0,
-补丁B（normalizeDataset 保 longtail）锚点原文：
-  base.version = 2;
-  return base;
-  替换为：
-  base.longtail = (d.longtail && typeof d.longtail === "object")? d.longtail: null;
-  base.version = 2;
-  return base;
-块内运行时包装仍保留：负责 sanitize 清洗与 mergeDatasets 并集合并
-（原 merge 只合并 conversations/projects/companionHome/tavern/
-porch/appMode，核对过源码）；块启动时另从原始存储重读做兜底恢复。
-
-数据字段（全部挂 DB，旧数据无字段时由 sanitize 补默认值，不崩）：
-DB.longtail.reading[]      阅读清单 {id,kind,convId,msgId,title,text,url,read,ts}
-DB.longtail.genHistory[]   图片生成历史 {id,prompt,model,src,error,convId,ts}
-DB.longtail.agentPresets[] Agent 预设 {id,name,members,mode,commander,skills,prompt,ts}
-DB.longtail.diag           {events:[{ts,kind,text}], errors:[{ts,src,text}], lastSync}
-DB.longtail.usageLog[]     本地用量事件 {ts,msgs,chars,tokens}（匿名统计开关门控）
-DB.longtail.galleryHidden[] 图库隐藏的来源图指纹（消息内图片无法删源时用）
-DB.longtail.settings       {searchIncludeArchived, tileOrder[], tileHidden[],
-  tileStyle{radius,density,iconBg}, perfTier, motion{enter,rebound,page,ink},
-  statsEnabled, memorySemantic, memoryTopN, updatedAt}
-conv.archived / conv.archivedAt  会话归档标记（挂在会话对象上）
-
-二维码：vendor qrcode-generator 1.4.4（Kazuhiko Arase，MIT，
-https://github.com/kazuhikoarase/qrcode-generator ；license 全文
-https://opensource.org/licenses/mit-license.php ），与主机端
-server.js 内嵌的同一库，terser 压缩后约 20KB（<30KB 上限）。
-PNG 导出为本块自写的纯 JS PNG 编码（stored-deflate + CRC32）。
-
-追加规格（截图对照）入口位置：
-① 抽屉顶部 chips：「全部·更新中·上次结果 / 运行中 / 待确认 / 未读」，
-   选中黑底白字胶囊、未选浅灰底；「全部对话∨」下拉与右侧「…」沿用
-   原抽屉行，「…」菜单新增 已归档 / 阅读清单 / 媒体图库 真实入口。
-② 伙伴小屋入口卡：切换主机落点页（远程主机设置页 #sp-remotehost）
-   顶部注入分组白卡（大圆角、左图标、标题+副标题、右箭头），
-   点击进入伙伴小屋模式；副标题为原创改写，不抄截图原文。
-③ 小聚跳舞：小屋舞台工具键区注入「跳舞」按钮，点她本人每第 3 次
-   也触发；原创 CSS 动画（data-state=dance），不复制任何角色形象。
-================================================================= -->
 <style>
 /* ---- 块C 抽屉 chips（截图规格：选中黑底白字胶囊，未选浅灰底） ---- */
 #statusChips{ flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; padding:2px 14px 10px; }
@@ -25868,8 +25742,7 @@ body.lt-perf-saver .cp-char *, body.lt-perf-saver .gst *{ animation-duration:2.4
 "use strict";
 /* ================= 基础工具 ================= */
 function $(id){ return document.getElementById(id);}
-function esc(s){ return String(s === undefined || s === null? "": s)
-.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function uid2(){ return (typeof window.uid === "function")? window.uid()
 : "id" + Date.now().toString(36) + Math.random().toString(36).slice(2,8);}
 function toast2(t){ if (typeof window.toast === "function") window.toast(t);}
@@ -28069,7 +27942,7 @@ function call(name, arg){
     return (typeof r === "string")? JSON.parse(r || "null") : r;
   } catch(e){ return { ok:false, error:String(e && e.message || e) }; }
 }
-function esc(s){ return String(s == null? "": s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var NO_BRIDGE = "当前环境没有这项原生桥（网页或旧版 App），这里不能设置；在聚智 1.9.0 App 内打开本页即可。";
 function toastMsg(t){ if (typeof toast === "function") toast(t); }
 function errText(r, fallback){
@@ -28695,15 +28568,7 @@ header .capsule{ flex:0 1 auto; max-width:calc(100vw - 212px); }
 <!-- ===== v4.3.0 master-spec 集成块（ui→agent→autodispatch+胶水→phone→sync） ===== -->
 
 <!-- ---- 集成块: patch-ui.html ---- -->
-<!-- ================================================================
-聚智 master-spec 补丁块 1/2：UI 残差修正（暂存，未集成）
-集成方式：整段原样插入 aistudio.html 的 </body> 之前，且必须在
-dsh420 对齐层（aistudio.html:23473-23605）与块A/C/D 之后；
-patch-sync.html 必须排在本块之后（状态点颜色由同步块驱动）。
-零锚点替换：CSS 覆盖 + 运行时包装全局函数（与块C 同一模式）。
-依据：research_notes/master-spec-audit-20261215/report.md A 部分。
-定位：地基交互/数值向 DSH 规格，品牌色/小聚/多模型识别保留。
-================================================================= -->
+
 <style id="ms-ui">
 /* ---------- A2 顶栏：圆钮 40、总高 56、胶囊 padding 5/14/6（#11） ---------- */
 header{ padding:6px 12px 4px !important; }
@@ -28861,7 +28726,7 @@ button, .conv, .capsule, .chip{ -webkit-tap-highlight-color:transparent; touch-a
   if (window.__msUiPatch) return;
   window.__msUiPatch = true;
   var $ = function(id){ return document.getElementById(id); };
-  function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
   function lang(){ return (window.DB && DB.settings && DB.settings.uiLang) || "zh"; }
 
   /* ===== #5 chip 标签覆盖 bug =====
@@ -29202,43 +29067,7 @@ button, .conv, .capsule, .chip{ -webkit-tap-highlight-color:transparent; touch-a
 </script>
 
 <!-- ---- 集成块: agent-pack/patch-agent.html ---- -->
-<!-- ================================================================
-聚智 第五路「Agent 成员包」注入块（暂存，未集成；不动现行文件）
 
-集成方式：整段插入 aistudio.html 的 </body> 之前（最后一个 <script>
-之后，与 blocks410/blockC-longtail.html 同级）。无必需锚点补丁：
-- DB.customMembers 在 normalizeDataset 中整表透传（aistudio.html:2464），
-  扩展字段 pluginId/source/agentMeta/enabled 不会被丢弃（已核对 v4.2.1）。
-- 本块靠运行时包装全局函数生效：openPlugins / renderPluginBody /
-  openSkills / openMembers / openSoloChat / allMembers /
-  normalizeDataset / mergeDatasets；GitHub 安装链路的私有函数
-  （pkgGhListSkills/renderGhList/openPkgPreview，位于 v3.7 IIFE 内）
-  不可达，故在原弹窗打开后增强 DOM：克隆替换 #ghParse 按钮改走
-  本块整仓扫描（技能+Agent+项目指令+plugin.json 拆包+MCP），
-  v4.0 注入的「解析为手机脚本插件」按钮原样保留。
-- 技能/MCP 落点复用 window.__pkg390.installPreview（去重/归一/安全
-  模式拦截与现有四路一致）；Agent 落 DB.customMembers，人设经现有
-  buildSystem 注入（member.persona），群聊 @（parseMentions 走
-  allMembers）与单聊（openSoloChat）零改动可用。
-
-数据字段（向后兼容，旧数据无此字段不崩）：
-customMembers[] 中 Agent 成员扩展：
-  {id:"agent_"+hash(pluginId), name, caps, color, initial, persona,
-   pluginId, version, license, author, hash, enabled, updatedAt,
-   source:{type:"github"|"file",url,repo,path,ref,commit,installedAt,updatedAt},
-   agentMeta:{description,tools[],disallowedTools[],model,modelHint,
-              origName,origColor,bodyHash,unknownFields[]}}
-DB.agentPackTombstones[]  Agent 卸载墓碑 {pluginId,id,at}（防同步复活）
-项目指令落 customSkills：trigger:"always", cat:"项目指令",
-  pluginId:"gh-instr:owner/repo/path"，默认装备全员+主持人。
-
-安全口径（详见 security-review.md）：agent 定义本质是第三方提示词。
-安装预览展示完整人设文本；tools 声明只映射为能力声明逐项明示
-「对应/条件对应/无对应」，不自动授予任何真实权限；model 只作档位
-建议明示，不假装已切换；含命令/网络/密钥/指令覆盖等风险文本在
-预览中明示警告，高风险须勾选确认后才能安装；hooks/执行代码不
-执行、不导入权限设置；MCP 配置里的 env 值不保存、不展示，只留键名。
-================================================================= -->
 <style>
 .agp-badge{display:inline-block;font-size:10.5px;font-weight:600;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:1px;white-space:nowrap;background:#e6f0e9;color:#1e6b3a}
 .agp-badge.instr{background:#e8e6f7;color:#4b3f9e}
@@ -30521,17 +30350,19 @@ async function agpScanGithub(parsed){
   var commit = "";
   try {
     var br = await agpFetchJson("https://api.github.com/repos/" + owner + "/" + repo +
-      "/branches/" + encodeURIComponent(ref));
-    if (br.commit && br.commit.sha) commit = br.commit.sha;
+      "/commits/" + encodeURIComponent(ref));
+    if (br.sha) commit = br.sha;
   } catch(e){}
+  if (!commit) throw new Error("无法解析仓库 commit（供应链锁定失败），已拒绝按可变分支安装。");
+  var pinnedRef = commit;
   var prefix = parsed.path || "";
   var plan = agpPlanScan(paths, prefix);
   var files = {}, errors = {};
-  await agpFetchBatch(owner, repo, ref, plan.first, files, errors);
+  await agpFetchBatch(owner, repo, pinnedRef, plan.first, files, errors);
   var extra = agpExtraCandidates(files, paths, prefix);
   var rest = plan.rest.concat(extra.filter(function(p){ return plan.rest.indexOf(p) < 0; }))
     .slice(0, AGP_LIMITS.fetchTotal);
-  await agpFetchBatch(owner, repo, ref, rest, files, errors);
+  await agpFetchBatch(owner, repo, pinnedRef, rest, files, errors);
   var ctx = { owner: owner, repo: repo, ref: ref, commit: commit,
     license: license2 || "未知", prefix: prefix };
   var result = agpBuildScanResult(paths, files, ctx, errors);
@@ -31858,17 +31689,7 @@ window.__jzAutoDispatchGlue = { enabledFor: enabledFor, packPrompt: packPrompt, 
 </script>
 
 <!-- ---- 集成块: phone-control/patch-phone.html（集成修正版） ---- -->
-<!-- ================================================================
-聚智 手机操控补齐块（暂存，未集成；不动现行 aistudio.html）
-集成：整段插入 aistudio.html </body> 之前（须在 v4.1.0 块D 之后，
-因其包装 phoneControlRun；本块再在其外层加授权闸，顺序不可反）。
-另需 1 处锚点补丁保数据字段（normalizeDataset）：
-  base.version = 2;  →  base.phoneCtl = (d.phoneCtl&&typeof d.phoneCtl==="object")?d.phoneCtl:null;
-                        base.version = 2;
-（与块C 锚点同处，若块C 已集成则在其 longtail 行后加 phoneCtl 行。）
-原生配套见 native-patch.md；无新桥时本块如实降级，不假装生效。
-文案为聚智原创表达；结构参考用户提供的四张设置页截图。
-================================================================= -->
+
 <style>
 #sp-phone .pc2-title{font-size:30px;font-weight:800;letter-spacing:.5px;margin:6px 2px 2px}
 #sp-phone .pc2-sub{color:var(--muted,#667);font-size:14px;margin:0 2px 14px}
@@ -32044,7 +31865,7 @@ if (typeof module!=="undefined" && module.exports){
 
 /* ================= 状态与桥 ================= */
 function $(id){ return document.getElementById(id); }
-function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function toast2(t){ if (typeof window.toast==="function") window.toast(t); }
 function bridge(name){
   try { var b=window.AiStudioNative; return (b&&typeof b[name]==="function")?b[name].bind(b):null; }
@@ -32755,16 +32576,7 @@ document.addEventListener("visibilitychange",function(){
 </script>
 
 <!-- ---- 集成块: patch-sync.html ---- -->
-<!-- ================================================================
-聚智 master-spec 补丁块 2/2：同步补强 + 四态状态 UI + 扫码票据消费
-集成方式：整段原样插入 aistudio.html 的 </body> 之前，排在
-patch-ui.html 之后（且在块A/C/D 之后）。零锚点替换：运行时包装
-mergeDatasets / saveData / normalizeDataset / fetch / renderStatus /
-renderDrawerHost（与块C 同一模式）；原 liveSyncTick 的 5 秒 interval
-捕获的是旧函数引用，靠常置 syncState.busy=true 使其空转，本块自带
-调度（退避/401 停重试/生成中不推进戳）。主机端配套见 host-patch.md，
-原生端配套见 native-patch.md。依据审计报告 B 部分。
-================================================================= -->
+
 <style id="ms-sync">
 /* 四态状态点：连接中（琥珀呼吸）/ 已同步（绿）/ 离线（红灰）/ 冲突（琥珀）；
    本机/未配置为灰。顶栏胶囊点、抽屉底栏点、设置区文字同源。 */
@@ -36336,7 +36148,7 @@ body.jz-drawer-collapsed #drawer [data-jz-flyout]:hover::after{
 "use strict";
 if (window.__jz464) return;
 var $ = function(id){ return document.getElementById(id); };
-function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function lsGet(k, d){ try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } }
 function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 
@@ -36696,7 +36508,7 @@ body.jz-noanim #jzLightTree .lt-flow{animation:none}
 (function(){
 if (window.__jz466) return;
 function $(id){ return document.getElementById(id); }
-function esc(s){ return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;"); }
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function lsGet(k, d){ try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } }
 function lsSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 function conv(){ return (typeof currentConv === "function")? currentConv(): null; }
@@ -37299,7 +37111,6 @@ header .capsule,#statusCapsule{padding:4px 19px!important}
 /* runbadge h22 圆点7：左 (22-7)/2≈8，右 视觉8+2=10 */
 .runbadge{padding:3px 10px 3px 8px!important}
 </style>
-<script>window.__jz469={version:"v4.9.2",delta:function(r){return r*(1-Math.PI/4);}};</script>
 <!-- v4.9.3 Liquid Agent Hub 借鉴（未开源，只学思路自有实现）：
      ①账号连接卡片化 ②深浅切换 Liquid Wave 波浪过渡 ③侧边栏 API 节点显隐 ④协同派单显眼入口 -->
 <style id="jz470">
@@ -37469,7 +37280,6 @@ html,body{height:100vh;height:100dvh}
 #drawer{height:100vh;height:100dvh}
 #sheet,#modalBox{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
 </style>
-<script>window.__jz471={version:"v4.9.4"};</script>
 
 <!-- v4.9.5 视觉对齐整改：左右边距统一/居中/同列左对齐 + 不对称图标光学偏移 -->
 <style id="jz472">
@@ -37493,7 +37303,6 @@ svg.ic:has(use[href="#i-search"]){transform:translate(-3%,-3%)}
 svg.ic:has(use[href="#i-volume"]){transform:translateX(-3%)}
 svg.ic:has(use[href="#i-mic"]){transform:translateY(-2%)}
 </style>
-<script>window.__jz472={version:"v4.9.5"};</script>
 
 <style id="jz473">
 #jz473Btn{display:flex;align-items:center;gap:8px;width:calc(100% - 20px);margin:4px 10px;height:44px;padding:0 18px 0 13px;border:0;border-radius:14px;background:rgba(75,103,180,.10);color:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
@@ -38091,7 +37900,7 @@ function morph(){
   if(send)send.style.display=has?"":"none";
 }
 var inp=$("input");
-if(inp){inp.addEventListener("input",morph);morph();setInterval(morph,900);}
+if(inp){inp.addEventListener("input",morph);morph();/* jz492:事件驱动,不再900ms轮询 */}
 /* 模型选择弹层补思考深度+管理模型 */
 if(typeof openModelPicker==="function"&&!openModelPicker.__jz477){
   var prev=openModelPicker;
@@ -41517,7 +41326,7 @@ function load(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 var S=load();S.exp=S.exp||[];S.prefs=S.prefs||{};S.skills=S.skills||{};
 S.uy=S.uy||{enabled:false,cards:[],imports:[],shadow:0};
-function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 /* ---- 学习适应 ---- */
 function learn(type,text,outcome){
 var e={id:"e"+Date.now()+Math.floor(Math.random()*999),type:type||"task",
@@ -42452,7 +42261,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 else mount();
 setInterval(function(){if(!document.getElementById("jz488Btn"))mount();else renderBadge();
 tickHelp();},5000);
-window.__jz488={version:"v4.21.0",STATUS_ZH:STATUS_ZH,zhStatus:zhStatus,
+window.__jz488={version:"v4.22.0",STATUS_ZH:STATUS_ZH,zhStatus:zhStatus,
 translateError:translateError,SCENES:SCENES,buildScenePrompt:buildScenePrompt,
 dispatchScene:dispatchScene,followUp:followUp,statusLine:statusLine,
 setExecutor:function(fn){customExecutor=fn||null},
@@ -42811,9 +42620,106 @@ document.addEventListener("visibilitychange",function(){
   if(!document.hidden){refreshBadge();run();}
 });
 run();refreshBadge();
-window.__jz491={version:"v4.21.0",EXTRA_ZH:EXTRA_ZH,zh:zh,
+window.__jz491={version:"v4.22.0",EXTRA_ZH:EXTRA_ZH,zh:zh,
   translateText:translateText,sweep:sweep,fixHiveCards:fixHiveCards,
   tickWaited:tickWaited,refreshBadge:refreshBadge,run:run};
+})();
+</script>
+
+<!-- ===== jz492 垃圾清除轮+细节细磨 (2026-12-17) 自有实现 =====
+P0 esc/escH 全量转义、成员color校验、CSP 已在原地修复；本层补：阴影token/按钮四态/滑动弹簧
+（台账三条批量细磨）、Media真执行通道（官方桥有则真派单，无则诚实态）、派单报告落盘、
+关键路径诊断日志（空catch治理：保存/同步/派单失败不再静默）。 -->
+<style id="jz492-style">
+:root{--shadow-1:0 1px 2px rgba(15,23,42,.06),0 2px 6px rgba(15,23,42,.05);
+--shadow-2:0 1px 2px rgba(15,23,42,.06),0 4px 12px rgba(15,23,42,.08),0 12px 28px rgba(15,23,42,.06);
+--shadow-3:0 2px 4px rgba(15,23,42,.07),0 8px 20px rgba(15,23,42,.10),0 24px 48px rgba(15,23,42,.10);
+--shadow-4:0 4px 8px rgba(15,23,42,.08),0 16px 36px rgba(15,23,42,.14),0 40px 80px rgba(15,23,42,.14)}
+@media (prefers-color-scheme:dark){:root{--shadow-1:0 0 0 1px rgba(255,255,255,.06);
+--shadow-2:0 0 0 1px rgba(255,255,255,.08),0 8px 24px rgba(0,0,0,.35);
+--shadow-3:0 0 0 1px rgba(255,255,255,.10),0 16px 40px rgba(0,0,0,.45);
+--shadow-4:0 0 0 1px rgba(255,255,255,.12),0 24px 64px rgba(0,0,0,.55)}}
+.card,.memcard,.skillcard,.conv,.jz480-card,.jz482-card,.jz483-card{box-shadow:var(--shadow-1)}
+.modal,.sheet,.jz-modal,[class*="modal"]>div{box-shadow:var(--shadow-3)}
+button{transition:transform .09s cubic-bezier(.2,0,0,1),opacity .12s,filter .12s}
+button:active:not(:disabled){transform:scale(.97)}
+button:disabled{opacity:.45;filter:saturate(.4);cursor:not-allowed;transform:none}
+button:focus-visible{outline:2px solid var(--accent,#4B67B4);outline-offset:2px}
+button[aria-busy="true"]{pointer-events:none;opacity:.75}
+button[aria-busy="true"]::after{content:"";display:inline-block;width:12px;height:12px;margin-left:7px;
+border:2px solid currentColor;border-top-color:transparent;border-radius:50%;vertical-align:-2px;
+animation:jz492spin .7s linear infinite}
+@keyframes jz492spin{to{transform:rotate(360deg)}}
+#drawer,.sheet,.modal{transition-timing-function:cubic-bezier(.32,.72,0,1)}
+#msgs,#convList{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+@media (prefers-reduced-motion:reduce){button{transition:none}button[aria-busy="true"]::after{animation:none}}
+</style>
+<script id="jz492-js">
+(function(){
+"use strict";if(window.__jz492)return;
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function safeColor(c){return /^#[0-9a-fA-F]{3,8}$/.test(c||"")?c:"#888"}
+/* 诊断日志：关键路径失败留痕（本机，封顶100条），不再静默吞错 */
+var DKEY="jz492_diag";
+function diag(tag,msg){try{var a=JSON.parse(localStorage.getItem(DKEY)||"[]");
+a.push({t:Date.now(),tag:String(tag),msg:String(msg||"").slice(0,300)});
+if(a.length>100)a=a.slice(-100);localStorage.setItem(DKEY,JSON.stringify(a));}catch(e){}}
+window.addEventListener("error",function(e){diag("window-error",(e&&e.message)||"")});
+window.addEventListener("unhandledrejection",function(e){diag("unhandled-rejection",e&&e.reason&&(e.reason.message||e.reason))});
+/* 派单报告落盘：每轮结果存本机，刷新后仍可见未完成成员与重试入口 */
+var RKEY="jz492_dispatch_reports";
+function saveReport(convId,report){try{var all=JSON.parse(localStorage.getItem(RKEY)||"{}");
+all[convId]={at:Date.now(),items:(report||[]).map(function(r){return{id:r.id,name:r.name||"",status:r.status,error:String(r.error||"").slice(0,200)}})};
+var keys=Object.keys(all);if(keys.length>30){keys.sort(function(a,b){return all[a].at-all[b].at});
+keys.slice(0,keys.length-30).forEach(function(k){delete all[k]})}
+localStorage.setItem(RKEY,JSON.stringify(all));return true}catch(e){diag("save-report",e.message);return false}}
+function loadReport(convId){try{var all=JSON.parse(localStorage.getItem(RKEY)||"{}");return all[convId]||null}catch(e){diag("load-report",e.message);return null}}
+function pendingOf(convId){var r=loadReport(convId);if(!r)return[];
+return r.items.filter(function(i){return i.status!=="done"&&i.status!=="ok"})}
+/* Media 真执行：官方桥可用且模型有官方页 → 真派单，回复文本/链接回填 completeJob；
+   无桥/手动模型 → 保持诚实登记态，不表演进度。 */
+function executeMediaJob(jobId){
+ var R=window.__jzRefInt;if(!R)return Promise.resolve({ok:false,reason:"媒体层未就绪"});
+ var job=(R.state().jobs||[]).filter(function(j){return j.id===jobId})[0];
+ if(!job)return Promise.resolve({ok:false,reason:"任务不存在"});
+ if(job.tier==="manual")return Promise.resolve({ok:false,reason:"仅手动模型，去官方页生成"});
+ var url=R.mediaUrl(job.modelId);
+ var bridge=window.AiStudioNative;
+ if(!url||!bridge||typeof bridge.dispatchOfficial!=="function"){
+   job.error="已登记·待执行通道：当前无官方桥执行通道（App 内登录官方账号后可真派单），去官方页生成后贴回群里";
+   return Promise.resolve({ok:false,reason:job.error});}
+ R.setJobProgress(jobId,10,"running");
+ return new Promise(function(resolve){
+  var cbId="jz492media"+Date.now()+Math.floor(Math.random()*1e6);
+  var done=false;
+  var prevCb=window.__jzOfficialResult;
+  var timer=setTimeout(function(){if(done)return;done=true;
+    job.state="failed";job.error="官方派单超时（180秒），可重试或去官方页";diag("media-timeout",job.modelId);
+    resolve({ok:false,reason:job.error})},180000);
+  window.__jzOfficialResult=function(res){
+    var d=null;try{d=typeof res==="string"?JSON.parse(res):res}catch(e){}
+    if(!d||d.callbackId!==cbId){if(prevCb)prevCb(res);return}
+    if(done)return;done=true;clearTimeout(timer);window.__jzOfficialResult=prevCb;
+    try{
+      if(d&&(d.text||d.url)){var out=R.completeJob(jobId,d.url||"",job.seed);
+        if(out&&d.text)out.asset.provenance+=" · 官方页回复："+String(d.text).slice(0,200);
+        resolve({ok:true,job:job,note:"已真派单到官方账号，媒体在官方页查看/下载后贴回群里（未假装抓回文件）"})}
+      else{job.state="failed";job.error="官方派单未返回结果："+((d&&(d.error||d.status))||"未知");
+        diag("media-fail",job.error);resolve({ok:false,reason:job.error})}
+    }catch(e){job.state="failed";job.error="回填解析失败："+e.message;diag("media-parse",e.message);
+      resolve({ok:false,reason:job.error})}};
+  try{bridge.dispatchOfficial(job.modelId,job.modelName,url,
+    "请生成"+(job.kind==="video"?"视频":"图片")+"："+job.prompt,cbId)}
+  catch(e){clearTimeout(timer);job.state="failed";job.error="派单调用失败："+e.message;
+    diag("media-call",e.message);resolve({ok:false,reason:job.error})}
+ });}
+/* 按钮加载态助手：异步操作期间 aria-busy，防重复点 */
+function withBusy(btn,fn){if(!btn)return fn();btn.setAttribute("aria-busy","true");btn.disabled=true;
+ return Promise.resolve().then(fn).then(function(r){btn.removeAttribute("aria-busy");btn.disabled=false;return r},
+ function(e){btn.removeAttribute("aria-busy");btn.disabled=false;diag("busy-op",e&&e.message);throw e})}
+window.__jz492={version:"v4.22.0",esc:esc,safeColor:safeColor,diag:diag,
+ saveReport:saveReport,loadReport:loadReport,pendingOf:pendingOf,
+ executeMediaJob:executeMediaJob,withBusy:withBusy};
 })();
 </script>
 

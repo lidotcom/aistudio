@@ -1,4 +1,6 @@
 {
+ "apkSha256": "915b73a4d735557fc82e49a4c160c8e9d331356d6de69ff7572e425bf4ccc0f9",
+ "apkSize": 2400606,
  "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
  "config": {
   "emergencyStop": true,
@@ -9,9 +11,11 @@
  "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
  "hostVersion": "1.4.0",
  "minPageVersion": "v4.4.0",
- "notes": "1.16.1：真实落地整合收尾。五场景派活卡（各出方案/看方案/派活/审改动/随便问，发一次自动分发、核实合并、查过/推测标注、防空转）、结构化求助卡+连接自检、文件转Markdown入口（需主机在线如实标注）、统一等你处理角标；止血假反馈：派单池真登记、Media任务诚实态+官方直达、流水线暂停/等通道闸门与部分完成标注、团队派单持久队列失败重试、蜂巢未登录/需人工分型去处理、离线文案实话与已等待秒数、状态词表中文与错误分型。页面v4.21.0，主机EXE仍1.4.0。真账号派单待用户登录后实测，页面内如实标注。",
+ "notes": "1.17.0：垃圾/毒瘤清除轮。页面P0安全(esc真转义/属性XSS面封堵/成员色校验/CSP)、施工残留与new Function样本清零、轮询收敛、阴影token/按钮四态/滑动弹簧细磨、Media真执行通道(官方桥有则真派单)、派单报告落盘;安卓导航闸/凭据Keystore加密/allowBackup关/更新链https+封顶+哈希/SSH指纹TOFU;插件commit锁定;服务端1.3.1已部署香港机。页面v4.22.0,主机EXE仍1.4.0(源码1.5.0待打包)。真账号派单待登录实测。",
+ "pageSha256": "ffa6a7854bb58b73f7724dd6791ca0b54a1fbddf9ef765f6cc28975b8c5aa10c",
+ "pageSize": 2632415,
  "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
- "pageVersion": "v4.21.0",
- "versionCode": 71,
- "versionName": "1.16.1"
+ "pageVersion": "v4.22.0",
+ "versionCode": 72,
+ "versionName": "1.17.0"
 }
