@@ -9,9 +9,9 @@
  "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
  "hostVersion": "1.4.0",
  "minPageVersion": "v4.4.0",
- "notes": "1.16.0：参考亮点整合五组（派单工程/账号隔离与故障转移/冷启动/Media图片视频任务卡/手机MCP目录）+自动化编排+最佳方案流水线+体验打磨（隐私本机存储/离线排队/热区字号）+学习适应与维语+真实落地止血（假反馈/断链修复）。含1.15.0蜂巢与渠道中心全部内容。页面v4.20.0，主机EXE仍1.4.0。真账号派单与手机MCP真执行待实测，页面内如实标注。",
+ "notes": "1.16.1：真实落地整合收尾。五场景派活卡（各出方案/看方案/派活/审改动/随便问，发一次自动分发、核实合并、查过/推测标注、防空转）、结构化求助卡+连接自检、文件转Markdown入口（需主机在线如实标注）、统一等你处理角标；止血假反馈：派单池真登记、Media任务诚实态+官方直达、流水线暂停/等通道闸门与部分完成标注、团队派单持久队列失败重试、蜂巢未登录/需人工分型去处理、离线文案实话与已等待秒数、状态词表中文与错误分型。页面v4.21.0，主机EXE仍1.4.0。真账号派单待用户登录后实测，页面内如实标注。",
  "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
- "pageVersion": "v4.20.0",
- "versionCode": 70,
- "versionName": "1.16.0"
+ "pageVersion": "v4.21.0",
+ "versionCode": 71,
+ "versionName": "1.16.1"
 }
