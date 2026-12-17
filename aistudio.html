@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.9.5 -->
+<!-- aistudio-page v4.10.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2276,7 +2276,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.9.5";
+var PAGE_VERSION = "v4.10.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -37478,6 +37478,225 @@ svg.ic:has(use[href="#i-volume"]){transform:translateX(-3%)}
 svg.ic:has(use[href="#i-mic"]){transform:translateY(-2%)}
 </style>
 <script>window.__jz472={version:"v4.9.5"};</script>
+
+<style id="jz473">
+#jz473Btn{display:flex;align-items:center;gap:8px;width:calc(100% - 20px);margin:4px 10px;height:44px;padding:0 18px 0 13px;border:0;border-radius:14px;background:rgba(75,103,180,.10);color:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
+#jz473Btn:active{transform:scale(.97)}
+#jz473Btn .badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#e5484d;color:#fff;font-size:12px;line-height:20px;text-align:center}
+.jz473-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.jz473-tabs button{height:34px;padding:0 14px;border-radius:17px;border:1px solid rgba(30,35,46,.14);background:transparent;font-size:14px;cursor:pointer}
+.jz473-tabs button.on{background:#1e232e;color:#fff;border-color:#1e232e}
+.jz473-card{border:1px solid rgba(30,35,46,.10);border-radius:14px;padding:12px;margin:8px 0;text-align:left}
+.jz473-card h4{margin:0 0 4px;font-size:15px}
+.jz473-sub{font-size:13px;opacity:.65}
+.jz473-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.jz473-row button{height:34px;padding:0 14px;border-radius:17px;border:1px solid rgba(30,35,46,.16);background:transparent;font-size:14px;cursor:pointer}
+.jz473-row button.pri{background:#4b67b4;color:#fff;border-color:#4b67b4}
+.jz473-in{width:100%;box-sizing:border-box;border:1px solid rgba(30,35,46,.16);border-radius:12px;padding:10px 12px;font-size:15px;margin:6px 0;background:transparent;color:inherit}
+textarea.jz473-in{min-height:84px;resize:vertical}
+.jz473-tag{display:inline-block;padding:2px 9px;border-radius:9px;background:rgba(75,103,180,.12);font-size:12px;margin:2px 4px 2px 0}
+.jz473-note{font-size:13px;opacity:.65;margin:8px 0;text-align:left}
+</style>
+<script>
+(function(){
+"use strict";
+var KEY="jz473_state_v1";
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var S=load();
+S.inbox=S.inbox||[];S.always=S.always||{};S.swarm=S.swarm||null;
+S.employees=S.employees||[];S.shares=S.shares||[];S.channels=S.channels||{};S.doc=S.doc||{title:"",body:"",snaps:[]};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function pending(){return S.inbox.filter(function(i){return i.status==="pending"}).length}
+var tab="inbox";
+function tabsHtml(){
+  var t=[["inbox","收件箱"],["swarm","蜂群派活"],["staff","员工档案"],["remote","遥控与文档"]];
+  return '<div class="jz473-tabs">'+t.map(function(x){
+    return '<button data-jz473tab="'+x[0]+'" class="'+(tab===x[0]?"on":"")+'">'+x[1]+(x[0]==="inbox"&&pending()?" ("+pending()+")":"")+"</button>";
+  }).join("")+"</div>";
+}
+function inboxHtml(){
+  var h='<div class="jz473-note">私聊、群聊、派单与决策统一收进一个收件箱，在这里批准或要求修改。按来源开启「始终允许」后，该来源新条目自动批准并留痕，可随时撤销。</div>';
+  h+='<input class="jz473-in" id="jz473InTitle" placeholder="条目标题，如：批准发布说明">';
+  h+='<input class="jz473-in" id="jz473InFrom" placeholder="来源，如：小聚 / 运营群 / 主机">';
+  h+='<div class="jz473-row"><button class="pri" id="jz473InAdd">收进收件箱</button></div>';
+  if(!S.inbox.length)h+='<div class="jz473-note">收件箱是空的。</div>';
+  S.inbox.slice().reverse().forEach(function(i){
+    h+='<div class="jz473-card"><h4>'+esc(i.title)+'</h4><div class="jz473-sub">来源 '+esc(i.from)+' · '+esc(i.kind)+' · '+
+      (i.status==="pending"?"待处理":i.status==="approved"?"已批准"+(i.auto?"（始终允许自动）":""):i.status==="changes"?"已要求修改":"已转派单")+'</div>';
+    if(i.status==="pending"){
+      h+='<div class="jz473-row"><button class="pri" data-jz473act="approve" data-id="'+i.id+'">批准</button>'+
+         '<button data-jz473act="changes" data-id="'+i.id+'">要求修改</button>'+
+         '<button data-jz473act="dispatch" data-id="'+i.id+'">转派单</button>'+
+         '<button data-jz473act="always" data-id="'+i.id+'">'+(S.always[i.from]?"撤销始终允许":"对此来源始终允许")+'</button></div>';
+    }
+    h+="</div>";
+  });
+  return h;
+}
+function swarmHtml(){
+  var h='<div class="jz473-note">把一件活拆成并行子任务分给成员，回收后合并结果。子任务一行一个。</div>';
+  h+='<input class="jz473-in" id="jz473SwTitle" placeholder="总任务，如：调研三家竞品" value="'+esc(S.swarm?S.swarm.title:"")+'">';
+  h+='<textarea class="jz473-in" id="jz473SwSubs" placeholder="子任务，一行一个">'+esc(S.swarm?S.swarm.subs.map(function(s){return s.text}).join("\n"):"")+'</textarea>';
+  h+='<div class="jz473-row"><button class="pri" id="jz473SwSplit">拆分派活</button></div>';
+  if(S.swarm&&S.swarm.subs.length){
+    S.swarm.subs.forEach(function(s,idx){
+      h+='<div class="jz473-card"><h4>'+(idx+1)+". "+esc(s.text)+'</h4>'+
+         '<textarea class="jz473-in" data-jz473sub="'+idx+'" placeholder="回收结果填这里">'+esc(s.result||"")+'</textarea></div>';
+    });
+    h+='<div class="jz473-row"><button class="pri" id="jz473SwMerge">合并结果</button></div>';
+    if(S.swarm.merged)h+='<textarea class="jz473-in" readonly>'+esc(S.swarm.merged)+'</textarea>';
+  }
+  return h;
+}
+function staffHtml(){
+  var h='<div class="jz473-note">给长期 AI 员工建档案：身份、记忆、技能。派活规格可生成 MCP / REST / CLI 调用文本，真实执行依赖你自己的主机与连接器。</div>';
+  h+='<input class="jz473-in" id="jz473EmpName" placeholder="员工名，如：阿研">';
+  h+='<input class="jz473-in" id="jz473EmpRole" placeholder="身份/岗位，如：竞品研究员">';
+  h+='<input class="jz473-in" id="jz473EmpSkills" placeholder="技能，逗号分隔，如：搜索,制表,写作">';
+  h+='<textarea class="jz473-in" id="jz473EmpMemory" placeholder="长期记忆，一行一条"></textarea>';
+  h+='<div class="jz473-row"><button class="pri" id="jz473EmpAdd">建档</button><button id="jz473EmpExport">导出全部档案 JSON</button></div>';
+  S.employees.forEach(function(e){
+    h+='<div class="jz473-card"><h4>'+esc(e.name)+' · '+esc(e.role)+'</h4><div>'+
+      e.skills.map(function(s){return '<span class="jz473-tag">'+esc(s)+"</span>"}).join("")+
+      '</div><div class="jz473-sub">'+e.memory.map(esc).join("<br>")+'</div>'+
+      '<div class="jz473-row"><button data-jz473spec="'+e.id+'">生成派活规格</button><button data-jz473del="'+e.id+'">删除</button></div>'+
+      (e.spec?'<textarea class="jz473-in" readonly>'+esc(e.spec)+"</textarea>":"")+"</div>";
+  });
+  return h;
+}
+function remoteHtml(){
+  var chans=["飞书","钉钉","企业微信","微信","QQ","Telegram","Discord"];
+  var h='<div class="jz473-note">IM 遥控派活渠道登记。真实接通需要各平台应用密钥（连接器 OAuth 尚无第三方密钥），这里只登记配置，不伪造在线状态。</div>';
+  chans.forEach(function(c){
+    var on=!!S.channels[c];
+    h+='<div class="jz473-card"><h4>'+c+'</h4><div class="jz473-sub">'+(on?"已登记 · 待密钥接通":"未登记")+
+       '</div><div class="jz473-row"><button data-jz473chan="'+c+'">'+(on?"取消登记":"登记渠道")+"</button></div></div>";
+  });
+  h+='<div class="jz473-note">只读文件夹共享登记（默认只读）。主机侧强制隔离未落地前仅为登记，不冒充已隔离。</div>';
+  h+='<input class="jz473-in" id="jz473SharePath" placeholder="文件夹路径，如 E:\\资料">';
+  h+='<input class="jz473-in" id="jz473ShareTo" placeholder="共享给谁，如：阿研">';
+  h+='<div class="jz473-row"><button class="pri" id="jz473ShareAdd">登记只读共享</button></div>';
+  S.shares.forEach(function(s){
+    h+='<div class="jz473-card"><h4>'+esc(s.path)+'</h4><div class="jz473-sub">共享给 '+esc(s.to)+' · '+(s.readonly?"只读":"可写")+
+       '</div><div class="jz473-row"><button data-jz473share="'+s.id+'">切换只读/可写</button></div></div>';
+  });
+  h+='<div class="jz473-note">文档草稿编辑（本地自动保存 + 版本快照 + 导出；非多人实时协同）。</div>';
+  h+='<input class="jz473-in" id="jz473DocTitle" placeholder="文档标题" value="'+esc(S.doc.title)+'">';
+  h+='<textarea class="jz473-in" id="jz473DocBody" placeholder="正文">'+esc(S.doc.body)+"</textarea>";
+  h+='<div class="jz473-row"><button class="pri" id="jz473DocSnap">存版本快照</button><button id="jz473DocExport">导出 Markdown</button></div>';
+  h+='<div class="jz473-sub">快照 '+S.doc.snaps.length+" 个"+(S.doc.snaps.length?"，最近 "+esc(S.doc.snaps[S.doc.snaps.length-1].at):"")+"</div>";
+  return h;
+}
+function render(){
+  var body=tab==="inbox"?inboxHtml():tab==="swarm"?swarmHtml():tab==="staff"?staffHtml():remoteHtml();
+  if(window.openModal)window.openModal("<h2>团队中枢</h2>"+tabsHtml()+body);
+  bind();
+}
+function val(id){var e=document.getElementById(id);return e?e.value.trim():""}
+function bind(){
+  document.querySelectorAll("[data-jz473tab]").forEach(function(b){b.onclick=function(){tab=b.getAttribute("data-jz473tab");render()}});
+  var add=document.getElementById("jz473InAdd");
+  if(add)add.onclick=function(){
+    var title=val("jz473InTitle"),from=val("jz473InFrom")||"未注明";
+    if(!title)return;
+    var item={id:uid(),title:title,from:from,kind:"决策",status:"pending",auto:false};
+    if(S.always[from]){item.status="approved";item.auto=true}
+    S.inbox.push(item);save();render();badge();
+  };
+  document.querySelectorAll("[data-jz473act]").forEach(function(b){b.onclick=function(){
+    var i=S.inbox.filter(function(x){return x.id===b.getAttribute("data-id")})[0];if(!i)return;
+    var a=b.getAttribute("data-jz473act");
+    if(a==="approve")i.status="approved";
+    if(a==="changes")i.status="changes";
+    if(a==="dispatch"){i.status="dispatched";i.kind="派单"}
+    if(a==="always"){if(S.always[i.from])delete S.always[i.from];else S.always[i.from]=true}
+    save();render();badge();
+  }});
+  var split=document.getElementById("jz473SwSplit");
+  if(split)split.onclick=function(){
+    var subs=val("jz473SwSubs").split("\n").map(function(s){return s.trim()}).filter(Boolean)
+      .map(function(t){return{text:t,result:""}});
+    S.swarm={title:val("jz473SwTitle"),subs:subs,merged:""};save();render();
+  };
+  var merge=document.getElementById("jz473SwMerge");
+  if(merge)merge.onclick=function(){
+    document.querySelectorAll("[data-jz473sub]").forEach(function(t){
+      S.swarm.subs[+t.getAttribute("data-jz473sub")].result=t.value.trim();
+    });
+    S.swarm.merged="# "+(S.swarm.title||"蜂群任务")+"\n\n"+S.swarm.subs.map(function(s,idx){
+      return "## "+(idx+1)+". "+s.text+"\n"+(s.result||"（未回收）");
+    }).join("\n\n");
+    save();render();
+  };
+  var emp=document.getElementById("jz473EmpAdd");
+  if(emp)emp.onclick=function(){
+    if(!val("jz473EmpName"))return;
+    S.employees.push({id:uid(),name:val("jz473EmpName"),role:val("jz473EmpRole")||"员工",
+      skills:val("jz473EmpSkills").split(/[,，]/).map(function(s){return s.trim()}).filter(Boolean),
+      memory:val("jz473EmpMemory").split("\n").map(function(s){return s.trim()}).filter(Boolean),spec:""});
+    save();render();
+  };
+  var exp=document.getElementById("jz473EmpExport");
+  if(exp)exp.onclick=function(){download("juzhi-employees.json",JSON.stringify(S.employees,null,2))};
+  document.querySelectorAll("[data-jz473spec]").forEach(function(b){b.onclick=function(){
+    var e=S.employees.filter(function(x){return x.id===b.getAttribute("data-jz473spec")})[0];if(!e)return;
+    e.spec="MCP: tools/call dispatch_employee {employee:\""+e.name+"\", task:\"<任务>\"}\n"+
+      "REST: POST /api/employees/"+e.id+"/dispatch {\"task\":\"<任务>\"}\n"+
+      "CLI: juzhi dispatch --employee "+e.name+" --task \"<任务>\"\n"+
+      "身份: "+e.role+" | 技能: "+e.skills.join(", ");
+    save();render();
+  }});
+  document.querySelectorAll("[data-jz473del]").forEach(function(b){b.onclick=function(){
+    S.employees=S.employees.filter(function(x){return x.id!==b.getAttribute("data-jz473del")});save();render();
+  }});
+  document.querySelectorAll("[data-jz473chan]").forEach(function(b){b.onclick=function(){
+    var c=b.getAttribute("data-jz473chan");S.channels[c]=!S.channels[c];save();render();
+  }});
+  var sh=document.getElementById("jz473ShareAdd");
+  if(sh)sh.onclick=function(){
+    if(!val("jz473SharePath"))return;
+    S.shares.push({id:uid(),path:val("jz473SharePath"),to:val("jz473ShareTo")||"未注明",readonly:true});
+    save();render();
+  };
+  document.querySelectorAll("[data-jz473share]").forEach(function(b){b.onclick=function(){
+    var s=S.shares.filter(function(x){return x.id===b.getAttribute("data-jz473share")})[0];
+    if(s)s.readonly=!s.readonly;save();render();
+  }});
+  var dt=document.getElementById("jz473DocTitle"),db=document.getElementById("jz473DocBody");
+  if(dt)dt.oninput=function(){S.doc.title=dt.value;save()};
+  if(db)db.oninput=function(){S.doc.body=db.value;save()};
+  var snap=document.getElementById("jz473DocSnap");
+  if(snap)snap.onclick=function(){
+    S.doc.snaps.push({at:new Date().toLocaleString(),title:S.doc.title,body:S.doc.body});save();render();
+  };
+  var dexp=document.getElementById("jz473DocExport");
+  if(dexp)dexp.onclick=function(){download((S.doc.title||"juzhi-doc")+".md","# "+S.doc.title+"\n\n"+S.doc.body)};
+}
+function download(name,text){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"}));
+  a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+function badge(){
+  var b=document.getElementById("jz473Badge");if(!b)return;
+  var n=pending();b.textContent=n;b.style.display=n?"":"none";
+}
+function mount(){
+  if(document.getElementById("jz473Btn"))return;
+  var btn=document.createElement("button");btn.id="jz473Btn";btn.type="button";
+  btn.innerHTML='团队中枢<span class="badge" id="jz473Badge" style="display:none"></span>';
+  btn.onclick=function(){tab="inbox";render()};
+  var anchor=document.getElementById("jzDispatchBtn");
+  if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(btn,anchor.nextSibling);
+  else{var d=document.getElementById("drawer");if(d)d.appendChild(btn);else document.body.appendChild(btn)}
+  badge();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
+window.__jz473={version:"v4.10.0",state:function(){return S},pending:pending,open:function(t){tab=t||"inbox";render()}};
+})();
+</script>
 
 </body>
 </html>
