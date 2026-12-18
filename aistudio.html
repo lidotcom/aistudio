@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.24.0 -->
+<!-- aistudio-page v4.25.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2277,7 +2277,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.24.0";
+var PAGE_VERSION = "v4.25.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -42260,7 +42260,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 else mount();
 setInterval(function(){if(!document.getElementById("jz488Btn"))mount();else renderBadge();
 tickHelp();},5000);
-window.__jz488={version:"v4.24.0",STATUS_ZH:STATUS_ZH,zhStatus:zhStatus,
+window.__jz488={version:"v4.25.0",STATUS_ZH:STATUS_ZH,zhStatus:zhStatus,
 translateError:translateError,SCENES:SCENES,buildScenePrompt:buildScenePrompt,
 dispatchScene:dispatchScene,followUp:followUp,statusLine:statusLine,
 setExecutor:function(fn){customExecutor=fn||null},
@@ -42619,7 +42619,7 @@ document.addEventListener("visibilitychange",function(){
   if(!document.hidden){refreshBadge();run();}
 });
 run();refreshBadge();
-window.__jz491={version:"v4.24.0",EXTRA_ZH:EXTRA_ZH,zh:zh,
+window.__jz491={version:"v4.25.0",EXTRA_ZH:EXTRA_ZH,zh:zh,
   translateText:translateText,sweep:sweep,fixHiveCards:fixHiveCards,
   tickWaited:tickWaited,refreshBadge:refreshBadge,run:run};
 })();
@@ -42716,7 +42716,7 @@ function executeMediaJob(jobId){
 function withBusy(btn,fn){if(!btn)return fn();btn.setAttribute("aria-busy","true");btn.disabled=true;
  return Promise.resolve().then(fn).then(function(r){btn.removeAttribute("aria-busy");btn.disabled=false;return r},
  function(e){btn.removeAttribute("aria-busy");btn.disabled=false;diag("busy-op",e&&e.message);throw e})}
-window.__jz492={version:"v4.24.0",esc:esc,safeColor:safeColor,diag:diag,
+window.__jz492={version:"v4.25.0",esc:esc,safeColor:safeColor,diag:diag,
  saveReport:saveReport,loadReport:loadReport,pendingOf:pendingOf,
  executeMediaJob:executeMediaJob,withBusy:withBusy};
 })();
@@ -43290,6 +43290,136 @@ function polishMsgs(){
 }
 var _p=polish;polish=function(){_p();polishMsgs()};
 window.__jz495Polish=polish;
+})();
+</script>
+<!-- jz497 DSH2.1.1红圈适配 2026-12-18:多Agent渠道绑定+网关状态/六语/粘贴拖拽附件/WSL CLI扫描入口/插件插槽ui.json隐藏控制。自有实现,AGPL零复制。 -->
+<style id="jz497-style">
+.jz497-panel{position:fixed;inset:auto 12px 84px 12px;max-height:72vh;overflow:auto;background:var(--card,#fff);color:var(--text,#111);border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.28);padding:16px;z-index:9998;font-size:14px}
+.jz497-panel h3{margin:4px 0 10px;font-size:16px}
+.jz497-row{display:flex;align-items:center;gap:10px;min-height:52px;border-bottom:1px solid rgba(128,128,128,.18)}
+.jz497-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jz497-row select{max-width:46%;min-height:44px;border-radius:12px;padding:0 10px}.jz497-row select:focus{outline:2px solid #5a8cff;outline-offset:1px}
+.jz497-badge{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(90,140,255,.16)}
+.jz497-note{font-size:12px;opacity:.72;line-height:1.55;margin:8px 0}
+.jz497-drop{position:fixed;inset:10px;border:2px dashed #5a8cff;border-radius:24px;background:rgba(90,140,255,.10);z-index:9999;display:flex;align-items:center;justify-content:center;font-size:17px;pointer-events:none}
+.jz497-atts{display:flex;gap:8px;flex-wrap:wrap;padding:6px 10px}
+.jz497-att{display:flex;align-items:center;gap:6px;background:rgba(90,140,255,.14);border-radius:12px;padding:4px 8px;font-size:12px;max-width:220px}
+.jz497-att img{width:34px;height:34px;object-fit:cover;border-radius:8px}
+.jz497-att .x{cursor:pointer;border:0;background:none;font-size:14px}
+html[lang="ja"] .cp-tile,html[lang="ru"] .cp-tile,html[lang="es"] .cp-tile,html[lang="ko"] .cp-tile{font-size:12px;overflow:hidden}
+.cp-tile .t,.cp-tile .d{overflow:hidden;text-overflow:ellipsis}
+.jz497-panel button{transition:transform .18s cubic-bezier(.34,1.56,.64,1),background .15s}.jz497-panel button:active{transform:scale(.96)}.jz497-badge{background:rgba(120,130,145,.16)}
+</style>
+<script id="jz497-js">
+(function(){"use strict";if(window.__jz497)return;
+var LANGS={zh:{title:"渠道与语言",bind:"Agent 渠道绑定",lang:"界面语言",scan:"扫描本机/WSL CLI",slots:"插件插槽",drop:"松手添加附件",paste:"已粘贴附件"},
+en:{title:"Channels & Language",bind:"Agent channel binding",lang:"Language",scan:"Scan local/WSL CLIs",slots:"Plugin slots",drop:"Drop to attach",paste:"Attachment pasted"},
+ja:{title:"チャネルと言語",bind:"Agent チャネル割当",lang:"表示言語",scan:"ローカル/WSL CLI をスキャン",slots:"プラグインスロット",drop:"ドロップして添付",paste:"添付を貼り付けました"},
+ru:{title:"Каналы и язык",bind:"Привязка каналов Agent",lang:"Язык интерфейса",scan:"Сканировать CLI (локально/WSL)",slots:"Слоты плагинов",drop:"Отпустите, чтобы прикрепить",paste:"Вложение вставлено"},
+es:{title:"Canales e idioma",bind:"Asignación de canales Agent",lang:"Idioma",scan:"Escanear CLI local/WSL",slots:"Ranuras de complementos",drop:"Suelta para adjuntar",paste:"Adjunto pegado"},
+ko:{title:"채널 및 언어",bind:"Agent 채널 바인딩",lang:"인터페이스 언어",scan:"로컬/WSL CLI 스캔",slots:"플러그인 슬롯",drop:"놓아서 첨부",paste:"첨부 파일 붙여넣음"}};
+var BACKENDS=["聚智成员","Claude Code","Codex","ACP 智能体","Gemini CLI","自定义 Agent"];
+var SLOTS=["drawer","settings","companion","composer","desktop"];
+function db(){try{return window.DB||{}}catch(e){return{}}}
+function settings(){var d=db();d.settings=d.settings||{};return d.settings}
+function save(){try{if(window.saveDB)window.saveDB()}catch(e){}}
+function curLang(){return settings().jz497Lang||"zh"}
+function setLang(l){if(!LANGS[l])return false;settings().jz497Lang=l;document.documentElement.lang=l==="zh"?"zh-CN":l;save();render();return true}
+function channels(){return (settings().channels||[]).filter(function(c){return c&&c.id})}
+function bind(backend,chId){var s=settings();s.agentChannels=s.agentChannels||{};if(chId)s.agentChannels[backend]=chId;else delete s.agentChannels[backend];save();return s.agentChannels[backend]||null}
+function oauthState(ch){if(!ch)return"未绑定";if(ch.oauth==="ok"||ch.loggedIn)return"OAuth 已登录";if(ch.key||ch.apiKey)return"Key 已配置";return"OAuth 未检测"}
+/* 插件插槽 + ui.json 隐藏控制:清单 {slots:{drawer:{hidden:[id]}},hidden:[id]} */
+function applyUiJson(manifest){
+ var s=settings();s.pluginUi=s.pluginUi||{};var hidden=[];
+ try{var m=typeof manifest==="string"?JSON.parse(manifest):manifest;
+  (m.hidden||[]).forEach(function(id){hidden.push(id)});
+  SLOTS.forEach(function(sl){var cfg=m.slots&&m.slots[sl];if(cfg)(cfg.hidden||[]).forEach(function(id){hidden.push(id)})});
+ }catch(e){return{ok:false,error:"ui.json 解析失败"}}
+ s.pluginUi.hidden=hidden;save();
+ hidden.forEach(function(id){var el=document.getElementById(id);if(el)el.style.display="none"});
+ return{ok:true,hidden:hidden};
+}
+function slotRegistry(){return SLOTS.map(function(sl){return{slot:sl,desktop:sl==="desktop",hidden:((settings().pluginUi||{}).hidden||[]).length}})}
+/* 粘贴/拖拽附件 */
+var atts=[];
+function addFiles(files,src){
+ var added=0;Array.prototype.forEach.call(files||[],function(f){
+  if(!f)return;var att={name:f.name||(src==="paste"?"粘贴图片.png":"附件"),size:f.size||0,type:f.type||"",src:src,url:null};
+  if(f.type&&f.type.indexOf("image/")===0&&window.URL&&URL.createObjectURL){try{att.url=URL.createObjectURL(f)}catch(e){}}
+  atts.push(att);added++;
+ });
+ renderAtts();return added;
+}
+function renderAtts(){
+ var host=document.getElementById("composer")||document.body;var box=document.getElementById("jz497Atts");
+ if(!box){box=document.createElement("div");box.id="jz497Atts";box.className="jz497-atts";host.parentNode.insertBefore(box,host)}
+ box.innerHTML=atts.map(function(a,i){return '<span class="jz497-att">'+(a.url?'<img src="'+a.url+'" alt="">':"")+'<span>'+String(a.name).replace(/[<>&"]/g,"")+'</span><button class="x" data-i="'+i+'">×</button></span>'}).join("");
+ box.querySelectorAll(".x").forEach(function(b){b.onclick=function(){atts.splice(+b.dataset.i,1);renderAtts()}});
+}
+document.addEventListener("paste",function(ev){
+ var items=(ev.clipboardData&&ev.clipboardData.files)||[];
+ if(items.length){var n=addFiles(items,"paste");if(n&&window.toast)toast(LANGS[curLang()].paste+" ×"+n)}
+});
+var dragDepth=0;
+document.addEventListener("dragenter",function(ev){if(ev.dataTransfer&&Array.prototype.indexOf.call(ev.dataTransfer.types||[],"Files")>=0){dragDepth++;showDrop(true)}});
+document.addEventListener("dragleave",function(){dragDepth=Math.max(0,dragDepth-1);if(!dragDepth)showDrop(false)});
+document.addEventListener("drop",function(ev){dragDepth=0;showDrop(false);var fs=ev.dataTransfer&&ev.dataTransfer.files;if(fs&&fs.length){ev.preventDefault();addFiles(fs,"drop")}});
+function showDrop(on){var el=document.getElementById("jz497Drop");if(on&&!el){el=document.createElement("div");el.id="jz497Drop";el.className="jz497-drop";el.textContent=LANGS[curLang()].drop;document.body.appendChild(el)}if(!on&&el)el.remove()}
+/* WSL/本机 CLI 扫描(经主机,未连主机如实标注) */
+function scanCli(){
+ var base=(settings().hostBase||"").replace(/\/+$/,"");
+ if(!base)return Promise.resolve({ok:false,note:"未连接桌面主机,无法扫描本机/WSL CLI"});
+ return fetch(base+"/api/cli/scan",{headers:settings().hostToken?{Authorization:"Bearer "+settings().hostToken}:{}})
+  .then(function(r){return r.json()}).catch(function(e){return{ok:false,note:"扫描请求失败:"+e.message}});
+}
+function gatewayNote(){return"本地协议互转网关在桌面主机回环运行(OpenAI/Anthropic 等自动转换);真上游需各家 Key 实测,未冒充已验证。"}
+function render(){
+ var old=document.getElementById("jz497Panel");if(!old)return;
+ var L=LANGS[curLang()];var chs=channels();var binds=settings().agentChannels||{};
+ var opts=function(sel){return '<option value="">跟随默认渠道</option>'+chs.map(function(c){return '<option value="'+c.id+'"'+(c.id===sel?" selected":"")+'>'+String(c.name||c.id).replace(/[<>&"]/g,"")+"</option>"}).join("")};
+ old.innerHTML="<h3>"+L.title+"</h3>"+
+ '<div class="jz497-note">'+gatewayNote()+"</div>"+
+ BACKENDS.map(function(b){var ch=chs.filter(function(c){return c.id===binds[b]})[0];
+  return '<div class="jz497-row"><span class="nm">'+b+'</span><span class="jz497-badge">'+oauthState(ch)+'</span><select data-backend="'+b+'">'+opts(binds[b])+"</select></div>"}).join("")+
+ '<div class="jz497-row"><span class="nm">'+L.lang+'</span><select id="jz497Lang">'+Object.keys(LANGS).map(function(k){return '<option value="'+k+'"'+(k===curLang()?" selected":"")+">"+({zh:"中文",en:"English",ja:"日本語",ru:"Русский",es:"Español",ko:"한국어"})[k]+"</option>"}).join("")+"</select></div>"+
+ '<div class="jz497-row"><span class="nm">'+L.scan+'</span><button id="jz497Scan">扫描</button></div><div class="jz497-note" id="jz497ScanOut"></div>'+
+ '<div class="jz497-row"><span class="nm">'+L.slots+'</span><span class="jz497-badge">'+SLOTS.join(" / ")+'</span></div>'+
+ '<div class="jz497-note">桌面端全功能入口与手机同页;插件 ui.json 可隐藏指定入口(hidden 列表),不执行插件代码。</div>'+
+ '<div class="jz497-row"><span class="nm">无限提示词 ∞</span><button id="jz497Gen">随机生成</button></div><div class="jz497-note" id="jz497GenOut"></div>'+'<button id="jz497Close" style="width:100%;min-height:44px">关闭</button>';
+ old.querySelectorAll("select[data-backend]").forEach(function(sel){sel.onchange=function(){bind(sel.dataset.backend,sel.value);render()}});
+ document.getElementById("jz497Lang").onchange=function(e){setLang(e.target.value)};
+ document.getElementById("jz497Gen").onclick=function(){var g=genPrompt();document.getElementById("jz497GenOut").textContent=g.text;var inp=document.getElementById("input");if(inp)inp.value=g.text};document.getElementById("jz497Close").onclick=function(){old.remove()};
+ document.getElementById("jz497Scan").onclick=function(){var out=document.getElementById("jz497ScanOut");out.textContent="扫描中…";
+  scanCli().then(function(r){out.textContent=r.ok?("本机:"+r.local.filter(function(c){return c.found}).map(function(c){return c.name}).join(",")+" | WSL:"+(r.wsl.available?r.wsl.distros.map(function(d){return d.distro}).join(","):r.wsl.note)+(r.stale?"(缓存,后台刷新中)":"")):r.note})};
+}
+function open(){var p=document.getElementById("jz497Panel");if(!p){p=document.createElement("div");p.id="jz497Panel";p.className="jz497-panel";document.body.appendChild(p)}render();return p}
+
+/* 无限提示词(抖音参考短链抓取超时已标注,按标题概念自有实现):槽位组合生成,锁定/随机/填入输入框 */
+var PROMPT_SLOTS={主体:["小聚","一位旅人","城市夜景","海边灯塔"],场景:["深海舞台","清晨街道","雪山营地","老茶馆"],风格:["电影感","纪实","水彩","赛博霓虹"],镜头:["特写","中景","航拍","低角度"],光影:["暖黄灯光","晨雾柔光","月光","逆光"],氛围:["安静治愈","热闹烟火气","神秘","明亮轻快"]};
+var promptLocked={};
+function genPrompt(seed){
+ var keys=Object.keys(PROMPT_SLOTS);var out={};
+ keys.forEach(function(k,i){out[k]=promptLocked[k]||PROMPT_SLOTS[k][Math.floor(Math.random()*PROMPT_SLOTS[k].length)]});
+ return {slots:out,text:keys.map(function(k){return k+":"+out[k]}).join("，")+"。画面真实细腻，细节丰富。"};
+}
+function lockPromptSlot(k,v){if(v)promptLocked[k]=v;else delete promptLocked[k];return promptLocked}
+
+/* JSON工具(大白讲技术参考短链无可读文本/评论未得,按主题自有实现):校验+美化+错误定位 */
+function jsonTool(text){try{var o=JSON.parse(text);return{ok:true,pretty:JSON.stringify(o,null,2),keys:o&&typeof o==="object"?Object.keys(o):[]}}catch(e){return{ok:false,error:String(e.message||e)}}}
+
+/* AI提示组件规范(小刷参考短链超时/评论未得,按主题自有实现):toast分级/队列/自动消失/可关 */
+var toastQueue=[];
+function showToast(msg,type,ms){
+ var t={msg:String(msg||""),type:type||"info",at:Date.now()};toastQueue.push(t);
+ var el=document.createElement("div");el.className="jz497-toast jz497-toast-"+t.type;el.setAttribute("role","status");
+ el.textContent=t.msg;el.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:"+(96+toastQueue.length*8)+"px;z-index:10000;background:rgba(28,32,38,.92);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;max-width:86vw;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:opacity .2s";
+ el.onclick=function(){el.remove()};
+ document.body.appendChild(el);
+ setTimeout(function(){el.style.opacity="0";setTimeout(function(){el.remove()},220)},ms||2600);
+ return t;
+}
+window.__jz497={version:"v4.25.0",LANGS:LANGS,BACKENDS:BACKENDS,SLOTS:SLOTS,setLang:setLang,curLang:curLang,bind:bind,oauthState:oauthState,applyUiJson:applyUiJson,slotRegistry:slotRegistry,addFiles:addFiles,attachments:function(){return atts.slice()},scanCli:scanCli,open:open,genPrompt:genPrompt,lockPromptSlot:lockPromptSlot,PROMPT_SLOTS:PROMPT_SLOTS,jsonTool:jsonTool,showToast:showToast,toastQueue:function(){return toastQueue.slice()}};
+if(curLang()!=="zh")document.documentElement.lang=curLang();
 })();
 </script>
 </body>

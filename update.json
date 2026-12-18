@@ -1,6 +1,6 @@
 {
-  "apkSha256": "d9166d9f13a19927b5b5523f8c901ac7846202d639ef9245f60f216eaafe799f",
-  "apkSize": 2412895,
+  "apkSha256": "1b6d96149449e64df74cb81bc3b7926e20070e5de8af5ae51fa9bce6cdbd0a73",
+  "apkSize": 2416990,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.4.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.18.1 小聚/她页视觉精修:柔光去硬光柱、人物放大渐变投影、气泡收小、输入钮线型图标、她页瓷砖等高/对比度/暗色表单;小聚说话去机器感v2+思考表达;小聚全部功能清单实测。",
-  "pageSha256": "e9224440e53013f8495b069e60d2ed9136002c8c6dd549ff130ace3c49b0a8a3",
-  "pageSize": 2668967,
+  "notes": "1.19.0 DSH2.1.1红圈适配:多Agent渠道绑定+OAuth状态+协议互转网关说明、六语(中英日俄西韩)、粘贴/拖拽附件、本机/WSL CLI扫描入口、插件插槽ui.json隐藏控制;无限提示词槽位生成、JSON工具、toast/下拉组件规范。",
+  "pageSha256": "e327f1ed17a4f4bdb1820bcddabebd843bd1b1465d59f8b98810a0b8962b45a5",
+  "pageSize": 2682399,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.24.0",
-  "version": "1.18.1",
-  "versionCode": 75,
-  "versionName": "1.18.1"
+  "pageVersion": "v4.25.0",
+  "version": "1.19.0",
+  "versionCode": 76,
+  "versionName": "1.19.0"
 }
