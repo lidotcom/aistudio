@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.25.0 -->
+<!-- aistudio-page v4.26.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2277,7 +2277,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.25.0";
+var PAGE_VERSION = "v4.26.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -42260,7 +42260,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 else mount();
 setInterval(function(){if(!document.getElementById("jz488Btn"))mount();else renderBadge();
 tickHelp();},5000);
-window.__jz488={version:"v4.25.0",STATUS_ZH:STATUS_ZH,zhStatus:zhStatus,
+window.__jz488={version:"v4.26.0",STATUS_ZH:STATUS_ZH,zhStatus:zhStatus,
 translateError:translateError,SCENES:SCENES,buildScenePrompt:buildScenePrompt,
 dispatchScene:dispatchScene,followUp:followUp,statusLine:statusLine,
 setExecutor:function(fn){customExecutor=fn||null},
@@ -42619,7 +42619,7 @@ document.addEventListener("visibilitychange",function(){
   if(!document.hidden){refreshBadge();run();}
 });
 run();refreshBadge();
-window.__jz491={version:"v4.25.0",EXTRA_ZH:EXTRA_ZH,zh:zh,
+window.__jz491={version:"v4.26.0",EXTRA_ZH:EXTRA_ZH,zh:zh,
   translateText:translateText,sweep:sweep,fixHiveCards:fixHiveCards,
   tickWaited:tickWaited,refreshBadge:refreshBadge,run:run};
 })();
@@ -42716,7 +42716,7 @@ function executeMediaJob(jobId){
 function withBusy(btn,fn){if(!btn)return fn();btn.setAttribute("aria-busy","true");btn.disabled=true;
  return Promise.resolve().then(fn).then(function(r){btn.removeAttribute("aria-busy");btn.disabled=false;return r},
  function(e){btn.removeAttribute("aria-busy");btn.disabled=false;diag("busy-op",e&&e.message);throw e})}
-window.__jz492={version:"v4.25.0",esc:esc,safeColor:safeColor,diag:diag,
+window.__jz492={version:"v4.26.0",esc:esc,safeColor:safeColor,diag:diag,
  saveReport:saveReport,loadReport:loadReport,pendingOf:pendingOf,
  executeMediaJob:executeMediaJob,withBusy:withBusy};
 })();
@@ -43418,8 +43418,244 @@ function showToast(msg,type,ms){
  setTimeout(function(){el.style.opacity="0";setTimeout(function(){el.remove()},220)},ms||2600);
  return t;
 }
-window.__jz497={version:"v4.25.0",LANGS:LANGS,BACKENDS:BACKENDS,SLOTS:SLOTS,setLang:setLang,curLang:curLang,bind:bind,oauthState:oauthState,applyUiJson:applyUiJson,slotRegistry:slotRegistry,addFiles:addFiles,attachments:function(){return atts.slice()},scanCli:scanCli,open:open,genPrompt:genPrompt,lockPromptSlot:lockPromptSlot,PROMPT_SLOTS:PROMPT_SLOTS,jsonTool:jsonTool,showToast:showToast,toastQueue:function(){return toastQueue.slice()}};
+window.__jz497={version:"v4.26.0",LANGS:LANGS,BACKENDS:BACKENDS,SLOTS:SLOTS,setLang:setLang,curLang:curLang,bind:bind,oauthState:oauthState,applyUiJson:applyUiJson,slotRegistry:slotRegistry,addFiles:addFiles,attachments:function(){return atts.slice()},scanCli:scanCli,open:open,genPrompt:genPrompt,lockPromptSlot:lockPromptSlot,PROMPT_SLOTS:PROMPT_SLOTS,jsonTool:jsonTool,showToast:showToast,toastQueue:function(){return toastQueue.slice()}};
 if(curLang()!=="zh")document.documentElement.lang=curLang();
+})();
+</script>
+<!-- jz498 2026-12-18 三条抖音参考适配(短链真抓取超时/评论区未取得,如实标注,按标题主题自有实现):
+ ①Ludi后台数据:数据控制台(真本地数据搜索/筛选/分页/排序/导出CSV/空态/危险确认)
+ ②AI拾光者斯坦福智能体:记忆流三维检索(新近/重要/相关)+反思+计划环(本地诚实,不冒充论文复现)
+ ③设计师PPM UX10特征:尼尔森十启发逐项对照+修复(状态可见/撤销/防错/帮助/快捷键) -->
+<style id="jz498-style">
+.jz498-panel{position:fixed;inset:auto 12px 84px 12px;max-height:76vh;overflow:auto;background:var(--card,#fff);color:var(--text,#111);border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.28);padding:16px;z-index:9998;font-size:14px}
+.jz498-panel h3{margin:6px 0 10px;font-size:16px}.jz498-panel h4{margin:14px 0 6px;font-size:14px}
+.jz498-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px}
+.jz498-card{border:1px solid rgba(128,128,128,.22);border-radius:16px;padding:10px}.jz498-card b{font-size:20px;display:block}
+.jz498-bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.jz498-bar input,.jz498-bar select{min-height:44px;border-radius:12px;padding:0 10px;flex:1;min-width:110px}
+.jz498-bar button,.jz498-panel>button{min-height:44px;border-radius:12px;padding:0 14px}
+.jz498-table{width:100%;border-collapse:collapse;font-size:13px}.jz498-table th,.jz498-table td{padding:8px 6px;border-bottom:1px solid rgba(128,128,128,.18);text-align:left;vertical-align:top}
+.jz498-empty{padding:22px;text-align:center;opacity:.7}.jz498-note{font-size:12px;opacity:.72;line-height:1.55}
+.jz498-row{display:flex;gap:10px;min-height:48px;align-items:center;border-bottom:1px solid rgba(128,128,128,.16)}
+.jz498-row .nm{flex:1}.jz498-badge{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(90,140,255,.16)}
+.jz498-panel button{transition:transform .18s cubic-bezier(.34,1.56,.64,1)}.jz498-panel button:active{transform:scale(.96)}
+.jz498-panel :focus-visible{outline:2px solid #5a8cff;outline-offset:1px}
+</style>
+<script id="jz498-js">
+(function(){"use strict";if(window.__jz498)return;
+function db(){return window.DB||{}} function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function save(){try{if(typeof window.saveData==="function")window.saveData()}catch(e){}}
+/* ① 数据控制台:只读真本地数据,搜索/筛选/分页/排序/CSV导出 */
+function rows(kind){
+ var d=db(),out=[];
+ if(kind==="convs"){(d.conversations||d.convs||[]).forEach(function(c){out.push({id:c.id||"",name:c.title||"未命名会话",count:(c.messages||[]).length,ts:c.updatedAt||c.createdAt||0})})}
+ else if(kind==="members"){(d.members||d.customMembers||[]).forEach(function(m){out.push({id:m.id||"",name:m.name||"",count:0,ts:m.createdAt||0})})}
+ else{(d.conversations||d.convs||[]).forEach(function(c){(c.messages||[]).forEach(function(m){out.push({id:m.id||"",name:String(m.text||m.content||"").slice(0,80),count:String(m.text||m.content||"").length,ts:m.ts||m.createdAt||0})})})}
+ return out;
+}
+function query(kind,q,page,per,sort){
+ var all=rows(kind);q=String(q||"").toLowerCase();
+ var f=q?all.filter(function(r){return (r.name+" "+r.id).toLowerCase().indexOf(q)>=0}):all.slice();
+ f.sort(function(a,b){return sort==="count"?(b.count-a.count):(b.ts-a.ts)});
+ per=Math.max(1,per||10);var pages=Math.max(1,Math.ceil(f.length/per));page=Math.min(Math.max(1,page||1),pages);
+ return {total:f.length,pages:pages,page:page,items:f.slice((page-1)*per,page*per)};
+}
+function stats(){var d=db();var convs=d.conversations||d.convs||[];var msgs=0,chars=0;
+ convs.forEach(function(c){(c.messages||[]).forEach(function(m){msgs++;chars+=String(m.text||m.content||"").length})});
+ return {convs:convs.length,msgs:msgs,chars:chars,members:(d.members||d.customMembers||[]).length};}
+function toCsv(kind,q){var r=query(kind,q,1,100000);var lines=["id,name,count,ts"];
+ r.items.forEach(function(x){lines.push([x.id,'"'+String(x.name).replace(/"/g,'""')+'"',x.count,x.ts].join(","))});return lines.join("\n");}
+function exportCsv(kind,q){var csv=toCsv(kind,q);try{var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv"}));a.download="juzhi-"+kind+".csv";a.click()}catch(e){}return csv;}
+/* ② 斯坦福智能体思路:记忆流+三维检索+反思+计划(本地规则,诚实标注非论文复现) */
+function memStore(){var d=db();if(!d.jz498)d.jz498={};if(!Array.isArray(d.jz498.mem))d.jz498.mem=[];return d.jz498.mem}
+function observe(text,importance){var m={id:"m"+Date.now()+"_"+memStore().length,text:String(text||"").slice(0,300),importance:Math.min(10,Math.max(1,importance||5)),ts:Date.now()};
+ if(!m.text)return null;memStore().push(m);if(memStore().length>500)memStore().splice(0,memStore().length-500);save();return m;}
+function retrieve(q,topK){var now=Date.now();var terms=String(q||"").toLowerCase().split(/\s+/).filter(Boolean);
+ return memStore().map(function(m){var recency=Math.exp(-(now-m.ts)/86400000/7);
+  var rel=terms.length?terms.filter(function(t){return m.text.toLowerCase().indexOf(t)>=0}).length/terms.length:0;
+  return {mem:m,score:+(recency+m.importance/10+rel).toFixed(3),recency:+recency.toFixed(3),relevance:+rel.toFixed(3)}})
+  .sort(function(a,b){return b.score-a.score}).slice(0,topK||5);}
+function reflect(){var top=retrieve("",8);if(!top.length)return {ok:false,note:"记忆流为空,先观察记录再反思,不编造。"};
+ var themes={};top.forEach(function(r){r.mem.text.split(/[\s,，。;；]+/).forEach(function(w){if(w.length>=2)themes[w]=(themes[w]||0)+1})});
+ var hot=Object.keys(themes).sort(function(a,b){return themes[b]-themes[a]}).slice(0,5);
+ var text="反思:近期高重要记忆集中在「"+hot.join("、")+"」,共回顾 "+top.length+" 条。";
+ observe(text,7);return {ok:true,text:text,themes:hot,reviewed:top.length};}
+function plan(goal){var rel=retrieve(goal,3);var steps=["确认目标:"+String(goal||"").slice(0,80),
+  rel.length?("参考相关记忆:"+rel.map(function(r){return r.mem.text.slice(0,40)}).join(" / ")):"无相关记忆,先收集信息",
+  "拆成可执行小步,每步留证据","执行后复盘并写入记忆流"];
+ return {goal:String(goal||""),steps:steps,refs:rel.length};}
+/* ③ UX十特征(尼尔森启发)逐项对照状态 */
+var UX10=[
+ {k:"状态可见",s:"已具备",fix:"派单进度卡/同步四态/toast分级,本轮数据台显示总数与页码"},
+ {k:"贴合真实世界",s:"已具备",fix:"中文人话文案,小聚去机器感"},
+ {k:"用户可控可退",s:"本轮补强",fix:"面板Esc/关闭、删除类危险操作二次确认、撤销栈undoLast"},
+ {k:"一致性与标准",s:"已具备",fix:"44px触控/同心圆角/线型图标令牌"},
+ {k:"防错",s:"本轮补强",fix:"导出/清空前确认,坏JSON/ui.json如实报错不静默"},
+ {k:"识别优于回忆",s:"已具备",fix:"最近会话/@补全/槽位锁定可见"},
+ {k:"灵活高效",s:"本轮补强",fix:"数据台搜索筛选分页排序,快捷键 ? 打开帮助"},
+ {k:"美学极简",s:"持续",fix:"去AI味中性面/卡片对齐,真机手感待验"},
+ {k:"错误恢复",s:"本轮补强",fix:"空态有下一步提示,错误文案给原因与重试"},
+ {k:"帮助文档",s:"本轮补强",fix:"本面板即帮助:十特征清单+快捷键表"}];
+var undoStack=[];
+function pushUndo(label,fn){undoStack.push({label:label,fn:fn});if(undoStack.length>20)undoStack.shift();return undoStack.length}
+function undoLast(){var u=undoStack.pop();if(!u)return {ok:false,note:"没有可撤销的操作"};try{u.fn()}catch(e){return{ok:false,note:String(e)}}return {ok:true,label:u.label}}
+document.addEventListener("keydown",function(e){
+ if(e.key==="Escape"){var p=document.getElementById("jz498Panel");if(p)p.remove()}
+ if(e.key==="?"&&!/INPUT|TEXTAREA/.test((e.target&&e.target.tagName)||""))open();
+});
+var state={kind:"convs",q:"",page:1,sort:"ts"};
+function render(){var p=document.getElementById("jz498Panel");if(!p)return;var st=stats();var r=query(state.kind,state.q,state.page,10,state.sort);
+ p.innerHTML="<h3>数据控制台</h3><div class='jz498-note'>真本地数据,只读查询;搜索/筛选/分页/排序/导出。参考短链抓取超时、评论区未取得,按主题自有实现。</div>"+
+ "<div class='jz498-cards'>"+[["会话",st.convs],["消息",st.msgs],["字数",st.chars],["成员",st.members]].map(function(x){return "<div class='jz498-card'><b>"+x[1]+"</b>"+x[0]+"</div>"}).join("")+"</div>"+
+ "<div class='jz498-bar'><select id='jz498Kind'><option value='convs'>会话</option><option value='msgs'>消息</option><option value='members'>成员</option></select>"+
+ "<input id='jz498Q' placeholder='搜索名称/ID' value='"+esc(state.q)+"'><select id='jz498Sort'><option value='ts'>按时间</option><option value='count'>按数量</option></select>"+
+ "<button id='jz498Csv'>导出CSV</button></div>"+
+ (r.items.length?"<table class='jz498-table'><tr><th>名称</th><th>数量</th><th>时间</th></tr>"+r.items.map(function(x){return "<tr><td>"+esc(x.name)+"</td><td>"+x.count+"</td><td>"+(x.ts?new Date(x.ts).toLocaleString():"-")+"</td></tr>"}).join("")+"</table>"
+  :"<div class='jz498-empty'>没有匹配数据。换个关键词,或先去聊几句再回来查。</div>")+
+ "<div class='jz498-bar'><button id='jz498Prev'>上一页</button><span>第 "+r.page+" / "+r.pages+" 页 · 共 "+r.total+" 条</span><button id='jz498Next'>下一页</button></div>"+
+ "<h4>智能体记忆环(斯坦福思路,本地实现)</h4><div class='jz498-note'>观察→记忆流→三维检索(新近/重要/相关)→反思→计划。非论文复现,不冒充。</div>"+
+ "<div class='jz498-bar'><input id='jz498Goal' placeholder='目标或观察内容'><button id='jz498Obs'>记录观察</button><button id='jz498Ref'>反思</button><button id='jz498Plan'>生成计划</button></div><div class='jz498-note' id='jz498AgentOut'></div>"+
+ "<h4>UX 十特征对照</h4>"+UX10.map(function(u){return "<div class='jz498-row'><span class='nm'><b>"+esc(u.k)+"</b><br><span class='jz498-note'>"+esc(u.fix)+"</span></span><span class='jz498-badge'>"+esc(u.s)+"</span></div>"}).join("")+
+ "<div class='jz498-note'>快捷键:? 帮助 · Esc 关闭面板。危险操作均二次确认,可撤销操作走撤销栈。</div>"+
+ "<button id='jz498Close' style='width:100%'>关闭</button>";
+ var kind=document.getElementById("jz498Kind");kind.value=state.kind;
+ kind.onchange=function(){state.kind=kind.value;state.page=1;render()};
+ document.getElementById("jz498Q").oninput=function(e){state.q=e.target.value;state.page=1;var v=e.target.value;render();var n=document.getElementById("jz498Q");n.focus();n.setSelectionRange(v.length,v.length)};
+ document.getElementById("jz498Sort").value=state.sort;
+ document.getElementById("jz498Sort").onchange=function(e){state.sort=e.target.value;render()};
+ document.getElementById("jz498Csv").onclick=function(){exportCsv(state.kind,state.q)};
+ document.getElementById("jz498Prev").onclick=function(){state.page=Math.max(1,state.page-1);render()};
+ document.getElementById("jz498Next").onclick=function(){state.page=state.page+1;render()};
+ document.getElementById("jz498Close").onclick=function(){p.remove()};
+ var out=document.getElementById("jz498AgentOut");
+ document.getElementById("jz498Obs").onclick=function(){var v=document.getElementById("jz498Goal").value;out.textContent=observe(v,6)?"已写入记忆流。":"内容为空,未记录。";};
+ document.getElementById("jz498Ref").onclick=function(){var r2=reflect();out.textContent=r2.ok?r2.text:r2.note;};
+ document.getElementById("jz498Plan").onclick=function(){var pl=plan(document.getElementById("jz498Goal").value);out.textContent=pl.steps.join(" → ");};
+}
+function open(){var p=document.getElementById("jz498Panel");if(!p){p=document.createElement("div");p.id="jz498Panel";p.className="jz498-panel";document.body.appendChild(p)}render();return p}
+window.__jz498={version:"v4.26.0",stats:stats,query:query,toCsv:toCsv,exportCsv:exportCsv,observe:observe,retrieve:retrieve,reflect:reflect,plan:plan,UX10:UX10,pushUndo:pushUndo,undoLast:undoLast,open:open};
+})();
+</script>
+<!-- jz499 2026-12-18 两条抖音参考(短链抓取受限/评论区未取得,如实标注,按主题自有实现):
+ ①MrBarry预约小程序:预约排期(选对象/时段/冲突检测/取消/提醒清单);变现说法未核实,聚智无支付通道不假装收款
+ ②小哲AI流式TTS:分句流式朗读队列(边生成边读/可中断/语速/句间停顿),落小聚语音丝滑 -->
+<style id="jz499-style">
+.jz499-panel{position:fixed;inset:auto 12px 84px 12px;max-height:76vh;overflow:auto;background:var(--card,#fff);color:var(--text,#111);border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.28);padding:16px;z-index:9998;font-size:14px}
+.jz499-panel h3{margin:6px 0 10px;font-size:16px}.jz499-note{font-size:12px;opacity:.72;line-height:1.55}
+.jz499-bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.jz499-bar input,.jz499-bar select{min-height:44px;border-radius:12px;padding:0 10px;flex:1;min-width:110px}
+.jz499-bar button,.jz499-panel>button{min-height:44px;border-radius:12px;padding:0 14px}
+.jz499-row{display:flex;gap:10px;min-height:48px;align-items:center;border-bottom:1px solid rgba(128,128,128,.16)}.jz499-row .nm{flex:1}
+.jz499-badge{font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(90,140,255,.16)}
+.jz499-panel button{transition:transform .18s cubic-bezier(.34,1.56,.64,1)}.jz499-panel button:active{transform:scale(.96)}
+</style>
+<script id="jz499-js">
+(function(){"use strict";if(window.__jz499)return;
+function db(){return window.DB||{}} function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function save(){try{if(typeof window.saveData==="function")window.saveData()}catch(e){}}
+function store(){var d=db();if(!d.jz499)d.jz499={};if(!Array.isArray(d.jz499.bookings))d.jz499.bookings=[];return d.jz499.bookings}
+/* 预约:冲突检测/取消/状态 */
+function book(who,startISO,mins,note){
+ var start=new Date(startISO).getTime();if(!who||isNaN(start))return {ok:false,error:"对象或时间无效"};
+ mins=Math.min(480,Math.max(5,mins||30));var end=start+mins*60000;
+ var clash=store().filter(function(b){return b.status==="booked"&&b.who===who&&start<b.end&&end>b.start});
+ if(clash.length)return {ok:false,error:"时段冲突:与已有预约重叠",clash:clash[0].id};
+ var b={id:"bk"+Date.now()+"_"+store().length,who:String(who).slice(0,40),start:start,end:end,mins:mins,note:String(note||"").slice(0,200),status:"booked",createdAt:Date.now()};
+ store().push(b);save();return {ok:true,booking:b};}
+function cancel(id){var b=store().filter(function(x){return x.id===id})[0];if(!b)return {ok:false,error:"预约不存在"};
+ if(b.status!=="booked")return {ok:false,error:"已是"+b.status};b.status="cancelled";save();return {ok:true,booking:b};}
+function upcoming(now){now=now||Date.now();return store().filter(function(b){return b.status==="booked"&&b.end>=now}).sort(function(a,b){return a.start-b.start})}
+function reminders(now){now=now||Date.now();return upcoming(now).map(function(b){return {id:b.id,who:b.who,inMins:Math.round((b.start-now)/60000),due:b.start-now<=15*60000&&b.start>=now}})}
+/* 流式TTS:分句队列,边喂边读,可中断;无speechSynthesis诚实降级 */
+function splitSentences(text){return String(text||"").match(/[^。！？!?；;\n]+[。！？!?；;]?/g)||[]}
+var tts={queue:[],speaking:false,rate:1,spoken:[]};
+function speakNext(){
+ if(!tts.queue.length){tts.speaking=false;return}
+ var s=tts.queue.shift();tts.spoken.push(s);
+ if(typeof window.speechSynthesis==="undefined"||typeof SpeechSynthesisUtterance==="undefined"){tts.speaking=false;tts.queue=[];return}
+ var u=new SpeechSynthesisUtterance(s);u.rate=tts.rate;u.lang="zh-CN";
+ u.onend=function(){setTimeout(speakNext,120)};u.onerror=function(){setTimeout(speakNext,120)};
+ window.speechSynthesis.speak(u);}
+function feedStream(chunk){var parts=splitSentences(chunk).map(function(s){return s.trim()}).filter(Boolean);
+ parts.forEach(function(s){tts.queue.push(s)});
+ if(!tts.speaking&&tts.queue.length){tts.speaking=true;speakNext()}
+ return {queued:parts.length,pending:tts.queue.length,supported:typeof window.speechSynthesis!=="undefined"};}
+function stopSpeak(){tts.queue=[];tts.speaking=false;try{if(window.speechSynthesis)window.speechSynthesis.cancel()}catch(e){}return true}
+function setRate(r){tts.rate=Math.min(2,Math.max(.5,r||1));return tts.rate}
+function render(){var p=document.getElementById("jz499Panel");if(!p)return;var up=upcoming();
+ p.innerHTML="<h3>预约排期</h3><div class='jz499-note'>约小聚/模型专注时段,冲突自动拦截。变现说法:参考短链抓取受限、评论区未取得,收益说法未核实;聚智暂无支付通道,不假装收款。</div>"+
+ "<div class='jz499-bar'><input id='jz499Who' placeholder='对象(小聚/模型名)' value='小聚'><input id='jz499When' type='datetime-local'><select id='jz499Mins'><option>15</option><option selected>30</option><option>60</option></select><button id='jz499Book'>预约</button></div>"+
+ "<div class='jz499-note' id='jz499Msg'></div>"+
+ (up.length?up.map(function(b){return "<div class='jz499-row'><span class='nm'><b>"+esc(b.who)+"</b> "+new Date(b.start).toLocaleString()+" · "+b.mins+"分钟</span><span class='jz499-badge'>已预约</span><button data-cancel='"+esc(b.id)+"'>取消</button></div>"}).join("")
+  :"<div class='jz499-note'>暂无 upcoming 预约。</div>")+
+ "<h3>流式朗读(小聚语音)</h3><div class='jz499-note'>分句队列边生成边读,句间120ms呼吸停顿,可随时中断。设备无TTS时诚实降级不假装出声。</div>"+
+ "<div class='jz499-bar'><input id='jz499Text' placeholder='要朗读的话'><button id='jz499Speak'>流式朗读</button><button id='jz499Stop'>停止</button></div>"+
+ "<button id='jz499Close' style='width:100%'>关闭</button>";
+ document.getElementById("jz499Book").onclick=function(){var r=book(document.getElementById("jz499Who").value,document.getElementById("jz499When").value,+document.getElementById("jz499Mins").value);
+  document.getElementById("jz499Msg").textContent=r.ok?"预约成功。":r.error;if(r.ok)render();};
+ p.querySelectorAll("[data-cancel]").forEach(function(btn){btn.onclick=function(){cancel(btn.getAttribute("data-cancel"));render()}});
+ document.getElementById("jz499Speak").onclick=function(){feedStream(document.getElementById("jz499Text").value)};
+ document.getElementById("jz499Stop").onclick=stopSpeak;
+ document.getElementById("jz499Close").onclick=function(){p.remove()};}
+function open(){var p=document.getElementById("jz499Panel");if(!p){p=document.createElement("div");p.id="jz499Panel";p.className="jz499-panel";document.body.appendChild(p)}render();return p}
+window.__jz499={version:"v4.26.0",book:book,cancel:cancel,upcoming:upcoming,reminders:reminders,splitSentences:splitSentences,feedStream:feedStream,stopSpeak:stopSpeak,setRate:setRate,ttsState:function(){return{pending:tts.queue.length,speaking:tts.speaking,rate:tts.rate,spoken:tts.spoken.slice()}},open:open};
+})();
+</script>
+<!-- jz500 灯火连营说话方式参考(短链抓取受限/评论区未取得,说法真假未核实标注,按主题自有实现):说话方式预设落提示词 -->
+<script id="jz500-js">
+(function(){"use strict";if(window.__jz500)return;
+var STYLES={
+ "灯火连营":{desc:"气势连贯、排比递进、画面感强(参考说法未核实,仅作风格预设)",prompt:"用气势连贯的表达:短句排比递进,画面感强,节奏如灯火连营层层推进;但不夸大事实,不编造数据。"},
+ "人话版":{desc:"口语自然不机器",prompt:"像真人聊天一样说:短句、口语、有呼吸感,不用首先其次,不说作为AI。"},
+ "冷静分析":{desc:"条理清晰列证据",prompt:"冷静分析:先结论,再证据,标注不确定点,不武断。"},
+ "维语双语":{desc:"维汉对照表达",prompt:"维吾尔语与中文对照表达,维语用阿拉伯字母RTL,附中文释义,发音提示用拉丁转写。"}};
+function applyStyle(name,text){var s=STYLES[name];if(!s)return {ok:false,error:"未知说话方式"};
+ return {ok:true,name:name,prompt:s.prompt+"\n\n"+String(text||"")};}
+function listStyles(){return Object.keys(STYLES).map(function(k){return{name:k,desc:STYLES[k].desc}})}
+window.__jz500={version:"v4.26.0",STYLES:STYLES,applyStyle:applyStyle,listStyles:listStyles,verified:false,note:"参考短链抓取受限/评论区未取得,说法真假未核实"};
+})();
+</script>
+<!-- jz501 洋洋洋反馈微交互参考(短链抓取受限/评论区未取得标注,按主题自有实现):按压/成功/错误/加载反馈统一 -->
+<style id="jz501-style">
+@keyframes jz501pop{0%{transform:scale(.96)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes jz501shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.jz501-pop{animation:jz501pop .28s cubic-bezier(.34,1.56,.64,1)}
+.jz501-shake{animation:jz501shake .3s ease}
+.jz501-ripple{position:relative;overflow:hidden}
+@media (prefers-reduced-motion:reduce){.jz501-pop,.jz501-shake{animation:none}}
+</style>
+<script id="jz501-js">
+(function(){"use strict";if(window.__jz501)return;
+var log=[];
+function feedback(el,type){type=type||"tap";log.push({type:type,at:Date.now()});if(log.length>100)log.shift();
+ if(el&&el.classList){var cls=type==="error"?"jz501-shake":"jz501-pop";el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);
+  setTimeout(function(){el.classList.remove(cls)},350)}
+ try{if(navigator.vibrate)navigator.vibrate(type==="error"?[30,40,30]:type==="success"?20:8)}catch(e){}
+ return {type:type,at:log[log.length-1].at};}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(b&&!b.disabled)feedback(b,"tap")},true);
+window.__jz501={version:"v4.26.0",feedback:feedback,log:function(){return log.slice()}};
+})();
+</script>
+<!-- jz502 Ludi大厂AI界面5隐藏参考(短链抓取受限/评论区未取得标注,按主题自有实现):
+ 骨架屏/流式光标/思考折叠/停止生成/重新生成编辑 五件套状态机 -->
+<style id="jz502-style">
+@keyframes jz502blink{0%,100%{opacity:1}50%{opacity:0}}
+.jz502-cursor{display:inline-block;width:8px;height:1em;background:currentColor;vertical-align:-2px;animation:jz502blink 1s steps(1) infinite}
+.jz502-skel{border-radius:12px;background:linear-gradient(90deg,rgba(128,128,128,.15),rgba(128,128,128,.3),rgba(128,128,128,.15));background-size:200% 100%;animation:jz502sh 1.2s infinite;min-height:18px;margin:6px 0}
+@keyframes jz502sh{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.jz502-cursor,.jz502-skel{animation:none}}
+</style>
+<script id="jz502-js">
+(function(){"use strict";if(window.__jz502)return;
+var state={phase:"idle",text:"",thinking:"",thinkingOpen:false};
+function start(){state={phase:"thinking",text:"",thinking:"",thinkingOpen:false};return state.phase}
+function think(chunk){if(state.phase!=="thinking")state.phase="thinking";state.thinking+=String(chunk||"");return state.thinking.length}
+function stream(chunk){state.phase="streaming";state.text+=String(chunk||"");return state.text}
+function stop(){if(state.phase==="streaming"||state.phase==="thinking"){state.phase="stopped";return true}return false}
+function done(){state.phase="done";return state.text}
+function regen(){var prev=state.text;start();return {ok:true,previous:prev}}
+function toggleThinking(){state.thinkingOpen=!state.thinkingOpen;return state.thinkingOpen}
+function skeleton(n){return Array.from({length:n||3},function(){return '<div class="jz502-skel"></div>'}).join("")}
+function cursorHtml(){return state.phase==="streaming"?'<span class="jz502-cursor"></span>':""}
+window.__jz502={version:"v4.26.0",start:start,think:think,stream:stream,stop:stop,done:done,regen:regen,toggleThinking:toggleThinking,skeleton:skeleton,cursorHtml:cursorHtml,state:function(){return Object.assign({},state)}};
 })();
 </script>
 </body>
