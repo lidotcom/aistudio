@@ -1,6 +1,6 @@
 {
-  "apkSha256": "413a8239bc95f791f89fa9fd4f8baed995e9c26d6237b850de18834ef9dc0eed",
-  "apkSize": 2408798,
+  "apkSha256": "d9166d9f13a19927b5b5523f8c901ac7846202d639ef9245f60f216eaafe799f",
+  "apkSize": 2412895,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.4.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.18.0 红圈修复:小聚全屏沉浸舞台、四页签线型图标、她页深蓝分组三瓷砖、对话方式/模式行式弹层、子代理步进器真接派单池、Agent预设六行、小聚说话口语化分句、20条设计参考复核补缺。",
-  "pageSha256": "282b1cab97576bde3b5d7608ed162f9e882be66924cc390803613124269a438f",
-  "pageSize": 2658234,
+  "notes": "1.18.1 小聚/她页视觉精修:柔光去硬光柱、人物放大渐变投影、气泡收小、输入钮线型图标、她页瓷砖等高/对比度/暗色表单;小聚说话去机器感v2+思考表达;小聚全部功能清单实测。",
+  "pageSha256": "e9224440e53013f8495b069e60d2ed9136002c8c6dd549ff130ace3c49b0a8a3",
+  "pageSize": 2668967,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.23.0",
-  "version": "1.18.0",
-  "versionCode": 74,
-  "versionName": "1.18.0"
+  "pageVersion": "v4.24.0",
+  "version": "1.18.1",
+  "versionCode": 75,
+  "versionName": "1.18.1"
 }
