@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.22.1 -->
+<!-- aistudio-page v4.23.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2277,7 +2277,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.22.1";
+var PAGE_VERSION = "v4.23.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -42260,7 +42260,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 else mount();
 setInterval(function(){if(!document.getElementById("jz488Btn"))mount();else renderBadge();
 tickHelp();},5000);
-window.__jz488={version:"v4.22.1",STATUS_ZH:STATUS_ZH,zhStatus:zhStatus,
+window.__jz488={version:"v4.23.0",STATUS_ZH:STATUS_ZH,zhStatus:zhStatus,
 translateError:translateError,SCENES:SCENES,buildScenePrompt:buildScenePrompt,
 dispatchScene:dispatchScene,followUp:followUp,statusLine:statusLine,
 setExecutor:function(fn){customExecutor=fn||null},
@@ -42619,7 +42619,7 @@ document.addEventListener("visibilitychange",function(){
   if(!document.hidden){refreshBadge();run();}
 });
 run();refreshBadge();
-window.__jz491={version:"v4.22.1",EXTRA_ZH:EXTRA_ZH,zh:zh,
+window.__jz491={version:"v4.23.0",EXTRA_ZH:EXTRA_ZH,zh:zh,
   translateText:translateText,sweep:sweep,fixHiveCards:fixHiveCards,
   tickWaited:tickWaited,refreshBadge:refreshBadge,run:run};
 })();
@@ -42716,9 +42716,436 @@ function executeMediaJob(jobId){
 function withBusy(btn,fn){if(!btn)return fn();btn.setAttribute("aria-busy","true");btn.disabled=true;
  return Promise.resolve().then(fn).then(function(r){btn.removeAttribute("aria-busy");btn.disabled=false;return r},
  function(e){btn.removeAttribute("aria-busy");btn.disabled=false;diag("busy-op",e&&e.message);throw e})}
-window.__jz492={version:"v4.22.1",esc:esc,safeColor:safeColor,diag:diag,
+window.__jz492={version:"v4.23.0",esc:esc,safeColor:safeColor,diag:diag,
  saveReport:saveReport,loadReport:loadReport,pendingOf:pendingOf,
  executeMediaJob:executeMediaJob,withBusy:withBusy};
+})();
+</script>
+
+<!-- ===== jz493 红圈修复轮 (2026-12-18) 自有实现 =====
+依据 dsh-redcircle-20261218/REPORT.md 逐项:全屏沉浸舞台/四页签线型图标/她页深蓝分组
+三瓷砖/陪伴她对话顺序/对话方式行式弹层/子代理步进器(真接派单池并发)/Agent预设逐行/
+字体聊天框胶囊细节/小聚说话去机器感(口语化后处理+分句节奏+TTS衔接)。
+只取布局参数与形态,不抄 DSH 代码/文案/资产,小聚保留自有形象。 -->
+<style id="jz493-style">
+/* ---- 全屏沉浸:小屋整页深海,舞台去卡片边框铺满 ---- */
+#cpView{background:linear-gradient(180deg,#7fc6de 0%,#3d94bd 22%,#1d6391 48%,#123f6b 74%,#0b2a4e 100%)!important;color:#eef6ff}
+#cpView .cp-top{padding:calc(10px + env(safe-area-inset-top)) 14px 4px;position:relative;z-index:5}
+#cpView .cp-back,#cpView .cp-iconbtn{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.38);
+ background:rgba(10,38,66,.34);color:#fff;font-size:17px;backdrop-filter:blur(10px) saturate(1.4);-webkit-backdrop-filter:blur(10px) saturate(1.4);
+ display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+#cpView .cp-back:active,#cpView .cp-iconbtn:active{transform:scale(.92)}
+#cpView .cp-topcap{flex:1;display:flex;justify-content:center;min-width:0}
+#cpView .cp-cap{background:rgba(10,38,66,.38);border:1px solid rgba(255,255,255,.34);color:#fff;border-radius:999px;
+ padding:7px 16px;font-size:13.5px;font-weight:600;letter-spacing:.02em;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+ max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cpView .cp-body2{padding:2px 14px 12px;scrollbar-width:none}
+#cpView .cp-body2::-webkit-scrollbar{display:none}
+body #cpView .cp-stage{margin:-2px -14px 0;border-radius:0!important;box-shadow:none!important;overflow:hidden;
+ min-height:min(68dvh,640px);display:flex;flex-direction:column;justify-content:flex-end;padding:44px 12px 0;
+ background:radial-gradient(ellipse 72% 36% at 50% -8%,rgba(255,255,244,.6),rgba(255,255,244,0) 70%),
+ linear-gradient(180deg,#8fd3e6 0%,#4aa6cb 20%,#2a78a8 46%,#164c7c 74%,#0d2f55 100%)}
+#cpView .cp-status{top:12px;left:50%;transform:translateX(-50%);font-size:12.5px;padding:6px 14px;white-space:nowrap}
+#cpView .cp-stagebtns{display:none}
+#cpView .cp-bubble{margin:0 auto 2px;max-width:88%;font-size:15px;line-height:1.6;padding:11px 16px;border-radius:19px;
+ background:rgba(255,255,255,.96);box-shadow:0 12px 30px rgba(6,26,50,.28)}
+#cpView .cp-char{width:min(430px,94vw);margin:0 auto -6px}
+#cpView .cp-deco{height:72px}
+#cpView .cp-msgs{margin-top:14px;gap:9px;padding-bottom:4px}
+#cpView .cp-msg{font-size:14.5px;line-height:1.62;padding:10px 14px;border-radius:18px}
+#cpView .cp-msg.me{background:#cfe0ff;color:#16305c;border-bottom-right-radius:7px}
+#cpView .cp-msg.her{background:rgba(255,255,255,.95);color:#1c2b45;border-bottom-left-radius:7px}
+#cpView .cp-empty{color:rgba(238,246,255,.85)}
+#cpView .cp-notif{background:rgba(255,255,255,.16);color:#eaf4ff;border:1px solid rgba(255,255,255,.22)}
+/* 输入+底栏融入深色沉浸层 */
+#cpView .cp-inputbar{background:rgba(8,32,58,.55);border-top:1px solid rgba(255,255,255,.14);
+ backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);padding:9px 12px}
+#cpView .cp-inputbar input{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);color:#fff;
+ border-radius:999px;padding:12px 16px;font-size:15px}
+#cpView .cp-inputbar input::placeholder{color:rgba(238,246,255,.62)}
+#cpView .cp-icbtn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.26);color:#fff;width:44px;height:44px}
+#cpView .cp-sendbtn{width:44px;height:44px;background:#3f7fe0;box-shadow:0 6px 16px rgba(20,70,150,.45)}
+body #cpView .cp-nav{background:rgba(7,28,52,.72)!important;border-top:1px solid rgba(255,255,255,.13);
+ backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);box-shadow:none}
+#cpView .cp-nav button{color:rgba(220,236,255,.66);font-size:12px;padding:8px 0 7px;gap:3px;min-height:52px}
+#cpView .cp-nav button .ci{display:flex;line-height:0}
+#cpView .cp-nav button .ci svg{width:23px;height:23px}
+#cpView .cp-nav button.on{color:#fff;font-weight:700}
+#cpView .cp-nav .dz-pill{background:rgba(255,255,255,.16)!important;opacity:1}
+/* ---- 她/记忆/交代:深蓝分组 ---- */
+#cpView .cp-card{background:rgba(10,40,72,.52);border:1px solid rgba(255,255,255,.15);border-radius:20px;
+ box-shadow:0 10px 26px rgba(4,20,42,.28);color:#eef6ff;padding:6px 14px 10px;margin-bottom:14px;
+ backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#cpView .cp-card h3{font-size:12.5px;font-weight:650;letter-spacing:.06em;color:rgba(196,222,248,.82);margin:10px 0 2px}
+#cpView .cp-row{padding:13px 2px;border-bottom:1px solid rgba(255,255,255,.1);min-height:48px}
+#cpView .cp-row .rt .a{font-size:15px;color:#f2f8ff}
+#cpView .cp-row .rt .b{font-size:12.5px;color:rgba(203,226,250,.72);line-height:1.5}
+#cpView .cp-row .chev{color:rgba(203,226,250,.8);font-size:15px;white-space:nowrap}
+#cpView .hint{color:rgba(203,226,250,.72);font-size:12.5px;line-height:1.6}
+#cpView .switchrow{color:#f2f8ff;padding:13px 2px;border-bottom:1px solid rgba(255,255,255,.1)}
+#cpView .hintline{color:rgba(203,226,250,.72)}
+#cpView .cp-tiles{gap:10px;margin-bottom:14px}
+#cpView .cp-tile{background:rgba(10,40,72,.55);border:1px solid rgba(255,255,255,.16);color:#eef6ff;border-radius:18px;
+ padding:16px 4px 14px;font-size:13.5px;font-weight:600;box-shadow:0 10px 24px rgba(4,20,42,.26);min-height:84px;justify-content:center}
+#cpView .cp-tile .ci{display:flex;line-height:0;color:#bfe0ff}
+#cpView .cp-tile .ci svg{width:26px;height:26px}
+#cpView .cp-tile:active{transform:scale(.96)}
+#cpView .jz493-rel{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:4px 2px 12px;
+ font-size:12.5px;color:rgba(203,226,250,.85)}
+#cpView .jz493-rel b{color:#fff;font-size:13.5px}
+#cpView .cp-mem{border-bottom:1px solid rgba(255,255,255,.1)}
+#cpView .cp-mem .mt{color:#f2f8ff;font-size:14.5px}
+#cpView .cp-mem .mm{color:rgba(203,226,250,.7)}
+#cpView .cp-form input[type='text'],#cpView .cp-form textarea,#cpView .cp-form select{
+ background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.24);color:#fff;border-radius:14px;padding:12px 14px;font-size:14.5px}
+#cpView .field label{color:rgba(203,226,250,.85);font-size:12.5px}
+#cpView .ghostbtn{background:rgba(255,255,255,.13);color:#eef6ff;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:11px 18px;font-size:14px}
+#cpView .primarybtn{border-radius:999px;padding:11px 20px;font-size:14px}
+#cpView .cp-chipbtn{background:rgba(255,255,255,.14);color:#dceeff;padding:8px 15px;font-size:13px;min-height:38px}
+#cpView .cp-chipbtn.on{background:#3f7fe0;color:#fff}
+#cpView .cp-gal .g{background:rgba(10,40,72,.55);color:#eef6ff;border:1px solid rgba(255,255,255,.14)}
+#cpView .cp-gal .gd{color:rgba(203,226,250,.72)}
+/* 行式弹层(对话方式/模式/步进器) */
+.jz493-mask{position:fixed;inset:0;z-index:90;background:rgba(5,18,36,.46);display:flex;align-items:flex-end;justify-content:center;
+ animation:jz493fade .22s ease both}
+@keyframes jz493fade{from{opacity:0}to{opacity:1}}
+.jz493-sheet{width:min(520px,100%);background:#102f52;color:#eef6ff;border-radius:26px 26px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));
+ box-shadow:0 -18px 50px rgba(3,14,30,.5);animation:jz493rise .34s cubic-bezier(.2,.9,.25,1) both}
+@keyframes jz493rise{from{transform:translateY(46px);opacity:.4}to{transform:none;opacity:1}}
+.jz493-grab{width:42px;height:5px;border-radius:99px;background:rgba(255,255,255,.32);margin:2px auto 12px}
+.jz493-sheet h4{font-size:16px;font-weight:700;margin:0 0 4px}
+.jz493-sheet .sub{font-size:12.5px;color:rgba(203,226,250,.78);margin-bottom:10px;line-height:1.6}
+.jz493-opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:rgba(255,255,255,.07);
+ border:1px solid rgba(255,255,255,.13);border-radius:16px;padding:14px 16px;margin-top:10px;color:#eef6ff;cursor:pointer;min-height:56px}
+.jz493-opt .ot{flex:1}.jz493-opt .oa{font-size:15px;font-weight:600}.jz493-opt .ob{font-size:12.5px;color:rgba(203,226,250,.78);margin-top:2px;line-height:1.5}
+.jz493-opt .ck{color:#7db4ff;font-size:17px;font-weight:700}
+.jz493-opt:active{transform:scale(.985)}
+.jz493-step{display:flex;align-items:center;gap:14px;padding:14px 2px;border-bottom:1px solid rgba(255,255,255,.1)}
+.jz493-step .st{flex:1}.jz493-step .sa{font-size:15px;font-weight:600}.jz493-step .sb{font-size:12.5px;color:rgba(203,226,250,.78);margin-top:2px}
+.jz493-step .ctl{display:flex;align-items:center;gap:12px}
+.jz493-step .ctl button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.3);
+ background:rgba(255,255,255,.1);color:#fff;font-size:19px;cursor:pointer}
+.jz493-step .ctl button:active{transform:scale(.9)}
+.jz493-step .val{font-size:17px;font-weight:700;min-width:44px;text-align:center;font-variant-numeric:tabular-nums}
+/* 字体/聊天框/胶囊细节(全页) */
+.msg .body{font-size:16px;line-height:1.66;letter-spacing:.002em}
+.capsule{font-size:13.5px;font-weight:600}
+@media (prefers-reduced-motion:reduce){.jz493-sheet,.jz493-mask{animation:none}}
+/* 20条参考复核补缺:抽屉双对齐线/嵌套圆角同心/弹窗吸底主操作 */
+#drawer .conv,#drawer .drow{padding-left:10px}
+#drawer .conv .ct,#drawer .drow .dt{margin-left:0}
+#cpView .cp-card{border-radius:20px}
+#cpView .cp-tile{border-radius:16px}
+#cpView .cp-row .rt .a{letter-spacing:.002em}
+.jz493-sheet .jz493-opt{border-radius:16px}
+
+</style>
+<script id="jz493-js">
+(function(){
+"use strict";if(window.__jz493)return;window.__jz493=1;
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+/* 线型图标(自有 SVG 路径,stroke 1.8,圆角端点) */
+function icon(name){
+ var p={
+  home:"<path d='M4 11.5 12 4l8 7.5'/><path d='M6.5 10v9h11v-9'/><path d='M10 19v-5h4v5'/>",
+  book:"<path d='M6 3.5h13v17H6z'/><path d='M6 3.5v17'/><path d='M9.5 8h6M9.5 12h6'/>",
+  list:"<path d='M9 6h11M9 12h11M9 18h11'/><path d='m3.5 6 1.2 1.2L7 4.8M3.5 12l1.2 1.2L7 10.8M3.5 18l1.2 1.2L7 16.8'/>",
+  her:"<circle cx='12' cy='8' r='3.6'/><path d='M5 20c1.2-3.4 3.8-5 7-5s5.8 1.6 7 5'/>",
+  chat:"<path d='M4 5.5h16v10H9l-5 4z'/>",
+  clock:"<circle cx='12' cy='12' r='8.5'/><path d='M12 7.5V12l3 2'/>",
+  voice:"<path d='M4 10v4M8 7v10M12 4.5v15M16 7v10M20 10v4'/>",
+  note:"<path d='M6 3.5h9L19 7v13.5H6z'/><path d='M14.5 3.5V7.5H19'/><path d='M9.5 12h5M9.5 15.5h5'/>",
+  phone:"<rect x='7' y='3' width='10' height='18' rx='2.4'/><path d='M11 17.8h2'/>"
+ }[name]||"";
+ return "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'>"+p+"</svg>";
+}
+/* ---- 底栏四页签:门廊移入「她」页行,顶栏只留历史钮 ---- */
+function fixChrome(){
+ var nav=$("cpNav");if(!nav)return;
+ var porch=nav.querySelector("[data-tab='porch']");if(porch)porch.remove();
+ var map={home:"home",memory:"book",errands:"list",her:"her"};
+ nav.querySelectorAll("button").forEach(function(b){
+  var ci=b.querySelector(".ci");if(ci)ci.innerHTML=icon(map[b.getAttribute("data-tab")]||"home");
+ });
+ var chats=$("cpTopChats");if(chats)chats.remove();
+ var dyn=$("cpTopDyn");if(dyn)dyn.innerHTML=icon("clock");
+ var back=$("cpBack");if(back)back.innerHTML="<svg viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='m14.5 5.5-6 6.5 6 6.5'/></svg>";
+}
+/* ---- 弹层 ---- */
+function sheet(title,sub,bodyHtml,onMount){
+ var mask=document.createElement("div");mask.className="jz493-mask";
+ mask.innerHTML="<div class='jz493-sheet' role='dialog' aria-label='"+esc(title)+"'><div class='jz493-grab'></div><h4>"+esc(title)+"</h4>"+
+  (sub?"<div class='sub'>"+esc(sub)+"</div>":"")+bodyHtml+"</div>";
+ mask.addEventListener("click",function(e){if(e.target===mask)mask.remove()});
+ document.body.appendChild(mask);
+ if(onMount)onMount(mask,function(){mask.remove()});
+ return mask;
+}
+function optRow(val,a,b,on){return "<button class='jz493-opt' data-v='"+esc(val)+"'><span class='ot'><span class='oa'>"+esc(a)+"</span>"+
+ (b?"<div class='ob'>"+esc(b)+"</div>":"")+"</span>"+(on?"<span class='ck'>✓</span>":"")+"</button>"}
+/* ---- 子代理步进器:真接派单池并发 + 递归深度存设置并在蜂巢/流水线读取 ---- */
+function subCfg(){
+ try{
+  var s=(window.DB&&DB.settings)||{};
+  if(!s.subAgent)s.subAgent={depth:3,parallel:3};
+  return s.subAgent;
+ }catch(e){return{depth:3,parallel:3}}
+}
+function applyParallel(n){
+ var R=window.__jzRefInt;
+ var pool=R&&(R.dispatchPool||R.pool);if(pool&&pool.setConcurrency)pool.setConcurrency(n);
+}
+function openStepper(){
+ var c=subCfg();
+ function row(key,a,b,min,max){
+  return "<div class='jz493-step'><div class='st'><div class='sa'>"+a+"</div><div class='sb'>"+b+"</div></div>"+
+   "<div class='ctl'><button data-k='"+key+"' data-d='-1' aria-label='减少'>−</button><span class='val' id='jz493v-"+key+"'>"+c[key]+"</span>"+
+   "<button data-k='"+key+"' data-d='1' aria-label='增加'>+</button></div></div>";
+ }
+ sheet("子代理","同时运行上限会立刻作用到派单池;递归深度限制子代理再派子代理的层数。",
+  row("depth","最大递归深度","子代理往下再分工的层数上限(1–10 层)",1,10)+
+  row("parallel","同时运行上限","同一时间最多几个子代理在跑(1–10 个)",1,10),
+  function(mask){
+   mask.querySelectorAll("[data-k]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+     var k=btn.getAttribute("data-k"),d=parseInt(btn.getAttribute("data-d"),10);
+     c[k]=Math.max(1,Math.min(10,(c[k]|0||1)+d));
+     var v=$("jz493v-"+k);if(v)v.textContent=c[k];
+     if(k==="parallel")applyParallel(c.parallel);
+     if(window.saveData)saveData();
+     if(window.toast)toast(k==="parallel"?("同时运行上限 "+c.parallel+" 个,已生效"):("最大递归深度 "+c.depth+" 层"));
+    });
+   });
+  });
+}
+window.__jz493Stepper=openStepper;
+window.__jz493SubCfg=subCfg;
+/* ---- 她页重组 ---- */
+function rowHtml(id,a,b,chev){
+ return "<div class='cp-row' id='"+id+"'><div class='rt'><div class='a'>"+esc(a)+"</div>"+
+  (b?"<div class='b'>"+esc(b)+"</div>":"")+"</div><span class='chev'>"+(chev||"›")+"</span></div>";
+}
+function transformHer(){
+ var body=$("cpBody");if(!body||body.dataset.jz493her)return;
+ var tiles=body.querySelector(".cp-tiles");if(!tiles)return;
+ body.dataset.jz493her="1";
+ var c=(window.ch?ch():{}),p=(window.activePack?activePack():{charName:"小聚"});
+ /* 关系大卡 -> 标题下小字行 */
+ var cards=body.querySelectorAll(".cp-card");
+ var relCard=cards[0];
+ var relLevel="",relNext="";
+ if(relCard){
+  var m=relCard.textContent.match(/(初识|熟悉|亲近|默契|知己|家人)/);if(m)relLevel=m[1];
+  var m2=relCard.textContent.match(/再\s*\d+\s*分到「[^」]+」|已经是最高啦/);if(m2)relNext=m2[0];
+  var rel=document.createElement("div");rel.className="jz493-rel";
+  rel.innerHTML="<span>对话方式 · <b>"+(c.chatStyle==="full"?"完整":"轻量")+"</b></span>"+
+   "<span>你们的关系 <b>"+esc(relLevel||"初识")+"</b>"+(relNext?" · "+esc(relNext):"")+"</span>";
+  relCard.replaceWith(rel);
+ }
+ /* 三瓷砖:聊天记录/她的声音/她的设定;手机上的她降为行 */
+ var mobile=$("herMobile");
+ var tileIcon={herChats:"chat",herVoiceTile:"voice",herProfileTile:"note"};
+ tiles.querySelectorAll(".cp-tile").forEach(function(t){
+  var ci=t.querySelector(".ci");if(ci&&tileIcon[t.id])ci.innerHTML=icon(tileIcon[t.id]);
+ });
+ if(mobile)mobile.remove();
+ /* 陪伴组顺序:她一直在/留意通知/她多主动/她会提起什么(+悬浮窗/门廊/手机上的她收尾) */
+ var always=$("herAlways"),notif=$("herNotifRow"),pro=$("herProactiveRow"),ment=$("herMentionsRow"),ov=$("herOverlayRow");
+ var compCard=pro?pro.closest(".cp-card"):null;
+ if(compCard&&always){
+  var alwaysRow=always.closest(".switchrow")||always.closest("label");
+  [alwaysRow,notif,pro,ment,ov].forEach(function(el){if(el)compCard.appendChild(el)});
+  var extra=document.createElement("div");
+  extra.innerHTML=rowHtml("jz493Porch","门廊","她在门廊里留言、等你回来时说的话")+
+   rowHtml("jz493Mobile","手机上的她","悬浮小聚与手机端陪伴设置");
+  while(extra.firstChild)compCard.appendChild(extra.firstChild);
+  var porchRow=$("jz493Porch");
+  if(porchRow)porchRow.addEventListener("click",function(){
+   if(typeof cpTab!=="undefined")cpTab="porch";
+   if(window.renderCompanion)renderCompanion();
+  });
+  var mobRow=$("jz493Mobile");
+  if(mobRow)mobRow.addEventListener("click",function(){if(window.openOverlay)openOverlay()});
+ }
+ /* 她组三行同组:动作和表情/适配这个模型/创意工坊 */
+ var expr=$("herExprRow"),adapt=$("herAdapt"),shop=$("herWorkshop");
+ if(expr&&compCard){
+  var herCard=document.createElement("div");herCard.className="cp-card";
+  herCard.innerHTML="<h3>她</h3>";
+  herCard.appendChild(expr);
+  if(adapt)herCard.appendChild(adapt);
+  var shopRow=document.createElement("div");
+  shopRow.innerHTML=rowHtml("jz493Shop","创意工坊","添加伙伴、换装与伙伴包");
+  herCard.appendChild(shopRow.firstChild);
+  compCard.after(herCard);
+  var sr=$("jz493Shop");
+  if(sr)sr.addEventListener("click",function(){var b=$("herWorkshop");if(b)b.click()});
+ }
+ /* 对话组:系统数字助理/对话方式行式/模式行式/子代理步进器;芯片隐藏保留逻辑 */
+ var styleBtns=body.querySelectorAll("[data-style]"),modeBtns=body.querySelectorAll("[data-mode]");
+ var dlgCard=null;
+ styleBtns.forEach(function(b){var card=b.closest(".cp-card");if(card)dlgCard=card});
+ if(dlgCard){
+  styleBtns.forEach(function(b){var r=b.closest(".cp-chiprow");if(r)r.style.display="none"});
+  var hint=$("herStyleHint");if(hint)hint.style.display="none";
+  var rows=document.createElement("div");
+  rows.innerHTML=rowHtml("jz493Sys","系统数字助理","手机操控与系统级协助的开关和规则")+
+   rowHtml("jz493Style","对话方式",c.chatStyle==="full"?"完整":"轻量")+
+   rowHtml("jz493Mode","模式",c.mode==="assistant"?"助理":"伙伴")+
+   rowHtml("jz493Step","子代理","递归深度 "+subCfg().depth+" 层 · 同时运行 "+subCfg().parallel+" 个");
+  var anchor=dlgCard.querySelector(".switchrow")||dlgCard.lastChild;
+  dlgCard.insertBefore(rows,anchor);
+  while(rows.firstChild)dlgCard.insertBefore(rows.firstChild,anchor);
+  var sys=$("jz493Sys");
+  if(sys)sys.addEventListener("click",function(){
+   if(window.closeCompanionSpace)closeCompanionSpace();
+   if(window.openSheet){openSheet();if(window.showSetView)showSetView("phone")}
+  });
+  var st=$("jz493Style");
+  if(st)st.addEventListener("click",function(){
+   sheet("对话方式","她陪你聊天的深度,随时可换。",
+    optRow("light","轻量","只聊天,回复短而自然,不带工作区信息",c.chatStyle!=="full")+
+    optRow("full","完整","连着主机时带上工作区近况一起聊",c.chatStyle==="full"),
+    function(mask,close){
+     mask.querySelectorAll("[data-v]").forEach(function(b){
+      b.addEventListener("click",function(){
+       var target=body.querySelector("[data-style='"+b.getAttribute("data-v")+"']");
+       close();if(target)target.click();
+      });
+     });
+    });
+  });
+  var md=$("jz493Mode");
+  if(md)md.addEventListener("click",function(){
+   sheet("模式","伙伴陪你聊,助理先给结论和步骤。",
+    optRow("companion","伙伴","陪伴优先,语气柔软",c.mode!=="assistant")+
+    optRow("assistant","助理","结论和可执行步骤优先",c.mode==="assistant"),
+    function(mask,close){
+     mask.querySelectorAll("[data-v]").forEach(function(b){
+      b.addEventListener("click",function(){
+       var target=body.querySelector("[data-mode='"+b.getAttribute("data-v")+"']");
+       close();if(target)target.click();
+      });
+     });
+    });
+  });
+  var sp=$("jz493Step");if(sp)sp.addEventListener("click",openStepper);
+ }
+ /* 模式芯片行隐藏(已行式化),移除素材保留 */
+ modeBtns.forEach(function(b){var r=b.closest(".cp-chiprow");if(r)r.style.display="none"});
+}
+/* ---- Agent 预设逐行:标准/PTC/极简/创造/红队/无限制 ---- */
+var AGENT_PRESETS=[
+ {id:"standard",name:"标准",desc:"均衡分工,各答后汇总",mode:"independent",prompt:""},
+ {id:"ptc",name:"PTC",desc:"先计划、再执行、后检查",mode:"commander",prompt:"先给出计划,分工执行,最后逐项检查再汇总。"},
+ {id:"minimal",name:"极简",desc:"一位成员直答,不绕弯",mode:"independent",prompt:"直接给结论,尽量简短。"},
+ {id:"creative",name:"创造",desc:"发散脑暴,多给不同方向",mode:"independent",prompt:"多给几个不同方向的想法,大胆一点。"},
+ {id:"redteam",name:"红队",desc:"专门挑错、找漏洞",mode:"debate",prompt:"站在反对面,专挑前提、漏洞和风险。"},
+ {id:"unlimited",name:"无限制",desc:"全员上场,深度讨论",mode:"debate",prompt:"全员深入讨论,不要轻易收尾。"}
+];
+window.__jz493Presets=AGENT_PRESETS;
+function openPresets(){
+ sheet("Agent 预设","选一个,按预设新建会话并把开场提示填进输入框。",
+  AGENT_PRESETS.map(function(p){return optRow(p.id,p.name,p.desc,false)}).join(""),
+  function(mask,close){
+   mask.querySelectorAll("[data-v]").forEach(function(b){
+    b.addEventListener("click",function(){
+     var p=AGENT_PRESETS.filter(function(x){return x.id===b.getAttribute("data-v")})[0];
+     close();if(!p)return;
+     try{
+      if(window.newConversation)newConversation();
+      var conv=window.curConv?curConv():null;
+      if(conv&&p.mode)conv.mode=p.mode;
+      var input=$("composerInput")||document.querySelector("textarea");
+      if(input&&p.prompt){input.value=p.prompt;input.dispatchEvent(new Event("input",{bubbles:true}))}
+      if(window.saveData)saveData();
+      if(window.toast)toast("已按「"+p.name+"」预设新建会话");
+     }catch(e){if(window.toast)toast("预设应用失败:"+e.message)}
+    });
+   });
+  });
+}
+window.__jz493OpenPresets=openPresets;
+/* ---- 小聚说话去机器感:口语化后处理 + 分句节奏 + TTS 衔接 ---- */
+function humanize(text){
+ var t=String(text||"").trim();
+ if(!t)return t;
+ t=t.replace(/^(好的|当然|没问题)[,，!！。]\s*/,"");
+ t=t.replace(/作为(一个)?(AI|人工智能)?(语言)?模型[,，]?\s*/g,"");
+ t=t.replace(/我(是|作为)[^，。]{0,12}(AI|模型)[,，]?\s*/g,"");
+ t=t.replace(/(^|[。！？\n])(首先|其次|最后|总之|综上所述)[,，]\s*/g,"$1");
+ t=t.replace(/希望[^。！？]{0,24}(有帮助|帮到你|对你有帮助)[。！？]?/g,"");
+ t=t.replace(/如果你(还有|需要)[^。！？]{0,24}[。！？]/g,"");
+ t=t.replace(/\*\*([^*]+)\*\*/g,"$1").replace(/^#{1,6}\s*/gm,"").replace(/^\s*[-•]\s+/gm,"");
+ t=t.replace(/。{2,}/g,"。").replace(/\s{3,}/g," ");
+ return t.trim();
+}
+window.__jz493Humanize=humanize;
+/* 分句:按标点切,短句合并,供逐句上屏与 TTS 衔接 */
+function splitSentences(text){
+ var parts=String(text||"").match(/[^。！？!?…\n]+[。！？!?…]*\n?/g)||[];
+ var out=[],buf="";
+ parts.forEach(function(s){
+  s=s.trim();if(!s)return;
+  if((buf+s).length<14){buf+=s;return}
+  if(buf)out.push(buf);
+  buf=s;
+ });
+ if(buf)out.push(buf);
+ return out.length?out:[String(text||"")];
+}
+window.__jz493Split=splitSentences;
+/* 包裹 speakCompanionAsync:先口语化,再逐句排队(句间留呼吸),避免整段机器朗读 */
+if(window.speakCompanionAsync&&!window.__jz493SpeakWrapped){
+ var origSpeak=window.speakCompanionAsync;
+ window.speakCompanionAsync=async function(text){
+  var clean=humanize(text);
+  var sentences=splitSentences(clean).slice(0,6);
+  for(var i=0;i<sentences.length;i++){
+   await origSpeak(sentences[i]);
+   if(i<sentences.length-1)await new Promise(function(r){setTimeout(r,260)});
+  }
+ };
+ window.__jz493SpeakWrapped=1;
+}
+/* 包裹 renderCompanion:每次渲染后做形态变换(无轮询) */
+function wrapRender(){
+ if(!window.renderCompanion||window.__jz493RenderWrapped)return;
+ var orig=window.renderCompanion;
+ window.renderCompanion=function(){
+  var r=orig.apply(this,arguments);
+  try{
+   fixChrome();
+   var body=$("cpBody");
+   if(body&&body.querySelector(".cp-tiles"))transformHer();
+   /* 舞台工具钮 emoji 清除(已由顶栏历史钮承担) */
+   var sb=document.querySelector(".cp-stagebtns");if(sb)sb.remove();
+  }catch(e){}
+  return r;
+ };
+ window.__jz493RenderWrapped=1;
+}
+wrapRender();
+fixChrome();
+/* 渲染函数未必挂 window:监听 cpBody 子树,她页出现即重组(防重入标记在 transformHer) */
+var cpBodyEl=$("cpBody");
+if(cpBodyEl&&window.MutationObserver){
+ var mo=new MutationObserver(function(){
+  try{
+   fixChrome();
+   if(cpBodyEl.querySelector(".cp-tiles")&&!document.getElementById("jz493Style")){delete cpBodyEl.dataset.jz493her;transformHer();}
+   var sb=document.querySelector(".cp-stagebtns");if(sb)sb.remove();
+  }catch(e){}
+ });
+ mo.observe(cpBodyEl,{childList:true});
+}
+applyParallel(subCfg().parallel);
+/* 抽屉/功能区注入 Agent 预设入口(存在则挂,不存在不造假) */
+document.addEventListener("click",function(e){
+ var t=e.target;
+ if(t&&t.closest&&t.closest("[data-jz493-presets]"))openPresets();
+});
 })();
 </script>
 

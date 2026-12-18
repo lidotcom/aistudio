@@ -1,6 +1,6 @@
 {
-  "apkSha256": "68470953ca3c7b15c89ca9f6d9f110cc2071d2411f5b7c30b805fe292c2c628e",
-  "apkSize": 2400607,
+  "apkSha256": "413a8239bc95f791f89fa9fd4f8baed995e9c26d6237b850de18834ef9dc0eed",
+  "apkSize": 2408798,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.4.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.17.1 垃圾清除收尾:双驱动轮询收敛、escFull单引号、成员颜色同步校验、jz483双id死分支删除、派单落盘失败明示、链接协议白名单。",
-  "pageSha256": "9d8b07facb92708abc4dea95d4962a0f3053faa25b15b6ff00bd29e1714508e7",
-  "pageSize": 2632713,
+  "notes": "1.18.0 红圈修复:小聚全屏沉浸舞台、四页签线型图标、她页深蓝分组三瓷砖、对话方式/模式行式弹层、子代理步进器真接派单池、Agent预设六行、小聚说话口语化分句、20条设计参考复核补缺。",
+  "pageSha256": "282b1cab97576bde3b5d7608ed162f9e882be66924cc390803613124269a438f",
+  "pageSize": 2658234,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.22.1",
-  "versionCode": 73,
-  "versionName": "1.17.0",
-  "version": "1.17.1"
+  "pageVersion": "v4.23.0",
+  "version": "1.18.0",
+  "versionCode": 74,
+  "versionName": "1.18.0"
 }
