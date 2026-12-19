@@ -1,6 +1,6 @@
 {
-  "apkSha256": "06d7c847bf75959a1efe35359247603e04bfe8769e0139c40c84a18c1b7d1d43",
-  "apkSize": 3305822,
+  "apkSha256": "192f474a6029fe5e75d2549f6bb0c94e3d7b03d4ff4293c721076bb09eea5024",
+  "apkSize": 3305823,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.5.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.26.1 设计参考89/89轮(jz519,页面v4.42.0):89条有效链接desc全到+评论767条逐条对照(新增35+补齐17并入台账,重复/已落明示,desc无名单不编);通知分型/视觉层级/精简卡片/侧栏图标1.1em/强更判定。test519 10PASS,回归493/503/511/514-518全绿,棘轮未涨。未验:模拟器本轮未跑/真机/desc无名单待逐字稿帧OCR。",
-  "pageSha256": "ca7bae9cbadbff23a4edc78f5bcf25ae3171b0e61e17d535e28718145f41fc59",
-  "pageSize": 4012646,
+  "notes": "1.26.2 color-contrast修复轮(jz520,页面v4.43.0):.fl-node[data-st=wait]去opacity:.62淡化(根因:文字一并淡化至4.22/2.79),改虚线边框+空心点区分等待状态,文字保持--ink/--muted;axe复扫flowbar+首页零违规。test520 6PASS,回归493/503/511/514-519全绿,棘轮未涨404/0/153。未验:模拟器本轮未跑/真机观感。",
+  "pageSha256": "776b3446f49e13241c3218ad897463822f52a6a96bb317b5b0090e6327db098b",
+  "pageSize": 4013317,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.42.0",
-  "version": "1.26.1",
-  "versionCode": 90,
-  "versionName": "1.26.1"
+  "pageVersion": "v4.43.0",
+  "version": "1.26.2",
+  "versionCode": 91,
+  "versionName": "1.26.2"
 }
