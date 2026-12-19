@@ -1,6 +1,6 @@
 {
-  "apkSha256": "7f48210c2879bd6390a7db929f33a3611a5ca1b64b9e2964980bc78beeb2f596",
-  "apkSize": 3273054,
+  "apkSha256": "ebd40261bcb033db7c5e1e505df0c76562c8fe94ed9a99383fb2f53f4ebf6fa3",
+  "apkSize": 3281246,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.4.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.22.0 设计审查修复+DSH红圈补齐(jz506/jz507,页面v4.30.0):会话长标题左对齐省略号、五入口收纳隐藏、模型双箭头去重、代码复制钮不遮代码、模式胶囊省略号、她页底部padding、横排渐隐、页签/设置标题sticky不透明、舞台渐隐、圆角行高字号收敛、触控扩圈44、对比度P0换色、字号下限11、aria自动补、img alt、滚动blur扩展;顶栏蜂巢图标、拉群(分工做/各想各的+成员权限每次询问+文件夹+开始)、群聊批准卡本房间放行、成员面板(全部停下/删除群/时间脉络)、功能网格协作分组、模型渠道页、设置协作分组。test506 37PASS test507 17PASS,回归493-505全绿。未真机验:触控扩圈邻键抢点/真机帧率/小聚观感。",
-  "pageSha256": "b7bfbb368813ab9268f15ea4155475445e5101784ae93006994fbe3f76b69b70",
-  "pageSize": 3913349,
+  "notes": "1.23.0 DSH 0.2.2-rc.5校准轮(jz508,页面v4.31.0):校准台九页签——token族归类(--jz-alias/specific/static/font/shape,corner-shape渐进,新层只用token)、三栏AppFrame映射面板、会话事件日志schema视图、插件manifest校验最小运行时(注册/启用/停用/卸载+失败隔离)、YAML预设导入导出(报错定位行)、技能作用域(全局/本房间/本会话)、蜂巢DAG任务拓扑、sandbox三档+approval队列、slash/@说明。test508 25PASS,回归493-507全绿。未验:真插件执行/真机帧率手感/群聊真账号派发回填/权威细则数值字段(列宽/token全表/schema待权威细则)。",
+  "pageSha256": "057ea0a3d4198f5b9c3c0bacf3297397e3081b5bbe2fccd3b5779da9f96fb57c",
+  "pageSize": 3942073,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.30.0",
-  "version": "1.22.0",
-  "versionCode": 81,
-  "versionName": "1.22.0"
+  "pageVersion": "v4.31.0",
+  "version": "1.23.0",
+  "versionCode": 82,
+  "versionName": "1.23.0"
 }
