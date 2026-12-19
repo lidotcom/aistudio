@@ -1,6 +1,6 @@
 {
-  "apkSha256": "7a495d5f02c687b5f19c4308e359e3c1e0a221086eb16b80d62fca40fe78d8ec",
-  "apkSize": 3260768,
+  "apkSha256": "1defa351ce9b0d31cfdb19a13c891a9cba38b5d6d7210cb8704e7a3667d20bc6",
+  "apkSize": 3264864,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.4.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.21.0 修复轮(jz504,页面v4.28.0):隐私导出默认脱敏+加密完整备份+总开关全覆盖;ChatGPT派单登录预检与关页归因(user_closed不再直示/不自动重开);抽屉单手势控制器;第五轮/本机模式胶囊dock收纳可关持久化不遮输入框;顶栏标题防截断;模型一行54px去重复;设置/全部功能去重影(滚动关blur/阶梯封顶/实色/吸顶);手机信息插件面板/轨迹进度与改动diff撤销入口/权限中心合一/引擎参数真页/网格过期入口改真入口。test504 59PASS,全回归与基线对照无新增FAIL(复测后)。未真机验:抽屉手势与系统返回竞态、ChatGPT真账号预检、重影量级。",
-  "pageSha256": "a444d60f05ce08452a764a5ed82b5a19733fe9283df56cf871bc419f2ea1db6b",
-  "pageSize": 3870010,
+  "notes": "1.21.1 真机截图三问题+丝滑轮(jz505,页面v4.29.0):覆盖页与APK内置页版本比较新者胜(旧覆盖页不再压新版,模型大卡/蓝胶囊浮抽屉根因);抽屉9入口钮收纳横滚条,筛选条固定列表上方不再与本机底栏重叠,列表区min-height:0真滚动;模型一行54px渲染同步精简,操作进详情,去风格人设重复徽标;胶囊dock抽屉/弹窗打开隐藏+移动端默认折叠;动效token统一(transform/opacity),移动端去backdrop blur与滚动区重阴影,长列表content-visibility,滚动期降级。test505 25PASS,回归493-505全绿。未真机验:真机帧率手感(无头CPU6x节流前后基本持平,弹窗长任务为功能网格渲染成本)。",
+  "pageSha256": "43364c02e932ab0ed496bb712fd4837616f9c874ae39ba38c4f559fffd1b4365",
+  "pageSize": 3880557,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.28.0",
-  "version": "1.21.0",
-  "versionCode": 79,
-  "versionName": "1.21.0"
+  "pageVersion": "v4.29.0",
+  "version": "1.21.1",
+  "versionCode": 80,
+  "versionName": "1.21.1"
 }
