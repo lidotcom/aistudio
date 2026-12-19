@@ -1,6 +1,6 @@
 {
-  "apkSha256": "e364182053a056b5a6458978c1698f3434bc59f264bfe50c3bb9a31ac68df716",
-  "apkSize": 3240286,
+  "apkSha256": "7a495d5f02c687b5f19c4308e359e3c1e0a221086eb16b80d62fca40fe78d8ec",
+  "apkSize": 3260768,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.4.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.20.0 上游第五轮整合(jz503,页面v4.27.0):水晶成员轮盘点名、蜂巢群管、双端启动引擎偏好、用量双百分比、活动面板、验证码交还用户、共享记忆库、限额接力链、审批审计沙箱、会议轮流发言、交接依赖图;小聚新立绘6张按状态切换(SVG兜底);维语优先表达(维语默认+RTL,维中双语/中文切换,去机器感)。test503 110PASS,模拟器安装启动无FATAL。",
-  "pageSha256": "c2293157094d584b61e9704ecd0176295fa2a032df8aece7efdca6c4491c0ec0",
-  "pageSize": 3807936,
+  "notes": "1.21.0 修复轮(jz504,页面v4.28.0):隐私导出默认脱敏+加密完整备份+总开关全覆盖;ChatGPT派单登录预检与关页归因(user_closed不再直示/不自动重开);抽屉单手势控制器;第五轮/本机模式胶囊dock收纳可关持久化不遮输入框;顶栏标题防截断;模型一行54px去重复;设置/全部功能去重影(滚动关blur/阶梯封顶/实色/吸顶);手机信息插件面板/轨迹进度与改动diff撤销入口/权限中心合一/引擎参数真页/网格过期入口改真入口。test504 59PASS,全回归与基线对照无新增FAIL(复测后)。未真机验:抽屉手势与系统返回竞态、ChatGPT真账号预检、重影量级。",
+  "pageSha256": "a444d60f05ce08452a764a5ed82b5a19733fe9283df56cf871bc419f2ea1db6b",
+  "pageSize": 3870010,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.27.0",
-  "version": "1.20.0",
-  "versionCode": 78,
-  "versionName": "1.20.0"
+  "pageVersion": "v4.28.0",
+  "version": "1.21.0",
+  "versionCode": 79,
+  "versionName": "1.21.0"
 }
