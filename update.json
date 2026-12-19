@@ -1,6 +1,6 @@
 {
-  "apkSha256": "fec2776aa75aa0abea8bd12cb7ebeb02a852aab57c299c5b6ce65561c8f2da60",
-  "apkSize": 3305821,
+  "apkSha256": "4dd6716d5f63a706310199002fda338e0ab6d0fa0462c05e4a6e67272d7cb297",
+  "apkSize": 3314013,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.5.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.26.3 saveSettings子页判空修复轮(jz521,页面v4.44.0):DSH复现设置主题子页保存崩溃(model_*不在DOM,$() null读value中断,外观/字号/通知没保存);saveSettings全字段判空(val/chk助手),缺失字段保留DB原值不清空(apiKey/渠道/成员模型/contextWindow),channelsBox缺失保留渠道,stickerRow判空。test521 15PASS(子页模拟移除input后保存不崩+主题night落盘+原值保留),回归493/503/511/514-520全绿,棘轮未涨404/0/153。未验:模拟器本轮未跑/真机观感。",
-  "pageSha256": "5284e2c00112cca16770218d7b54cb6e639d131b079272fae5dc044a67ed8ac6",
-  "pageSize": 4014659,
+  "notes": "1.26.4 P0-P2改进轮(jz522,页面v4.45.0):P0-2全部功能宫格按对话/渠道/协作/工具与自动化4类分组,协同派单/派活·求助·自检/自动化编排/方案与流水线/团队中枢/蜂巢协作等近义入口合并为协作中心子项(不删功能),低频进折叠区;P1-3没接模型发送前拦截不产生未完成消息,引导自动派单(需主机+专用浏览器登录)/官方直达/免费渠道三条路+保存草稿;P1-4状态可读(正在思考/正在调用X/已生成N字/完成,真SSE流式,工具轮次非流式标注,工具卡状态点+名称+耗时);P2-6 token等值收敛字号21->16种/圆角15->9种。test522 48PASS,回归493/503/511/514-521全绿,截图自验evidence-20261219-v1264,棘轮404/0/153字号16圆角9。未验:模拟器本轮未跑/真机观感/真账号群聊回填。",
+  "pageSha256": "33095045991adf84cfb89ff8279a259938b1374db32f89b64729d135a9b6b72f",
+  "pageSize": 4046748,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.44.0",
-  "version": "1.26.3",
-  "versionCode": 92,
-  "versionName": "1.26.3"
+  "pageVersion": "v4.45.0",
+  "version": "1.26.4",
+  "versionCode": 93,
+  "versionName": "1.26.4"
 }
