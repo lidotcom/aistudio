@@ -1,6 +1,6 @@
 {
-  "apkSha256": "de944fa1cd3ffc87acec044f6a5fa1078c2d131b2e2a09fed9d120422c7730b5",
-  "apkSize": 3301726,
+  "apkSha256": "0dd1e80c68920538c193749a0b5bf41a5cde150062afb163602d939ac632e7c6",
+  "apkSize": 3305821,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.5.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.25.1 半成品清理轮(jz514,页面v4.37.0):扫描TODO/mock/占位/假数据/未接handler全清单。真死入口2处(素材核对台/Agent Core字段错位点击抛错)已接真功能+宫格防死点击;宫格四入口旧说明页死文案直连真功能;隐私政策纠正无云端服务器假声明(服务器账号/中继/论坛/计数/同步数据流向写明,服务器注销未接入明示);门廊/市场/投稿过期文案纠正;半自动与群聊回填未验证标注补精度;新增全部功能→半成品清单逐项明示未接入/半自动/未验证。test514 29PASS,回归493/495-499/503-513全绿,棘轮未涨。未验:真机/真账号群聊回填。",
-  "pageSha256": "593d1f22d933438238e95f7cb49ada31cd410c50446b02d3a9db91c4a4e1aacb",
-  "pageSize": 4001755,
+  "notes": "1.26.0 设计参考轮(jz515-518,页面v4.41.0):37条desc并入台账对照(唯一32,重复5组),新增35条累计72/89记台账余17待抓;侧栏收起不换行/胶囊同心/原生dialog/热区扩/设置对齐/液态玻璃自有CSS;axe四类违规修12视图CLEAN;设计规范v2;CLS预留。test518 9PASS,回归抽测493/503/511/514全绿,棘轮未涨。未验:模拟器本轮未跑/真机/新增35条内容待摘要对照。",
+  "pageSha256": "15dc7d3710010b517f154a1eecacb21e4f0627124cfe0c59aa88b19f11d7ffde",
+  "pageSize": 4010768,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.37.0",
-  "version": "1.25.1",
-  "versionCode": 88,
-  "versionName": "1.25.1"
+  "pageVersion": "v4.41.0",
+  "version": "1.26.0",
+  "versionCode": 89,
+  "versionName": "1.26.0"
 }
