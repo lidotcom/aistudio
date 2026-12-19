@@ -1,6 +1,6 @@
 {
-  "apkSha256": "22b0388a418fbe5c2bf5c7259a5d4cbba96a44ebe3e41e3a3c94525058b0d744",
-  "apkSize": 3293534,
+  "apkSha256": "898c17281c57201783224279c0ea586bf39cdaf8bfaa7824fbd9488d663c54b0",
+  "apkSize": 3297630,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.4.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.23.3 棘轮轮(jz511,页面v4.34.0):计数口径对齐DSH复核并降回——innerHTML裸词438->404(空清34处改replaceChildren)、空catch319->0(312处接jzCatch错误计数+7处Promise.catch(jzCatch))、token定义195->153/未用48->6(删42死token)、字号裸数值种26->21、圆角种26->15。ratchet.py+ratchet-baseline.json发版前强制,已焊入build-apk.sh,超基线构建中止,--update只许降。test511 9PASS,回归493/495/498/503/504/505/506/508/509/510全绿。未验:真机观感帧率/群聊真账号回填/desc无名单待逐字稿或帧OCR方案。",
-  "pageSha256": "7252979e7290931fd08fde58e7b3cb7edd637f2a630fcc4af6390287045a88f1",
-  "pageSize": 3980594,
+  "notes": "1.24.0 Agent Core v1(jz512,页面v4.35.0):个人AI智能体主线最小可用,先做2项——事件日志append-only(user/assistant/tool_call/tool_result/state)+投影(统计/大纲/目标)+压缩;agent loop(组装上下文persona/时间/工具/日志尾,工具结果裁剪->LLM tools->executor->回灌->无tool_call止,超时/重试/步数上限)+工具注册表(name/schema/handler/权限三档),工具todo/note/skill_list/time/web_fetch。配API走OpenAI兼容tools,未配为本地规则规划器(标注非LLM)。shell/真文件待主机端,子代理spawn/fork与插件manifest执行下一项。test512 15PASS,回归493/495/498/503/504/505/506/508/509/510/511全绿,棘轮未涨。未验:真机/真API tools/真账号回填。",
+  "pageSha256": "d5b7f2c982d856d902bab4f4e9c186fac297da4fbc08e7c316eaa60bb779f643",
+  "pageSize": 3993386,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.34.0",
-  "version": "1.23.3",
-  "versionCode": 85,
-  "versionName": "1.23.3"
+  "pageVersion": "v4.35.0",
+  "version": "1.24.0",
+  "versionCode": 86,
+  "versionName": "1.24.0"
 }
