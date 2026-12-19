@@ -1,6 +1,6 @@
 {
-  "apkSha256": "192f474a6029fe5e75d2549f6bb0c94e3d7b03d4ff4293c721076bb09eea5024",
-  "apkSize": 3305823,
+  "apkSha256": "fec2776aa75aa0abea8bd12cb7ebeb02a852aab57c299c5b6ce65561c8f2da60",
+  "apkSize": 3305821,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.5.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.26.2 color-contrast修复轮(jz520,页面v4.43.0):.fl-node[data-st=wait]去opacity:.62淡化(根因:文字一并淡化至4.22/2.79),改虚线边框+空心点区分等待状态,文字保持--ink/--muted;axe复扫flowbar+首页零违规。test520 6PASS,回归493/503/511/514-519全绿,棘轮未涨404/0/153。未验:模拟器本轮未跑/真机观感。",
-  "pageSha256": "776b3446f49e13241c3218ad897463822f52a6a96bb317b5b0090e6327db098b",
-  "pageSize": 4013317,
+  "notes": "1.26.3 saveSettings子页判空修复轮(jz521,页面v4.44.0):DSH复现设置主题子页保存崩溃(model_*不在DOM,$() null读value中断,外观/字号/通知没保存);saveSettings全字段判空(val/chk助手),缺失字段保留DB原值不清空(apiKey/渠道/成员模型/contextWindow),channelsBox缺失保留渠道,stickerRow判空。test521 15PASS(子页模拟移除input后保存不崩+主题night落盘+原值保留),回归493/503/511/514-520全绿,棘轮未涨404/0/153。未验:模拟器本轮未跑/真机观感。",
+  "pageSha256": "5284e2c00112cca16770218d7b54cb6e639d131b079272fae5dc044a67ed8ac6",
+  "pageSize": 4014659,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.43.0",
-  "version": "1.26.2",
-  "versionCode": 91,
-  "versionName": "1.26.2"
+  "pageVersion": "v4.44.0",
+  "version": "1.26.3",
+  "versionCode": 92,
+  "versionName": "1.26.3"
 }
