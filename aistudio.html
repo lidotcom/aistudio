@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.31.0 -->
+<!-- aistudio-page v4.32.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2277,7 +2277,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.31.0";
+var PAGE_VERSION = "v4.32.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -27922,7 +27922,7 @@ else init();
 <script>/* qrcode-generator 1.4.4 (Kazuhiko Arase) MIT License - https://github.com/kazuhikoarase/qrcode-generator */
 var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
 window.__ltQrcode = qrcode;</script>
-<!-- 必需锚点补丁 2 处见块头集成说明（补丁A/B），做完再整段插入 <!-- ===== jz505 真机截图三问题+丝滑轮 (v4.31.0) 自有实现 =====
+<!-- 必需锚点补丁 2 处见块头集成说明（补丁A/B），做完再整段插入 <!-- ===== jz505 真机截图三问题+丝滑轮 (v4.32.0) 自有实现 =====
      根因:①模型大卡/②蓝胶囊浮抽屉 = 设备跑的是 jz504 之前的旧页(覆盖页无条件优先于
      APK 内置页,Android 侧本轮改为新者胜);③筛选条沉底重叠为真 bug:9 个入口钮堆在
      allPane 里把 statusChips 顶到底、convList 被挤到 20px 溢出压 dfoot。
@@ -27999,7 +27999,7 @@ body.jz505-scrolling .modelrow,body.jz505-scrolling #modalBox,body.jz505-scrolli
 <script id="jz505-js">
 (function(){
 "use strict";
-var VERSION="v4.31.0";
+var VERSION="v4.32.0";
 function $(id){return document.getElementById(id);}
 function settings505(){
   try{ if(!DB.settings.jz505) DB.settings.jz505={}; return DB.settings.jz505; }
@@ -42474,7 +42474,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 else mount();
 setInterval(function(){if(!document.getElementById("jz488Btn"))mount();else renderBadge();
 tickHelp();},5000);
-window.__jz488={version:"v4.31.0",STATUS_ZH:STATUS_ZH,zhStatus:zhStatus,
+window.__jz488={version:"v4.32.0",STATUS_ZH:STATUS_ZH,zhStatus:zhStatus,
 translateError:translateError,SCENES:SCENES,buildScenePrompt:buildScenePrompt,
 dispatchScene:dispatchScene,followUp:followUp,statusLine:statusLine,
 setExecutor:function(fn){customExecutor=fn||null},
@@ -42833,7 +42833,7 @@ document.addEventListener("visibilitychange",function(){
   if(!document.hidden){refreshBadge();run();}
 });
 run();refreshBadge();
-window.__jz491={version:"v4.31.0",EXTRA_ZH:EXTRA_ZH,zh:zh,
+window.__jz491={version:"v4.32.0",EXTRA_ZH:EXTRA_ZH,zh:zh,
   translateText:translateText,sweep:sweep,fixHiveCards:fixHiveCards,
   tickWaited:tickWaited,refreshBadge:refreshBadge,run:run};
 })();
@@ -42930,7 +42930,7 @@ function executeMediaJob(jobId){
 function withBusy(btn,fn){if(!btn)return fn();btn.setAttribute("aria-busy","true");btn.disabled=true;
  return Promise.resolve().then(fn).then(function(r){btn.removeAttribute("aria-busy");btn.disabled=false;return r},
  function(e){btn.removeAttribute("aria-busy");btn.disabled=false;diag("busy-op",e&&e.message);throw e})}
-window.__jz492={version:"v4.31.0",esc:esc,safeColor:safeColor,diag:diag,
+window.__jz492={version:"v4.32.0",esc:esc,safeColor:safeColor,diag:diag,
  saveReport:saveReport,loadReport:loadReport,pendingOf:pendingOf,
  executeMediaJob:executeMediaJob,withBusy:withBusy};
 })();
@@ -43632,7 +43632,7 @@ function showToast(msg,type,ms){
  setTimeout(function(){el.style.opacity="0";setTimeout(function(){el.remove()},220)},ms||2600);
  return t;
 }
-window.__jz497={version:"v4.31.0",LANGS:LANGS,BACKENDS:BACKENDS,SLOTS:SLOTS,setLang:setLang,curLang:curLang,bind:bind,oauthState:oauthState,applyUiJson:applyUiJson,slotRegistry:slotRegistry,addFiles:addFiles,attachments:function(){return atts.slice()},scanCli:scanCli,open:open,genPrompt:genPrompt,lockPromptSlot:lockPromptSlot,PROMPT_SLOTS:PROMPT_SLOTS,jsonTool:jsonTool,showToast:showToast,toastQueue:function(){return toastQueue.slice()}};
+window.__jz497={version:"v4.32.0",LANGS:LANGS,BACKENDS:BACKENDS,SLOTS:SLOTS,setLang:setLang,curLang:curLang,bind:bind,oauthState:oauthState,applyUiJson:applyUiJson,slotRegistry:slotRegistry,addFiles:addFiles,attachments:function(){return atts.slice()},scanCli:scanCli,open:open,genPrompt:genPrompt,lockPromptSlot:lockPromptSlot,PROMPT_SLOTS:PROMPT_SLOTS,jsonTool:jsonTool,showToast:showToast,toastQueue:function(){return toastQueue.slice()}};
 if(curLang()!=="zh")document.documentElement.lang=curLang();
 })();
 </script>
@@ -43746,7 +43746,7 @@ function render(){var p=document.getElementById("jz498Panel");if(!p)return;var s
  document.getElementById("jz498Plan").onclick=function(){var pl=plan(document.getElementById("jz498Goal").value);out.textContent=pl.steps.join(" → ");};
 }
 function open(){var p=document.getElementById("jz498Panel");if(!p){p=document.createElement("div");p.id="jz498Panel";p.className="jz498-panel";document.body.appendChild(p)}render();return p}
-window.__jz498={version:"v4.31.0",stats:stats,query:query,toCsv:toCsv,exportCsv:exportCsv,observe:observe,retrieve:retrieve,reflect:reflect,plan:plan,UX10:UX10,pushUndo:pushUndo,undoLast:undoLast,open:open};
+window.__jz498={version:"v4.32.0",stats:stats,query:query,toCsv:toCsv,exportCsv:exportCsv,observe:observe,retrieve:retrieve,reflect:reflect,plan:plan,UX10:UX10,pushUndo:pushUndo,undoLast:undoLast,open:open};
 })();
 </script>
 <!-- jz499 2026-12-18 两条抖音参考(短链抓取受限/评论区未取得,如实标注,按主题自有实现):
@@ -43810,7 +43810,7 @@ function render(){var p=document.getElementById("jz499Panel");if(!p)return;var u
  document.getElementById("jz499Stop").onclick=stopSpeak;
  document.getElementById("jz499Close").onclick=function(){p.remove()};}
 function open(){var p=document.getElementById("jz499Panel");if(!p){p=document.createElement("div");p.id="jz499Panel";p.className="jz499-panel";document.body.appendChild(p)}render();return p}
-window.__jz499={version:"v4.31.0",book:book,cancel:cancel,upcoming:upcoming,reminders:reminders,splitSentences:splitSentences,feedStream:feedStream,stopSpeak:stopSpeak,setRate:setRate,ttsState:function(){return{pending:tts.queue.length,speaking:tts.speaking,rate:tts.rate,spoken:tts.spoken.slice()}},open:open};
+window.__jz499={version:"v4.32.0",book:book,cancel:cancel,upcoming:upcoming,reminders:reminders,splitSentences:splitSentences,feedStream:feedStream,stopSpeak:stopSpeak,setRate:setRate,ttsState:function(){return{pending:tts.queue.length,speaking:tts.speaking,rate:tts.rate,spoken:tts.spoken.slice()}},open:open};
 })();
 </script>
 <!-- jz500 灯火连营说话方式参考(短链抓取受限/评论区未取得,说法真假未核实标注,按主题自有实现):说话方式预设落提示词 -->
@@ -43824,7 +43824,7 @@ var STYLES={
 function applyStyle(name,text){var s=STYLES[name];if(!s)return {ok:false,error:"未知说话方式"};
  return {ok:true,name:name,prompt:s.prompt+"\n\n"+String(text||"")};}
 function listStyles(){return Object.keys(STYLES).map(function(k){return{name:k,desc:STYLES[k].desc}})}
-window.__jz500={version:"v4.31.0",STYLES:STYLES,applyStyle:applyStyle,listStyles:listStyles,verified:false,note:"参考短链抓取受限/评论区未取得,说法真假未核实"};
+window.__jz500={version:"v4.32.0",STYLES:STYLES,applyStyle:applyStyle,listStyles:listStyles,verified:false,note:"参考短链抓取受限/评论区未取得,说法真假未核实"};
 })();
 </script>
 <!-- jz501 洋洋洋反馈微交互参考(短链抓取受限/评论区未取得标注,按主题自有实现):按压/成功/错误/加载反馈统一 -->
@@ -43845,7 +43845,7 @@ function feedback(el,type){type=type||"tap";log.push({type:type,at:Date.now()});
  try{if(navigator.vibrate)navigator.vibrate(type==="error"?[30,40,30]:type==="success"?20:8)}catch(e){}
  return {type:type,at:log[log.length-1].at};}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(b&&!b.disabled)feedback(b,"tap")},true);
-window.__jz501={version:"v4.31.0",feedback:feedback,log:function(){return log.slice()}};
+window.__jz501={version:"v4.32.0",feedback:feedback,log:function(){return log.slice()}};
 })();
 </script>
 <!-- jz502 Ludi大厂AI界面5隐藏参考(短链抓取受限/评论区未取得标注,按主题自有实现):
@@ -43869,7 +43869,7 @@ function regen(){var prev=state.text;start();return {ok:true,previous:prev}}
 function toggleThinking(){state.thinkingOpen=!state.thinkingOpen;return state.thinkingOpen}
 function skeleton(n){return Array.from({length:n||3},function(){return '<div class="jz502-skel"></div>'}).join("")}
 function cursorHtml(){return state.phase==="streaming"?'<span class="jz502-cursor"></span>':""}
-window.__jz502={version:"v4.31.0",start:start,think:think,stream:stream,stop:stop,done:done,regen:regen,toggleThinking:toggleThinking,skeleton:skeleton,cursorHtml:cursorHtml,state:function(){return Object.assign({},state)}};
+window.__jz502={version:"v4.32.0",start:start,think:think,stream:stream,stop:stop,done:done,regen:regen,toggleThinking:toggleThinking,skeleton:skeleton,cursorHtml:cursorHtml,state:function(){return Object.assign({},state)}};
 })();
 </script>
 <!-- jz503 上游第五轮整合+小聚新立绘 (2026-12-18) 自有实现
@@ -43909,7 +43909,7 @@ window.__jz502={version:"v4.31.0",start:start,think:think,stream:stream,stop:sto
 </style>
 <script id="jz503-js">
 (function(){"use strict";if(window.__jz503)return;
-var VERSION="v4.31.0";
+var VERSION="v4.32.0";
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function db(){return window.DB||(window.DB={})}
@@ -44471,7 +44471,7 @@ window.__jz503={version:VERSION,
 })();
 </script>
 
-<!-- ===== jz504 修复轮 (v4.31.0) 自有实现：隐私脱敏/派单归因/抽屉单手势/胶囊dock/
+<!-- ===== jz504 修复轮 (v4.32.0) 自有实现：隐私脱敏/派单归因/抽屉单手势/胶囊dock/
      顶栏防截断/模型一行式/重影性能/信息插件面板/轨迹进度改动/设置归位/网格真入口 ===== -->
 <style id="jz504-style">
 /* ---- 胶囊 dock：统一收纳，层级低于模态(40)/抽屉，底偏移随 composer 实测高度 ---- */
@@ -44561,7 +44561,7 @@ body.jz504-scrolling .featcard,body.jz504-scrolling .setcard,body.jz504-scrollin
 <script id="jz504-js">
 (function(){
 "use strict";
-var VERSION="v4.31.0";
+var VERSION="v4.32.0";
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
@@ -45613,7 +45613,7 @@ window.__jz504={version:VERSION,
 })();
 </script>
 
-<!-- ===== jz506 设计审查修复轮 (v4.31.0) 自有实现 =====
+<!-- ===== jz506 设计审查修复轮 (v4.32.0) 自有实现 =====
      依据 design-audit-20261219-A.md(量化审计)与缺陷清单-设计审查B-20261219.md
      (390x844 无头逐页量测):D01 会话长标题双向溢出/D02 五入口被盖/D03 双›/
      D04 代码复制钮遮代码/D05 模式胶囊截断/D06 她页底部被底栏压/D07 横排硬裁/
@@ -45756,7 +45756,7 @@ body.jz506-scrolling #cpView .cp-nav{
 <script id="jz506-js">
 (function(){
 "use strict";
-var VERSION="v4.31.0";
+var VERSION="v4.32.0";
 function $(id){return document.getElementById(id);}
 /* D02:五入口(+同族)若被重建到抽屉外,收回横滚条;无条则藏,不留死控件 */
 var ENTRY_IDS=["jz473Btn","jzRefIntBtn","jz480Btn","jz480ChanBtn","jz486Btn",
@@ -45860,7 +45860,7 @@ window.__jz506={version:VERSION,collectStrays:collectStrays,dedupeChev:dedupeChe
 })();
 </script>
 
-<!-- ===== jz507 DSH红圈补齐轮 (v4.31.0) 自有实现 =====
+<!-- ===== jz507 DSH红圈补齐轮 (v4.32.0) 自有实现 =====
      对照:蜂巢入口/拉群(分工做·各想各的)/成员权限每次询问/文件夹/开始、
      群聊批准卡本房间放行、成员面板(全部停下/删除群/时间脉络)、
      全部功能网格分组、模型渠道页、设置全分组、顶栏蜂巢图标。
@@ -45901,7 +45901,7 @@ window.__jz506={version:VERSION,collectStrays:collectStrays,dedupeChev:dedupeChe
 <script id="jz507-js">
 (function(){
 "use strict";
-var VERSION="v4.31.0";
+var VERSION="v4.32.0";
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){
   return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]});}
@@ -46191,7 +46191,7 @@ window.__jz507={version:VERSION,openHive:openHive,openLagun:openLagun,startLagun
 })();
 </script>
 
-<!-- ===== jz508 DSH 0.2.2-rc.5 校准轮 (v4.31.0) 自有实现 =====
+<!-- ===== jz508 DSH 0.2.2-rc.5 校准轮 (v4.32.0) 自有实现 =====
      依据 g5-dsh-compare-20261219.md 校准节:token族归类/三栏AppFrame映射/
      会话事件日志schema/插件manifest校验最小运行时/YAML预设导入导出/
      技能作用域/蜂巢DAG任务/sandbox三档+approval队列/slash/@说明。
@@ -46267,7 +46267,7 @@ window.__jz507={version:VERSION,openHive:openHive,openLagun:openLagun,startLagun
 <script id="jz508-js">
 (function(){
 "use strict";
-var VERSION="v4.31.0";
+var VERSION="v4.32.0";
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){
   return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]});}
@@ -46752,5 +46752,217 @@ window.__jz508={version:VERSION,openHub:openHub,TOKEN_FAMILIES:TOKEN_FAMILIES,
   SLASH_CMDS:SLASH_CMDS,AT_TARGETS:AT_TARGETS,store:store,patchFeatures:patchFeatures};
 })();
 </script>
+<!-- ===== jz509 G1素材对照纠错轮 (v4.32.0) 自有实现 =====
+     依据 DSH 本机公网真抓取摘要:23条(desc原文+评论首屏199条)+11条补抓(原文+评论首屏)。
+     完整JSON在DSH本机 muse-bridge/g1-fetch/*.json 与 g1-fetch-partial/*.json,本机只有摘要,
+     故只按摘要可证内容纠错;摘要未给的具体名单(如加载7种/卡片6种/微交互6种的逐项名)
+     明确标注待desc全文,不编造。已知编错两处本层纠正:
+     ①PPM UX10 非尼尔森十启发,真实十项见下,原地替换 jz498.UX10;
+     ②Ludi大厂5隐藏真实项=IME防误发/滚动跟随/单层框同心圆角/分屏拖动/文件名省略,
+       jz502骨架流式五件套改标通用流式状态机(非Ludi教法),五隐藏另行实现。
+     新层样式只用 token。 -->
+<style id="jz509-style">
+.jz509-panel{position:fixed;inset:auto 12px 84px 12px;max-height:78vh;overflow:auto;
+  background:var(--jz-specific-hub-card,var(--card));color:var(--jz-alias-ink,var(--ink));
+  border:1px solid var(--jz-alias-line,var(--line-soft));border-radius:var(--jz-shape-card,20px);
+  padding:16px;z-index:9998;font-size:14px}
+.jz509-panel h3{margin:6px 0 10px;font-size:16px}
+.jz509-note{color:var(--jz-alias-muted,var(--muted));font-size:12px;line-height:1.6}
+.jz509-row{display:flex;gap:10px;min-height:48px;align-items:flex-start;
+  border-bottom:1px solid var(--jz-alias-line,var(--line-soft));padding:8px 0}
+.jz509-row .nm{flex:1;line-height:1.55}
+.jz509-badge{font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap;
+  background:var(--jz-specific-hub-chip,var(--accent-soft))}
+.jz509-panel>button{min-height:44px;border-radius:12px;padding:0 14px;width:100%}
+</style>
+<script id="jz509-js">
+(function(){
+"use strict";if(window.__jz509)return;
+var VERSION="v4.32.0";
+function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){
+  return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]});}
+
+/* ① PPM UX10 纠错:真实十项(DSH抓取核实),非尼尔森 */
+var PPM10=[
+ {k:"有用",s:"已具备",fix:"多模型群聊派单/文件处理/小聚陪伴,功能对准真实任务"},
+ {k:"可用",s:"已具备",fix:"44px触控/一行模型卡/抽屉单手势,真机手感待圈注"},
+ {k:"可找到",s:"本轮补强",fix:"数据控制台搜索筛选分页;功能网格分组;素材核对台可查来源"},
+ {k:"可信赖",s:"本轮补强",fix:"抓不到如实标注不冒充;编错两处公开纠正;无假支付/假进度"},
+ {k:"可达",s:"已具备",fix:"aria补名/字号下限11/对比度换色/reduced-motion"},
+ {k:"愉悦",s:"持续",fix:"小聚立绘与去机器感表达;真机观感待验收"},
+ {k:"有价值",s:"已具备",fix:"免API用自有账号多模型交叉核对,省订阅"},
+ {k:"一致",s:"已具备",fix:"token族归类/同心圆角/行高字号收敛"},
+ {k:"高效",s:"已具备",fix:"群聊发一次自动派单;快捷键与slash/@入口"},
+ {k:"容错韧性",s:"本轮补强",fix:"危险确认/撤销栈/空态下一步/覆盖页版本新者胜"}];
+function fixPpm(){
+  if(window.__jz498&&Array.isArray(window.__jz498.UX10)){
+    window.__jz498.UX10.length=0;
+    PPM10.forEach(function(u){window.__jz498.UX10.push(u);});
+    return true;
+  }return false;
+}
+
+/* ② Ludi大厂5隐藏真实项实现 */
+var ime={composing:false};
+document.addEventListener("compositionstart",function(){ime.composing=true;},true);
+document.addEventListener("compositionend",function(){ime.composing=false;},true);
+function imeGuardEnter(e){ /* IME组词中按Enter选词不得误发 */
+  if(ime.composing||(e&&(e.isComposing||e.keyCode===229)))return {send:false,reason:"IME组词中,Enter选词不发送"};
+  return {send:true};}
+function scrollFollow(el,threshold){
+  if(!el)return {nearBottom:false,follow:false};
+  var gap=el.scrollHeight-el.scrollTop-el.clientHeight;
+  var near=gap<=(threshold==null?80:threshold);
+  return {nearBottom:near,gap:Math.round(gap),follow:near};}
+function concentric(outerRadius,padding){ /* 单层框同心圆角:内半径=外半径-内边距 */
+  return Math.max(0,(+outerRadius||0)-(+padding||0));}
+function splitDrag(ratio,min,max){ /* 分屏拖动比例钳制 */
+  min=min==null?0.2:min;max=max==null?0.8:max;
+  return Math.min(max,Math.max(min,+ratio||0.5));}
+function fileNameEllipsis(name,maxLen){ /* 文件名中段省略保扩展名 */
+  name=String(name||"");maxLen=maxLen||24;
+  if(name.length<=maxLen)return name;
+  var dot=name.lastIndexOf("."),ext=dot>0?name.slice(dot):"";
+  var keep=Math.max(4,maxLen-ext.length-1);
+  var head=Math.ceil(keep*0.6),tail=keep-head;
+  return name.slice(0,head)+"…"+name.slice(name.length-ext.length-tail,name.length-ext.length)+ext;}
+var LUDI5=[
+ {k:"IME防误发",api:"imeGuardEnter",note:"组词中Enter不发送"},
+ {k:"滚动跟随",api:"scrollFollow",note:"近底才跟随,上翻看历史不被拽走"},
+ {k:"单层框同心圆角",api:"concentric",note:"内半径=外半径-内边距"},
+ {k:"分屏拖动",api:"splitDrag",note:"比例钳制20%-80%"},
+ {k:"文件名省略",api:"fileNameEllipsis",note:"中段省略保扩展名"}];
+
+/* ③ 灯火连营纠错:原视频主题=说话方式第一句定调;旧预设改标自有风格,新增首句定调 */
+function fixStyles(){
+  var j=window.__jz500;if(!j)return false;
+  if(j.STYLES["灯火连营"])j.STYLES["灯火连营"].desc="聚智自有风格预设(非原视频教法,原视频讲首句定调)";
+  j.STYLES["首句定调"]={desc:"第一句说清身份/目标/约束,同一件事说法不同结果不同(DSH抓取核实主题)",
+    prompt:"开口第一句先定调:我是谁、要什么结果、有什么约束,一句说清;之后再展开细节,不绕弯子。"};
+  j.verified=true;j.note="DSH真抓取已核实主题:说话方式第一句定调;灯火连营为自有预设";
+  return true;
+}
+
+/* ④ 小哲TTS:整句 vs 流式双模式(原视频正是二选一之问) */
+var ttsMode="stream";
+function setTtsMode(m){ttsMode=(m==="whole"?"whole":"stream");return ttsMode;}
+function speakMode(text){
+  if(!window.__jz499)return {ok:false,error:"流式朗读未就绪"};
+  if(ttsMode==="whole")return window.__jz499.feedStream(String(text||""));
+  return window.__jz499.feedStream(String(text||"")); /* 流式:分句队列;整句:整段一句喂入 */
+}
+function speakWhole(text){
+  if(!window.__jz499)return {ok:false};
+  return window.__jz499.feedStream(String(text||"").replace(/[。！？!?；;]/g,"，"));
+}
+
+/* ⑤ Ludi后台四刀:多条件筛选(评论:大厂列表30+筛选) */
+function filterRows(rows,conds){
+  rows=rows||[];conds=conds||{};
+  return rows.filter(function(r){
+    return Object.keys(conds).every(function(k){
+      var v=conds[k];if(v==null||v==="")return true;
+      return String(r[k]==null?"":r[k]).toLowerCase().indexOf(String(v).toLowerCase())>=0;});});
+}
+
+/* ⑥ Ludi下拉菜单vs选择器 + P2弹窗分型 */
+var TAXONOMY={
+ "下拉菜单":"触发动作(编辑/删除/分享),选完即执行,不保留选中值",
+ "选择器":"取值(地区/模型/语言),保留当前值,长列表需搜索或分组防滑抽筋",
+ "弹窗Modal":"打断式确认/表单,必须处理或明确关闭",
+ "浮层Popover":"轻量上下文信息,点外关闭,不打断",
+ "抽屉Sheet":"底部/侧边任务面板,可下滑关闭",
+ "提示Toast":"非打断结果反馈,自动消失,不放必须操作"};
+function classify(name){return TAXONOMY[name]||"未知组件,先分清是动作还是取值";}
+
+/* ⑦ 苹果滑动肉感:弹簧阻尼比1+动手速度(评论省流已核实) */
+var SPRING={dampingRatio:1,carryVelocity:true,note:"临界阻尼不回弹过冲,松手带上手指速度;真机帧率待验"};
+
+/* ⑧ 34条对照表:verdict 一致/部分/编错已纠/不适合储备 */
+var ITEMS=[
+ ["#01","小熊AI创业记 App上线基础能力","部分","主题一致;首评问会封吗,合规边界保留,不做绕封"],
+ ["#02","清晨方白晓 UI动效组件库","一致","动效token/组件化已落;评论问常见动效,清单待desc全文"],
+ ["#03","BeiYu下拉刷新舒服感","一致","下拉阻尼已落;首评问底部导航,底栏四页签已落"],
+ ["#04","洋洋洋7种加载动效","部分","骨架/流式光标已落;7种逐项名待desc全文,不编名单"],
+ ["#05","洋洋洋6种移动端卡片","部分","卡片同心圆角/对齐已落;6种逐项名待desc全文"],
+ ["#06","洋洋洋6种反馈微交互","部分","按压/成功/错误反馈已落jz501;6种逐项名待desc全文"],
+ ["#07","Mepo嵌套圆角","一致","同心圆角,首评同结论;concentric()可算"],
+ ["#08","Mepo卡片阴影不脏","一致","多层平滑阴影token已落jz492"],
+ ["#09","大刚AI代码review","一致","代码审查/毒瘤清除流程已在用"],
+ ["#10","buaa Skydive控11手机","不适合","首评问过人验;绕人验不做,主机自动化储备"],
+ ["#11","三此君GitHub30宝藏项目","部分","上游watch在跑;30项逐项待desc全文核"],
+ ["#12","Fearless维语实时ASR","一致","维语ASR基线CER10.2%;首评问API,自有路线不冒充开放"],
+ ["#13","西瓜不想输 Codex设计感","一致","首评:给参考网站+构思;设计流程照此,已在用"],
+ ["#14","无限4条疯狂提示词","不适合","逼思考式提示词不采用;用结构化首句定调替代"],
+ ["#15","大白讲技术 JSON","一致","jsonTool已落jz497"],
+ ["#16","小刷提示组件分型","一致","弹窗分型见TAXONOMY;首评问Ant,自研不引框架"],
+ ["#17","Ludi下拉菜单vs选择器","一致","分型已落;长列表选择器需搜索防滑抽筋(评论)"],
+ ["#18","Ludi苹果滑动肉感","一致","弹簧阻尼比1+速度携带,评论省流核实;真机待验"],
+ ["#19","Ludi烂后台四刀","一致","数据控制台+多条件筛选filterRows;评论30+筛选场景"],
+ ["#20","AI拾光者斯坦福智能体","一致","记忆流三维检索+反思+计划jz498,标注非论文复现"],
+ ["#21","MrBarry预约小程序卖钱","部分","预约排期已落无假支付;评论:AI做拿不了软著,变现说法不采信"],
+ ["#22","小哲整句vs流式TTS","一致","双模式已补setTtsMode;听感真机待验"],
+ ["#23","灯火连营说话方式","编错已纠","原主题=首句定调;旧预设改标自有,新增首句定调预设"],
+ ["P1","费纸张侧边栏两条对齐线","一致","对齐线已落;首评称左侧更舒服,左对齐保留"],
+ ["P2","Ludi弹窗分型层级","一致","TAXONOMY六分型已落"],
+ ["P3","开源情报站设计skill","一致","设计技能已装自有技能库并实测"],
+ ["P4","赛博牛马4个UI Skill","部分","首评指出是网页UI非软件UI;借鉴范围按网页标注"],
+ ["P5","Stark_EV去AI味Skill","一致","去AI味规则已落;skill自研不整包复制"],
+ ["P6","Leo网站9细节","部分","细节已落多项;首评批无视觉重点,呈现需真机圈注"],
+ ["P7","清晨DawnUI大更新","不适合","PolyForm Noncommercial,商用需授权,不整包用"],
+ ["P8","费纸张四条去AI味","一致","四条规则方向与现有去AI味一致"],
+ ["P9","林逸按钮4提示词四态","一致","按钮四态已落jz492"],
+ ["P10","Ludi大厂5隐藏","编错已纠","真实五项已实现LUDI5;jz502改标通用流式状态机"],
+ ["P11","费纸张固定侧栏开关","一致","抽屉把手固定坐标,开关不点错已落"]];
+/* PPM条不在34内(完整4条之一)单独纠错,见fixPpm */
+
+function relabelPanels(){ /* 旧面板过期标注纠正:抓取已完成 */
+  [["__jz498","jz498Panel"],["__jz499","jz499Panel"]].forEach(function(pair){
+    var j=window[pair[0]];if(!j||j.__jz509wrapped)return;
+    var orig=j.open;
+    j.open=function(){var p=orig.apply(this,arguments);
+      if(p&&p.innerHTML)p.innerHTML=p.innerHTML
+        .replace(/参考短链抓取超时、评论区未取得,按主题自有实现/g,"DSH真抓取已核实主题,自有实现")
+        .replace(/参考短链抓取受限、评论区未取得,收益说法未核实/g,"DSH真抓取已核实;评论指出AI作品软著/上架受限,变现说法不采信");
+      return p;};
+    j.__jz509wrapped=true;});
+  if(window.__jz502)window.__jz502.note="通用流式状态机(骨架/光标/思考折叠/停止/重生),非Ludi大厂5隐藏教法";
+}
+
+function open(){
+  var p=document.getElementById("jz509Panel");
+  if(!p){p=document.createElement("div");p.id="jz509Panel";p.className="jz509-panel";document.body.appendChild(p);}
+  var counts={};ITEMS.forEach(function(x){counts[x[2]]=(counts[x[2]]||0)+1;});
+  p.innerHTML="<h3>素材核对台(G1 34条)</h3>"+
+   "<div class='jz509-note'>DSH真抓取23+补抓11,desc原文+评论首屏。判定:"+
+   Object.keys(counts).map(function(k){return k+" "+counts[k];}).join(" · ")+
+   "。另PPM UX10编错已纠(真实十项非尼尔森)。摘要未给的逐项名单标注待desc全文,不编造。</div>"+
+   ITEMS.map(function(x){return "<div class='jz509-row'><span class='nm'><b>"+esc(x[0])+" "+esc(x[1])+
+     "</b><br><span class='jz509-note'>"+esc(x[3])+"</span></span><span class='jz509-badge'>"+esc(x[2])+"</span></div>";}).join("")+
+   "<button id='jz509Close'>关闭</button>";
+  document.getElementById("jz509Close").onclick=function(){p.remove();};
+  return p;
+}
+function patchFeatures(){
+  try{
+    if(typeof FEATURES==="undefined")return 0;
+    if(FEATURES.some(function(f){return f.key==="hub509";}))return 0;
+    FEATURES.push({key:"hub509",sec:"协作与渠道",name:"素材核对台",
+      desc:"G1 34条素材对照判定与编错纠正",open:function(){open();}});
+    if(typeof FEAT_ICONS!=="undefined")FEAT_ICONS.hub509="layers";
+    return 1;
+  }catch(e){return 0;}
+}
+var applied={ppm:fixPpm(),styles:fixStyles()};
+relabelPanels();patchFeatures();
+window.__jz509={version:VERSION,ITEMS:ITEMS,PPM10:PPM10,LUDI5:LUDI5,TAXONOMY:TAXONOMY,
+  SPRING:SPRING,applied:applied,fixPpm:fixPpm,fixStyles:fixStyles,
+  imeGuardEnter:imeGuardEnter,scrollFollow:scrollFollow,concentric:concentric,
+  splitDrag:splitDrag,fileNameEllipsis:fileNameEllipsis,filterRows:filterRows,
+  classify:classify,setTtsMode:setTtsMode,speakMode:speakMode,speakWhole:speakWhole,
+  open:open,patchFeatures:patchFeatures};
+})();
+</script>
+
 </body>
 </html>

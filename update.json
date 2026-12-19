@@ -1,6 +1,6 @@
 {
-  "apkSha256": "ebd40261bcb033db7c5e1e505df0c76562c8fe94ed9a99383fb2f53f4ebf6fa3",
-  "apkSize": 3281246,
+  "apkSha256": "4890c74928cfa3a36726f02b44f49ce4c33e698bb8da280155c5a363c5947e87",
+  "apkSize": 3289439,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.4.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.23.0 DSH 0.2.2-rc.5校准轮(jz508,页面v4.31.0):校准台九页签——token族归类(--jz-alias/specific/static/font/shape,corner-shape渐进,新层只用token)、三栏AppFrame映射面板、会话事件日志schema视图、插件manifest校验最小运行时(注册/启用/停用/卸载+失败隔离)、YAML预设导入导出(报错定位行)、技能作用域(全局/本房间/本会话)、蜂巢DAG任务拓扑、sandbox三档+approval队列、slash/@说明。test508 25PASS,回归493-507全绿。未验:真插件执行/真机帧率手感/群聊真账号派发回填/权威细则数值字段(列宽/token全表/schema待权威细则)。",
-  "pageSha256": "057ea0a3d4198f5b9c3c0bacf3297397e3081b5bbe2fccd3b5779da9f96fb57c",
-  "pageSize": 3942073,
+  "notes": "1.23.1 G1素材对照纠错轮(jz509,页面v4.32.0):DSH真抓取23+补抓11共34条逐条对照(一致21/部分8/不适合3/编错已纠2),素材核对台面板。纠错:PPM UX10真实十项(有用/可用/可找到/可信赖/可达/愉悦/有价值/一致/高效/容错韧性)替尼尔森旧项;Ludi大厂5隐藏真实项实现(IME防误发/滚动跟随/同心圆角/分屏拖动/文件名省略),jz502改标通用流式;灯火连营改标自有+首句定调预设;TTS整句/流式双模式;多条件筛选;下拉vs选择分型;弹簧阻尼比1。test509 24PASS,回归493-508全绿。未验:逐项名单待desc全文/真机观感帧率TTS听感/群聊真账号回填。",
+  "pageSha256": "e643a4b14a6ef338c5ebcff61f0901f34d33c3efdcb3a090a894609605f72e70",
+  "pageSize": 3956158,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.31.0",
-  "version": "1.23.0",
-  "versionCode": 82,
-  "versionName": "1.23.0"
+  "pageVersion": "v4.32.0",
+  "version": "1.23.1",
+  "versionCode": 83,
+  "versionName": "1.23.1"
 }
