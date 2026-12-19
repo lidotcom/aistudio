@@ -1,6 +1,6 @@
 {
-  "apkSha256": "87a6434d3b918cd46b6b32149c3d3ea27ea24947a5ec895c3e1cd4d4059aa0db",
-  "apkSize": 3297630,
+  "apkSha256": "de944fa1cd3ffc87acec044f6a5fa1078c2d131b2e2a09fed9d120422c7730b5",
+  "apkSize": 3301726,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.5.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.25.0 Agent Core工具真执行(jz513,页面v4.36.0)+主机1.5.0重打EXE:file_read/write/list走主机工作区真文件(路径守卫,区外拒),shell_exec双门(本地danger-full-access+主机full档),web_fetch真HTTP,未连主机如实no_host。主机EXE封入server1.5.0+automation(captcha中间页判据修复)+gateway/cli-scan/agent-core工具层。test513 16PASS,回归493/495/498/503-512全绿,主机工具14PASS,automation25PASS,棘轮未涨。未验:真机/真账号群聊回填/EXE在Windows真跑。",
-  "pageSha256": "5145f6e15bd62d5c3c1c5e5b15196f16c95ae5b5d53e73dc36cd5690b0025b52",
-  "pageSize": 3996529,
+  "notes": "1.25.1 半成品清理轮(jz514,页面v4.37.0):扫描TODO/mock/占位/假数据/未接handler全清单。真死入口2处(素材核对台/Agent Core字段错位点击抛错)已接真功能+宫格防死点击;宫格四入口旧说明页死文案直连真功能;隐私政策纠正无云端服务器假声明(服务器账号/中继/论坛/计数/同步数据流向写明,服务器注销未接入明示);门廊/市场/投稿过期文案纠正;半自动与群聊回填未验证标注补精度;新增全部功能→半成品清单逐项明示未接入/半自动/未验证。test514 29PASS,回归493/495-499/503-513全绿,棘轮未涨。未验:真机/真账号群聊回填。",
+  "pageSha256": "593d1f22d933438238e95f7cb49ada31cd410c50446b02d3a9db91c4a4e1aacb",
+  "pageSize": 4001755,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.36.0",
-  "version": "1.25.0",
-  "versionCode": 87,
-  "versionName": "1.25.0"
+  "pageVersion": "v4.37.0",
+  "version": "1.25.1",
+  "versionCode": 88,
+  "versionName": "1.25.1"
 }
