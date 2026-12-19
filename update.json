@@ -1,6 +1,6 @@
 {
-  "apkSha256": "6c2a2b1a7431fdb8490b70a84e2a105220c2de5b034d7eaec8bb92d3625d0bf0",
-  "apkSize": 2425183,
+  "apkSha256": "e364182053a056b5a6458978c1698f3434bc59f264bfe50c3bb9a31ac68df716",
+  "apkSize": 3240286,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.4.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.19.1 参考适配:数据控制台(搜索筛选分页导出CSV)、智能体记忆环(观察/三维检索/反思/计划)、UX十特征对照+撤销/Esc/帮助、预约排期(冲突拦截,无支付不假装收款)、流式TTS分句队列、说话方式预设、反馈微交互、AI界面五件套(骨架/流式光标/思考折叠/停止/重生成)。抖音短链抓取受限/评论区未取得已标注。",
-  "pageSha256": "4f3662a39b115844a8d03d6095bdcc74c813df9a8e0e5d5949008775a855e442",
-  "pageSize": 2706526,
+  "notes": "1.20.0 上游第五轮整合(jz503,页面v4.27.0):水晶成员轮盘点名、蜂巢群管、双端启动引擎偏好、用量双百分比、活动面板、验证码交还用户、共享记忆库、限额接力链、审批审计沙箱、会议轮流发言、交接依赖图;小聚新立绘6张按状态切换(SVG兜底);维语优先表达(维语默认+RTL,维中双语/中文切换,去机器感)。test503 110PASS,模拟器安装启动无FATAL。",
+  "pageSha256": "c2293157094d584b61e9704ecd0176295fa2a032df8aece7efdca6c4491c0ec0",
+  "pageSize": 3807936,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.26.0",
-  "version": "1.19.1",
-  "versionCode": 77,
-  "versionName": "1.19.1"
+  "pageVersion": "v4.27.0",
+  "version": "1.20.0",
+  "versionCode": 78,
+  "versionName": "1.20.0"
 }
