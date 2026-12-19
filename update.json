@@ -1,6 +1,6 @@
 {
-  "apkSha256": "1afee536c7bd47b741ad2d8dec6b9d2e1d418a822d72f802f082865b73ade08d",
-  "apkSize": 3293535,
+  "apkSha256": "22b0388a418fbe5c2bf5c7259a5d4cbba96a44ebe3e41e3a3c94525058b0d744",
+  "apkSize": 3293534,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.4.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.23.2 desc全文核纠错轮(jz510,页面v4.33.0):38条desc全文核后34条判定更新(一致15/部分15/不适合3/编错已纠1),素材核对台逐项名单展示。补:后台四刀(筛选收起/时间快捷写清起止超限变灰/标签收拢/看板钻取导出,转负责人无字段标注未落)、林逸按钮4动效(点赞爆粒子/提交三连变/果冻开关/长按确认,纠正旧称四态)、Ludi5补跳至最新/单层框/分屏Esc双击对半拖过八成收起/文件名截断保后缀(纠正中段省略)、Leo9逐项核补透明描边/边缘渐隐/正片叠底/dvh。标注:#01远程配置已落但差量下发+崩溃上报推飞书缺口为部分;#03下拉6种采用跟手+弹性余储备;#14四条名单补全维持不适合;#17/P2铁律desc未给待逐字稿;desc无名单项(36种动效/加载7/卡片6/微交互6/GitHub30/Codex原文/斯坦福细节/土豆姐4法/review细节/skydive)待视频逐字稿不编造。test510 46PASS,回归493-509全绿。未验:真机观感帧率TTS/群聊真账号回填/desc无名单待逐字稿。",
-  "pageSha256": "5787261cd46d94d7397da88b2bc76e9c2853d256366f7bc843e942b7288bbbee",
-  "pageSize": 3977734,
+  "notes": "1.23.3 棘轮轮(jz511,页面v4.34.0):计数口径对齐DSH复核并降回——innerHTML裸词438->404(空清34处改replaceChildren)、空catch319->0(312处接jzCatch错误计数+7处Promise.catch(jzCatch))、token定义195->153/未用48->6(删42死token)、字号裸数值种26->21、圆角种26->15。ratchet.py+ratchet-baseline.json发版前强制,已焊入build-apk.sh,超基线构建中止,--update只许降。test511 9PASS,回归493/495/498/503/504/505/506/508/509/510全绿。未验:真机观感帧率/群聊真账号回填/desc无名单待逐字稿或帧OCR方案。",
+  "pageSha256": "7252979e7290931fd08fde58e7b3cb7edd637f2a630fcc4af6390287045a88f1",
+  "pageSize": 3980594,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.33.0",
-  "version": "1.23.2",
-  "versionCode": 84,
-  "versionName": "1.23.2"
+  "pageVersion": "v4.34.0",
+  "version": "1.23.3",
+  "versionCode": 85,
+  "versionName": "1.23.3"
 }
