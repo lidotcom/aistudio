@@ -1,22 +1,22 @@
 {
-  "apkSha256": "898c17281c57201783224279c0ea586bf39cdaf8bfaa7824fbd9488d663c54b0",
+  "apkSha256": "87a6434d3b918cd46b6b32149c3d3ea27ea24947a5ec895c3e1cd4d4059aa0db",
   "apkSize": 3297630,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
     "feedbackLab": true
   },
-  "hostSha256": "587c520619f97b972762a1b6afdd95e4f6935733c00f809f1795fad0cf796743",
-  "hostSize": 94211689,
+  "hostSha256": "f8fb076792cbd04af8eb7ef007b2ac761005c9d7cf20af70badd27a43550ec0b",
+  "hostSize": 98338727,
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
-  "hostVersion": "1.4.0",
+  "hostVersion": "1.5.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.24.0 Agent Core v1(jz512,页面v4.35.0):个人AI智能体主线最小可用,先做2项——事件日志append-only(user/assistant/tool_call/tool_result/state)+投影(统计/大纲/目标)+压缩;agent loop(组装上下文persona/时间/工具/日志尾,工具结果裁剪->LLM tools->executor->回灌->无tool_call止,超时/重试/步数上限)+工具注册表(name/schema/handler/权限三档),工具todo/note/skill_list/time/web_fetch。配API走OpenAI兼容tools,未配为本地规则规划器(标注非LLM)。shell/真文件待主机端,子代理spawn/fork与插件manifest执行下一项。test512 15PASS,回归493/495/498/503/504/505/506/508/509/510/511全绿,棘轮未涨。未验:真机/真API tools/真账号回填。",
-  "pageSha256": "d5b7f2c982d856d902bab4f4e9c186fac297da4fbc08e7c316eaa60bb779f643",
-  "pageSize": 3993386,
+  "notes": "1.25.0 Agent Core工具真执行(jz513,页面v4.36.0)+主机1.5.0重打EXE:file_read/write/list走主机工作区真文件(路径守卫,区外拒),shell_exec双门(本地danger-full-access+主机full档),web_fetch真HTTP,未连主机如实no_host。主机EXE封入server1.5.0+automation(captcha中间页判据修复)+gateway/cli-scan/agent-core工具层。test513 16PASS,回归493/495/498/503-512全绿,主机工具14PASS,automation25PASS,棘轮未涨。未验:真机/真账号群聊回填/EXE在Windows真跑。",
+  "pageSha256": "5145f6e15bd62d5c3c1c5e5b15196f16c95ae5b5d53e73dc36cd5690b0025b52",
+  "pageSize": 3996529,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.35.0",
-  "version": "1.24.0",
-  "versionCode": 86,
-  "versionName": "1.24.0"
+  "pageVersion": "v4.36.0",
+  "version": "1.25.0",
+  "versionCode": 87,
+  "versionName": "1.25.0"
 }
