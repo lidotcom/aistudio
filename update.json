@@ -1,6 +1,6 @@
 {
-  "apkSha256": "cbd1a0cf3db49c2e4c7ce20dfe51c6a5e645f61714ebba97dcc45d7b06d061d5",
-  "apkSize": 3322206,
+  "apkSha256": "23f93204efbcbb30007fc415facc1dae6f3518869c9805708949af0e74d9d80c",
+  "apkSize": 3346782,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.5.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.26.5 模拟用户修复轮(jz523+jz524,页面v4.46.0):jz523修自动派单跳转——无通道拦截点「自动派单」不再错跳模型/BYOK页,进派单流程面板(主机连接状态+检测派发引擎/十家登录态与派单开关/就绪缺项清单,草稿保留,官方直达与免费渠道落点不变);jz524修模拟用户B1/B2发现8项——润色按钮394px不可见命中层盖住composer的+、+菜单sheet首屏重叠、草稿reload不保留(本机按会话存)、窄屏入口条换行全显+全部功能补维语入口、night对比度/无名按钮aria/焦点可见、盲评与模式切换toast+状态、全部功能四类分节(footGridBtn走新版)、数字人/人声克隆补「未接入」标注卡。test523 44/0、test524 34/0、回归521/522全过、棘轮404/0/153字号16圆角9未涨。未验:真机/模拟器本轮未跑(待补)、真账号群聊回填、主机真连接派发。",
-  "pageSha256": "a00a45be6bffa7df12ac65cf5e4462aa8599d9ac5f09a968b2be60dbcd3a9dcb",
-  "pageSize": 4072563,
+  "notes": "1.26.6 整合五项+商店准备轮(jz525-jz531,页面v4.47.0):jz525 cccc思路(未登录/验证码/忙碌成员进持久化等待队列不进登录菜单、忙碌去重计数、会话级allow-once/持久deny审批);jz526 OpenMausBot思路(回合级审批作用域、不可逆操作停等确认、不可信输出围栏转义、中文流式渐显不抖);jz527 crewbase思路(话题卡不串话、委派继承权限deny优先、交付前复核清单拦缺项);jz528-530 DSH v2.2.0思路(统一工具/MCP注册表按后端标注真可调用、插件插槽接缝映射不造假开关、多线路清单真实探测+P2P半通明示+账号隔离校验);jz531 muse-switcher只做两项(用量曲线24h本机真计数token下限明示、导出脱敏预览确认;明确不做撞限额换号接力)。商店准备:欢迎语改「你的个人 AI 智能体」、direct/store flavor开关(默认直装自更新不变,商店版剥离自更新权限/组件)、自适应图标修复;服务端1.3.3隐私页/删号接口已部署香港测试服,代理头受信名单修复随本轮部署。test525 91/0、test528 92/0、回归521-524全过(15+48+44+34)、棘轮404/0/153/16/9未涨。主机EXE 1.5.0未变。未验:真账号群聊回填、真机观感。",
+  "pageSha256": "99673c75612d692a8a8c9729e6449357c688d88bc98e8eed88bc82d6ff355325",
+  "pageSize": 4162045,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.46.0",
-  "version": "1.26.5",
-  "versionCode": 94,
-  "versionName": "1.26.5"
+  "pageVersion": "v4.47.0",
+  "version": "1.26.6",
+  "versionCode": 95,
+  "versionName": "1.26.6"
 }
