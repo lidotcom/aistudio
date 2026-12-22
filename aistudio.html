@@ -56369,5 +56369,357 @@ window.__jz538={version:VERSION,openPanel:openPanel,closePanel:closePanel,
 })();
 </script>
 
+<!-- ===== jz539 v4.51.0:位置表IA(并入1.27.0) ===== -->
+<style id="jz539-style">
+.jz539-dot{display:inline-block;width:10px;height:10px;border-radius:50%;
+  background:var(--accent);margin-left:8px;vertical-align:middle}
+.jz539-more{min-width:44px;min-height:44px;font-family:inherit;cursor:pointer;
+  font-size:var(--jz-fs-head);border:1px solid var(--line);
+  border-radius:var(--jz506-r-chip);background:var(--card);color:var(--ink)}
+.jz539-menu{position:fixed;top:64px;right:12px;z-index:9003;display:none;
+  flex-direction:column;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r-md);padding:6px;box-shadow:var(--jz-shadow,none)}
+.jz539-menu.open{display:flex}
+.jz539-menu button{min-height:44px;padding:8px 18px;font-family:inherit;
+  font-size:var(--jz-fs-body);background:none;border:none;cursor:pointer;
+  color:var(--ink);text-align:left}
+.jz539-crow{display:flex;align-items:center;gap:8px;margin:8px 2px 2px;
+  flex-wrap:wrap}
+.jz539-capsule{min-height:44px;padding:8px 14px;font-family:inherit;cursor:pointer;
+  font-size:var(--jz-fs-body);border:1px solid var(--line);
+  border-radius:var(--jz506-r-chip);background:var(--accent-soft);color:var(--ink)}
+.jz539-task{margin:10px 14px;padding:12px 14px;border:1px solid var(--line);
+  border-left:4px solid var(--accent);border-radius:var(--r-md);
+  background:var(--card);color:var(--ink)}
+.jz539-task summary{min-height:44px;cursor:pointer;font-weight:700;
+  color:var(--accent);font-size:var(--jz-fs-body)}
+.jz539-task li{font-size:var(--jz-fs-body);line-height:1.8}
+.jz539-ident{display:flex;align-items:center;gap:10px;padding:12px 14px;
+  border-bottom:1px solid var(--line)}
+.jz539-ava{width:44px;height:44px;border-radius:50%;background:var(--accent);
+  color:var(--card);display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:var(--jz-fs-head)}
+.jz539-dfoot{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}
+.jz539-dfoot button{flex:1;min-height:44px;font-family:inherit;cursor:pointer;
+  font-size:var(--jz-fs-body);border:1px solid var(--line);
+  border-radius:var(--jz506-r-chip);background:var(--card);color:var(--ink)}
+.jz539-ov{position:fixed;inset:0;z-index:9004;display:none;align-items:flex-end;
+  justify-content:center;background:var(--glass)}
+.jz539-ov.open{display:flex}
+.jz539-sheet{background:var(--card);color:var(--ink);width:100%;max-width:640px;
+  max-height:92dvh;overflow:auto;border-radius:var(--r-md) var(--r-md) 0 0;
+  padding:18px;box-sizing:border-box}
+.jz539-sheet h2{color:var(--accent);font-size:var(--jz-fs-title);margin:0 0 8px}
+.jz539-sheet h3{font-size:var(--jz-fs-head);margin:16px 0 6px}
+.jz539-item{display:block;width:100%;min-height:44px;padding:8px 12px;margin:4px 0;
+  font-family:inherit;font-size:var(--jz-fs-body);text-align:left;cursor:pointer;
+  border:1px solid var(--line);border-radius:var(--r-md);
+  background:var(--card);color:var(--ink)}
+.jz539-hint{font-size:var(--jz-fs-caption);color:var(--muted);line-height:1.7}
+.jz539-voice{position:fixed;inset:0;z-index:9005;display:none;flex-direction:column;
+  align-items:center;justify-content:center;gap:18px;background:var(--card);
+  color:var(--ink);text-align:center;padding:24px}
+.jz539-voice.open{display:flex}
+.jz539-bigmic{width:120px;height:120px;border-radius:50%;border:none;cursor:pointer;
+  background:var(--accent);color:var(--card);font-size:var(--jz-fs-display)}
+.jz539-btn{min-height:44px;padding:10px 20px;font-family:inherit;cursor:pointer;
+  font-size:var(--jz-fs-body);border:1px solid var(--line);
+  border-radius:var(--jz506-r-chip);background:var(--card);color:var(--ink)}
+.jz539-btn.pri{background:var(--accent);color:var(--card);font-weight:700}
+.jz539-btn:focus-visible,.jz539-item:focus-visible,.jz539-capsule:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px}
+</style>
+<script>
+(function(){
+"use strict";
+var VERSION="v4.51.0";
+function $(id){return document.getElementById(id);}
+function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;
+  if(x!=null)n.textContent=x;return n;}
+function toast539(t){if(typeof window.toast==="function")window.toast(t);}
+function server(){return (window.DB&&DB.settings&&DB.settings.server)||{};}
+function curConv(){if(!window.DB||!DB.conversations)return null;
+  return DB.conversations[0]||null;}
+
+/* 顶栏:会话名+状态点+右上… */
+function buildHeader(){
+  var cap=$("statusCapsule");
+  if(cap&&!$("jz539Dot")){var d=el("span","jz539-dot");d.id="jz539Dot";
+    d.title="就绪";d.setAttribute("data-jz539-status-dot","1");
+    cap.appendChild(d);}
+  var header=document.querySelector("header");
+  if(!header||$("jz539More"))return;
+  var b=el("button","jz539-more","…");b.type="button";b.id="jz539More";
+  b.title="更多";b.setAttribute("aria-label","会话更多操作");
+  b.setAttribute("data-jz539-more","1");
+  var menu=el("div","jz539-menu");menu.id="jz539Menu";
+  [["分享","share"],["重命名","rename"],["导出","export"]].forEach(function(x){
+    var item=el("button",null,x[0]);item.type="button";
+    item.setAttribute("data-jz539-menu",x[1]);
+    item.addEventListener("click",function(){
+      menu.classList.remove("open");menuAction(x[1]);});
+    menu.appendChild(item);});
+  b.addEventListener("click",function(){menu.classList.toggle("open");});
+  header.appendChild(b);document.body.appendChild(menu);
+}
+function menuAction(act){
+  var c=curConv(),title=(c&&(c.title||c.name))||"聚智对话";
+  if(act==="share"){
+    if(navigator.share){navigator.share({title:title,text:title})
+      .catch(function(e){void e;});}
+    else if(navigator.clipboard)navigator.clipboard.writeText(title)
+      .then(function(){toast539("已复制会话名,可粘贴分享");});
+    else toast539("当前环境不支持分享");return;}
+  if(act==="rename"){
+    var name=window.prompt?window.prompt("重命名会话",title):null;
+    if(name&&c){c.title=name;var t=$("capTitle");
+      if(t)t.textContent=name;
+      if(typeof window.saveData==="function")window.saveData();
+      toast539("已重命名");}return;}
+  if(act==="export"){
+    var text="# "+title+"\n\n"+(((c&&c.messages)||[]).map(function(m){
+      return (m.role||"")+"："+(m.content||m.text||"");}).join("\n\n"));
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([text],{type:"text/markdown"}));
+    a.download=title+".md";a.click();toast539("已导出 Markdown");}
+}
+
+/* 输入框下:模型胶囊/语音麦克风/权限胶囊 */
+function buildComposerRow(){
+  var composer=$("composer");if(!composer||$("jz539ComposerRow"))return;
+  var row=el("div","jz539-crow");row.id="jz539ComposerRow";
+  row.setAttribute("data-jz539-composer-row","1");
+  var model=el("button","jz539-capsule","模型");model.type="button";
+  model.setAttribute("data-jz539-model","1");
+  model.addEventListener("click",function(){
+    var mp=$("jzModelPill");if(mp)mp.click();
+    else toast539("模型在抽屉「模型」里切换");});
+  var mic=el("button","jz539-capsule","语音");mic.type="button";
+  mic.setAttribute("data-jz539-mic","1");mic.title="语音输入";
+  mic.addEventListener("click",openVoice);
+  var perm=el("button","jz539-capsule","权限");perm.type="button";
+  perm.setAttribute("data-jz539-perm","1");
+  perm.addEventListener("click",function(){
+    var p=$("permPill");if(p)p.click();
+    else toast539("权限在设置「隐私与安全」里");});
+  row.appendChild(model);row.appendChild(mic);row.appendChild(perm);
+  composer.appendChild(row);
+}
+
+/* 对话流任务卡 */
+function taskCard(opts){
+  opts=opts||{};
+  var card=el("section","jz539-task");
+  card.setAttribute("data-jz539-taskcard","1");
+  card.appendChild(el("div",null,opts.title||"任务进行中"));
+  [["步骤",opts.steps||["理解需求","执行","交付"]],
+   ["审批",opts.approval||["无待审批"]],
+   ["澄清",opts.clarify||["无待澄清"]]].forEach(function(sec){
+    var det=document.createElement("details");
+    det.setAttribute("data-jz539-task-sec",sec[0]);
+    det.appendChild(el("summary",null,sec[0]));
+    var ul=document.createElement("ul");
+    sec[1].forEach(function(s){ul.appendChild(el("li",null,s));});
+    det.appendChild(ul);card.appendChild(det);});
+  var msgs=$("msgs");if(msgs)msgs.appendChild(card);
+  return card;
+}
+
+/* 抽屉四段 */
+function buildDrawer(){
+  var drawer=$("drawer");if(!drawer||$("jz539Ident"))return;
+  var ident=el("div","jz539-ident");ident.id="jz539Ident";
+  ident.setAttribute("data-jz539-drawer-ident","1");
+  var name=server().displayName||server().username||"本机访客";
+  ident.appendChild(el("span","jz539-ava",name.slice(0,1).toUpperCase()));
+  var tx=el("div",null);tx.appendChild(el("div",null,name));
+  tx.appendChild(el("div","jz539-hint",server().username?"已登录":"未登录 · 本机模式"));
+  ident.appendChild(tx);
+  drawer.insertBefore(ident,drawer.firstChild);
+  var foot=el("div","jz539-dfoot");foot.id="jz539DrawerFoot";
+  [["小聚","xiaoju"],["全部功能","features"],["设置","settings"]]
+  .forEach(function(x){
+    var b=el("button",null,x[0]);b.type="button";
+    b.setAttribute("data-jz539-drawer-foot",x[1]);
+    b.addEventListener("click",function(){
+      if(x[1]==="features")openFeatures539();
+      else if(x[1]==="settings"){
+        if(typeof window.openSheet==="function")window.openSheet();}
+      else{var g=$("footGridBtn");if(g)g.click();
+        toast539("小聚在伙伴小屋里");}});
+    foot.appendChild(b);});
+  drawer.appendChild(foot);
+}
+
+/* 全部功能四类 */
+var FEATURE_IA={
+ "对话":["新对话","全部对话","多模型群聊","任务卡"],
+ "渠道":["渠道中心","模型来源","渠道用量"],
+ "协作":["蜂巢协作","拉群分工","团队中枢"],
+ "工具与自动化":["自动化编排","工作流画布","定时任务","Kanban",
+   "插件市场","Browser 会话","分享管理"]};
+function openFeatures539(){
+  var ov=$("jz539Features");
+  if(!ov){ov=el("div","jz539-ov");ov.id="jz539Features";
+    ov.setAttribute("role","dialog");ov.setAttribute("aria-label","全部功能");
+    var sheet=el("div","jz539-sheet");
+    sheet.appendChild(el("h2",null,"全部功能"));
+    Object.keys(FEATURE_IA).forEach(function(cat){
+      var h=el("h3",null,cat);h.setAttribute("data-jz539-cat",cat);
+      sheet.appendChild(h);
+      FEATURE_IA[cat].forEach(function(name){
+        var b=el("button","jz539-item",name);b.type="button";
+        b.setAttribute("data-jz539-feature",name);
+        b.addEventListener("click",function(){
+          ov.classList.remove("open");
+          if(typeof window.openFeatures==="function")window.openFeatures();
+          else toast539(name+"在全部功能里");});
+        sheet.appendChild(b);});});
+    var close=el("button","jz539-btn","关闭");close.type="button";
+    close.addEventListener("click",function(){ov.classList.remove("open");});
+    sheet.appendChild(close);ov.appendChild(sheet);
+    document.body.appendChild(ov);}
+  ov.classList.add("open");return true;
+}
+
+/* 设置5组新名 */
+var SET539=["常规","模型与渠道","协作","隐私与安全","关于与开发"];
+var SET539_OF={theme:"常规",font:"常规",slim:"常规",ui:"常规",
+  appmode:"常规",language:"常规",notify:"常规",voice:"常规",
+  perf:"常规",background:"常规",
+  model:"模型与渠道",persona:"模型与渠道",search:"模型与渠道",
+  imagevideo:"模型与渠道",connectors:"模型与渠道",engine:"模型与渠道",
+  engineparams:"模型与渠道",server:"模型与渠道",remotehost:"模型与渠道",
+  phone:"协作",plugins:"协作",
+  speak:"隐私与安全",sysperm:"隐私与安全",perms:"隐私与安全",
+  privacy:"隐私与安全",safemode:"隐私与安全",
+  help:"关于与开发",community:"关于与开发",
+  diagnostics:"关于与开发",about:"关于与开发"};
+function regroup539(){
+  var home=$("setHome");
+  if(!home||home.getAttribute("data-jz539-grouped"))return false;
+  var rows=Array.prototype.slice.call(
+    home.querySelectorAll(".setrow[data-page]"));
+  if(!rows.length)return false;
+  var cards={};
+  SET539.forEach(function(g){
+    var head=el("div","setgrp",g);head.setAttribute("data-jz539-setgrp",g);
+    var card=el("div","setcard");card.setAttribute("data-jz539-setcard",g);
+    home.appendChild(head);home.appendChild(card);cards[g]=card;});
+  rows.forEach(function(r){
+    var g=SET539_OF[r.getAttribute("data-page")]||"常规";
+    cards[g].appendChild(r);});
+  Array.prototype.slice.call(home.querySelectorAll(
+    ".setgrp:not([data-jz539-setgrp])")).forEach(function(n){n.remove();});
+  Array.prototype.slice.call(home.querySelectorAll(
+    ".setcard:not([data-jz539-setcard])")).forEach(function(n){
+    if(!n.querySelector(".setrow"))n.remove();});
+  /* 隐私与安全补行 */
+  [["权限四档","perm"],["确认三档","confirm"],["记住本机","remember"],
+   ["设备管理","devices"],["管理员","admin"],["日志","logs"],
+   ["诊断","diag"]].forEach(function(x){
+    var b=el("button","jz539-item",x[0]);b.type="button";
+    b.setAttribute("data-jz539-set-extra",x[1]);
+    b.addEventListener("click",function(){
+      if(x[1]==="admin"&&window.__jz537)window.__jz537.openAdmin();
+      else if(x[1]==="devices"&&window.__jz536)window.__jz536.openLogin();
+      else toast539(x[0]+"在对应设置页里");});
+    cards["隐私与安全"].appendChild(b);});
+  [["版本","version"],["更新","update"],["引导回看","onboarding"],
+   ["校准","calibrate"]].forEach(function(x){
+    var b=el("button","jz539-item",x[0]);b.type="button";
+    b.setAttribute("data-jz539-set-extra",x[1]);
+    b.addEventListener("click",function(){
+      if(x[1]==="onboarding"&&window.__jz536)window.__jz536.showOnboarding();
+      else toast539(x[0]+"：聚智 "+(window.PAGE_VERSION||""));});
+    cards["关于与开发"].appendChild(b);});
+  home.setAttribute("data-jz539-grouped","1");return true;
+}
+
+/* 工作台多标签补 Agent/Browser/终端/日志 */
+function extendWorkbench(){
+  var panel=$("jz538Panel");if(!panel||$("jz539WbTabs"))return false;
+  var tabs=panel.querySelector(".jz538-tabs");if(!tabs)return false;
+  var wrap=el("span",null);wrap.id="jz539WbTabs";
+  ["Agent","Browser","终端","日志"].forEach(function(name){
+    var b=el("button","jz538-tab",name);b.type="button";
+    b.setAttribute("data-jz539-wb-tab",name);
+    b.addEventListener("click",function(){
+      toast539(name+"：连上主机后在主机控制台使用,未连主机时不可用");});
+    wrap.appendChild(b);});
+  tabs.appendChild(wrap);return true;
+}
+
+/* 首登强提示改默认管理员密码仅一次 */
+function adminFirstPrompt(){
+  var s=server();
+  if(s.role!=="admin"||!s.mustChangePassword)return false;
+  try{if(localStorage.getItem("jz539.adminPrompted")==="1")return false;
+    localStorage.setItem("jz539.adminPrompted","1");}catch(e){void e;}
+  var ov=el("div","jz539-ov open");ov.id="jz539AdminPrompt";
+  ov.setAttribute("role","alertdialog");
+  var sheet=el("div","jz539-sheet");
+  sheet.appendChild(el("h2",null,"先改默认管理员密码"));
+  sheet.appendChild(el("p","jz539-hint",
+    "这是管理员首次登录,请立即修改默认密码,改完管理员功能才可用。此提示只出现一次。"));
+  var b=el("button","jz539-btn pri","去改密码");b.type="button";
+  b.setAttribute("data-jz539-admin-prompt","1");
+  b.addEventListener("click",function(){ov.remove();
+    if(window.__jz537)window.__jz537.openAdmin();});
+  sheet.appendChild(b);ov.appendChild(sheet);
+  document.body.appendChild(ov);return true;
+}
+
+/* 麦克风全屏语音舞台 */
+function openVoice(){
+  var ov=$("jz539Voice");
+  if(!ov){ov=el("div","jz539-voice");ov.id="jz539Voice";
+    ov.setAttribute("role","dialog");ov.setAttribute("aria-label","语音舞台");
+    ov.appendChild(el("h2",null,"语音舞台"));
+    var mic=el("button","jz539-bigmic","🎙");mic.type="button";
+    mic.setAttribute("data-jz539-voice-mic","1");
+    mic.setAttribute("aria-label","开始说话");
+    var status=el("p","jz539-hint","点麦克风开始说话");
+    status.id="jz539VoiceStatus";
+    mic.addEventListener("click",function(){
+      var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+      if(!SR){status.textContent="当前环境不支持语音识别,请打字输入";
+        return;}
+      var rec=new SR();rec.lang="zh-CN";
+      status.textContent="正在听…";
+      rec.onresult=function(e){
+        var t=e.results[0][0].transcript;
+        var i=$("input");if(i)i.value=t;
+        status.textContent="听到了:"+t;};
+      rec.onerror=function(){status.textContent="没听清,再试一次";};
+      rec.start();});
+    ov.appendChild(mic);ov.appendChild(status);
+    var close=el("button","jz539-btn","关闭");close.type="button";
+    close.setAttribute("data-jz539-voice-close","1");
+    close.addEventListener("click",function(){ov.classList.remove("open");});
+    ov.appendChild(close);document.body.appendChild(ov);}
+  ov.classList.add("open");return true;
+}
+
+function init(){
+  if(typeof window.openSheet==="function"&&!window.openSheet.__jz539){
+    var orig=window.openSheet;
+    var wrapped=function(){var r=orig.apply(this,arguments);
+      setTimeout(function(){var h=$("setHome");
+        if(h)h.removeAttribute("data-jz539-grouped");regroup539();},50);
+      return r;};
+    wrapped.__jz539=true;window.openSheet=wrapped;}
+  buildHeader();buildComposerRow();buildDrawer();
+  regroup539();extendWorkbench();adminFirstPrompt();
+  var tries=0;var iv=setInterval(function(){var a=regroup539(),b=extendWorkbench();if((a&&b)||++tries>20)clearInterval(iv);},500);}
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",init);
+else init();
+window.__jz539={version:VERSION,taskCard:taskCard,
+  openFeatures:openFeatures539,openVoice:openVoice,
+  adminFirstPrompt:adminFirstPrompt,FEATURE_IA:FEATURE_IA,SET539:SET539};
+})();
+</script>
+
 </body>
 </html>
