@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.54.0 -->
+<!-- aistudio-page v4.55.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2278,7 +2278,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.54.0";
+var PAGE_VERSION = "v4.55.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -57034,5 +57034,312 @@ else setTimeout(mount,950);
 window.__jz542={version:VERSION,DATA:DATA,PERMS:PERMS,SDKS:SDKS,deleteAccountFlow:deleteAccountFlow,dataSafety:dataSafety,openPanel:openPanel};
 })();
 </script>
+<script>
+/* jz543 首启顺序页面侧修复 + 登录面板补齐(中英切换/指纹/QQ/注销入口/记住本机)
+   背景:原生首启顺序已修(欢迎→5屏→登录);页面 jz536 引导此前因 convs>0
+   静默标记已看过而够不着。本层在 jz536 init(DOMContentLoaded+50ms)之前
+   先快照标记状态,init 后对账:未标记且无登录 token 时引导可触发,不因
+   convs 静默标记(已静默标记的撤销后补弹);原生已完成/已有 token/jz536
+   已标记则同步标记不重复弹。finish 时 jz543 与 jz536(DB+镜像)双写对齐。
+   设置「重看引导」保留(jz536 行与 showOnboarding 不拦截)。
+   登录面板核对 jz536 已有:邮箱密码+验证码/手机号/忘记密码/倒计时/
+   记住登录/协议隐私勾选/第三方(微信GoogleApple)/扫码/注销;本层补
+   面板内中英切换、指纹(未接入)、QQ(未接入)、显式注销入口、记住本机。 */
+(function(){"use strict";
+var VERSION="jz543";
+var LS543="jz543.onboarded.v1", LS536="jz536.state.v1";
+var NOT_CONNECTED=["指纹/面容解锁未接入·需原生桥",
+  "QQ第三方登录未接入·需服务端",
+  "聚智服务器账号自助注销未接入·需服务端"];
+function $(id){return document.getElementById(id);}
+function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;
+  if(text!=null)n.textContent=text;return n;}
+function toast543(t){if(typeof window.toast==="function")window.toast(t);}
+function settings(){return (window.DB&&DB.settings)||null;}
+function lsGet(k){try{return localStorage.getItem(k);}
+  catch(e){console.warn("jz543 lsGet",e&&e.message);return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);return true;}
+  catch(e){console.warn("jz543 lsSet",e&&e.message);return false;}}
+function mirror536(){try{var d=JSON.parse(lsGet(LS536)||"null");
+    return (d&&typeof d==="object")?d:null;}
+  catch(e){console.warn("jz543 mirror",e&&e.message);return null;}}
+function writeMirror536(patch){var d=mirror536()||{};
+  Object.keys(patch).forEach(function(k){d[k]=patch[k];});
+  lsSet(LS536,JSON.stringify(d));return d;}
+function marked543(){var raw=lsGet(LS543);
+  if(raw==="1")return true;
+  try{var d=JSON.parse(raw||"null");if(d&&d.done===true)return true;}
+  catch(e){console.warn("jz543 marked",e&&e.message);}
+  var st=settings();return !!(st&&st.jz543Onboarded===true);}
+function marked536Now(){var st=settings();
+  if(st&&st.jz536Onboarded===true)return true;
+  var m=mirror536();return !!(m&&m.onboarded===true);}
+function hasToken(){var st=settings();
+  if(st&&st.server&&st.server.token)return true;
+  if(typeof window.v4ServerCfg==="function"){
+    try{var c=window.v4ServerCfg();if(c&&c.token)return true;}
+    catch(e){console.warn("jz543 cfg",e&&e.message);}}
+  return false;}
+function nativeDone(){if(window.__jzNativeOnboarded===true)return true;
+  var b=window.AiStudioNative;if(!b)return false;
+  var names=["getOnboardingDone","isOnboardingDone","getOnboarded","isOnboarded"];
+  for(var i=0;i<names.length;i++){
+    if(typeof b[names[i]]==="function"){
+      try{var v=b[names[i]]();if(v===true||v==="1"||v===1)return true;}
+      catch(e){console.warn("jz543 native",e&&e.message);}}}
+  return false;}
+function convCount(){return (window.DB&&Array.isArray(DB.conversations))?
+  DB.conversations.length:0;}
+/* 快照必须在 jz536 init 之前:本脚本在 body 末同步执行,init 在
+   DOMContentLoaded+50ms,故此刻读到的是 init 前的真实标记状态。 */
+var snap={marked543:marked543(),marked536:marked536Now(),
+  hasToken:hasToken(),nativeDone:nativeDone(),convs:convCount()};
+function decide(inp){inp=inp||{};
+  if(inp.marked543)return{show:false,reason:"jz543-marked"};
+  if(inp.nativeDone)return{show:false,reason:"native-done"};
+  if(inp.marked536)return{show:false,reason:"jz536-marked"};
+  if(inp.hasToken)return{show:false,reason:"has-token"};
+  return{show:true,reason:"unmarked-no-token"};}
+function markDone(reason){
+  lsSet(LS543,JSON.stringify({done:true,reason:reason||"finish",at:Date.now()}));
+  var st=settings();
+  if(st){st.jz543Onboarded=true;st.jz536Onboarded=true;}
+  writeMirror536({onboarded:true});
+  if(typeof window.saveData==="function"){
+    try{window.saveData();}
+    catch(e){console.warn("jz543 save",e&&e.message);}}
+  return true;}
+function undoSilentMark(){var st=settings();
+  if(st)st.jz536Onboarded=false;
+  writeMirror536({onboarded:false});
+  if(typeof window.saveData==="function"){
+    try{window.saveData();}
+    catch(e){console.warn("jz543 save",e&&e.message);}}}
+function panelOpen(){var ov=$("jz536Onboard");
+  return !!(ov&&ov.classList.contains("open"));}
+var observer=null,wasOpen=false,sawOpen=false;
+function healFinish(){if(panelOpen())sawOpen=true;
+  if(!marked543()&&sawOpen&&!panelOpen()&&marked536Now())
+    markDone("finish");}
+function watchFinish(){var ov=$("jz536Onboard");if(!ov)return;
+  if(panelOpen())sawOpen=true;
+  if(observer)return;
+  wasOpen=panelOpen();
+  if(typeof MutationObserver!=="function")return;
+  observer=new MutationObserver(function(){
+    var open=panelOpen();if(open)sawOpen=true;
+    if(wasOpen&&!open&&(marked536Now()||
+        (window.__jz536&&window.__jz536.state().onboarded)))
+      markDone("finish");
+    wasOpen=open;});
+  observer.observe(ov,{attributes:true,attributeFilter:["class"]});}
+var ensured=false;
+function reconcile(opts){opts=opts||{};
+  var inp={marked543:opts.marked543!==undefined?opts.marked543:snap.marked543,
+    marked536:opts.marked536!==undefined?opts.marked536:snap.marked536,
+    hasToken:opts.hasToken!==undefined?opts.hasToken:hasToken(),
+    nativeDone:opts.nativeDone!==undefined?opts.nativeDone:snap.nativeDone,
+    convs:opts.convs!==undefined?opts.convs:convCount()};
+  var d=decide(inp);
+  if(!d.show){
+    if(!marked543()&&(inp.nativeDone||inp.marked536||inp.hasToken))
+      markDone("sync:"+d.reason);
+    return{show:false,reason:d.reason,convs:inp.convs};}
+  if(panelOpen()){watchFinish();
+    return{show:true,reason:d.reason,alreadyOpen:true,convs:inp.convs};}
+  if(!opts.force&&ensured)
+    return{show:true,reason:d.reason,alreadyEnsured:true,convs:inp.convs};
+  var undone=false;
+  if(marked536Now()&&!inp.marked536){undoSilentMark();undone=true;}
+  var shown=false;
+  if(window.__jz536&&typeof window.__jz536.showOnboarding==="function")
+    shown=window.__jz536.showOnboarding()!==false;
+  watchFinish();
+  return{show:true,reason:d.reason,shown:shown,silentMarkUndone:undone,
+    convs:inp.convs};}
+function shouldShow(){healFinish();return decide({marked543:marked543(),
+  marked536:snap.marked536,hasToken:hasToken(),
+  nativeDone:snap.nativeDone,convs:convCount()}).show;}
+/* ===== 登录面板补齐 ===== */
+function naTag(text){var s=el("span","jz543-na",text||"未接入·需服务端");
+  s.setAttribute("data-jz543-na","1");return s;}
+function curLang(){var st=settings();
+  return (st&&st.uiLang==="en")?"en":"zh";}
+function paintLang(){var cur=curLang();
+  Array.prototype.forEach.call(
+    document.querySelectorAll("[data-jz543-lang]"),function(b){
+      var on=b.getAttribute("data-jz543-lang")===cur;
+      b.className="jz543-btn"+(on?" pri":"");
+      b.setAttribute("aria-pressed",on?"true":"false");});}
+function setLang(lang){lang=(lang==="en")?"en":"zh";
+  var st=settings();if(st)st.uiLang=lang;
+  var sel=$("uiLangSel");
+  if(sel){sel.value=lang;
+    try{sel.dispatchEvent(new Event("change",{bubbles:true}));}
+    catch(e){console.warn("jz543 lang",e&&e.message);}}
+  if(typeof window.saveData==="function"){
+    try{window.saveData();}
+    catch(e){console.warn("jz543 save",e&&e.message);}}
+  paintLang();
+  toast543(lang==="en"?"Language: English":"界面语言:中文");
+  return lang;}
+function rememberVal(){var st=settings();
+  if(st&&typeof st.jz536Remember==="boolean")return st.jz536Remember;
+  var m=mirror536();return !(m&&m.remember===false);}
+function setRemember(on){on=!!on;var st=settings();
+  if(st)st.jz536Remember=on;
+  writeMirror536({remember:on});
+  var a=$("jz536Remember");if(a)a.checked=on;
+  var b=$("jz543RememberDevice");if(b)b.checked=on;
+  if(typeof window.saveData==="function"){
+    try{window.saveData();}
+    catch(e){console.warn("jz543 save",e&&e.message);}}
+  toast543(on?"已记住本机登录状态":"已取消记住本机");
+  return on;}
+function injectLoginExtras(){var panel=$("jz536Login");if(!panel)return false;
+  var sheet=panel.querySelector(".jz536-sheet")||panel;
+  /* QQ 补进既有第三方行 */
+  var third=panel.querySelector(".jz536-third");
+  if(third&&!panel.querySelector('[data-jz543-third="qq"]')){
+    var qq=el("button","jz536-btn","QQ");qq.type="button";
+    qq.setAttribute("data-jz543-third","qq");
+    qq.setAttribute("aria-label","QQ登录(未接入)");
+    qq.addEventListener("click",function(){
+      toast543("QQ登录未接入·需服务端:第三方授权通道还没接上,"+
+        "请先用邮箱密码登录或先用本机");});
+    third.appendChild(qq);}
+  if($("jz543LoginExtras")){paintLang();
+    var rb=$("jz543RememberDevice");if(rb)rb.checked=rememberVal();
+    return true;}
+  var sec=el("div","jz543-sec");sec.id="jz543LoginExtras";
+  sec.setAttribute("data-jz543-login-extras","1");
+  sec.appendChild(el("h3",null,"界面语言 / Language"));
+  var langRow=el("div","jz543-row");
+  [["zh","中文"],["en","English"]].forEach(function(t){
+    var b=el("button","jz543-btn",t[1]);b.type="button";
+    b.setAttribute("data-jz543-lang",t[0]);
+    b.setAttribute("aria-label","界面语言 "+t[1]);
+    b.addEventListener("click",function(){setLang(t[0]);});
+    langRow.appendChild(b);});
+  sec.appendChild(langRow);
+  sec.appendChild(el("p","jz543-hint",
+    "界面语言只有中文与 English;维语是智能体技能,在学习与维语里使用。"));
+  var remRow=el("label","jz543-checkrow");
+  var rem=document.createElement("input");rem.type="checkbox";
+  rem.id="jz543RememberDevice";rem.checked=rememberVal();
+  rem.setAttribute("data-jz543-remember-device","1");
+  rem.setAttribute("aria-label","记住本机");
+  rem.addEventListener("change",function(){setRemember(rem.checked);});
+  remRow.appendChild(rem);
+  remRow.appendChild(el("span",null,"记住本机(记住登录状态)"));
+  sec.appendChild(remRow);
+  var fp=el("button","jz543-btn jz543-wide","指纹 / 面容解锁登录");
+  fp.type="button";fp.setAttribute("data-jz543-fingerprint","1");
+  fp.setAttribute("aria-label","指纹面容解锁登录(未接入)");
+  fp.appendChild(naTag("未接入·需原生桥"));
+  fp.addEventListener("click",function(){
+    toast543("指纹/面容解锁未接入·需原生桥:原生生物识别通道还没接上,"+
+      "请先用邮箱密码登录");});
+  sec.appendChild(fp);
+  var del=el("button","jz543-btn jz543-wide","注销账号");
+  del.type="button";del.setAttribute("data-jz543-delete-entry","1");
+  del.setAttribute("aria-label","注销账号入口");
+  del.appendChild(naTag());
+  del.addEventListener("click",function(){
+    if(window.__jz536&&typeof window.__jz536.deleteAccount==="function")
+      window.__jz536.deleteAccount();
+    else toast543("聚智服务器账号自助注销未接入·需服务端,"+
+      "目前只能退出登录;账号删除申请见设置→隐私与数据");});
+  sec.appendChild(del);
+  sec.appendChild(el("p","jz543-hint",
+    "注销:电脑主机账号走现有主机删除接口(登录主机后可用);"+
+    "聚智服务器账号自助注销未接入·需服务端,删除申请也可在"+
+    "设置→隐私与数据里提交。"));
+  sheet.appendChild(sec);
+  paintLang();
+  return true;}
+function auditLoginPanel(){var p=$("jz536Login");
+  function has(sel){return !!(p&&p.querySelector(sel));}
+  var thirds=p?Array.prototype.map.call(
+    p.querySelectorAll("[data-jz536-third],[data-jz543-third]"),
+    function(b){return b.getAttribute("data-jz536-third")||
+      b.getAttribute("data-jz543-third");}):[];
+  return{panel:!!p,
+    emailPassword:has("#jz536Email")&&has("#jz536Pass"),
+    emailCode:has('[data-jz536-email-method="code"]')&&
+      has("#jz536EmailCode"),
+    phone:has("#jz536Phone")&&has('[data-jz536-tab="phone"]'),
+    forgot:has("[data-jz536-forgot-toggle]"),
+    countdown:p?p.querySelectorAll("[data-jz536-send]").length:0,
+    remember:has("#jz536Remember"),
+    rememberDevice:has("[data-jz543-remember-device]"),
+    fingerprint:has("[data-jz543-fingerprint]"),
+    agreement:has("#jz536Agree")&&has("[data-jz536-agreement]"),
+    privacy:has("[data-jz536-privacy]"),
+    thirdParty:thirds,
+    qr:has('[data-jz536-tab="qr"]')&&has("[data-jz536-qr]"),
+    deleteEntry:has("[data-jz543-delete-entry]")&&
+      has("[data-jz536-delete]"),
+    langSwitch:has('[data-jz543-lang="zh"]')&&
+      has('[data-jz543-lang="en"]'),
+    naTags:p?p.querySelectorAll("[data-jz536-na],[data-jz543-na]").length:0};}
+/* ===== 包装 jz536 导出(内部 init 调用走 reconcile 对账,不改 jz536 本体) ===== */
+function wrap536(){var j=window.__jz536;if(!j||j.__jz543Wrapped)return false;
+  j.__jz543Wrapped=true;
+  var origFinish=j.finishOnboarding,origState=j.state,origOpen=j.openLogin;
+  j.shouldShowOnboarding=function(){return shouldShow();};
+  j.finishOnboarding=function(how){
+    var r=origFinish?origFinish(how):true;markDone("finish:"+(how||""));
+    return r;};
+  j.state=function(){healFinish();var s=origState?origState():{};
+    s.onboarded=marked543()||snap.marked536;
+    s.jz543={marked:marked543(),snapshot:{marked543:snap.marked543,
+      marked536:snap.marked536,hasToken:snap.hasToken,
+      nativeDone:snap.nativeDone,convs:snap.convs}};
+    return s;};
+  j.openLogin=function(){var r=origOpen?origOpen.apply(j,arguments):null;
+    injectLoginExtras();return r;};
+  return true;}
+function ensure(){wrap536();var r=reconcile();ensured=true;
+  injectLoginExtras();watchFinish();return r;}
+var st=document.createElement("style");
+st.textContent=
+".jz543-sec{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}"+
+".jz543-sec h3{font-size:var(--jz-fs-head);margin:12px 0 6px}"+
+".jz543-row{display:flex;gap:8px;flex-wrap:wrap}"+
+".jz543-btn{min-height:44px;padding:10px 18px;font-family:inherit;cursor:pointer;font-size:var(--jz-fs-body);border:1px solid var(--line);border-radius:var(--r-md);background:var(--card);color:var(--ink);margin:4px 4px 4px 0}"+
+".jz543-btn.pri{background:var(--accent);color:var(--card);font-weight:700}"+
+".jz543-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"+
+".jz543-wide{display:block;width:100%;text-align:left}"+
+".jz543-na{font-size:var(--jz-fs-caption);color:var(--muted);margin-left:8px}"+
+".jz543-hint{font-size:var(--jz-fs-caption);color:var(--muted);line-height:1.7}"+
+".jz543-checkrow{display:flex;align-items:center;gap:8px;min-height:44px;font-size:var(--jz-fs-body);color:var(--ink);cursor:pointer}";
+document.head.appendChild(st);
+wrap536();
+document.addEventListener("click",function(){healFinish();});
+document.addEventListener("keydown",function(){healFinish();});
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",function(){
+    setTimeout(ensure,160);setTimeout(function(){wrap536();
+      injectLoginExtras();watchFinish();},1500);});
+else{setTimeout(ensure,160);
+  setTimeout(function(){wrap536();injectLoginExtras();watchFinish();},1500);}
+window.__jz543={version:VERSION,decide:decide,shouldShow:shouldShow,
+  reconcile:reconcile,ensure:ensure,markDone:markDone,
+  snapshot:function(){return{marked543:snap.marked543,
+    marked536:snap.marked536,hasToken:snap.hasToken,
+    nativeDone:snap.nativeDone,convs:snap.convs};},
+  auditLoginPanel:auditLoginPanel,injectLoginExtras:injectLoginExtras,
+  setLang:setLang,setRemember:setRemember,
+  NOT_CONNECTED:NOT_CONNECTED.slice(),
+  state:function(){return{version:VERSION,marked543:marked543(),
+    panelOpen:panelOpen(),ensured:ensured,
+    snapshot:{marked543:snap.marked543,marked536:snap.marked536,
+      hasToken:snap.hasToken,nativeDone:snap.nativeDone,
+      convs:snap.convs}};}};
+})();
+/* /jz543 */
+</script>
+
 </body>
 </html>
