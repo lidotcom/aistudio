@@ -1,6 +1,6 @@
 {
-  "apkSha256": "11ffcea9b100f674b12dbc035484c39bb84152d111398992273ecad0aa97638e",
-  "apkSize": 3285865,
+  "apkSha256": "dea86da98116a7be2189170330c26a3e992d4535bb92c967caee6d040b7b623b",
+  "apkSize": 2978664,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.5.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.30.0 P2商店+代码清理(jz542,页面v4.54.0):隐私与数据中心(数据清单/权限/SDK/Data safety/账号删除App内入口)、商店材料隐私中英/删除/Data safety/描述中英/截图手机12平板/512与1024核验、AAB targetSdk36脚本预检缺SDK如实标、第三方密钥配置文档、代码审计实删14死文件棘轮未涨。test542 14/0回归1019/0 axe零违规。",
-  "pageSha256": "09a08d4079ef2538a11fb6c19c453afdd4c9d6af08723aa84f3cb9f6fbd7ddd3",
-  "pageSize": 4481787,
+  "notes": "1.31.0 首启引导+登录+首页抽屉图标管理员(jz543-546,页面v4.55.0):原生5屏引导欢迎→引导→登录,登录补全邮箱手机号验证码倒计时记住协议第三方扫码注销中英,首页三入口移设置问候去重权限chip工作区精简,抽屉四段,图标E5-1,管理员创建路径。回归1199/0 axe零违规模拟器清数据首启验。",
+  "pageSha256": "8ddf9df205f67076479ed98195a8b67fe1a26586f875415d40c5baacbd577134",
+  "pageSize": 4520737,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.54.0",
-  "version": "1.30.0",
-  "versionCode": 102,
-  "versionName": "1.30.0"
+  "pageVersion": "v4.55.0",
+  "version": "1.31.0",
+  "versionCode": 103,
+  "versionName": "1.31.0"
 }

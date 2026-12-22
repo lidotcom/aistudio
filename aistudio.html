@@ -57341,5 +57341,586 @@ window.__jz543={version:VERSION,decide:decide,shouldShow:shouldShow,
 /* /jz543 */
 </script>
 
+
+<!-- ===== jz544 v4.55.0:首页4问题修复 =====
+ 1) jz540/541/542三条内部入口mount时设置分组未就绪fallback到body,
+    落在输入框下;本层搬进设置首页(#setHome)并隐藏至搬入,首页不出现。
+ 2) 问候去重:旧homeView .greet与jz538问候重复,只留jz538卡内一处。
+ 3) 权限chip显示档位+确认方式(读jz535.perm.v1)。
+ 4) 工作区条精简(只显工作区名,不显路径);模式chip文案正常化。 -->
+<style id="jz544-style">
+#homeView .greet{display:none!important}
+.jz544-hidden{display:none!important}
+#jz544SetBox{margin:10px 0}
+#jz544SetBox .jz544-item{display:block;width:100%;text-align:left;min-height:44px;
+  padding:10px 14px;margin:6px 0;font-family:inherit;font-size:var(--jz-fs-body);
+  border:1px solid var(--line);border-radius:var(--r-md);background:var(--card);
+  color:var(--ink);cursor:pointer}
+</style>
+<script id="jz544-js">
+(function(){
+"use strict";
+var VERSION="jz544";
+var ENTRY_IDS=["jz540Entry","jz541Entry","jz542Entry"];
+var TIERS={readonly:"只读",workspace:"工作区内可写",full:"全部放行",review:"自动审查"};
+var CONFIRMS={always:"每次都问",risky:"只问高风险",never:"不再询问"};
+var MODES={independent:"各答各的",relay:"接龙讨论",debate:"辩论",blind:"盲评",team:"分工协作"};
+function $(id){return document.getElementById(id);}
+function permState(){
+  var p={};
+  try{p=JSON.parse(localStorage.getItem("jz535.perm.v1")||"{}")||{};}
+  catch(e){if(window.jzCatch)window.jzCatch(e);}
+  return {tier:p.defaultTier||"workspace",confirm:p.confirm||"risky"};
+}
+function permChipText(){
+  var s=permState();
+  return "权限:"+(TIERS[s.tier]||s.tier)+" · "+(CONFIRMS[s.confirm]||s.confirm);
+}
+function modeChipText(){
+  var m=$("modeSel");
+  var v=m?m.value:"independent";
+  var label=MODES[v]||((m&&m.selectedOptions&&m.selectedOptions[0])?
+    m.selectedOptions[0].textContent.trim():"各答各的");
+  return "模式:"+label;
+}
+function wsBarText(){
+  var st={};
+  try{st=JSON.parse(localStorage.getItem("jz538.state.v1")||"{}")||{};}
+  catch(e){if(window.jzCatch)window.jzCatch(e);}
+  return "工作区:"+(st.currentWs||"默认工作区")+"  ›";
+}
+function relocateEntries(){
+  var home=$("setHome");
+  var moved=0,hidden=0;
+  ENTRY_IDS.forEach(function(id){
+    var n=$(id);if(!n)return;
+    if(home){
+      var box=$("jz544SetBox");
+      if(!box){
+        box=document.createElement("div");box.id="jz544SetBox";
+        var h=document.createElement("div");
+        h.className="jz536-setgrp";h.textContent="能力与数据";
+        box.appendChild(h);home.appendChild(box);
+      }
+      if(n.parentNode!==box)box.appendChild(n);
+      n.classList.remove("jz544-hidden");
+      n.classList.add("jz544-item");
+      moved++;
+    }else{
+      n.classList.add("jz544-hidden");hidden++;
+    }
+  });
+  return {moved:moved,hidden:hidden};
+}
+function paintChips(){
+  var chips=$("jz538Chips");
+  if(chips){
+    Array.prototype.forEach.call(chips.children,function(c){
+      var t=c.textContent||"";
+      if(t.indexOf("权限:")===0)c.textContent=permChipText();
+      else if(t.indexOf("模式:")===0)c.textContent=modeChipText();
+    });
+  }
+  var bar=$("jz538WsBarText");
+  if(bar)bar.textContent=wsBarText();
+  var pill=$("permPill");
+  if(pill&&pill.textContent.indexOf("本机模式")>=0)
+    pill.textContent=permChipText().replace("权限:","");
+  return true;
+}
+function dedupeGreet(){
+  var greets=document.querySelectorAll("#homeView .greet");
+  greets.forEach(function(g){g.style.display="none";});
+  return greets.length;
+}
+function homeAudit(){
+  var composer=$("composer");
+  var below=[];
+  ENTRY_IDS.forEach(function(id){
+    var n=$(id);if(!n)return;
+    var inSettings=!!(n.closest&&n.closest("#setHome"));
+    var visible=n.offsetParent!==null&&
+      getComputedStyle(n).display!=="none";
+    below.push({id:id,inSettings:inSettings,visible:visible});
+  });
+  var greetVisible=0;
+  document.querySelectorAll(".greet,[data-jz538-greet]").forEach(function(g){
+    if(g.offsetParent!==null&&getComputedStyle(g).display!=="none")greetVisible++;
+  });
+  return {entries:below,greetVisible:greetVisible,
+    permChip:permChipText(),modeChip:modeChipText(),wsBar:wsBarText(),
+    composerPresent:!!composer};
+}
+function apply(){relocateEntries();dedupeGreet();paintChips();return homeAudit();}
+function init(){
+  apply();
+  [600,1400,2600].forEach(function(ms){setTimeout(apply,ms);});
+  var home=$("setHome");
+  if(home&&window.MutationObserver){
+    new MutationObserver(function(){relocateEntries();})
+      .observe(document.body,{childList:true,subtree:false});
+  }
+}
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",function(){setTimeout(init,60);});
+else setTimeout(init,60);
+window.__jz544={version:VERSION,apply:apply,homeAudit:homeAudit,
+  permChipText:permChipText,modeChipText:modeChipText,wsBarText:wsBarText,
+  relocateEntries:relocateEntries};
+})();
+/* /jz544 */
+</script>
+
+<!-- ===== jz545 v4.55.0:新建账号/管理员表单 =====
+  设置账号区(jz536SetBox 旁)表单:用户名/密码/角色(普通/管理员)/显示名,
+  提交 POST /api/admin/create,走现有 server 配置 base+Bearer
+  (同 jz536/537:window.serverApi 优先,兜底 v4ServerCfg 直连)。
+  未登录:表单隐藏,只留禁用说明;403 人话提示需管理员或主机本地授权。 -->
+<style id="jz545-style">
+#jz545SetBox{margin:10px 0}
+.jz545-card{border:1px solid var(--line);border-radius:var(--r-md);
+  background:var(--card);padding:12px 14px}
+.jz545-note{font-size:var(--jz-fs-caption);color:var(--muted);
+  line-height:1.7;margin:6px 0}
+.jz545-field{margin:10px 0}
+.jz545-field label{display:block;font-size:var(--jz-fs-caption);
+  color:var(--muted);margin-bottom:6px}
+.jz545-field input,.jz545-field select{width:100%;box-sizing:border-box;
+  min-height:44px;padding:9px 12px;font-family:inherit;
+  font-size:var(--jz-fs-body);border:1px solid var(--line);
+  border-radius:var(--r-md);background:var(--card);color:var(--ink)}
+.jz545-field input:focus,.jz545-field select:focus{
+  border-color:var(--accent);outline:none}
+.jz545-submit{width:100%;min-height:44px;margin-top:10px;padding:10px 22px;
+  font-family:inherit;font-size:var(--jz-fs-body);cursor:pointer;
+  border:1px solid var(--accent);border-radius:var(--r-md);
+  background:var(--accent);color:var(--card)}
+.jz545-submit[disabled]{opacity:.45;cursor:not-allowed}
+.jz545-submit:focus-visible{outline:2px solid var(--accent);
+  outline-offset:2px}
+.jz545-msg{font-size:var(--jz-fs-caption);color:var(--danger);
+  line-height:1.7;margin:8px 0 0}
+</style>
+<script id="jz545-js">
+(function(){
+"use strict";
+var VERSION="jz545";
+var SERVER_DEFAULT="https://li.tail6660a0.ts.net";
+function $(id){return document.getElementById(id);}
+function el(tag,cls,text){var n=document.createElement(tag);
+  if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
+function toast545(t){if(typeof window.toast==="function")window.toast(t);}
+function cfg(){
+  if(typeof window.v4ServerCfg==="function"){
+    try{var c0=window.v4ServerCfg();
+      if(c0&&typeof c0==="object")return c0;}
+    catch(e){if(window.jzCatch)window.jzCatch(e);}}
+  var st=(window.DB&&DB.settings)||null;
+  if(!st)return{username:"",token:"",address:""};
+  if(!st.server||typeof st.server!=="object")
+    st.server={address:"",token:"",username:"",userId:"",
+      displayName:"",porchCode:""};
+  return st.server;
+}
+function isLoggedIn(){return !!cfg().token;}
+function serverBase545(){
+  return String(cfg().address||SERVER_DEFAULT).replace(/\/+$/,"");}
+function apiDirect(path,opts){
+  var headers={"Content-Type":"application/json"};
+  var c=cfg();
+  if(c.token)headers["Authorization"]="Bearer "+c.token;
+  return fetch(serverBase545()+path,{method:opts.method||"GET",
+      headers:headers,
+      body:opts.body!==undefined?JSON.stringify(opts.body):undefined})
+    .then(function(res){
+      return res.json().catch(function(){return null;})
+        .then(function(d){
+          if(!res.ok||!d||d.ok===false){
+            var msg=(d&&typeof d.error==="string"&&d.error)||
+              (d&&d.error&&d.error.message)||(d&&d.message)||
+              (d&&d.code)||("HTTP "+res.status);
+            var err=new Error(msg);err.status=res.status;throw err;}
+          return d;});},
+      function(e){
+        throw new Error("连不上主机("+serverBase545()+"):"+
+          ((e&&e.message)||e));});
+}
+function api(path,opts){
+  if(window.__v400&&typeof window.__v400.serverApi==="function")
+    return window.__v400.serverApi(path,opts||{});
+  if(typeof window.serverApi==="function"&&
+      window.serverApi.__jz537!==true)
+    return window.serverApi(path,opts||{});
+  return apiDirect(path,opts||{});
+}
+function field(labelText,id,type,autocomplete,placeholder){
+  var f=el("div","jz545-field");
+  var lab=el("label",null,labelText);lab.htmlFor=id;f.appendChild(lab);
+  var inp=el("input");inp.id=id;inp.type=type;
+  if(autocomplete)inp.autocomplete=autocomplete;
+  if(placeholder)inp.placeholder=placeholder;
+  f.appendChild(inp);return f;
+}
+function buildBox(){
+  var box=el("div");box.id="jz545SetBox";
+  box.appendChild(el("div","jz536-setgrp","新建账号 / 管理员"));
+  var card=el("div","jz545-card");
+  var note=el("p","jz545-note",
+    "还没登录:先在上方「账号与登录」登录后,才能在这里新建账号。"+
+    "新建账号需要管理员账号,或在主机本地授权后操作。");
+  note.id="jz545Note";note.setAttribute("data-jz545-note","1");
+  card.appendChild(note);
+  var form=el("form");form.id="jz545Form";
+  form.setAttribute("data-jz545-form","1");
+  form.appendChild(field("用户名","jz545Username","text","username",
+    "新账号的用户名"));
+  form.appendChild(field("密码","jz545Password","password",
+    "new-password","新账号的密码"));
+  var roleF=el("div","jz545-field");
+  var roleLab=el("label",null,"角色");roleLab.htmlFor="jz545Role";
+  roleF.appendChild(roleLab);
+  var role=el("select");role.id="jz545Role";
+  role.setAttribute("data-jz545-role","1");
+  [["user","普通账号"],["admin","管理员"]].forEach(function(o){
+    var opt=el("option",null,o[1]);opt.value=o[0];role.appendChild(opt);});
+  roleF.appendChild(role);form.appendChild(roleF);
+  form.appendChild(field("显示名(可选)","jz545DisplayName","text",
+    "nickname","不填就用用户名"));
+  var submit=el("button","jz545-submit","创建账号");
+  submit.type="submit";submit.id="jz545Submit";
+  submit.setAttribute("data-jz545-submit","1");
+  form.appendChild(submit);
+  var msg=el("p","jz545-msg");msg.id="jz545Msg";
+  msg.setAttribute("aria-live","polite");
+  form.appendChild(msg);
+  form.addEventListener("submit",function(ev){
+    ev.preventDefault();submitCreate();});
+  card.appendChild(form);
+  box.appendChild(card);
+  return box;
+}
+function paint(){
+  var form=$("jz545Form"),note=$("jz545Note");
+  var logged=isLoggedIn();
+  if(form){
+    var want=logged?"":"none";
+    if(form.style.display!==want)form.style.display=want;
+    form.setAttribute("data-jz545-logged",logged?"1":"0");
+  }
+  if(note){
+    var wantNote=logged?"none":"";
+    if(note.style.display!==wantNote)note.style.display=wantNote;
+  }
+  return logged;
+}
+function ensureBox(){
+  var home=$("setHome");if(!home)return false;
+  var box=$("jz545SetBox");
+  if(!box)box=buildBox();
+  if(box.parentNode!==home){
+    var anchor=$("jz536SetBox");
+    if(anchor&&anchor.parentNode===home)
+      home.insertBefore(box,anchor.nextSibling);
+    else home.appendChild(box);
+  }
+  return true;
+}
+function setMsg(t){var m=$("jz545Msg");if(m)m.textContent=t||"";}
+function submitCreate(){
+  var uEl=$("jz545Username"),pEl=$("jz545Password"),
+      rEl=$("jz545Role"),dEl=$("jz545DisplayName"),
+      btn=$("jz545Submit");
+  if(!isLoggedIn()){
+    setMsg("还没登录:先登录后才能新建账号。");
+    toast545("还没登录,先登录后才能新建账号");paint();return null;
+  }
+  var username=uEl?uEl.value.trim():"";
+  var password=pEl?pEl.value:"";
+  var role=(rEl&&rEl.value==="admin")?"admin":"user";
+  var displayName=dEl?dEl.value.trim():"";
+  if(!username||!password){
+    setMsg("用户名和密码都要填。");
+    toast545("用户名和密码都要填");return null;
+  }
+  if(btn){btn.disabled=true;btn.textContent="创建中…";}
+  setMsg("");
+  return api("/api/admin/create",{method:"POST",body:{
+      username:username,password:password,role:role,
+      displayName:displayName||username}})
+    .then(function(d){
+      var u=(d&&d.user&&typeof d.user==="object")?d.user:{};
+      var name=u.username||username;
+      var roleName=(u.role||role)==="admin"?"管理员":"普通账号";
+      toast545("已创建账号「"+name+"」("+roleName+")");
+      setMsg("已创建账号「"+name+"」("+roleName+"),可以用它登录了。");
+      if(pEl)pEl.value="";
+      if(uEl)uEl.value="";
+      if(dEl)dEl.value="";
+      return d;
+    })
+    .catch(function(e){
+      var text;
+      if(e&&e.status===403)
+        text="没有权限:新建账号需要管理员账号,或在主机本地授权后操作。";
+      else if(e&&e.status===409)
+        text="这个用户名已经有人用了,换一个再试。";
+      else if(e&&e.status===401)
+        text="登录已失效,请重新登录后再新建账号。";
+      else
+        text="创建失败:"+((e&&e.message)||e);
+      setMsg(text);toast545(text);
+      if(e&&e.status===401)paint();
+      return null;
+    })
+    .then(function(r){
+      if(btn){btn.disabled=false;btn.textContent="创建账号";}
+      return r;
+    });
+}
+function apply(){ensureBox();return paint();}
+function init(){
+  apply();
+  [600,1400,2600].forEach(function(ms){setTimeout(apply,ms);});
+  setInterval(apply,2500);
+}
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",
+    function(){setTimeout(init,60);});
+else setTimeout(init,60);
+window.__jz545={version:VERSION,apply:apply,paint:paint,
+  isLoggedIn:isLoggedIn,submitCreate:submitCreate};
+})();
+</script>
+<!-- ===== jz546 v4.55.0:抽屉四段真收拢 =====
+ 抽屉只留四段:①身份区(jz539Ident+d-head品牌) ②搜索(d-tools)
+ ③新建·全部对话·模型(newConvBtn/dmergerow/状态筛选/对话与模型列表)
+ ④底部小聚·全部功能·设置(jz539DrawerFoot)。
+ 其余平铺入口收起不删:drawerVisits来过X天(0天不显;>0改身份区
+ 「陪伴第N天」,点开来过的日子,全部功能宫格亦有此入口)、模式/切换
+ 主机图标(模式在设置;主机/账号点身份区)、cpPin小聚行(底部小聚)、
+ jz535DrawerSegs四类平铺(全部功能宫格同源)、jz505EntryStrip入口条、
+ 旧.dfoot主机/宫格/齿轮(与底部三键重复)。另做通用清扫:抽屉内不
+ 属于四段的按钮/输入/链接一律折叠,防各层再注入平铺项。 -->
+<style id="jz546-style">
+#drawer #drawerVisits,#drawer #cpPin.dcpin,#drawer #jz535DrawerSegs,
+#drawer #jz505EntryStrip,#drawer .dfoot,#drawer #drawerModeBtn,
+#drawer #drawerSwapBtn,#drawer #msConflictBtn{display:none!important}
+.jz546-fold{display:none!important}
+#drawer #jz539Ident{cursor:pointer}
+#drawer .d-head{cursor:pointer}
+.jz546-companion{display:block;margin-top:2px;padding:0;border:none;
+  background:none;font-family:inherit;font-size:var(--jz-fs-caption);
+  color:var(--muted);cursor:pointer;text-align:left}
+.jz546-companion:focus-visible,#drawer #jz539Ident:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px}
+</style>
+<script id="jz546-js">
+(function(){
+"use strict";
+var VERSION="jz546";
+var FOLD_IDS=["drawerVisits","cpPin","jz535DrawerSegs","jz505EntryStrip",
+  "drawerModeBtn","drawerSwapBtn","msConflictBtn"];
+function $(id){return document.getElementById(id);}
+function closest(n,sel){return n&&n.closest?n.closest(sel):null;}
+function fold(n,why){
+  if(!n)return false;
+  if(!n.classList.contains("jz546-fold"))n.classList.add("jz546-fold");
+  if(n.getAttribute("data-jz546-folded")!==why)
+    n.setAttribute("data-jz546-folded",why);
+  return true;
+}
+/* 四段归属:identity 身份区 / search 搜索 / main 新建·全部对话·模型 /
+   foot 底部小聚·全部功能·设置;不属于任何一段返回 null(折叠)。 */
+function segOf(n){
+  if(!n)return null;
+  if(n.id==="jz546Companion"||closest(n,"#jz539Ident"))return "identity";
+  if(n.id==="newConvBtn")return "main";
+  if(closest(n,"#drawer .d-head"))return "identity";
+  if(closest(n,"#drawer .d-tools")||n.id==="ltSearchArchRow"||
+     closest(n,"#ltSearchArchRow"))return "search";
+  if(closest(n,"#drawer .dmergerow")||closest(n,"#statusChips")||
+     closest(n,"#convList")||closest(n,"#modelList"))return "main";
+  if(closest(n,"#jz539DrawerFoot"))return "foot";
+  return null;
+}
+function visitTotal(){
+  try{
+    if(typeof window.visitStats==="function")
+      return window.visitStats().total||0;
+  }catch(e){if(window.jzCatch)window.jzCatch(e);}
+  /* visitStats 在旧层闭包内未挂 window:按同口径自算
+     (DB.conversations 里用户消息出现过的不同日期数) */
+  try{
+    var days={},convs=(window.DB&&window.DB.conversations)||[];
+    convs.forEach(function(cv){
+      (cv.messages||[]).forEach(function(m){
+        if(m.memberId!=="user"||!m.ts)return;
+        var d=new Date(m.ts);
+        days[d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()]=1;
+      });
+    });
+    return Object.keys(days).length;
+  }catch(e){if(window.jzCatch)window.jzCatch(e);}
+  var row=$("drawerVisits");
+  if(row){
+    var m=(row.textContent||"").match(/(\d+)\s*天/);
+    if(m)return parseInt(m[1],10)||0;
+  }
+  return 0;
+}
+/* 来过天数改人话:0天不显示;>0在身份区显「陪伴第N天」,点开日历。 */
+function paintCompanion(){
+  var total=visitTotal();
+  var btn=$("jz546Companion");
+  if(total<=0){
+    if(btn)btn.remove();
+    return {total:total,shown:false};
+  }
+  var host=$("jz539Ident");
+  if(!host)return {total:total,shown:false};
+  if(!btn){
+    btn=document.createElement("button");
+    btn.type="button";btn.id="jz546Companion";
+    btn.className="jz546-companion";
+    btn.addEventListener("click",function(ev){
+      ev.stopPropagation();
+      if(typeof window.openVisitCalendar==="function")
+        window.openVisitCalendar();
+      else{
+        /* 日历函数在旧层闭包内:程序化点击保留的 drawerVisits */
+        var row=$("drawerVisits");if(row)row.click();
+      }
+    });
+  }
+  var text="陪伴第 "+total+" 天";
+  if(btn.textContent!==text)btn.textContent=text;
+  btn.setAttribute("aria-label",text+"，查看来过的日子");
+  var col=(host.children&&host.children[1])?host.children[1]:host;
+  if(btn.parentNode!==col)col.appendChild(btn);
+  return {total:total,shown:true};
+}
+function openAccount(){
+  if(window.__jz536&&typeof window.__jz536.openLogin==="function")
+    return window.__jz536.openLogin();
+  if(typeof window.openHostSwitch==="function"){
+    window.openHostSwitch();return true;
+  }
+  return false;
+}
+/* 身份区可点:点 jz539Ident 或 d-head 品牌区(新建按钮除外)
+   打开账号登录面板 jz536(主机/账号入口)。 */
+function wireIdentity(){
+  var ident=$("jz539Ident");
+  if(ident&&!ident.getAttribute("data-jz546-wired")){
+    ident.setAttribute("data-jz546-wired","1");
+    ident.setAttribute("role","button");
+    ident.tabIndex=0;
+    ident.setAttribute("aria-label","账号与主机");
+    ident.setAttribute("data-jz-flyout","账号与主机");
+    ident.title="账号与主机";
+    ident.addEventListener("click",function(ev){
+      if(ev.target.closest&&ev.target.closest("button"))return;
+      openAccount();
+    });
+    ident.addEventListener("keydown",function(ev){
+      if(ev.target!==ident)return;
+      if(ev.key==="Enter"||ev.key===" "){
+        ev.preventDefault();openAccount();
+      }
+    });
+  }
+  var drawer=$("drawer");
+  var head=drawer?drawer.querySelector(".d-head"):null;
+  if(head&&!head.getAttribute("data-jz546-wired")){
+    head.setAttribute("data-jz546-wired","1");
+    head.title="账号与主机";
+    head.addEventListener("click",function(ev){
+      if(ev.target.closest&&ev.target.closest("button,input,a"))return;
+      openAccount();
+    });
+  }
+  return !!ident;
+}
+function sweep(){
+  var drawer=$("drawer");
+  if(!drawer)return 0;
+  var folded=0;
+  FOLD_IDS.forEach(function(id){if(fold($(id),"known-entry"))folded++;});
+  drawer.querySelectorAll(".dfoot").forEach(function(n){
+    if(fold(n,"old-foot"))folded++;
+  });
+  /* 直接子项:只许四段容器与拖拽手柄(jzDrawerResize,非入口)露面 */
+  Array.prototype.forEach.call(drawer.children,function(c){
+    if(c.id==="jzDrawerResize"||c.id==="jz539Ident"||
+       c.id==="jz539DrawerFoot"||c.id==="allPane"||
+       c.id==="modelPane"||c.id==="ltSearchArchRow")return;
+    if(c.classList&&(c.classList.contains("d-head")||
+       c.classList.contains("d-tools")||
+       c.classList.contains("dmergerow")))return;
+    if(fold(c,"drawer-child"))folded++;
+  });
+  /* 通用清扫:不属于四段的交互元素一律折叠(功能保留在
+     全部功能宫格/设置/身份区,节点不删,程序化点击仍可用) */
+  drawer.querySelectorAll("button,input,a,select").forEach(function(n){
+    if(!segOf(n)&&fold(n,"not-in-segments"))folded++;
+  });
+  return folded;
+}
+function isVisible(n){
+  var e=n;
+  while(e&&e!==document.body){
+    var s=getComputedStyle(e);
+    if(s.display==="none"||s.visibility==="hidden")return false;
+    e=e.parentElement;
+  }
+  return true;
+}
+function audit(){
+  var drawer=$("drawer");
+  var visible=[],folded=[];
+  if(drawer){
+    drawer.querySelectorAll("button,input,a,select").forEach(function(n){
+      if(isVisible(n)){
+        visible.push({id:n.id||"",seg:segOf(n),
+          text:(n.textContent||n.placeholder||n.title||"")
+            .trim().replace(/\s+/g," ").slice(0,40)});
+      }else if(n.getAttribute("data-jz546-folded")){
+        folded.push(n.id||String(n.className||""));
+      }
+    });
+  }
+  var ident=$("jz539Ident");
+  return {visible:visible,folded:folded,
+    companion:{total:visitTotal(),shown:!!$("jz546Companion")},
+    identWired:!!(ident&&ident.getAttribute("data-jz546-wired"))};
+}
+function applyInternal(){wireIdentity();sweep();paintCompanion();}
+function apply(){applyInternal();return audit();}
+var pending=false;
+function schedule(){
+  if(pending)return;
+  pending=true;
+  setTimeout(function(){pending=false;applyInternal();},60);
+}
+function init(){
+  applyInternal();
+  [600,1400,2600].forEach(function(ms){setTimeout(applyInternal,ms);});
+  setInterval(applyInternal,2500);
+  var drawer=$("drawer");
+  if(drawer&&window.MutationObserver){
+    new MutationObserver(schedule)
+      .observe(drawer,{childList:true,subtree:true});
+  }
+}
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",
+    function(){setTimeout(init,60);});
+else setTimeout(init,60);
+window.__jz546={version:VERSION,apply:apply,audit:audit,segOf:segOf,
+  openAccount:openAccount,visitTotal:visitTotal,
+  paintCompanion:paintCompanion};
+})();
+/* /jz546 */
+</script>
 </body>
 </html>
