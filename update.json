@@ -1,5 +1,5 @@
 {
-  "apkSha256": "4ddf3a40f05d7c9ac8b5100cb63d3459d3109b4ab1144d224c62f65830f3cbf3",
+  "apkSha256": "11ffcea9b100f674b12dbc035484c39bb84152d111398992273ecad0aa97638e",
   "apkSize": 3285865,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.5.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.29.0 上游第十二轮(jz541,页面v4.53.0):DSH Skydive概念看屏/字幕/批注/悬浮岛小聚同链、群聊气泡纯文字回复抬头、跨端复用;DSH-Bot Leader验收闭环依赖必交文件版本对应180秒停滞;codex Relay多节点、Parley访客撤销风险明示、crewbase话题摘要缓存重检、rovai通知去重侧栏汇总、Lobster云端定时。排除无沙箱/凭证读取/取消脱敏,观察项不整合,零抄代码。test541 32/0回归1005/0棘轮未涨axe零违规。代码自查新层TODO/console/innerHTML/空catch均0。",
-  "pageSha256": "ac60d6f31d4ad2e7eff08a1dc8d8e557a57b21a32bcf25551ae35ddfce19478a",
-  "pageSize": 4477312,
+  "notes": "1.30.0 P2商店+代码清理(jz542,页面v4.54.0):隐私与数据中心(数据清单/权限/SDK/Data safety/账号删除App内入口)、商店材料隐私中英/删除/Data safety/描述中英/截图手机12平板/512与1024核验、AAB targetSdk36脚本预检缺SDK如实标、第三方密钥配置文档、代码审计实删14死文件棘轮未涨。test542 14/0回归1019/0 axe零违规。",
+  "pageSha256": "09a08d4079ef2538a11fb6c19c453afdd4c9d6af08723aa84f3cb9f6fbd7ddd3",
+  "pageSize": 4481787,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.53.0",
-  "version": "1.29.0",
-  "versionCode": 101,
-  "versionName": "1.29.0"
+  "pageVersion": "v4.54.0",
+  "version": "1.30.0",
+  "versionCode": 102,
+  "versionName": "1.30.0"
 }
