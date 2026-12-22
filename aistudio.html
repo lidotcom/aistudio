@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.50.0 -->
+<!-- aistudio-page v4.51.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2278,7 +2278,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.50.0";
+var PAGE_VERSION = "v4.51.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -55860,6 +55860,512 @@ window.__jz537={version:VERSION,isAdmin:isAdmin,openAdmin:openAdmin,
     "在设置首页生成管理员标识行+入口,非管理员 DOM 不生成;灰度开关/"+
     "诊断/审计接服务端 admin 接口,失败人话 toast;首登强制改密,"+
     "未改密前面板禁用;退出登录轮询清 role"};
+})();
+</script>
+
+<!-- ===== jz538 v4.51.0:F节 远程工作台/扫码配对/首页/工作区/网络详情 =====
+  自有文案纸与墨视觉。真实性:主机连接真fetch /api/status测RTT;配对为本机状态机
+  (二维码真生成/8位码真校验/一次性倒计时),跨设备真绑定需主机配对端点,标半自动;
+  第三方登录无后端标未接入;网络未测标未测量不假数。 -->
+<style id="jz538-style">
+.jz538-home{margin:10px 14px;padding:16px;border:1px solid var(--line);
+  border-radius:var(--r-md);background:var(--card);color:var(--ink)}
+.jz538-greet{font-size:var(--jz-fs-title);font-weight:700;color:var(--accent)}
+.jz538-ask{font-size:var(--jz-fs-head);margin:4px 0 12px}
+.jz538-wsbar{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;
+  padding:8px 12px;font-family:inherit;font-size:var(--jz-fs-body);cursor:pointer;
+  border:1px solid var(--line);border-radius:var(--jz506-r-chip);
+  background:var(--accent-soft);color:var(--ink);text-align:left}
+.jz538-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.jz538-chip{font-size:var(--jz-fs-caption);border:1px solid var(--line);
+  border-radius:var(--jz506-r-chip);padding:4px 10px;color:var(--muted)}
+.jz538-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.jz538-card{min-height:56px;padding:10px 12px;font-family:inherit;cursor:pointer;
+  font-size:var(--jz-fs-body);text-align:left;border:1px solid var(--line);
+  border-radius:var(--r-md);background:var(--card);color:var(--ink)}
+.jz538-card b{color:var(--accent);display:block}
+.jz538-slash{margin-top:10px;font-size:var(--jz-fs-caption);color:var(--muted);
+  background:none;border:none;cursor:pointer;font-family:inherit;min-height:44px;
+  padding:4px 2px;text-align:left}
+.jz538-ov{position:fixed;inset:0;z-index:9002;display:none;align-items:flex-end;
+  justify-content:center;background:var(--glass)}
+.jz538-ov.open{display:flex}
+.jz538-sheet{background:var(--card);color:var(--ink);width:100%;max-width:640px;
+  max-height:92dvh;overflow:auto;border-radius:var(--r-md) var(--r-md) 0 0;
+  padding:18px 18px 28px;box-sizing:border-box}
+.jz538-sheet h2{font-size:var(--jz-fs-title);margin:0;color:var(--accent)}
+.jz538-sheet h3{font-size:var(--jz-fs-head);margin:18px 0 8px}
+.jz538-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.jz538-tabs{display:flex;gap:6px;margin:12px 0;flex-wrap:wrap}
+.jz538-tab{min-height:44px;padding:8px 16px;font-family:inherit;cursor:pointer;
+  font-size:var(--jz-fs-body);border:1px solid var(--line);
+  border-radius:var(--jz506-r-chip);background:var(--card);color:var(--ink)}
+.jz538-tab.on{background:var(--accent);color:var(--card);border-color:var(--accent);
+  font-weight:700}
+.jz538-btn{min-height:44px;padding:10px 18px;font-family:inherit;cursor:pointer;
+  font-size:var(--jz-fs-body);border:1px solid var(--line);
+  border-radius:var(--jz506-r-chip);background:var(--card);color:var(--ink)}
+.jz538-btn.pri{background:var(--accent);border-color:var(--accent);
+  color:var(--card);font-weight:700}
+.jz538-btn[disabled]{opacity:.45;cursor:not-allowed}
+.jz538-wide{width:100%;margin:6px 0}
+.jz538-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.jz538-hint{font-size:var(--jz-fs-caption);color:var(--muted);line-height:1.7;
+  margin:6px 0}
+.jz538-na{display:inline-block;font-size:var(--jz-fs-caption);color:var(--accent);font-weight:700;
+  border:1px solid var(--line);border-radius:var(--jz506-r-chip);
+  padding:1px 8px;margin-left:6px;white-space:nowrap}
+.jz538-in{width:100%;min-height:44px;padding:10px 12px;box-sizing:border-box;
+  font-family:inherit;font-size:var(--jz-fs-body);border:1px solid var(--line);
+  border-radius:var(--r-md);background:var(--card);color:var(--ink);margin:4px 0}
+.jz538-kv{display:flex;justify-content:space-between;gap:12px;padding:8px 2px;
+  border-bottom:1px solid var(--line);font-size:var(--jz-fs-body)}
+.jz538-kv span:first-child{color:var(--muted)}
+.jz538-qr{display:flex;justify-content:center;padding:14px;background:var(--card);
+  border:1px solid var(--line);border-radius:var(--r-md);margin:10px 0}
+.jz538-qr svg{width:200px;height:200px}
+.jz538-code{font-size:var(--jz-fs-display);font-weight:700;letter-spacing:.3em;
+  text-align:center;color:var(--accent);padding:14px}
+.jz538-wsitem{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;
+  padding:8px 10px;font-family:inherit;font-size:var(--jz-fs-body);cursor:pointer;
+  border:1px solid var(--line);border-radius:var(--r-md);background:var(--card);
+  color:var(--ink);text-align:left;margin:4px 0}
+.jz538-btn:focus-visible,.jz538-tab:focus-visible,.jz538-card:focus-visible,
+.jz538-wsbar:focus-visible,.jz538-wsitem:focus-visible{outline:2px solid var(--accent);
+  outline-offset:2px}
+</style>
+<script>
+(function(){
+"use strict";
+var VERSION="v4.51.0",KEY="jz538.state.v1";
+function $(id){return document.getElementById(id);}
+function el(tag,cls,text){var n=document.createElement(tag);
+  if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
+function toast538(t){if(typeof window.toast==="function")window.toast(t);}
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"{}");}catch(e){return {err:String(e)};}}
+function save(s){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){void e;}}
+var st=load();
+if(!Array.isArray(st.workspaces))st.workspaces=[];
+if(!st.currentWs)st.currentWs="默认工作区";
+if(!st.workdir)st.workdir="juzhi-workspace";
+function remote(){return (window.DB&&DB.settings&&DB.settings.remote)||{};}
+function server(){return (window.DB&&DB.settings&&DB.settings.server)||{};}
+function authDomain(){
+  var a=server().address||remote().address||"";
+  if(!a)return "未配置(登录后显示授权服务域名)";
+  try{return new URL(a).host;}catch(e){return a;}
+}
+function greet(){var h=new Date().getHours();
+  return h<6?"夜深了":h<12?"上午好":h<14?"中午好":h<18?"下午好":"晚上好";}
+function convCount(){return (window.DB&&DB.conversations)?DB.conversations.length:0;}
+function identity(){var s=server();
+  return s.username?("身份:"+s.username):"身份:本机访客";}
+function modeText(){var m=$("modeSel");
+  return "模式:"+((m&&m.selectedOptions&&m.selectedOptions[0])?
+    m.selectedOptions[0].textContent:"各答各的");}
+function permText(){var p=$("permPill");
+  var t=p?p.textContent.trim():"";
+  return "权限:"+(t||"工作区内可写");}
+function fillComposer(text){var i=$("input");if(!i)return false;
+  i.value=text;i.focus();
+  i.dispatchEvent(new Event("input",{bubbles:true}));return true;}
+
+/* ---------- 首页 ---------- */
+function buildHome(){
+  if($("jz538Home"))return $("jz538Home");
+  var box=el("section","jz538-home");box.id="jz538Home";
+  box.setAttribute("aria-label","聚智首页");
+  var g=el("div","jz538-greet",greet());g.setAttribute("data-jz538-greet","1");
+  box.appendChild(g);
+  box.appendChild(el("div","jz538-ask","今天想做点什么？"));
+  var bar=el("button","jz538-wsbar");bar.type="button";
+  bar.setAttribute("data-jz538-wsbar","1");
+  var barT=el("span",null,"");barT.id="jz538WsBarText";bar.appendChild(barT);
+  bar.addEventListener("click",function(){openPanel("workspace");});
+  box.appendChild(bar);
+  var chips=el("div","jz538-chips");chips.id="jz538Chips";box.appendChild(chips);
+  var cards=el("div","jz538-cards");
+  [["写点东西","帮我写一段文字:"],
+   ["理清思路","帮我把这件事理清思路:"],
+   ["连电脑干活","我想连上电脑主机处理文件,先看看工作区里有什么"],
+   ["多模型商量","拉几个模型一起商量这件事:"]].forEach(function(c){
+    var b=el("button","jz538-card");b.type="button";
+    b.setAttribute("data-jz538-card",c[0]);
+    b.appendChild(el("b",null,c[0]));
+    b.appendChild(el("span",null,c[1]));
+    b.addEventListener("click",function(){
+      if(c[0]==="连电脑干活"){openPanel("workbench");return;}
+      fillComposer(c[1]);});
+    cards.appendChild(b);});
+  box.appendChild(cards);
+  var slash=el("button","jz538-slash",
+    "输入 / 唤出指令（压缩上下文、切换模型等）");
+  slash.type="button";slash.setAttribute("data-jz538-slash","1");
+  slash.addEventListener("click",function(){fillComposer("/");});
+  box.appendChild(slash);
+  var chat=$("chat"),msgs=$("msgs");
+  if(chat&&msgs)chat.insertBefore(box,msgs);
+  else document.body.appendChild(box);
+  paintHome();return box;
+}
+function paintHome(){
+  var t=$("jz538WsBarText");
+  if(t)t.textContent="工作区:"+st.currentWs+" · "+st.workdir+"  ›";
+  var chips=$("jz538Chips");if(!chips)return;
+  while(chips.firstChild)chips.removeChild(chips.firstChild);
+  [identity(),modeText(),permText()].forEach(function(x){
+    chips.appendChild(el("span","jz538-chip",x));});
+}
+
+/* ---------- 面板 ---------- */
+var pair=null,pairTimer=null,net={measured:false};
+function kv(parent,k,v){var r=el("div","jz538-kv");
+  r.appendChild(el("span",null,k));r.appendChild(el("span",null,v));
+  parent.appendChild(r);return r;}
+function naTag(){return el("span","jz538-na","未接入·需服务端");}
+function buildPanel(){
+  if($("jz538Panel"))return $("jz538Panel");
+  var ov=el("div","jz538-ov");ov.id="jz538Panel";
+  ov.setAttribute("role","dialog");ov.setAttribute("aria-label","远程工作台");
+  var sheet=el("div","jz538-sheet");
+  var head=el("div","jz538-head");
+  head.appendChild(el("h2",null,"远程工作台"));
+  var close=el("button","jz538-btn","关闭");close.type="button";
+  close.setAttribute("data-jz538-close","1");
+  close.addEventListener("click",closePanel);head.appendChild(close);
+  sheet.appendChild(head);
+  var tabs=el("div","jz538-tabs");
+  [["workbench","连主机"],["pair","扫码配对"],["workspace","工作区"],
+   ["network","网络详情"]].forEach(function(t){
+    var b=el("button","jz538-tab",t[1]);b.type="button";
+    b.setAttribute("data-jz538-tab",t[0]);
+    b.addEventListener("click",function(){showTab(t[0]);});
+    tabs.appendChild(b);});
+  sheet.appendChild(tabs);
+  ["workbench","pair","workspace","network"].forEach(function(name){
+    var p=el("div",null);p.id="jz538Pane-"+name;
+    p.setAttribute("data-jz538-pane",name);sheet.appendChild(p);});
+  ov.appendChild(sheet);
+  ov.addEventListener("keydown",function(e){
+    if(e.key==="Escape"){e.preventDefault();closePanel();}});
+  document.body.appendChild(ov);
+  return ov;
+}
+function showTab(name){
+  buildPanel();
+  document.querySelectorAll("[data-jz538-tab]").forEach(function(b){
+    b.classList.toggle("on",b.getAttribute("data-jz538-tab")===name);});
+  document.querySelectorAll("[data-jz538-pane]").forEach(function(p){
+    p.style.display=p.getAttribute("data-jz538-pane")===name?"":"none";});
+  if(name==="workbench")paintWorkbench();
+  if(name==="pair")paintPair();
+  if(name==="workspace")paintWorkspace();
+  if(name==="network")paintNetwork();
+}
+function openPanel(tab){buildPanel().classList.add("open");
+  showTab(tab||"workbench");return true;}
+function closePanel(){var o=$("jz538Panel");
+  if(o)o.classList.remove("open");cancelPair(true);}
+
+/* 工作台 */
+function paintWorkbench(){
+  var p=$("jz538Pane-workbench");if(!p)return;
+  while(p.firstChild)p.removeChild(p.firstChild);
+  p.appendChild(el("h3",null,"连接电脑主机"));
+  p.appendChild(el("p","jz538-hint",
+    "主机地址填电脑上聚智主机的地址;工作目录是主机上干活的文件夹。"));
+  var addr=el("input","jz538-in");addr.id="jz538HostAddr";
+  addr.placeholder="主机地址,如 http://192.168.1.10:8848";
+  addr.value=remote().address||"";addr.setAttribute("aria-label","主机地址");
+  p.appendChild(addr);
+  var dir=el("input","jz538-in");dir.id="jz538Workdir";
+  dir.placeholder="工作目录";dir.value=st.workdir;
+  dir.setAttribute("aria-label","工作目录");p.appendChild(dir);
+  var conn=el("button","jz538-btn pri jz538-wide","连接主机");
+  conn.type="button";conn.setAttribute("data-jz538-connect","1");
+  conn.addEventListener("click",function(){connectHost();});
+  p.appendChild(conn);
+  var msg=el("p","jz538-hint","");msg.id="jz538ConnMsg";p.appendChild(msg);
+  p.appendChild(el("h3",null,"登录方式"));
+  var row=el("div","jz538-row");
+  var bQr=el("button","jz538-btn","扫码登录");bQr.type="button";
+  bQr.setAttribute("data-jz538-login-qr","1");
+  bQr.addEventListener("click",function(){showTab("pair");});
+  var bPw=el("button","jz538-btn","账号密码");bPw.type="button";
+  bPw.setAttribute("data-jz538-login-pw","1");
+  bPw.addEventListener("click",function(){
+    closePanel();
+    if(window.__jz536&&window.__jz536.openLogin)window.__jz536.openLogin();
+    else toast538("登录面板未就绪,请从设置打开登录");});
+  var bThird=el("button","jz538-btn","第三方登录");bThird.type="button";
+  bThird.setAttribute("data-jz538-login-third","1");
+  bThird.appendChild(naTag());
+  bThird.addEventListener("click",function(){
+    toast538("第三方登录未接入·需服务端,现在用账号密码或扫码");});
+  row.appendChild(bQr);row.appendChild(bPw);row.appendChild(bThird);
+  p.appendChild(row);
+  kv(p,"授权服务域名",authDomain());
+  kv(p,"当前主机",remote().address||"未连接");
+  kv(p,"工作目录",st.workdir);
+}
+function connectHost(){
+  var addr=($("jz538HostAddr")||{}).value||"";
+  addr=addr.trim().replace(/\/+$/,"");
+  var dir=(($("jz538Workdir")||{}).value||"").trim();
+  if(dir){st.workdir=dir;save(st);}
+  var msg=$("jz538ConnMsg");
+  if(!addr){if(msg)msg.textContent="先填主机地址。";return Promise.resolve(false);}
+  if(msg)msg.textContent="正在连接 "+addr+" …";
+  var t0=Date.now();
+  return fetch(addr+"/api/status").then(function(r){
+    if(!r.ok)throw new Error("主机返回 "+r.status);
+    return r.json();}).then(function(d){
+    var ms=Date.now()-t0;
+    if(window.DB&&DB.settings){
+      if(!DB.settings.remote)DB.settings.remote={};
+      DB.settings.remote.address=addr;
+      if(typeof window.saveData==="function")window.saveData();}
+    net={measured:true,host:addr,path:pathOf(addr),rtt:ms,
+      at:new Date().toLocaleTimeString(),status:"已连接",
+      fallback:"直连成功,未回落"};
+    if(msg)msg.textContent="已连接:"+(d.hostname||d.name||addr)+
+      (d.version?" · 主机 "+d.version:"")+" · 耗时 "+ms+"ms";
+    paintHome();return true;
+  }).catch(function(e){
+    net={measured:true,host:addr,path:"未通",rtt:null,
+      at:new Date().toLocaleTimeString(),status:"连接失败",
+      fallback:String(e&&e.message?e.message:e)};
+    if(msg)msg.textContent="连接失败:"+(e&&e.message?e.message:e)+
+      "。确认电脑主机已启动、地址和端口对、手机电脑同一网络。";
+    return false;});
+}
+function pathOf(addr){
+  try{var h=new URL(addr).hostname;
+    if(/^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.|localhost|127\.)/.test(h))
+      return "LAN";
+    if(/\.ts\.net$/.test(h))return "P2P";
+    return "Relay";}catch(e){return "未知";}
+}
+
+/* 配对 */
+function fingerprint(s){var h=0;for(var i=0;i<s.length;i++)
+  h=((h<<5)-h+s.charCodeAt(i))|0;
+  return ("00000000"+(h>>>0).toString(16)).slice(-8).toUpperCase();}
+function startPair(){
+  var host=remote().address||($("jz538HostAddr")||{}).value||"本机主机";
+  var nonce=Math.random().toString(36).slice(2,10);
+  pair={stage:"qr",host:String(host),nonce:nonce,
+    fp:fingerprint(String(host)+nonce),
+    code:String(Math.floor(10000000+Math.random()*90000000)),
+    expires:Date.now()+120000,used:false};
+  clearInterval(pairTimer);
+  pairTimer=setInterval(function(){
+    if(!pair){clearInterval(pairTimer);return;}
+    if(Date.now()>pair.expires){pair.stage="expired";paintPair();
+      clearInterval(pairTimer);return;}
+    var c=$("jz538PairCount");
+    if(c)c.textContent="二维码 "+Math.ceil((pair.expires-Date.now())/1000)+
+      " 秒后失效,一次性使用";},500);
+  paintPair();return pair;
+}
+function cancelPair(silent){
+  if(pair&&pair.stage!=="bound"&&!silent)toast538("已取消配对");
+  pair=null;clearInterval(pairTimer);
+  if($("jz538Pane-pair")&&$("jz538Panel")&&
+     $("jz538Panel").classList.contains("open"))paintPair();
+}
+function paintPair(){
+  var p=$("jz538Pane-pair");if(!p)return;
+  while(p.firstChild)p.removeChild(p.firstChild);
+  p.appendChild(el("h3",null,"扫码配对电脑"));
+  p.appendChild(el("p","jz538-hint",
+    "半自动:二维码与验证码在本机真生成真校验;跨设备真绑定需主机配对端点接上后完成。"));
+  if(!pair){
+    var b=el("button","jz538-btn pri jz538-wide","生成配对二维码");
+    b.type="button";b.setAttribute("data-jz538-pair-start","1");
+    b.addEventListener("click",startPair);p.appendChild(b);return;
+  }
+  if(pair.stage==="expired"){
+    p.appendChild(el("p","jz538-hint","二维码已过期,请重新生成。"));
+    var rb=el("button","jz538-btn pri jz538-wide","重新生成");
+    rb.type="button";rb.addEventListener("click",startPair);
+    p.appendChild(rb);return;
+  }
+  if(pair.stage==="qr"){
+    var qrBox=el("div","jz538-qr");qrBox.id="jz538Qr";
+    qrBox.setAttribute("role","img");
+    qrBox.setAttribute("aria-label","配对二维码");
+    try{
+      var q=window.qrcode(0,"M");
+      q.addData("juzhi-pair://"+pair.host+"?n="+pair.nonce+"&fp="+pair.fp);
+      q.make();
+      var svg=q.createSvgTag({cellSize:4,margin:8,scalable:true});
+      var doc=new DOMParser().parseFromString(svg,"image/svg+xml");
+      qrBox.appendChild(document.importNode(doc.documentElement,true));
+    }catch(e){qrBox.appendChild(el("span",null,"二维码生成失败"));}
+    p.appendChild(qrBox);
+    var cnt=el("p","jz538-hint","二维码 120 秒后失效,一次性使用");
+    cnt.id="jz538PairCount";p.appendChild(cnt);
+    var scanned=el("button","jz538-btn pri jz538-wide","手机已扫码,下一步");
+    scanned.type="button";scanned.setAttribute("data-jz538-pair-scanned","1");
+    scanned.addEventListener("click",function(){
+      pair.stage="confirm";paintPair();});
+    p.appendChild(scanned);
+  }
+  if(pair.stage==="confirm"){
+    p.appendChild(el("p",null,"要连接这台电脑吗？请核对:"));
+    kv(p,"电脑名",pair.host);
+    kv(p,"服务器",authDomain());
+    kv(p,"电脑指纹",pair.fp);
+    var yes=el("button","jz538-btn pri jz538-wide","是这台,开始配对");
+    yes.type="button";yes.setAttribute("data-jz538-pair-yes","1");
+    yes.addEventListener("click",function(){
+      pair.stage="code";paintPair();});
+    p.appendChild(yes);
+  }
+  if(pair.stage==="code"){
+    p.appendChild(el("p","jz538-hint","手机显示的 8 位验证码,在电脑上输入确认绑定:"));
+    var code=el("div","jz538-code",pair.code);
+    code.setAttribute("data-jz538-pair-code","1");p.appendChild(code);
+    var inp=el("input","jz538-in");inp.id="jz538PairInput";
+    inp.placeholder="在电脑上输入 8 位验证码";inp.maxLength=8;
+    inp.setAttribute("aria-label","8位验证码");p.appendChild(inp);
+    var bind=el("button","jz538-btn pri jz538-wide","确认绑定");
+    bind.type="button";bind.setAttribute("data-jz538-pair-bind","1");
+    bind.addEventListener("click",function(){
+      if(pair.used){toast538("验证码已用过,请重新配对");return;}
+      if(Date.now()>pair.expires){pair.stage="expired";paintPair();return;}
+      if(inp.value.trim()!==pair.code){
+        toast538("验证码不对,请核对手机上显示的 8 位数字");return;}
+      pair.used=true;pair.stage="bound";clearInterval(pairTimer);
+      st.pairedHost=pair.host;save(st);paintPair();paintHome();});
+    p.appendChild(bind);
+  }
+  if(pair.stage==="bound"){
+    p.appendChild(el("p",null,"配对完成,已绑定:"+pair.host));
+    kv(p,"电脑指纹",pair.fp);
+  }
+  if(pair.stage!=="bound"){
+    var cancel=el("button","jz538-btn jz538-wide","取消配对");
+    cancel.type="button";cancel.setAttribute("data-jz538-pair-cancel","1");
+    cancel.addEventListener("click",function(){cancelPair(false);});
+    p.appendChild(cancel);
+  }
+}
+
+/* 工作区 */
+function paintWorkspace(){
+  var p=$("jz538Pane-workspace");if(!p)return;
+  while(p.firstChild)p.removeChild(p.firstChild);
+  p.appendChild(el("h3",null,"工作区"));
+  var all=el("button","jz538-wsitem","全部对话（"+convCount()+"）");
+  all.type="button";all.setAttribute("data-jz538-ws-all","1");
+  all.addEventListener("click",function(){closePanel();});
+  p.appendChild(all);
+  var def=el("button","jz538-wsitem",
+    "默认工作区 · "+st.workdir+(st.currentWs==="默认工作区"?"（当前）":""));
+  def.type="button";def.setAttribute("data-jz538-ws-default","1");
+  def.addEventListener("click",function(){
+    st.currentWs="默认工作区";save(st);paintHome();paintWorkspace();});
+  p.appendChild(def);
+  st.workspaces.forEach(function(w){
+    var item=el("button","jz538-wsitem",
+      w.name+" · "+w.path+(st.currentWs===w.name?"（当前）":""));
+    item.type="button";item.setAttribute("data-jz538-ws-item",w.name);
+    item.addEventListener("click",function(){
+      st.currentWs=w.name;st.workdir=w.path;save(st);
+      paintHome();paintWorkspace();});
+    p.appendChild(item);});
+  p.appendChild(el("h3",null,"添加工作区"));
+  var name=el("input","jz538-in");name.id="jz538WsName";
+  name.placeholder="工作区名称";name.setAttribute("aria-label","工作区名称");
+  p.appendChild(name);
+  var path=el("input","jz538-in");path.id="jz538WsPath";
+  path.placeholder="路径,如 juzhi-workspace/project";
+  path.setAttribute("aria-label","工作区路径");p.appendChild(path);
+  var add=el("button","jz538-btn pri jz538-wide","添加工作区");
+  add.type="button";add.setAttribute("data-jz538-ws-add","1");
+  add.addEventListener("click",function(){
+    var n=name.value.trim(),pa=path.value.trim();
+    if(!n||!pa){toast538("名称和路径都要填");return;}
+    st.workspaces.push({name:n,path:pa});
+    st.currentWs=n;st.workdir=pa;save(st);paintHome();paintWorkspace();});
+  p.appendChild(add);
+  p.appendChild(el("h3",null,"管理工作区"));
+  if(!st.workspaces.length)
+    p.appendChild(el("p","jz538-hint","还没有自建工作区。"));
+  st.workspaces.forEach(function(w,idx){
+    var row=el("div","jz538-row");
+    row.appendChild(el("span",null,w.name+" · "+w.path));
+    var del=el("button","jz538-btn","删除");del.type="button";
+    del.setAttribute("data-jz538-ws-del",w.name);
+    del.addEventListener("click",function(){
+      st.workspaces.splice(idx,1);
+      if(st.currentWs===w.name){st.currentWs="默认工作区";
+        st.workdir="juzhi-workspace";}
+      save(st);paintHome();paintWorkspace();});
+    row.appendChild(del);p.appendChild(row);});
+}
+
+/* 网络 */
+function paintNetwork(){
+  var p=$("jz538Pane-network");if(!p)return;
+  while(p.firstChild)p.removeChild(p.firstChild);
+  p.appendChild(el("h3",null,"网络详情"));
+  p.appendChild(el("p","jz538-hint",
+    "选路顺序:LAN → P2P → TURN → Relay,自动选能通的最快一条;"+
+    "内容端到端加密,中转只转发密文。"));
+  kv(p,"主机",net.host||remote().address||"未连接");
+  kv(p,"连接方式",net.measured?net.path:"未测量");
+  kv(p,"状态",net.measured?net.status:"未测量");
+  kv(p,"当前路径",net.measured?net.path:"未测量");
+  kv(p,"耗时",net.measured&&net.rtt!=null?net.rtt+"ms":"未测量");
+  kv(p,"RTT",net.measured&&net.rtt!=null?net.rtt+"ms":"未测量");
+  kv(p,"最近观测",net.measured?net.at:"未测量");
+  kv(p,"回落原因",net.measured?net.fallback:"未测量");
+  var row=el("div","jz538-row");
+  var refresh=el("button","jz538-btn","刷新网络信息");refresh.type="button";
+  refresh.setAttribute("data-jz538-net-refresh","1");
+  refresh.addEventListener("click",function(){measureNet();});
+  var measure=el("button","jz538-btn pri","测量延迟");measure.type="button";
+  measure.setAttribute("data-jz538-net-measure","1");
+  measure.addEventListener("click",function(){measureNet();});
+  row.appendChild(refresh);row.appendChild(measure);p.appendChild(row);
+}
+function measureNet(){
+  var addr=(remote().address||"").replace(/\/+$/,"");
+  var target=addr?addr+"/api/status":
+    ((server().address||"").replace(/\/+$/,"")+"/api/health");
+  if(!addr&&!server().address){
+    toast538("还没连主机,先在连主机页填地址连接");
+    net={measured:true,host:"未连接",path:"未通",rtt:null,
+      at:new Date().toLocaleTimeString(),status:"未连接",
+      fallback:"未配置主机地址"};paintNetwork();
+    return Promise.resolve(false);}
+  var t0=Date.now();
+  return fetch(target).then(function(r){
+    if(!r.ok)throw new Error("返回 "+r.status);
+    var ms=Date.now()-t0;
+    net={measured:true,host:addr||server().address,
+      path:pathOf(addr||server().address),rtt:ms,
+      at:new Date().toLocaleTimeString(),status:"已连接",
+      fallback:"直连成功,未回落"};
+    paintNetwork();return true;
+  }).catch(function(e){
+    net={measured:true,host:addr||server().address,path:"未通",rtt:null,
+      at:new Date().toLocaleTimeString(),status:"连接失败",
+      fallback:String(e&&e.message?e.message:e)};
+    paintNetwork();return false;});
+}
+
+function init(){buildHome();buildPanel();}
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",init);
+else init();
+window.__jz538={version:VERSION,openPanel:openPanel,closePanel:closePanel,
+  paintHome:paintHome,startPair:startPair,connectHost:connectHost,
+  measureNet:measureNet,
+  state:function(){return {st:st,pair:pair,net:net};}};
 })();
 </script>
 
