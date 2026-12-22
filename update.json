@@ -1,6 +1,6 @@
 {
-  "apkSha256": "df7bf82a88cc516161003dca743eca8cb051d50f89e37588e2af9721719b64c4",
-  "apkSize": 3281769,
+  "apkSha256": "4ddf3a40f05d7c9ac8b5100cb63d3459d3109b4ab1144d224c62f65830f3cbf3",
+  "apkSize": 3285865,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.5.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.28.0 P0/P1/P2轮(jz540,页面v4.52.0):图标解包36/36 hash一致;第三方登录微信/Apple/Google/QQ无密钥标未接入+配置入口;跨设备配对服务端1.6.0端点香港实测(start/confirm8位码/bind/status)+权限档双向同步乐观锁;设置快捷行收拢;能力中心:项目记忆/hooks/子代理/产物截图验证/大上下文/搜索接地标来源/多模态/沙箱PR草稿/Docker未接入/检查点回滚diff成本/repo-map git/统一Agent目录/分享权限可撤销/每轮用量。商店隐私删号Data safety清单/截图/512+1024,AAB targetSdk36缺SDK标注。test540 36/0回归973/0服务端264/0棘轮未涨axe零违规。代码自查:新层TODO/console/innerHTML/空catch均0,存量innerHTML404棘轮封顶。",
-  "pageSha256": "0833d86b379a459769c205d3693415de91e29a1d6fd36008b78df2fb5bab6217",
-  "pageSize": 4465989,
+  "notes": "1.29.0 上游第十二轮(jz541,页面v4.53.0):DSH Skydive概念看屏/字幕/批注/悬浮岛小聚同链、群聊气泡纯文字回复抬头、跨端复用;DSH-Bot Leader验收闭环依赖必交文件版本对应180秒停滞;codex Relay多节点、Parley访客撤销风险明示、crewbase话题摘要缓存重检、rovai通知去重侧栏汇总、Lobster云端定时。排除无沙箱/凭证读取/取消脱敏,观察项不整合,零抄代码。test541 32/0回归1005/0棘轮未涨axe零违规。代码自查新层TODO/console/innerHTML/空catch均0。",
+  "pageSha256": "ac60d6f31d4ad2e7eff08a1dc8d8e557a57b21a32bcf25551ae35ddfce19478a",
+  "pageSize": 4477312,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.52.0",
-  "version": "1.28.0",
-  "versionCode": 100,
-  "versionName": "1.28.0"
+  "pageVersion": "v4.53.0",
+  "version": "1.29.0",
+  "versionCode": 101,
+  "versionName": "1.29.0"
 }
