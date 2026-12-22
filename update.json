@@ -1,6 +1,6 @@
 {
-  "apkSha256": "82a3eae5e6c54009406a4769c5ed0d13cc376d96689ea67111cf7f63c27c892f",
-  "apkSize": 3395934,
+  "apkSha256": "9a586615ce99ee0a84f1204cc1272c2ed927eebbcc5e6cb7a19d6f1baad8af92",
+  "apkSize": 3265385,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.5.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.26.8 改版轮(jz535,页面v4.49.0,按FIX-SPEC-20261222清单八项):①视觉原创纸与墨/墨绿金(纸色底#F6F0DD/墨绿accent#17573A/金#9A7414,只覆盖既有token值,去玻璃blur,不用冷蓝);②抽屉四段(会话/模型/功能入口/主机与设置)+入口四类(对话/渠道/协作/工具与自动化),抽屉与全部功能共用同一数据源entrySource(FEATURES+jz522映射)渲染;③状态行人话(英文状态翻中文)+不截断换行,composer权限/模型旧胶囊合并一行;④去掉「第五轮」悬浮胶囊(面板入口保留在全部功能,不删功能);⑤no_permission等英文错误码toast改中文;⑥设置分5组(账号与模型/权限与安全/外观与通用/主机与连接/帮助与关于,原行全保留);⑦权限四档(只读/工作区内可写/全部放行/自动审查)+确认方式三档(每次都问/只问高风险/不再询问)+新对话默认档位(每会话可覆盖,主机仍强制执行);⑧顶栏会话名+状态点(就绪/生成中/等待确认)。test535 46/0,回归521-525/528/532-535共734/0(526/527/529-531无独立测试文件,含于525/528),棘轮404/390/0/153/6/16/9未涨,axe首页/设置390+1280双尺寸零违规,截图evidence-20261222-v1268。主机EXE 1.5.0未变。未验:真账号群聊回填、真机观感。",
-  "pageSha256": "b556db79bcf7457cdc706755af668770f714c8ad8087a972a4c5b84d8c6f9cf0",
-  "pageSize": 4319578,
+  "notes": "1.26.9 图标/引导/登录/语言/管理员轮(jz536+jz537,页面v4.50.0):①新图标纸与墨全套(启动/圆形roundIcon/自适应adaptive/单色monochrome themed icon/直装商店极简三别名/favicon,各密度与assets-v3-paperink manifest hash一致);②5屏新手引导onboarding(新装自动出、设置可重看、跳过/上一屏/下一屏/圆点);③登录注册补全(邮箱密码真接聚智服务器、手机号/扫码/验证码等无后端项如实标注未接入·需服务端、忘记密码/记住登录/协议勾选/先用本机/账号列表切换/设备与资料);④界面语言只留中文/English(维语是智能体技能,在学习与维语里使用,不作界面语言);⑤管理员(服务端juzhi-server 1.5.0已部署香港测试服):入口在设置内、登录后按账号角色显示,登录页无管理员入口;管理员可做灰度flags(灰度版本/强制更新/回滚与渠道提示)/诊断/审计/改设置/管渠道,首登强制改密;服务端默认关,须运维在服务端env启用(JUZHI_ADMIN_ENABLED/JUZHI_ADMIN_PASSWORD)才种子管理员,未启用时普通注册登录不受影响、admin为保留名不可注册。test536 98/0 test537 67/0,回归521-525/528/532-537共899/0,棘轮404/390/0/153/6/16/9未涨,axe首页/设置/引导/登录390+1280零违规pageerror=0,模拟器1.26.8覆盖升级1.26.9启动无FATAL。主机EXE 1.5.0未变。未验:真账号群聊回填、真机观感、管理员真账号(服务端未启用env)。",
+  "pageSha256": "cb008910d30c0d6bd107973cff616ff3282898682a3af685058f0f264cae39b1",
+  "pageSize": 4408774,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.49.0",
-  "version": "1.26.8",
-  "versionCode": 97,
-  "versionName": "1.26.8"
+  "pageVersion": "v4.50.0",
+  "version": "1.26.9",
+  "versionCode": 98,
+  "versionName": "1.26.9"
 }
