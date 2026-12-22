@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.51.0 -->
+<!-- aistudio-page v4.52.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2278,7 +2278,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.51.0";
+var PAGE_VERSION = "v4.52.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -56718,6 +56718,148 @@ else init();
 window.__jz539={version:VERSION,taskCard:taskCard,
   openFeatures:openFeatures539,openVoice:openVoice,
   adminFirstPrompt:adminFirstPrompt,FEATURE_IA:FEATURE_IA,SET539:SET539};
+})();
+</script>
+
+<!-- ===== jz540 v4.52.0:P0/P1借鉴轮(1.28.0) ===== -->
+<style id="jz540-style">
+.jz540-ov{position:fixed;inset:0;z-index:9006;display:none;align-items:flex-end;justify-content:center;background:var(--glass)}
+.jz540-ov.open{display:flex}
+.jz540-sheet{background:var(--card);color:var(--ink);width:100%;max-width:680px;max-height:92dvh;overflow:auto;border-radius:var(--r-md) var(--r-md) 0 0;padding:18px;box-sizing:border-box}
+.jz540-sheet h2{color:var(--accent);font-size:var(--jz-fs-title);margin:0 0 8px}
+.jz540-sheet h3{font-size:var(--jz-fs-head);margin:16px 0 6px}
+.jz540-item{display:block;width:100%;min-height:44px;padding:8px 12px;margin:4px 0;font-family:inherit;font-size:var(--jz-fs-body);text-align:left;cursor:pointer;border:1px solid var(--line);border-radius:var(--r-md);background:var(--card);color:var(--ink)}
+.jz540-hint{font-size:var(--jz-fs-caption);color:var(--muted);line-height:1.7}
+.jz540-btn{min-height:44px;padding:10px 18px;font-family:inherit;cursor:pointer;font-size:var(--jz-fs-body);border:1px solid var(--line);border-radius:var(--jz506-r-chip);background:var(--card);color:var(--ink);margin:4px 4px 4px 0}
+.jz540-btn.pri{background:var(--accent);color:var(--card);font-weight:700}
+.jz540-in{min-height:44px;width:100%;box-sizing:border-box;padding:8px 12px;margin:4px 0;font-family:inherit;font-size:var(--jz-fs-body);border:1px solid var(--line);border-radius:var(--r-md);background:var(--card);color:var(--ink)}
+.jz540-tag{display:inline-block;padding:2px 10px;margin:2px;border:1px solid var(--line);border-radius:var(--jz506-r-chip);font-size:var(--jz-fs-caption);color:var(--muted)}
+.jz540-btn:focus-visible,.jz540-item:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+<script>
+(function(){
+"use strict";
+var VERSION="v4.52.0";
+function $(id){return document.getElementById(id);}
+function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+function toast540(t){if(typeof window.toast==="function")window.toast(t);}
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem("jz540_"+k)||"null");localStorage.setItem("jz540_"+k,JSON.stringify(v));return v;}catch(e){void e;return null;}}
+function serverBase(){var s=(window.DB&&DB.settings&&DB.settings.server)||{};return (s.url||s.base||"").replace(/\/$/,"");}
+function authHeaders(){var s=(window.DB&&DB.settings&&DB.settings.server)||{};var h={"Content-Type":"application/json"};if(s.token)h.Authorization="Bearer "+s.token;return h;}
+
+/* P0 第三方登录:无密钥标未接入+配置入口 */
+var PROVIDERS=[["wechat","微信"],["apple","Apple"],["google","Google"],["qq","QQ"]];
+function providerState(id){var c=store("oauth")||{};return c[id]&&c[id].clientId?"已配置·待服务端回调":"未接入·需密钥";}
+function saveProvider(id,clientId){var c=store("oauth")||{};c[id]={clientId:clientId};store("oauth",c);return providerState(id);}
+
+/* P0 跨设备配对客户端(真端点) */
+function pairStart(host,fingerprint){var b=serverBase();if(!b)return Promise.resolve({ok:false,error:"未连接服务器"});
+  return fetch(b+"/api/pair/start",{method:"POST",headers:authHeaders(),body:JSON.stringify({host:host,fingerprint:fingerprint})}).then(function(r){return r.json();});}
+function pairConfirm(pairId,token){var b=serverBase();if(!b)return Promise.resolve({ok:false,error:"未连接服务器"});
+  return fetch(b+"/api/pair/confirm",{method:"POST",headers:authHeaders(),body:JSON.stringify({pairId:pairId,token:token})}).then(function(r){return r.json();});}
+function pairBind(pairId,code){var b=serverBase();if(!b)return Promise.resolve({ok:false,error:"未连接服务器"});
+  return fetch(b+"/api/pair/bind",{method:"POST",headers:authHeaders(),body:JSON.stringify({pairId:pairId,code:code})}).then(function(r){return r.json();});}
+
+/* P0 权限档双向同步 */
+var PERMS=["只读","工作区内可写","全部放行","自动审查"],CONFIRMS=["每次都问","只问高风险","不再询问"];
+function permLocal(){return store("perm")||{tier:PERMS[1],confirm:CONFIRMS[1],rev:0};}
+var TIERMAP={"只读":"view","工作区内可写":"workspace","全部放行":"full","自动审查":"review"};var CONFMAP={"每次都问":"always","只问高风险":"dangerous","不再询问":"never"};
+function permSync(push){var b=serverBase();var local=permLocal();
+  if(!b)return Promise.resolve({ok:false,error:"未连接服务器·本机档",local:local});
+  if(push)return fetch(b+"/api/settings/permission",{method:"PUT",headers:authHeaders(),body:JSON.stringify({tier:TIERMAP[local.tier]||local.tier,confirmMode:CONFMAP[local.confirm]||local.confirm,baseVersion:local.rev||0})}).then(function(r){return r.json();}).then(function(j){if(j&&j.version!=null){local.rev=j.version;store("perm",local);}return j;});
+  return fetch(b+"/api/settings/permission",{headers:authHeaders()}).then(function(r){return r.json();}).then(function(j){if(j&&j.tier&&(j.rev||0)>=(local.rev||0))store("perm",j);return j;});}
+
+/* P0 设置顶部快捷行收进5组:把设置页顶部游离快捷行移入对应组 */
+function foldSettingsShortcuts(){var moved=0;var rows=document.querySelectorAll("[data-jz-shortcut-row],.set-shortcut-row");
+  var groups=document.querySelectorAll("[data-jz539-set-group],[data-jz535-set-group]");
+  if(!rows.length||!groups.length)return 0;
+  rows.forEach(function(r){groups[groups.length-1].appendChild(r);moved++;});return moved;}
+
+/* P1 项目记忆+hooks+子代理 */
+function projectMemory(text){var m=store("projmem")||[];if(text){m.push({t:text,at:Date.now()});store("projmem",m);}return m;}
+var hooks={};
+function onHook(ev,fn){(hooks[ev]=hooks[ev]||[]).push(fn);return hooks[ev].length;}
+function fireHook(ev,data){return (hooks[ev]||[]).map(function(fn){try{return fn(data);}catch(e){return String(e);}});}
+function spawnSubagent(task){var subs=store("subs")||[];var s={id:"sub"+Date.now(),task:task,status:"已排队·待模型通道"};subs.push(s);store("subs",subs);fireHook("subagent.spawn",s);return s;}
+
+/* P1 任务/产物+截图验证 */
+function artifact(name,kind){var a=store("artifacts")||[];var it={name:name,kind:kind||"文件",at:Date.now(),verified:false};a.push(it);store("artifacts",a);return it;}
+function verifyScreenshot(name){var a=store("artifacts")||[];a.forEach(function(it){if(it.name===name)it.verified=true;});store("artifacts",a);return a;}
+
+/* P1 大上下文+搜索接地+多模态 */
+function contextMeter(used,total){total=total||200000;return {used:used,total:total,pct:Math.min(100,Math.round(used/total*100))};}
+function groundSources(list){return (list||[]).map(function(s,i){return {n:i+1,title:s.title||"",url:s.url||"",label:"来源["+(i+1)+"]"};});}
+var MODALITIES=["文本","图片","语音","文件","视频"];
+
+/* P1 沙箱任务+PR交付 / Docker */
+function sandboxTask(title){return {title:title,sandbox:"工作区沙箱",docker:typeof window.__jzDocker==="string"?window.__jzDocker:"未接入·无Docker",pr:"PR草稿·待git仓库"};}
+/* P1 检查点回滚+diff审核+成本 */
+function checkpoint(label,snapshot){var c=store("ckpts")||[];var it={label:label,at:Date.now(),snapshot:snapshot||null};c.push(it);store("ckpts",c);return it;}
+function rollback(label){var c=store("ckpts")||[];for(var i=c.length-1;i>=0;i--)if(c[i].label===label)return c[i];return null;}
+function diffReview(before,after){var a=String(before||"").split("\n"),b=String(after||"").split("\n");
+  return {added:b.filter(function(x){return a.indexOf(x)<0;}).length,removed:a.filter(function(x){return b.indexOf(x)<0;}).length};}
+function costVisible(tokens,pricePerK){return {tokens:tokens,cost:pricePerK?+(tokens/1000*pricePerK).toFixed(4):null,label:pricePerK?"估算":"未配置单价·只显用量"};}
+/* P1 repo-map+git */
+function repoMap(files){var m={};(files||[]).forEach(function(f){var d=f.split("/").slice(0,-1).join("/")||".";(m[d]=m[d]||[]).push(f);});return m;}
+function gitStatus(){var b=serverBase();if(!b)return Promise.resolve({ok:false,error:"未连接主机·git未接入"});
+  return fetch(b+"/api/git/status",{headers:authHeaders()}).then(function(r){return r.json();}).catch(function(e){return {ok:false,error:String(e)};});}
+/* P1 实时搜索标来源 */
+function realtimeSearch(q){var b=serverBase();if(!b)return Promise.resolve({ok:false,error:"未连接搜索通道",sources:[]});
+  return fetch(b+"/api/search?q="+encodeURIComponent(q),{headers:authHeaders()}).then(function(r){return r.json();}).then(function(j){j.sources=groundSources(j.sources||j.results||[]);return j;}).catch(function(e){return {ok:false,error:String(e),sources:[]};});}
+/* P1 统一Agent目录 */
+function agentCatalog(){var base=["聚智","小聚"];var mem=(window.DB&&DB.members)||[];
+  mem.forEach(function(m){if(m&&m.name&&base.indexOf(m.name)<0)base.push(m.name);});
+  return base.map(function(n){return {name:n,scopes:["单聊","群聊","工作流"]};});}
+/* P1 会话分享权限可撤销 */
+function shareSession(scopes){var s=store("shares")||[];var it={id:"sh"+Date.now(),scopes:scopes||["输入"],revoked:false};s.push(it);store("shares",s);return it;}
+function revokeShare(id){var s=store("shares")||[];s.forEach(function(it){if(it.id===id)it.revoked=true;});store("shares",s);return s;}
+var SHARE_SCOPES=["输入","文件","语音","终端"];
+/* P1 每轮用量 */
+function turnUsage(u){var list=store("turns")||[];var it={tokens:u.tokens||0,cache:u.cache||0,cost:costVisible(u.tokens||0,u.pricePerK),speed:u.ms?Math.round((u.tokens||0)/(u.ms/1000)):null};list.push(it);store("turns",list);return it;}
+
+function section(sheet,title,lines){sheet.appendChild(el("h3",null,title));
+  lines.forEach(function(x){var p=el("p","jz540-hint",x);sheet.appendChild(p);});}
+function openPanel(){var ov=$("jz540Ov");if(!ov){ov=el("div","jz540-ov");ov.id="jz540Ov";
+  var sheet=el("div","jz540-sheet");sheet.setAttribute("role","dialog");sheet.setAttribute("aria-label","能力中心");
+  sheet.appendChild(el("h2",null,"能力中心"));
+  section(sheet,"第三方登录",PROVIDERS.map(function(p){return p[1]+"："+providerState(p[0]);}));
+  PROVIDERS.forEach(function(p){var inp=el("input","jz540-in");inp.placeholder=p[1]+" Client ID（配置入口）";inp.setAttribute("data-jz540-oauth",p[0]);
+    inp.addEventListener("change",function(){toast540(p[1]+" "+saveProvider(p[0],inp.value.trim()));});sheet.appendChild(inp);});
+  section(sheet,"跨设备配对",["主机发起→手机确认核对→8位码→电脑绑定，一次性120秒。"+(serverBase()?"已连接服务器可真跑。":"未连接服务器。")]);
+  var pb=el("button","jz540-btn pri","发起配对");pb.type="button";pb.setAttribute("data-jz540-pair","1");
+  pb.addEventListener("click",function(){pairStart("本机","").then(function(j){toast540(j&&j.pairId?"配对已发起":"配对失败："+((j&&j.error)||"未知"));});});
+  sheet.appendChild(pb);
+  var perm=permLocal();
+  section(sheet,"权限档（与主机双向同步）",["当前："+perm.tier+" / "+perm.confirm+"（rev "+(perm.rev||0)+"）"]);
+  PERMS.forEach(function(t){var b=el("button","jz540-btn",t);b.type="button";b.setAttribute("data-jz540-perm",t);
+    b.addEventListener("click",function(){var p=permLocal();p.tier=t;store("perm",p);permSync(true).then(function(){toast540("权限档 "+t);});});sheet.appendChild(b);});
+  section(sheet,"项目记忆 · Hooks · 子代理",["记忆 "+projectMemory().length+" 条；子代理任务排队待模型通道。"]);
+  section(sheet,"任务与产物",["产物 "+(store("artifacts")||[]).length+" 项，截图验证后标记。"]);
+  section(sheet,"上下文 · 搜索接地 · 多模态",["模态："+MODALITIES.join("、")+"；搜索结果逐条标来源。"]);
+  section(sheet,"沙箱与交付",["工作区沙箱；Docker："+sandboxTask("").docker+"；PR草稿待git。"]);
+  section(sheet,"检查点 · Diff · 成本",["检查点 "+(store("ckpts")||[]).length+" 个可回滚；成本未配单价只显用量。"]);
+  section(sheet,"Repo-map · Git",["目录映射本地真算；git状态需主机通道。"]);
+  section(sheet,"统一 Agent 目录",agentCatalog().map(function(a){return a.name+"（"+a.scopes.join("/")+"）";}));
+  section(sheet,"会话分享权限",["可授："+SHARE_SCOPES.join("、")+"，随时可撤销。"]);
+  section(sheet,"每轮用量",["已记 "+(store("turns")||[]).length+" 轮（用量/缓存/成本/速度）。"]);
+  var close=el("button","jz540-btn","关闭");close.type="button";
+  close.addEventListener("click",function(){ov.classList.remove("open");});sheet.appendChild(close);
+  ov.appendChild(sheet);document.body.appendChild(ov);}
+  ov.classList.add("open");return ov;}
+function mount(){foldSettingsShortcuts();
+  if($("jz540Entry"))return;
+  var host=document.querySelector("[data-jz539-set-group]")||document.body;
+  var b=el("button","jz540-item","能力中心（配对/权限同步/第三方登录）");b.type="button";b.id="jz540Entry";
+  b.setAttribute("data-jz540-entry","1");b.addEventListener("click",openPanel);host.appendChild(b);}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(mount,800);});
+else setTimeout(mount,800);
+window.__jz540={version:VERSION,providers:PROVIDERS,providerState:providerState,saveProvider:saveProvider,
+  pairStart:pairStart,pairConfirm:pairConfirm,pairBind:pairBind,permLocal:permLocal,permSync:permSync,PERMS:PERMS,CONFIRMS:CONFIRMS,
+  foldSettingsShortcuts:foldSettingsShortcuts,projectMemory:projectMemory,onHook:onHook,fireHook:fireHook,spawnSubagent:spawnSubagent,
+  artifact:artifact,verifyScreenshot:verifyScreenshot,contextMeter:contextMeter,groundSources:groundSources,MODALITIES:MODALITIES,
+  sandboxTask:sandboxTask,checkpoint:checkpoint,rollback:rollback,diffReview:diffReview,costVisible:costVisible,
+  repoMap:repoMap,gitStatus:gitStatus,realtimeSearch:realtimeSearch,agentCatalog:agentCatalog,
+  shareSession:shareSession,revokeShare:revokeShare,SHARE_SCOPES:SHARE_SCOPES,turnUsage:turnUsage,openPanel:openPanel};
 })();
 </script>
 
