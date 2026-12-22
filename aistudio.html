@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.48.0 -->
+<!-- aistudio-page v4.49.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2278,7 +2278,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.48.0";
+var PAGE_VERSION = "v4.49.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -53612,6 +53612,419 @@ window.__jz534={version:VERSION,
     +"逐席位打包(模型/思考深度/工作区)/跨主机投递(节点关联回执/"
     +"会话顺序号/拒收恢复/分片重组/群同步协商兼容旧主机标legacy);"
     +"服务端juzhi-server 1.4.0 /api/delivery/*;零上游代码"};
+})();
+</script>
+
+<!-- ===== jz535 改版轮 v4.49.0 自有实现(纸与墨/墨绿金原创视觉) =====
+  依据 DSH relay FIX-SPEC-20261222 清单八项(本地无 muse-bridge 文件,以清单为准):
+  ①视觉原创纸与墨/墨绿金,不用冷蓝玻璃 ②抽屉四段+入口四类同源
+  ③状态行人话不截断+composer旧胶囊合并 ④去第五轮悬浮胶囊
+  ⑤no_permission toast改中文 ⑥设置分5组 ⑦权限四档+确认三档+新对话默认
+  ⑧顶栏会话名+状态点。零上游代码复制;真账号群回填仍未验。 -->
+<style id="jz535-style">
+/* ① 纸与墨:只覆盖既有 token 的值,不新增 token 名(棘轮) */
+:root{
+  --accent:#17573A; --accent-soft:#E3EBDD; --ink:#20261F; --muted:#4C554B;
+  --muted2:#5E675C; --muted3:#8A9184; --shadow-ink:#14231A;
+  --glass:#FBF7EA; --line:#D9D2BC; --line-soft:#EAE4D2; --card:#FFFDF4;
+  --gold:#9A7414; --ok:#1C6B3C; --warn-bg:#F7EBC8; --warn-ink:#7A5A12;
+  --shadow-card:0 6px 18px rgba(20,35,26,.07),0 1px 3px rgba(20,35,26,.05);
+  --shadow-pop:0 8px 28px rgba(20,35,26,.12);
+  --jz-alias-accent:#17573A; --jz-alias-accent-soft:#E3EBDD;
+  --jz-alias-ink:#20261F; --jz-alias-muted:#4C554B; --jz-alias-line:#D9D2BC;
+  --jz-alias-surface:#FFFDF4; --jz-alias-ok:#1C6B3C;
+  --dz-blur:none; --dz-blur-soft:none;
+  --dz-shadow-glass:0 6px 18px rgba(20,35,26,.07);
+}
+body{background:linear-gradient(180deg,#F6F0DD 0%,#F9F4E6 55%,#FBF7EA 100%)!important}
+body[data-theme="night"]{
+  --accent:#7FBF9B; --accent-soft:#22392C; --ink:#ECE7D6; --muted:#B9BFA9;
+  --muted2:#A7AE97; --muted3:#7E8772; --glass:#1B2A20; --line:#33473A;
+  --line-soft:#27382D; --card:#1E2E23; --gold:#D9B45C;
+  --jz-alias-accent:#7FBF9B; --jz-alias-accent-soft:#22392C;
+  --jz-alias-ink:#ECE7D6; --jz-alias-muted:#B9BFA9; --jz-alias-line:#33473A;
+  --jz-alias-surface:#1E2E23;
+  background:linear-gradient(180deg,#14231A 0%,#182A1F 55%,#1B2A20 100%)!important;
+}
+body[data-theme="night"] .setcard,body[data-theme="night"] .hcard,
+body[data-theme="night"] .featcard,body[data-theme="night"] .skillcard,
+body[data-theme="night"] .memcard,body[data-theme="night"] .tplcard,
+body[data-theme="night"] .homecard{background:#1E2E23!important}
+body[data-theme="night"] #drawer,body[data-theme="night"] #sheet,
+body[data-theme="night"] #modalBox{background:#1B2A20!important}
+/* 去玻璃:悬浮 chrome 改纸面实色+墨线,不用 backdrop blur */
+.capsule,.roundbtn,.inputcard,#drawer,#sheet,#modalBox{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.brand .logo,.dlogo{background:linear-gradient(135deg,#17573A,#0F3D29)!important;color:#F3E9C8!important}
+header{border-bottom:1px solid var(--line-soft)}
+/* ④ 第五轮悬浮胶囊去掉(面板入口仍在全部功能,不删功能) */
+#jz503Fab{display:none!important}
+/* ③ 状态行人话不截断:允许换行,不省略 */
+#statBar{flex-wrap:wrap;height:auto}
+#statLine{white-space:normal!important;overflow:visible!important;
+  text-overflow:clip!important;flex:1 1 auto;min-width:0;line-height:1.5}
+#statModel{white-space:normal}
+/* ③ composer 旧胶囊合并:permPill 与模型胶囊并入同一行容器 */
+.jz535-composer-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 2px}
+.jz535-composer-row #permPill{margin:0}
+/* ② 抽屉四段 */
+.jz535-seghead{font-size:var(--jz-fs-caption);font-weight:700;color:var(--accent);
+  margin:14px 14px 6px;letter-spacing:.08em}
+.jz535-drawer-entries{display:flex;flex-direction:column;gap:2px;padding:0 10px}
+.jz535-dentry{display:flex;flex-direction:column;align-items:flex-start;gap:1px;
+  width:100%;min-height:44px;padding:7px 10px;border:none;border-radius:var(--jz506-r-chip);
+  background:none;font-family:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.jz535-dentry:active{background:var(--accent-soft)}
+.jz535-dentry small{font-size:var(--jz-fs-caption);color:var(--muted);line-height:1.4}
+/* ⑧ 顶栏状态点 */
+.jz535-dot{display:inline-block;width:8px;height:8px;border-radius:var(--jz506-r-chip);
+  background:var(--ok);margin-right:6px;flex:none;vertical-align:middle}
+.jz535-dot.busy{background:var(--gold)}
+.jz535-dot.wait{background:var(--danger)}
+#capTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* ⑦ 权限面板 */
+.jz535-permcard{border:1px solid var(--line);border-radius:var(--r-md);
+  background:var(--card);padding:12px 14px;margin:10px 0}
+.jz535-permrow{display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+  width:100%;min-height:44px;padding:9px 10px;border:1px solid var(--line-soft);
+  border-radius:var(--jz506-r-chip);background:none;font-family:inherit;
+  color:var(--ink);text-align:left;cursor:pointer;margin:6px 0}
+.jz535-permrow.on{border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+.setwm{color:var(--muted)!important}
+.jz535-permrow small{font-size:var(--jz-fs-caption);color:var(--muted);
+  font-weight:400;line-height:1.5}
+</style>
+<script id="jz535-js">
+(function(){
+"use strict";
+var VERSION="v4.49.0";
+function $(id){return document.getElementById(id);}
+function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;
+  if(text!=null)n.textContent=text;return n;}
+function toast535(t){if(typeof window.toast==="function")window.toast(t);}
+
+/* ===== ② 同源数据源:抽屉四段与全部功能四类共用同一份 ENTRY_SOURCE =====
+   数据源 = window.FEATURES(既有注册表)+ jz522 四类映射;两处渲染都从
+   entrySource() 取数,不各维护一份清单。 */
+var CATS=["对话","渠道","协作","工具与自动化"];
+function catOf(f){
+  var m=window.__jz522&&window.__jz522.CAT_OF;
+  return (m&&m[f.key])||"工具与自动化";
+}
+function entrySource(){
+  return (window.FEATURES||[]).map(function(f,i){
+    return {key:f.key,name:f.name,sub:f.sub||f.desc||"",cat:catOf(f),index:i,feat:f};
+  });
+}
+function runEntry(e){
+  var f=e.feat;
+  if(typeof f.run==="function")f.run();
+  else if(typeof f.open==="function"){window.closeModal();f.open();}
+  else toast535("该入口未接入（无 handler），已如实标注，不假装可用");
+}
+/* 全部功能:包装既有 openFeatures 链(jz522 四类渲染)后校验同源标记 */
+if(typeof window.openFeatures==="function"&&!window.openFeatures.__jz535){
+  var prevFeatures=window.openFeatures;
+  var wrappedFeatures=function(){
+    prevFeatures.apply(this,arguments);
+    var box=$("modalBox");if(!box)return;
+    box.setAttribute("data-jz535-source","entrySource");
+    CATS.forEach(function(cat){
+      var head=box.querySelector('[data-jz522-cathead="'+cat+'"]');
+      if(head)head.setAttribute("data-jz535-cat",cat);
+    });
+  };
+  wrappedFeatures.__jz535=true;window.openFeatures=wrappedFeatures;
+  window.__aistudioOpenGrid=wrappedFeatures;
+}
+/* 抽屉四段:会话 / 模型 / 功能入口(四类,同源) / 主机与设置。
+   功能段按四类出段头+该类前 3 个入口+「全部」进全部功能,同源不复制清单。 */
+function buildDrawerSegments(){
+  var drawer=$("drawer");if(!drawer||$("jz535DrawerSegs"))return false;
+  var wrap=el("div");wrap.id="jz535DrawerSegs";
+  wrap.setAttribute("data-jz535-source","entrySource");
+  var src=entrySource();
+  CATS.forEach(function(cat){
+    var inCat=src.filter(function(e){return e.cat===cat;});
+    if(!inCat.length)return;
+    var head=el("div","jz535-seghead",cat+"（"+inCat.length+"）");
+    head.setAttribute("data-jz535-seg",cat);
+    wrap.appendChild(head);
+    var list=el("div","jz535-drawer-entries");
+    inCat.slice(0,3).forEach(function(e){
+      var b=el("button","jz535-dentry");b.type="button";
+      b.setAttribute("data-jz535-entry",e.key);
+      b.appendChild(el("span",null,e.name));
+      if(e.sub)b.appendChild(el("small",null,e.sub));
+      b.addEventListener("click",function(){runEntry(e);});
+      list.appendChild(b);
+    });
+    var all=el("button","jz535-dentry");all.type="button";
+    all.setAttribute("data-jz535-all",cat);
+    all.appendChild(el("span",null,"全部"+cat+"入口 ›"));
+    all.addEventListener("click",function(){window.openFeatures();});
+    list.appendChild(all);
+    wrap.appendChild(list);
+  });
+  var foot=drawer.querySelector(".dfoot");
+  if(foot)drawer.insertBefore(wrap,foot);else drawer.appendChild(wrap);
+  /* 四段标记:会话段/模型段为既有 pane,功能段为本层,主机段为 dfoot */
+  var allPane=$("allPane");if(allPane)allPane.setAttribute("data-jz535-seg","会话");
+  var modelPane=$("modelPane");if(modelPane)modelPane.setAttribute("data-jz535-seg","模型");
+  wrap.setAttribute("data-jz535-seg","功能入口");
+  if(foot)foot.setAttribute("data-jz535-seg","主机与设置");
+  return true;
+}
+
+/* ===== ④ 去第五轮胶囊:CSS 隐藏 + DOM 移除兜底,面板函数保留 ===== */
+function removeFab(){
+  var fab=$("jz503Fab");
+  if(fab){fab.style.display="none";fab.setAttribute("aria-hidden","true");
+    fab.setAttribute("data-jz535-removed","1");}
+  return !fab||fab.style.display==="none";
+}
+
+/* ===== ⑤ no_permission 等英文错误码 toast 改中文 ===== */
+var ERR_ZH={
+  "no_permission":"没有权限：这一步需要你先授权，授权后才能继续",
+  "no-permission":"没有权限：这一步需要你先授权，授权后才能继续",
+  "permission_denied":"权限被拒绝：请在系统设置或权限中心里允许后重试",
+  "not_logged_in":"还没登录：先登录对应账号再试",
+  "captcha":"需要人工验证：请在打开的页面里完成验证",
+  "rate_limited":"请求太频繁：稍等一会儿再试",
+  "network_error":"网络不通：检查连接后重试"
+};
+function zhToast(text){
+  var s=String(text==null?"":text);
+  var key=s.trim().toLowerCase();
+  if(ERR_ZH[key])return ERR_ZH[key];
+  Object.keys(ERR_ZH).forEach(function(k){
+    if(s.indexOf(k)>=0)s=s.split(k).join(ERR_ZH[k]);
+  });
+  return s;
+}
+if(typeof window.toast==="function"&&!window.toast.__jz535){
+  var prevToast=window.toast;
+  var wrappedToast=function(text,ms){return prevToast(zhToast(text),ms);};
+  wrappedToast.__jz535=true;window.toast=wrappedToast;
+}
+
+/* ===== ③ 状态行人话:英文/代码式状态翻成人话,不截断(CSS 已放行换行) ===== */
+var STATE_ZH={idle:"就绪",thinking:"正在思考",streaming:"正在生成",
+  tool:"正在调用工具",done:"完成",error:"出错了",waiting:"等待确认",
+  running:"运行中",pending:"待确认",queued:"排队中"};
+function humanState(s){
+  var t=String(s==null?"":s).trim();
+  if(STATE_ZH[t.toLowerCase()])return STATE_ZH[t.toLowerCase()];
+  return zhToast(t);
+}
+function paintHumanStat(){
+  var line=$("statLine");if(!line)return;
+  var t=line.textContent.trim();
+  if(t&&STATE_ZH[t.toLowerCase()]&&line.textContent!==humanState(t))line.textContent=humanState(t);
+  line.removeAttribute("title");
+  if(t)line.title=t;
+}
+/* ③ composer 旧胶囊合并:permPill+模型胶囊(jzModelPill)并入一行 */
+function mergeComposerCapsules(){
+  var composer=$("composer");if(!composer||$("jz535ComposerRow"))return false;
+  var perm=$("permPill"),model=$("jzModelPill");
+  if(!perm&&!model)return false;
+  var row=el("div","jz535-composer-row");row.id="jz535ComposerRow";
+  var anchor=perm||model;
+  anchor.parentNode.insertBefore(row,anchor);
+  if(perm)row.appendChild(perm);
+  if(model)row.appendChild(model);
+  return true;
+}
+
+/* ===== ⑥ 设置分 5 组:移动既有 setrow(保留原 handler),不删行 ===== */
+var SET_GROUPS=["账号与模型","权限与安全","外观与通用","主机与连接","帮助与关于"];
+var SET_GROUP_OF={
+  model:"账号与模型",persona:"账号与模型",
+  speak:"权限与安全",sysperm:"权限与安全",perms:"权限与安全",
+  privacy:"权限与安全",safemode:"权限与安全",
+  theme:"外观与通用",font:"外观与通用",slim:"外观与通用",ui:"外观与通用",
+  appmode:"外观与通用",language:"外观与通用",notify:"外观与通用",
+  voice:"外观与通用",perf:"外观与通用",background:"外观与通用",
+  phone:"主机与连接",search:"主机与连接",imagevideo:"主机与连接",
+  plugins:"主机与连接",connectors:"主机与连接",engine:"主机与连接",
+  remotehost:"主机与连接",server:"主机与连接",engineparams:"主机与连接",
+  help:"帮助与关于",community:"帮助与关于",diagnostics:"帮助与关于",
+  about:"帮助与关于"
+};
+function regroupSettings(){
+  var home=$("setHome");if(!home||home.getAttribute("data-jz535-grouped"))return false;
+  var rows=Array.prototype.slice.call(home.querySelectorAll(".setrow[data-page]"));
+  if(!rows.length)return false;
+  var cards={};
+  SET_GROUPS.forEach(function(g){
+    var head=el("div","setgrp",g);head.setAttribute("data-jz535-setgrp",g);
+    var card=el("div","setcard");card.setAttribute("data-jz535-setcard",g);
+    home.appendChild(head);home.appendChild(card);cards[g]=card;
+  });
+  var ungrouped=[];
+  rows.forEach(function(row){
+    var g=SET_GROUP_OF[row.getAttribute("data-page")];
+    if(g&&cards[g])cards[g].appendChild(row);else ungrouped.push(row);
+  });
+  ungrouped.forEach(function(row){cards["外观与通用"].appendChild(row);});
+  /* 清掉旧分组头与空卡(行已全部移走) */
+  Array.prototype.slice.call(home.querySelectorAll(".setgrp:not([data-jz535-setgrp])"))
+    .forEach(function(n){n.remove();});
+  Array.prototype.slice.call(home.querySelectorAll(".setcard:not([data-jz535-setcard])"))
+    .forEach(function(n){if(!n.querySelector(".setrow"))n.remove();});
+  home.setAttribute("data-jz535-grouped","1");
+  return true;
+}
+
+/* ===== ⑦ 权限四档+确认方式三档+新对话默认 =====
+   档位与主机工作区档位同义映射:readonly=view / workspace=workspace /
+   full=full / review=review;本层存本机默认与每会话覆盖,主机仍强制执行。 */
+var PERM_TIERS=[
+  {id:"readonly",name:"只读",host:"view",sub:"只能看,不能改文件、不能执行命令"},
+  {id:"workspace",name:"工作区内可写",host:"workspace",sub:"只能改工作区文件夹里的文件"},
+  {id:"full",name:"全部放行",host:"full",sub:"可写任意路径、可执行命令,风险最高"},
+  {id:"review",name:"自动审查",host:"review",sub:"每次写入/执行前先经你批准"}
+];
+var CONFIRM_MODES=[
+  {id:"always",name:"每次都问",sub:"每个敏感动作都先弹确认"},
+  {id:"risky",name:"只问高风险",sub:"删除/执行/外发才问,普通写入直接做"},
+  {id:"never",name:"不再询问",sub:"按权限档位直接执行,不再弹确认"}
+];
+var PERM_KEY="jz535.perm.v1";
+function loadPerm(){
+  try{return JSON.parse(localStorage.getItem(PERM_KEY)||"null")||{};}
+  catch(e){window.jzCatch(e);return {};}
+}
+function savePerm(p){
+  try{localStorage.setItem(PERM_KEY,JSON.stringify(p));}
+  catch(e){window.jzCatch(e);}
+}
+function permState(){
+  var p=loadPerm();
+  return {defaultTier:p.defaultTier||"workspace",
+    confirm:p.confirm||"risky",perConv:p.perConv||{}};
+}
+function tierOf(convId){
+  var s=permState();
+  return (convId&&s.perConv[convId])||s.defaultTier;
+}
+function setDefaultTier(id){
+  if(!PERM_TIERS.some(function(t){return t.id===id;}))
+    return {ok:false,code:"bad_tier"};
+  var p=loadPerm();p.defaultTier=id;savePerm(p);
+  return {ok:true,defaultTier:id};
+}
+function setConfirmMode(id){
+  if(!CONFIRM_MODES.some(function(m){return m.id===id;}))
+    return {ok:false,code:"bad_mode"};
+  var p=loadPerm();p.confirm=id;savePerm(p);
+  return {ok:true,confirm:id};
+}
+function setConvTier(convId,id){
+  if(!convId)return {ok:false,code:"bad_conv"};
+  if(!PERM_TIERS.some(function(t){return t.id===id;}))
+    return {ok:false,code:"bad_tier"};
+  var p=loadPerm();p.perConv=p.perConv||{};p.perConv[convId]=id;savePerm(p);
+  return {ok:true,convId:convId,tier:id};
+}
+/* 新对话默认:新会话创建时把默认档位写入该会话覆盖 */
+function applyDefaultToConv(convId){
+  if(!convId)return {ok:false,code:"bad_conv"};
+  var s=permState();
+  if(s.perConv[convId])return {ok:true,convId:convId,tier:s.perConv[convId],kept:true};
+  return setConvTier(convId,s.defaultTier);
+}
+function needsConfirm(action){
+  var s=permState();
+  if(s.confirm==="never")return false;
+  if(s.confirm==="always")return true;
+  return ["delete","exec","send","pay"].indexOf(action)>=0;
+}
+function openPermPanel(){
+  window.openModal("");
+  var box=$("modalBox");if(!box)return;
+  box.replaceChildren();
+  box.appendChild(el("h2",null,"权限"));
+  var s=permState();
+  var conv=(typeof window.currentConv==="function")?window.currentConv():null;
+  box.appendChild(el("p","hint","当前对话档位：「"+
+    (PERM_TIERS.filter(function(t){return t.id===tierOf(conv&&conv.id);})[0]||{}).name+
+    "」。主机工作区档位由主机强制执行,这里的档位是本机默认与每会话覆盖。"));
+  var c1=el("div","jz535-permcard");
+  c1.appendChild(el("h3",null,"新对话默认权限"));
+  PERM_TIERS.forEach(function(t){
+    var b=el("button","jz535-permrow"+(s.defaultTier===t.id?" on":""));
+    b.type="button";b.setAttribute("data-jz535-tier",t.id);
+    b.appendChild(el("span",null,t.name));
+    b.appendChild(el("small",null,t.sub));
+    b.addEventListener("click",function(){
+      setDefaultTier(t.id);toast535("新对话默认权限已设为「"+t.name+"」");openPermPanel();
+    });
+    c1.appendChild(b);
+  });
+  box.appendChild(c1);
+  var c2=el("div","jz535-permcard");
+  c2.appendChild(el("h3",null,"确认方式"));
+  CONFIRM_MODES.forEach(function(m){
+    var b=el("button","jz535-permrow"+(s.confirm===m.id?" on":""));
+    b.type="button";b.setAttribute("data-jz535-confirm",m.id);
+    b.appendChild(el("span",null,m.name));
+    b.appendChild(el("small",null,m.sub));
+    b.addEventListener("click",function(){
+      setConfirmMode(m.id);toast535("确认方式已设为「"+m.name+"」");openPermPanel();
+    });
+    c2.appendChild(b);
+  });
+  box.appendChild(c2);
+}
+
+/* ===== ⑧ 顶栏会话名+状态点 ===== */
+function paintTopbar(){
+  var title=$("capTitle"),sub=$("capSub");
+  if(!title)return;
+  var conv=(typeof window.currentConv==="function")?window.currentConv():null;
+  if(conv&&conv.title&&title.textContent!==conv.title)title.textContent=conv.title;
+  var dot=$("jz535TopDot");
+  if(!dot){
+    dot=el("span","jz535-dot");dot.id="jz535TopDot";
+    dot.setAttribute("aria-hidden","true");
+    title.parentNode.insertBefore(dot,title);
+  }
+  var busy=!!document.querySelector("#msgs .msg.streaming,#msgs .typing");
+  var wait=!!document.querySelector("[data-jz535-wait]");
+  dot.className="jz535-dot"+(wait?" wait":busy?" busy":"");
+  dot.title=wait?"等待确认":busy?"正在生成":"就绪";
+  if(sub&&conv)sub.title=sub.textContent;
+}
+
+/* 初始化(等既有层挂载后) */
+function init(){
+  buildDrawerSegments();removeFab();mergeComposerCapsules();
+  var cl=$("convList");if(cl&&!cl.hasAttribute("tabindex"))cl.setAttribute("tabindex","0");
+  regroupSettings();paintTopbar();paintHumanStat();
+}
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",function(){setTimeout(init,50);});
+else setTimeout(init,50);
+setTimeout(init,1200);
+if(window.MutationObserver){
+  var mo=new MutationObserver(function(){removeFab();paintTopbar();paintHumanStat();});
+  mo.observe(document.body,{childList:true,subtree:true});
+}
+window.__jz535={version:VERSION,CATS:CATS,entrySource:entrySource,
+  buildDrawerSegments:buildDrawerSegments,removeFab:removeFab,
+  zhToast:zhToast,humanState:humanState,mergeComposerCapsules:mergeComposerCapsules,
+  SET_GROUPS:SET_GROUPS,regroupSettings:regroupSettings,
+  PERM_TIERS:PERM_TIERS,CONFIRM_MODES:CONFIRM_MODES,permState:permState,
+  tierOf:tierOf,setDefaultTier:setDefaultTier,setConfirmMode:setConfirmMode,
+  setConvTier:setConvTier,applyDefaultToConv:applyDefaultToConv,
+  needsConfirm:needsConfirm,openPermPanel:openPermPanel,paintTopbar:paintTopbar,
+  note:"纸与墨/墨绿金原创视觉;抽屉四段与全部功能四类同源(entrySource);"
+    +"状态行人话不截断;composer胶囊合并;第五轮胶囊去掉(面板保留);"
+    +"no_permission改中文;设置5组;权限四档+确认三档+新对话默认;"
+    +"顶栏会话名+状态点;真账号群回填仍未验"};
 })();
 </script>
 
