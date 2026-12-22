@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.55.0 -->
+<!-- aistudio-page v4.56.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -1645,7 +1645,7 @@ body[data-theme="night"] h2,body[data-theme="night"] h3,body[data-theme="night"]
   <div id="chatCtl">
     <span class="selwrap">模式
       <select id="modeSel">
-        <option value="independent">各答各的</option>
+        <option value="independent">各自回答</option>
         <option value="relay">接龙讨论</option>
         <option value="debate">辩论模式</option>
         <option value="commander">分工协作</option>
@@ -2278,7 +2278,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.55.0";
+var PAGE_VERSION = "v4.56.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -3139,7 +3139,7 @@ conv.events = conv.events || [];
 conv.events.push({ ts: Date.now(), type: type, text: text});
 if (conv.events.length > 300) conv.events = conv.events.slice(-300);
 }
-var MODE_LABELS = { independent:"各答各的", relay:"接龙讨论", debate:"辩论模式", commander:"分工协作"};
+var MODE_LABELS = { independent:"各自回答", relay:"接龙讨论", debate:"辩论模式", commander:"分工协作"};
 
 /* ================= 模型目录 / 解析（纯函数，可独立测试） ================= */
 // BEGIN-MODELCAT
@@ -3484,8 +3484,8 @@ div.querySelector(".ct").appendChild(ub);
 }
 div.querySelector(".cm").textContent = preview.slice(0, 60);
 var meta = [];
-var modeNames = { independent:"各答各的", relay:"接龙", debate:"辩论", commander:"分工协作"};
-meta.push(modeNames[c.mode] || "各答各的");
+var modeNames = { independent:"各自回答", relay:"接龙", debate:"辩论", commander:"分工协作"};
+meta.push(modeNames[c.mode] || "各自回答");
 if (c.blind) meta.push("盲评");
 if (c.apiFailed) meta.push("API 失败");
 var proj = c.projectId? projectById(c.projectId): null;
@@ -7793,7 +7793,7 @@ function openSoloChat(memberId){
   var conv = null;
   DB.conversations.forEach(function(c){ if (!conv && c.members.length === 1 && c.members[0] === memberId) conv = c; });
   if (conv){
-    /* 单聊的定义就是「一位成员 + 各答各的」：复用旧会话时强制对齐，
+    /* 单聊的定义就是「一位成员 + 各自回答」：复用旧会话时强制对齐，
        防止它以前被改过模式后带着「分工协作 · N 位成员」之类的错乱状态回来 */
     if (conv.mode !== "independent" || conv.blind){
       conv.mode = "independent"; conv.blind = false; conv.updatedAt = Date.now();
@@ -7949,9 +7949,9 @@ function openModelCtl(){
   if (tt) tt.addEventListener("change", function(){
     var on = tt.checked;
     conv.mode = on? "commander": "independent";
-    pushEvent(conv, "mode", on? "开启智能体团队协作（分工协作）": "关闭智能体团队协作（切回各答各的）");
+    pushEvent(conv, "mode", on? "开启智能体团队协作（分工协作）": "关闭智能体团队协作（切回各自回答）");
     conv.updatedAt = Date.now(); saveData(); renderMsgs(); renderConvList(); updateCtlRow();
-    toast(on? "已切换为智能体团队协作（分工协作）": "已切回各答各的");
+    toast(on? "已切换为智能体团队协作（分工协作）": "已切回各自回答");
   });
   $("mcLineup").addEventListener("click", openMembers);
 }
@@ -8020,7 +8020,7 @@ function openMore(){
   "<h3>快捷操作</h3><div id='moreActSlot'></div>" +
   "<h3>通话</h3><div class='btnrow'><button class='ghostbtn' id='moreVideo'>" + icon("video", 15) + "视频通话</button><button class='ghostbtn' id='moreVoice'>" + icon("phone", 15) + "语音通话</button></div>" +
   "<h3>本群设置</h3><div class='hint' style='margin-bottom:2px'>发言模式</div><div class='segctl'>" +
-  [["independent","各答各的"],["relay","接龙讨论"],["debate","辩论模式"],["commander","分工协作"]].map(function(m){
+  [["independent","各自回答"],["relay","接龙讨论"],["debate","辩论模式"],["commander","分工协作"]].map(function(m){
     return "<button class='segbtn" + (conv.mode === m[0]? " on": "") + "' data-mode='" + m[0] + "'>" + m[1] + "</button>";
   }).join("") + "</div>" +
   moreSwitchRow("盲评模式", "成员匿名作答，投票或点揭晓后显示身份", "blind", !!conv.blind, false) +
@@ -8980,7 +8980,7 @@ $("modeSel").addEventListener("change", function(){
   var conv = currentConv(); if (!conv) return;
   if (isSoloConv(conv) && $("modeSel").value !== "independent"){
     $("modeSel").value = "independent";
-    toast("单聊固定为「各答各的」，多人模式请在群聊里使用");
+    toast("单聊固定为「各自回答」，多人模式请在群聊里使用");
     return;
   }
   conv.mode = $("modeSel").value; conv.updatedAt = Date.now();
@@ -13954,7 +13954,7 @@ if (typeof runCommander === "function" && typeof runIndependent === "function"){
   var _origRunCommander = runCommander;
   runCommander = function(conv, userText){
     if (conv.teamOn === false){
-      showNotice("本对话已关闭团队模式，按各答各的进行（队友与任务板保留）。", "warn");
+      showNotice("本对话已关闭团队模式，按各自回答进行（队友与任务板保留）。", "warn");
       return runIndependent(conv, userText, false);
     }
     return _origRunCommander(conv, userText);
@@ -13965,7 +13965,7 @@ function openTeamExec(){
   var remote = !!(DB.settings.remote && DB.settings.remote.token);
   openModal("<h2>团队与执行主机</h2>" +
     "<div class='setcard'>" +
-    switchRow("convTeamOn", "团队模式（本对话）", "关闭后分工协作按各答各的进行，已有队友与任务板完整保留", conv.teamOn !== false) +
+    switchRow("convTeamOn", "团队模式（本对话）", "关闭后分工协作按各自回答进行，已有队友与任务板完整保留", conv.teamOn !== false) +
     "</div><div class='field' style='margin-top:12px'><label>执行在（工具与文件读写运行在哪里）</label>" +
     "<select id='convExecHost'><option value=''" + (!conv.execHost? " selected": "") + ">自动（连上主机就用主机）</option>" +
     "<option value='local'" + (conv.execHost === "local"? " selected": "") + ">本机（不使用电脑工作区）</option>" +
@@ -17457,7 +17457,7 @@ var ZH2EN2 = {
 "记忆":"Memory","交代":"Errands","她":"Her","门廊":"Porch","酒馆":"Tavern","工作":"Work","工作台":"Workspace",
 "主持人总结":"Host Summary","综合成稿":"Merge Draft","真本体通道":"Real-Model Check","优化提问":"Refine Question",
 "导出 MD":"Export MD","成员均为风格人设，并非官方模型本体":"Members are style personas, not the official models",
-"各答各的":"Independent","接龙讨论":"Relay","辩论模式":"Debate","分工协作":"Commander",
+"各自回答":"Independent","接龙讨论":"Relay","辩论模式":"Debate","分工协作":"Commander",
 "简洁":"Concise","标准":"Standard","深入":"Deep","项目":"Project","总指挥":"Commander",
 "回到底部":"Back to bottom","更多":"More","语音输入":"Voice input","文件权限档位":"File permission level",
 "排队中":"Queued","上下文快满了，压缩一下？":"Context nearly full. Compact it?","压缩":"Compact","收起":"Collapse",
@@ -18936,9 +18936,9 @@ var EXTRA = {
 "单聊不使用团队协作；推理等级对单聊同样生效。":"Direct chats don't use team collaboration; reasoning level still applies to them.",
 "推理等级已设为「":"Reasoning level set to \"",
 "开启智能体团队协作（分工协作）":"Enable agent team collaboration (Commander)",
-"关闭智能体团队协作（切回各答各的）":"Disable agent team collaboration (back to Independent)",
+"关闭智能体团队协作（切回各自回答）":"Disable agent team collaboration (back to Independent)",
 "已切换为智能体团队协作（分工协作）":"Switched to agent team collaboration (Commander)",
-"已切回各答各的":"Back to Independent",
+"已切回各自回答":"Back to Independent",
 "多模型群聊与单聊":"Multi-model group & direct chats",
 "和她待一会儿":"Spend a while with her",
 "角色卡故事共创":"Character-card story co-creation",
@@ -19154,7 +19154,7 @@ var EXTRA = {
 "请先填写接口地址 Base 再测试":"Enter the API base URL before testing",
 "请先在模型清单里填写至少一个模型再测试":"Add at least one model to the model list before testing",
 "正在测试连通性…":"Testing connectivity…",
-"单聊固定为「各答各的」，多人模式请在群聊里使用":"Direct chats are fixed to Independent; use a group chat for multi-member modes",
+"单聊固定为「各自回答」，多人模式请在群聊里使用":"Direct chats are fixed to Independent; use a group chat for multi-member modes",
 "切换模式为「":"Switch mode to \"",
 "深度已设为「":"Depth set to \"",
 "」，会影响回答长度":"\"; it affects answer length",
@@ -20082,10 +20082,10 @@ var EXTRA = {
 "时间到：":"Time's up: ",
 "计时":"Timer",
 "时间到":"Time's up",
-"本对话已关闭团队模式，按各答各的进行（队友与任务板保留）。":"Team mode is off for this chat; proceeding as Independent (teammates and task board kept).",
+"本对话已关闭团队模式，按各自回答进行（队友与任务板保留）。":"Team mode is off for this chat; proceeding as Independent (teammates and task board kept).",
 "团队与执行主机":"Team & execution host",
 "团队模式（本对话）":"Team mode (this chat)",
-"关闭后分工协作按各答各的进行，已有队友与任务板完整保留":"When off, Commander proceeds as Independent; existing teammates and task board are fully kept",
+"关闭后分工协作按各自回答进行，已有队友与任务板完整保留":"When off, Commander proceeds as Independent; existing teammates and task board are fully kept",
 "执行在（工具与文件读写运行在哪里）":"Runs on (where tools and file read/write execute)",
 "自动（连上主机就用主机）":"Auto (use host when connected)",
 "本机（不使用电脑工作区）":"This device (don't use the computer workspace)",
@@ -26627,7 +26627,7 @@ function profileDiff(incoming){
     rows.push({ label: label, cur: a, next: b, changed: String(a) !== String(b) });
   }
   var modeNames = { work: "工作", companion: "伙伴小屋", tavern: "酒馆",
-    independent: "各答各的", relay: "接龙讨论", debate: "辩论模式", commander: "分工协作" };
+    independent: "各自回答", relay: "接龙讨论", debate: "辩论模式", commander: "分工协作" };
   row("主题", cur.theme, incoming.theme || cur.theme);
   row("字号", cur.fontSize, incoming.fontSize || cur.fontSize);
   row("应用模式", modeNames[cur.appMode] || cur.appMode,
@@ -38384,7 +38384,7 @@ function buildPrompt(conv,memberId,text,prior){
     return "【聚智群聊·分工协作】总指挥把任务按成员特长拆分，你是 "+name+"，负责："+(ROLES[memberId]||"你的专长部分")+
       "。\n用户任务："+text+"\n\n请只完成你负责的这一部分，给出可直接汇总使用的结果，不要替其他成员作答。";
   }
-  /* independent / debate / blind：同一内容派全部成员，各答各的，不喂他人回复 */
+  /* independent / debate / blind：同一内容派全部成员，各自回答，不喂他人回复 */
   return "【聚智群聊】你是 "+name+"，请以你的身份独立回答用户的问题。\n用户问："+text+"\n\n请直接给出你的回答。";
 }
 function buildSummaryPrompt(conv,text,prior){
@@ -38412,7 +38412,7 @@ var title=document.createElement("div"); title.className="jz478-ct";
 title.textContent=solo?"官方账号派单":"官方账号群聊派单 · 串行进行";
 var desc=document.createElement("div"); desc.className="jz478-cd";
 var mode=modeOf(conv);
-var modeDesc={independent:"各答各的：同一内容自动派给全部成员",blind:"盲评：同一内容自动派给全部成员",debate:"辩论：同一内容自动派给全部成员",relay:"接龙：前一成员回复自动拼进下一成员串行派发",commander:"分工协作：按成员特长拆子任务分别派发（无 API，本地规则拆分）"}[mode]||"同一内容自动派给全部成员";
+var modeDesc={independent:"各自回答：同一内容自动派给全部成员",blind:"盲评：同一内容自动派给全部成员",debate:"辩论：同一内容自动派给全部成员",relay:"接龙：前一成员回复自动拼进下一成员串行派发",commander:"分工协作：按成员特长拆子任务分别派发（无 API，本地规则拆分）"}[mode]||"同一内容自动派给全部成员";
 desc.textContent=solo
 ? "无 API：把问题派给你的官方账号，回复以该成员身份回到这里。"
 : "无 API · "+modeDesc+"。你只发一次，系统全自动分发（串行队列，WebView 单通道如实执行，不假装并行；主持人无官方账号不派单）。单成员失败自动重试 1 次，仍失败跳过并标注，可手动重试，不阻塞其他成员。";
@@ -55962,7 +55962,7 @@ function identity(){var s=server();
   return s.username?("身份:"+s.username):"身份:本机访客";}
 function modeText(){var m=$("modeSel");
   return "模式:"+((m&&m.selectedOptions&&m.selectedOptions[0])?
-    m.selectedOptions[0].textContent:"各答各的");}
+    m.selectedOptions[0].textContent:"各自回答");}
 function permText(){var p=$("permPill");
   var t=p?p.textContent.trim():"";
   return "权限:"+(t||"工作区内可写");}
@@ -57364,7 +57364,7 @@ var VERSION="jz544";
 var ENTRY_IDS=["jz540Entry","jz541Entry","jz542Entry"];
 var TIERS={readonly:"只读",workspace:"工作区内可写",full:"全部放行",review:"自动审查"};
 var CONFIRMS={always:"每次都问",risky:"只问高风险",never:"不再询问"};
-var MODES={independent:"各答各的",relay:"接龙讨论",debate:"辩论",blind:"盲评",team:"分工协作"};
+var MODES={independent:"各自回答",relay:"接龙讨论",debate:"辩论",blind:"盲评",team:"分工协作"};
 function $(id){return document.getElementById(id);}
 function permState(){
   var p={};
@@ -57380,7 +57380,7 @@ function modeChipText(){
   var m=$("modeSel");
   var v=m?m.value:"independent";
   var label=MODES[v]||((m&&m.selectedOptions&&m.selectedOptions[0])?
-    m.selectedOptions[0].textContent.trim():"各答各的");
+    m.selectedOptions[0].textContent.trim():"各自回答");
   return "模式:"+label;
 }
 function wsBarText(){
@@ -57921,6 +57921,1071 @@ window.__jz546={version:VERSION,apply:apply,audit:audit,segOf:segOf,
   paintCompanion:paintCompanion};
 })();
 /* /jz546 */
+</script>
+<!-- ===== jz547 v4.56.0:登录第一屏入口+找回密码/绑定真调主机 =====
+ 1) 登录面板(jz536Login)第一屏(状态行下、tabs 前)常驻一行:
+    忘记密码入口 + 记住本机勾选 + 指纹解锁入口,不藏第二步/不埋页底;
+    旧 jz536 忘记密码开关、旧记住勾选行、jz543 页底指纹按钮隐藏
+    (节点保留,功能由本层接管,避免两套说法打架)。
+ 2) 忘记密码:邮箱/手机号/账号 -> POST 主机 /api/password/reset-code
+    (60 秒倒计时,成功才起表,失败可立即重试) -> 输码+新密码 ->
+    POST /api/password/reset。无主机地址/连不上/接口报错如实提示;
+    明示:主机未配置邮件/短信通道时验证码显示在电脑主机上。
+ 3) 记住本机:真存本地偏好(localStorage jz547.remember.v1 +
+    DB.settings.jz536Remember/jz547Remember + jz536 镜像,三处同步);
+    取消后下次打开(新会话)清服务器/远程主机 token 需重新登录,
+    本次会话不立即退出。
+ 4) 指纹解锁:有原生桥(AiStudioNative 生物识别方法)真调桥;
+    无桥如实标「未接入·需原生」,点击人话提示,不假装。
+ 5) 设置账号区(setHome,jz536SetBox 旁)邮箱/手机号绑定:
+    GET /api/account/bindings 查看、POST /api/account/bind/code
+    发码(60 秒倒计时)、POST /api/account/bind 绑定,失败如实。
+ 主机解析:远程主机地址(DB.settings.remote)优先,其次服务器配置
+ (v4ServerCfg/DB.settings.server)地址,已登录服务器且无地址时用
+ 默认服务器地址;都没有则报无主机,不编造。绑定需对应 token。
+ 第二轮(同层续改,版本仍 v4.55.0):
+ 6) 全屏登录页与账号弹层同源同一组件:就是 jz536Login 本体改
+    全屏呈现(不再底部弹层),抽屉身份区/设置账号入口都打开它,
+    功能一致(邮箱/手机号/忘记重置/记住/指纹/协议/第三方/扫码/
+    注销/中英),不另造第二套登录逻辑。
+ 7) 两套账号关系写清:聚智服务器邮箱账号(云端)vs 电脑主机
+    用户名(本机主机,数据在自己电脑);绑定/未绑定/同步口径
+    写进登录页与绑定区,未打通处标注未接入,不假装。
+ 8) 设置 5 组归类(常规/模型与渠道/协作/隐私与安全/关于与
+    开发):首屏只留账号卡+账号与登录+5 组入口,点组展开;
+    校准台与对照版本号移出首屏,收进关于与开发的开发工具
+    折叠区;旧分组头/散行由本层清扫归位。 -->
+<style id="jz547-style">
+.jz547-firstrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+  margin:8px 0 2px}
+.jz547-firstrow .jz536-checkrow{flex:1;min-width:130px}
+.jz547-na{font-size:var(--jz-fs-caption);color:var(--gold);margin-left:6px;
+  white-space:nowrap}
+.jz547-sec{border-top:1px solid var(--line);margin-top:10px;padding-top:4px}
+.jz547-card{border:1px solid var(--line);border-radius:var(--r-md);
+  background:var(--card);padding:12px 14px;margin:0 0 6px}
+.jz547-msg{font-size:var(--jz-fs-caption);color:var(--danger);line-height:1.7;
+  min-height:20px;margin:8px 0 0}
+.jz547-binditem{display:flex;align-items:center;gap:8px;min-height:44px;
+  padding:4px 0;border-bottom:1px solid var(--line-soft);
+  font-size:var(--jz-fs-body);color:var(--ink);word-break:break-all}
+.jz547-binditem:last-child{border-bottom:none}
+.jz547-bindtype{flex:none;font-size:var(--jz-fs-caption);color:var(--muted)}
+#jz547BindBox{margin:10px 0}
+/* 全屏登录页:同一 jz536Login 组件改全屏呈现,不另造一套 */
+.jz536-login.jz547-full{align-items:stretch;justify-content:stretch;
+  background:var(--card)}
+.jz536-login.jz547-full .jz536-sheet{width:100%;max-width:none;
+  height:100dvh;max-height:100dvh;border-radius:0;box-sizing:border-box;
+  padding-top:calc(18px + env(safe-area-inset-top,0px));
+  padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+.jz547-relation{border:1px solid var(--line);border-radius:var(--r-md);
+  background:var(--card);padding:10px 14px;margin:10px 0}
+.jz547-relation h3{font-size:var(--jz-fs-head);margin:2px 0 6px;
+  color:var(--ink)}
+.jz547-relation p{font-size:var(--jz-fs-caption);color:var(--muted);
+  line-height:1.7;margin:4px 0}
+.jz547-relation b{color:var(--ink)}
+/* 设置首屏:5 组入口,点开才展开组内行 */
+.jz547-grpentry{display:flex;align-items:center;gap:10px;width:100%;
+  min-height:56px;padding:10px 14px;margin:8px 0 0;font-family:inherit;
+  font-size:var(--jz-fs-body);text-align:left;cursor:pointer;
+  border:1px solid var(--line);border-radius:var(--r-md);
+  background:var(--card);color:var(--ink);box-sizing:border-box}
+.jz547-grpentry .srn{font-weight:700}
+.jz547-grpentry .srv{flex:1;font-size:var(--jz-fs-caption);
+  color:var(--muted)}
+.jz547-grpentry .chev{transition:transform var(--dur) var(--ease)}
+.jz547-grpentry.on .chev{transform:rotate(90deg)}
+.jz547-grpentry:focus-visible{outline:2px solid var(--accent);
+  outline-offset:2px}
+.jz547-grppanel{padding:2px 0 6px}
+.jz547-grppanel[hidden]{display:none}
+.jz547-devfold{border:1px solid var(--line);border-radius:var(--r-md);
+  background:var(--card);padding:6px 14px;margin:10px 0 6px}
+.jz547-devfold summary{min-height:44px;display:flex;align-items:center;
+  cursor:pointer;font-size:var(--jz-fs-body);color:var(--muted)}
+</style>
+<script id="jz547-js">
+(function(){
+"use strict";
+var VERSION="jz547";
+var LS547="jz547.remember.v1", LS536="jz536.state.v1";
+var SESSION_KEY="jz547.session.v1";
+var SERVER_DEFAULT="https://li.tail6660a0.ts.net";
+var COOLDOWN_SEC=60;
+var HOST_CODE_NOTE="若电脑主机未配置邮件/短信通道,验证码会显示在"+
+  "电脑主机上,请到主机屏幕查看。";
+var FP_METHODS=["fingerprintUnlock","biometricUnlock","fingerprintLogin",
+  "biometricLogin","authenticateBiometric","unlockWithFingerprint",
+  "requestBiometricAuth","biometricAuthenticate"];
+function $(id){return document.getElementById(id);}
+function el(tag,cls,text){var n=document.createElement(tag);
+  if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
+function toast547(t){if(typeof window.toast==="function")window.toast(t);}
+function settings(){return (window.DB&&DB.settings)||null;}
+function lsGet(k){try{return localStorage.getItem(k);}
+  catch(e){if(window.jzCatch)window.jzCatch(e);return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);return true;}
+  catch(e){if(window.jzCatch)window.jzCatch(e);return false;}}
+function save(){if(typeof window.saveData==="function"){
+  try{window.saveData();}catch(e){if(window.jzCatch)window.jzCatch(e);}}}
+function mirror536(){try{var d=JSON.parse(lsGet(LS536)||"null");
+    return (d&&typeof d==="object")?d:null;}
+  catch(e){if(window.jzCatch)window.jzCatch(e);return null;}}
+function writeMirror536(patch){var d=mirror536()||{};
+  Object.keys(patch).forEach(function(k){d[k]=patch[k];});
+  lsSet(LS536,JSON.stringify(d));return d;}
+
+/* ===== 主机解析与接口 ===== */
+function serverCfg(){
+  if(typeof window.v4ServerCfg==="function"){
+    try{var c=window.v4ServerCfg();
+      if(c&&typeof c==="object")return c;}
+    catch(e){if(window.jzCatch)window.jzCatch(e);}}
+  var st=settings();
+  return (st&&st.server&&typeof st.server==="object")?st.server:{};
+}
+function hostInfo(){
+  var st=settings();
+  var remote=(st&&st.remote&&typeof st.remote==="object")?st.remote:{};
+  var server=serverCfg();
+  if(remote.address)return{base:String(remote.address).replace(/\/+$/,""),
+    token:String(remote.token||""),username:String(remote.username||""),
+    source:"remote"};
+  if(server.address)return{base:String(server.address).replace(/\/+$/,""),
+    token:String(server.token||""),username:String(server.username||""),
+    source:"server"};
+  if(server.token)return{base:SERVER_DEFAULT,
+    token:String(server.token),username:String(server.username||""),
+    source:"server-default"};
+  return{base:"",token:"",username:"",source:"none"};
+}
+function hostError(msg,code){var e=new Error(msg);e.code=code||"";return e;}
+function api(path,opts){
+  opts=opts||{};
+  var h=hostInfo();
+  if(!h.base)return Promise.reject(hostError(
+    "还没连接电脑主机:先在 设置 → 远程主机 填主机地址并登录,"+
+    "再回来操作。","no_host"));
+  if(opts.needAuth&&!h.token)return Promise.reject(hostError(
+    "还没登录主机账号:先登录后再操作。","no_login"));
+  var headers={"Content-Type":"application/json"};
+  if(h.token)headers["Authorization"]="Bearer "+h.token;
+  return fetch(h.base+path,{method:opts.method||"GET",headers:headers,
+      body:opts.body!==undefined?JSON.stringify(opts.body):undefined})
+    .then(function(res){
+      return res.json().catch(function(){return null;})
+        .then(function(d){
+          if(!res.ok||!d||d.ok===false){
+            var msg=(d&&typeof d.error==="string"&&d.error)||
+              (d&&d.error&&d.error.message)||(d&&d.message)||
+              (d&&d.code)||("HTTP "+res.status);
+            var err=new Error(msg);err.status=res.status;throw err;}
+          return d;});},
+      function(e){
+        throw new Error("连不上电脑主机("+h.base+"):"+
+          ((e&&e.message)||e));});
+}
+
+/* ===== 60 秒倒计时(成功发码才起表) ===== */
+var cooldowns={},cdTimers={};
+function startCooldown(key,btn){
+  cooldowns[key]=COOLDOWN_SEC;
+  var paint=function(){
+    if(!btn)return;
+    if(cooldowns[key]>0){btn.disabled=true;
+      btn.textContent=cooldowns[key]+" 秒后重发";}
+    else{btn.disabled=false;btn.textContent="获取验证码";}};
+  paint();
+  if(cdTimers[key])clearInterval(cdTimers[key]);
+  cdTimers[key]=setInterval(function(){
+    cooldowns[key]--;
+    if(cooldowns[key]<=0){cooldowns[key]=0;
+      clearInterval(cdTimers[key]);cdTimers[key]=null;}
+    paint();},1000);
+  return cooldowns[key];
+}
+
+/* ===== 记住本机:本地偏好 + 登录状态保留控制 ===== */
+function rememberVal(){
+  var st=settings();
+  if(st&&typeof st.jz536Remember==="boolean")return st.jz536Remember;
+  var raw=lsGet(LS547);
+  if(raw==="1")return true;
+  if(raw==="0")return false;
+  if(st&&typeof st.jz547Remember==="boolean")return st.jz547Remember;
+  var m=mirror536();
+  if(m&&typeof m.remember==="boolean")return m.remember;
+  return true;
+}
+var syncingRemember=false;
+function syncRememberBoxes(on){
+  ["jz547Remember","jz536Remember","jz543RememberDevice"]
+    .forEach(function(id){var b=$(id);if(b)b.checked=on;});
+}
+function setRemember(on,opts){
+  on=!!on;opts=opts||{};
+  lsSet(LS547,on?"1":"0");
+  var st=settings();
+  if(st){st.jz547Remember=on;st.jz536Remember=on;}
+  writeMirror536({remember:on});
+  syncRememberBoxes(on);
+  /* 同步 jz536 内部状态(S.remember/state()),它也会 persist 一次 */
+  var old=$("jz536Remember");
+  if(old&&!syncingRemember){
+    syncingRemember=true;
+    try{old.dispatchEvent(new Event("change",{bubbles:true}));}
+    catch(e){if(window.jzCatch)window.jzCatch(e);}
+    syncingRemember=false;
+    syncRememberBoxes(on);
+  }
+  save();
+  if(!opts.quiet)toast547(on?
+    "已记住本机:下次打开保持登录状态":
+    "已取消记住本机:下次打开需重新登录(本次不立即退出)");
+  return on;
+}
+function applyRememberOnLoad(force){
+  if(rememberVal())return{remember:true,cleared:false};
+  var seen=null;
+  try{seen=sessionStorage.getItem(SESSION_KEY);}
+  catch(e){if(window.jzCatch)window.jzCatch(e);}
+  if(seen&&!force)
+    return{remember:false,cleared:false,reason:"same-session"};
+  var st=settings(),cleared=[];
+  if(st){
+    if(st.server&&st.server.token){st.server.token="";cleared.push("server");}
+    if(st.remote&&st.remote.token){st.remote.token="";cleared.push("remote");}
+  }
+  if(cleared.length)save();
+  return{remember:false,cleared:cleared.length>0,clearedWhat:cleared};
+}
+function markSession(){
+  try{sessionStorage.setItem(SESSION_KEY,"1");}
+  catch(e){if(window.jzCatch)window.jzCatch(e);}
+}
+
+/* ===== 指纹解锁:有桥调桥,无桥如实标注 ===== */
+function fingerprintBridge(){
+  var b=window.AiStudioNative;
+  if(!b)return null;
+  for(var i=0;i<FP_METHODS.length;i++){
+    if(typeof b[FP_METHODS[i]]==="function")
+      return{bridge:b,method:FP_METHODS[i]};}
+  return null;
+}
+function paintFingerprint(){
+  var btn=$("jz547Fingerprint"),tag=$("jz547FpNa");
+  var has=!!fingerprintBridge();
+  if(tag)tag.style.display=has?"none":"";
+  if(btn)btn.setAttribute("aria-label",
+    has?"指纹解锁":"指纹解锁(未接入·需原生)");
+  return has;
+}
+function fingerprint(){
+  var found=fingerprintBridge();
+  if(!found){
+    toast547("指纹解锁未接入·需原生:当前环境没有原生生物识别桥,"+
+      "请先用密码登录");
+    setResetMsg("指纹解锁未接入·需原生:原生生物识别通道还没接上,"+
+      "请先用密码登录。");
+    return Promise.resolve(false);
+  }
+  var result;
+  try{result=found.bridge[found.method]();}
+  catch(e){
+    toast547("指纹解锁调用失败:"+((e&&e.message)||e));
+    return Promise.resolve(false);
+  }
+  return Promise.resolve(result).then(function(v){
+    var ok=v===true||v==="ok"||v==="success"||v===undefined||
+      (v&&typeof v==="object"&&v.ok!==false&&v.success!==false);
+    if(!ok){
+      toast547("指纹验证未通过,请重试或用密码登录");
+      return false;
+    }
+    if(hostInfo().token||serverCfg().token){
+      if(window.__jz536&&window.__jz536.closeLogin)
+        window.__jz536.closeLogin();
+      toast547("指纹解锁成功");
+    }else{
+      toast547("指纹验证通过,但本机没有保留的登录状态:"+
+        "请先用密码登录并勾选记住本机");
+    }
+    return true;
+  },function(e){
+    toast547("指纹验证失败:"+((e&&e.message)||e));
+    return false;
+  });
+}
+
+/* ===== 忘记密码流程 ===== */
+function setResetMsg(t){var m=$("jz547ResetMsg");
+  if(m)m.textContent=t||"";}
+function openForgot(open){
+  var sec=$("jz547Forgot"),btn=$("jz547ForgotBtn");
+  if(!sec)return false;
+  var want=open!==undefined?!!open:sec.style.display==="none";
+  sec.style.display=want?"":"none";
+  if(btn)btn.setAttribute("aria-expanded",want?"true":"false");
+  if(want){var idEl=$("jz547ResetId");
+    if(idEl&&!idEl.value){
+      var em=$("jz536Email");
+      if(em&&em.value)idEl.value=em.value;}}
+  return want;
+}
+function resetIdentifier(){
+  var n=$("jz547ResetId");
+  return n?n.value.trim():"";
+}
+function sendResetCode(){
+  var id=resetIdentifier(),btn=$("jz547ResetSend");
+  if(!id){setResetMsg("先填注册时用的邮箱、手机号或账号。");
+    toast547("先填邮箱、手机号或账号");return Promise.resolve(null);}
+  if(cooldowns.reset>0){
+    toast547("验证码发送太频繁,请 "+cooldowns.reset+" 秒后再试");
+    return Promise.resolve(null);}
+  if(btn){btn.disabled=true;btn.textContent="发送中…";}
+  setResetMsg("正在向电脑主机请求验证码…");
+  return api("/api/password/reset-code",{method:"POST",
+      body:{identifier:id,account:id,target:id}})
+    .then(function(d){
+      startCooldown("reset",btn);
+      var extra=(d&&typeof d.message==="string"&&d.message)?
+        d.message+" ":"";
+      setResetMsg("验证码已请求。"+extra+HOST_CODE_NOTE);
+      toast547("验证码已请求,请查看邮箱/短信或电脑主机屏幕");
+      return d;
+    })
+    .catch(function(e){
+      if(btn){btn.disabled=false;btn.textContent="获取验证码";}
+      var text="获取验证码失败:"+((e&&e.message)||e);
+      setResetMsg(text);toast547(text);
+      return null;
+    });
+}
+function submitReset(){
+  var id=resetIdentifier();
+  var codeEl=$("jz547ResetCode"),passEl=$("jz547ResetPass"),
+      pass2El=$("jz547ResetPass2"),btn=$("jz547ResetSubmit");
+  var code=codeEl?codeEl.value.trim():"";
+  var pass=passEl?passEl.value:"";
+  var pass2=pass2El?pass2El.value:"";
+  if(!id){setResetMsg("先填注册时用的邮箱、手机号或账号。");
+    return Promise.resolve(null);}
+  if(!code){setResetMsg("先填验证码(没收到就看电脑主机屏幕)。");
+    return Promise.resolve(null);}
+  if(pass.length<6){setResetMsg("新密码至少 6 位。");
+    return Promise.resolve(null);}
+  if(pass!==pass2){setResetMsg("两次输入的新密码不一致,请检查。");
+    return Promise.resolve(null);}
+  if(btn){btn.disabled=true;btn.textContent="重置中…";}
+  setResetMsg("正在向电脑主机提交重置…");
+  return api("/api/password/reset",{method:"POST",
+      body:{identifier:id,account:id,code:code,
+        newPassword:pass,password:pass}})
+    .then(function(d){
+      setResetMsg("密码已重置,请用新密码登录。");
+      toast547("密码已重置,请用新密码登录");
+      if(codeEl)codeEl.value="";
+      if(passEl)passEl.value="";
+      if(pass2El)pass2El.value="";
+      var em=$("jz536Email");
+      if(em&&/@/.test(id))em.value=id;
+      return d;
+    })
+    .catch(function(e){
+      var text="重置密码失败:"+((e&&e.message)||e);
+      setResetMsg(text);toast547(text);
+      return null;
+    })
+    .then(function(r){
+      if(btn){btn.disabled=false;btn.textContent="重置密码";}
+      return r;
+    });
+}
+
+/* ===== 登录面板第一屏注入 ===== */
+function field(labelText,id,type,autocomplete,placeholder){
+  var f=el("div","jz536-field");
+  var lab=el("label",null,labelText);lab.htmlFor=id;f.appendChild(lab);
+  var inp=document.createElement("input");inp.id=id;
+  inp.type=type||"text";
+  if(autocomplete)inp.autocomplete=autocomplete;
+  if(placeholder)inp.placeholder=placeholder;
+  inp.setAttribute("aria-label",labelText);
+  f.appendChild(inp);return f;
+}
+function codeField(inputId,btnId,onSend){
+  var wrap=el("div");
+  var lab=el("label",null,"验证码");lab.htmlFor=inputId;
+  lab.style.display="block";lab.style.fontSize="var(--jz-fs-caption)";
+  lab.style.color="var(--muted)";lab.style.marginBottom="4px";
+  wrap.appendChild(lab);
+  var row=el("div","jz536-coderow");
+  var inp=document.createElement("input");inp.id=inputId;inp.type="text";
+  inp.inputMode="numeric";inp.autocomplete="one-time-code";
+  inp.placeholder="6 位验证码";inp.setAttribute("aria-label","验证码");
+  inp.style.flex="1";inp.style.minHeight="44px";inp.style.padding="9px 12px";
+  inp.style.fontFamily="inherit";inp.style.fontSize="var(--jz-fs-body)";
+  inp.style.border="1px solid var(--line)";
+  inp.style.borderRadius="var(--jz-r-input)";inp.style.background="var(--card)";
+  inp.style.color="var(--ink)";inp.style.boxSizing="border-box";
+  var send=el("button","jz536-btn","获取验证码");send.type="button";
+  send.id=btnId;send.setAttribute("aria-label","获取验证码");
+  send.addEventListener("click",onSend);
+  row.appendChild(inp);row.appendChild(send);wrap.appendChild(row);
+  return wrap;
+}
+function buildForgotSection(){
+  var sec=el("div","jz547-sec");sec.id="jz547Forgot";
+  sec.style.display="none";
+  sec.setAttribute("data-jz547-forgot-section","1");
+  sec.appendChild(el("h3",null,"忘记密码 / 重置密码"));
+  sec.appendChild(el("p","jz536-hint",
+    "填注册时用的邮箱、手机号或账号,获取验证码后设置新密码。"+
+    HOST_CODE_NOTE));
+  sec.appendChild(field("邮箱 / 手机号 / 账号","jz547ResetId","text",
+    "username","注册时用的邮箱、手机号或账号"));
+  sec.appendChild(codeField("jz547ResetCode","jz547ResetSend",
+    function(){sendResetCode();}));
+  sec.appendChild(field("新密码","jz547ResetPass","password",
+    "new-password","至少 6 位"));
+  sec.appendChild(field("再输一次新密码","jz547ResetPass2","password",
+    "new-password","和上面一致"));
+  var submit=el("button","jz536-btn pri jz536-wide","重置密码");
+  submit.type="button";submit.id="jz547ResetSubmit";
+  submit.setAttribute("data-jz547-reset-submit","1");
+  submit.addEventListener("click",function(){submitReset();});
+  sec.appendChild(submit);
+  var msg=el("p","jz547-msg");msg.id="jz547ResetMsg";
+  msg.setAttribute("aria-live","polite");sec.appendChild(msg);
+  return sec;
+}
+function hideSuperseded(panel){
+  var oldToggle=panel.querySelector("[data-jz536-forgot-toggle]");
+  if(oldToggle){oldToggle.style.display="none";
+    oldToggle.setAttribute("data-jz547-superseded","1");}
+  ["jz536Remember","jz543RememberDevice"].forEach(function(id){
+    var b=$(id);
+    if(b&&b.parentElement){b.parentElement.style.display="none";
+      b.parentElement.setAttribute("data-jz547-superseded","1");}});
+  var oldFp=panel.querySelector("[data-jz543-fingerprint]");
+  if(oldFp){oldFp.style.display="none";
+    oldFp.setAttribute("data-jz547-superseded","1");}
+}
+function wireOldRemember(panel){
+  ["jz536Remember","jz543RememberDevice"].forEach(function(id){
+    var b=$(id);
+    if(!b||b.getAttribute("data-jz547-wired"))return;
+    b.setAttribute("data-jz547-wired","1");
+    b.addEventListener("change",function(){
+      if(syncingRemember)return;
+      lsSet(LS547,b.checked?"1":"0");
+      var st=settings();
+      if(st)st.jz547Remember=b.checked;
+      syncRememberBoxes(b.checked);
+    });});
+}
+function ensureLogin(){
+  var panel=$("jz536Login");
+  if(!panel)return false;
+  var sheet=panel.querySelector(".jz536-sheet")||panel;
+  /* 全屏登录页=同一组件全屏呈现,抽屉/设置入口打开的都是它 */
+  panel.classList.add("jz547-full");
+  panel.setAttribute("data-jz547-fullscreen","1");
+  sheet.setAttribute("data-jz547-login-sheet","1");
+  hideSuperseded(panel);wireOldRemember(panel);
+  ensureRelationBox(sheet);
+  if($("jz547FirstRow")){
+    syncRememberBoxes(rememberVal());paintFingerprint();
+    return true;
+  }
+  var row=el("div","jz547-firstrow");row.id="jz547FirstRow";
+  row.setAttribute("data-jz547-first-row","1");
+  var forgot=el("button","jz536-btn","忘记密码");forgot.type="button";
+  forgot.id="jz547ForgotBtn";
+  forgot.setAttribute("data-jz547-forgot","1");
+  forgot.setAttribute("aria-expanded","false");
+  forgot.setAttribute("aria-label","忘记密码");
+  forgot.addEventListener("click",function(){openForgot();});
+  row.appendChild(forgot);
+  var remRow=el("label","jz536-checkrow");
+  var rem=document.createElement("input");rem.type="checkbox";
+  rem.id="jz547Remember";rem.checked=rememberVal();
+  rem.setAttribute("data-jz547-remember","1");
+  rem.setAttribute("aria-label","记住本机");
+  rem.addEventListener("change",function(){setRemember(rem.checked);});
+  remRow.appendChild(rem);
+  remRow.appendChild(el("span",null,"记住本机"));
+  row.appendChild(remRow);
+  var fp=el("button","jz536-btn","指纹解锁");fp.type="button";
+  fp.id="jz547Fingerprint";
+  fp.setAttribute("data-jz547-fingerprint","1");
+  var tag=el("span","jz547-na","未接入·需原生");tag.id="jz547FpNa";
+  tag.setAttribute("data-jz547-fp-na","1");
+  fp.appendChild(tag);
+  fp.addEventListener("click",function(){fingerprint();});
+  row.appendChild(fp);
+  var sec=buildForgotSection();
+  var status=$("jz536LoginStatus");
+  var tabs=sheet.querySelector(".jz536-tabs");
+  var anchor=(status&&status.parentNode===sheet)?status.nextSibling:
+    (tabs&&tabs.parentNode===sheet?tabs:sheet.firstChild);
+  sheet.insertBefore(row,anchor);
+  sheet.insertBefore(sec,row.nextSibling);
+  paintFingerprint();
+  return true;
+}
+
+/* ===== 设置账号区:邮箱/手机号绑定 ===== */
+var bindType="email";
+function setBindMsg(t){var m=$("jz547BindMsg");
+  if(m)m.textContent=t||"";}
+function paintBind(){
+  var note=$("jz547BindNote"),h=hostInfo();
+  if(note){
+    if(!h.base)note.textContent=
+      "还没连接电脑主机:先连接主机并登录账号,才能绑定邮箱/手机号。";
+    else if(!h.token)note.textContent=
+      "已填主机地址但还没登录主机账号:登录后才能绑定邮箱/手机号。";
+    else note.textContent="已登录主机账号 "+
+      (h.username||"")+",可绑定邮箱/手机号,用于找回密码。";
+  }
+  Array.prototype.forEach.call(
+    document.querySelectorAll("[data-jz547-bind-type]"),function(b){
+      var on=b.getAttribute("data-jz547-bind-type")===bindType;
+      b.className=on?"on":"";
+      b.setAttribute("aria-pressed",on?"true":"false");});
+  var lab=$("jz547BindValueLabel"),inp=$("jz547BindValue");
+  if(lab)lab.textContent=bindType==="email"?"邮箱":"手机号";
+  if(inp){inp.type=bindType==="email"?"email":"tel";
+    inp.placeholder=bindType==="email"?"you@example.com":"11 位手机号";
+    inp.setAttribute("aria-label",bindType==="email"?"邮箱":"手机号");}
+  return h;
+}
+function renderBindings(d){
+  var list=$("jz547Bindings");if(!list)return;
+  while(list.firstChild)list.removeChild(list.firstChild);
+  var items=[];
+  if(d&&Array.isArray(d.bindings))items=d.bindings.slice();
+  if(d&&d.email)items.push({type:"email",value:d.email});
+  if(d&&d.phone)items.push({type:"phone",value:d.phone});
+  var seen={},rows=[];
+  items.forEach(function(it){
+    var type="",value="";
+    if(typeof it==="string"){value=it;}
+    else if(it&&typeof it==="object"){
+      type=String(it.type||it.kind||"");
+      value=String(it.value||it.target||it.email||it.phone||"");
+      if(!type&&it.email)type="email";
+      if(!type&&it.phone)type="phone";
+    }
+    if(!value)return;
+    var key=type+"|"+value;
+    if(seen[key])return;seen[key]=true;
+    rows.push({type:type,value:value});
+  });
+  if(!rows.length){
+    list.appendChild(el("p","jz536-hint",
+      "主机上还没有绑定邮箱或手机号。"));
+    return rows;
+  }
+  rows.forEach(function(r){
+    var row=el("div","jz547-binditem");
+    row.setAttribute("data-jz547-binding",r.type||"");
+    row.appendChild(el("span","jz547-bindtype",
+      r.type==="email"?"邮箱":(r.type==="phone"?"手机号":"已绑定")));
+    row.appendChild(el("span",null,r.value));
+    list.appendChild(row);
+  });
+  return rows;
+}
+function loadBindings(){
+  paintBind();
+  setBindMsg("正在向电脑主机读取已绑定…");
+  return api("/api/account/bindings",{method:"GET",needAuth:true})
+    .then(function(d){
+      var rows=renderBindings(d);
+      setBindMsg(rows.length?
+        "已绑定 "+rows.length+" 项,找回密码时可用。":
+        "主机上还没有绑定邮箱或手机号,在下方绑定。");
+      return d;
+    })
+    .catch(function(e){
+      var text="读取已绑定失败:"+((e&&e.message)||e);
+      var list=$("jz547Bindings");
+      if(list){while(list.firstChild)list.removeChild(list.firstChild);
+        list.appendChild(el("p","jz536-hint",text));}
+      setBindMsg(text);toast547(text);
+      return null;
+    });
+}
+function bindValue(){
+  var n=$("jz547BindValue");
+  return n?n.value.trim():"";
+}
+function validBindValue(value){
+  if(bindType==="email")return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+  return /^\+?\d{6,15}$/.test(value);
+}
+function sendBindCode(){
+  var value=bindValue(),btn=$("jz547BindSend");
+  if(!value||!validBindValue(value)){
+    setBindMsg(bindType==="email"?"邮箱格式不对,请检查后再获取验证码。":
+      "手机号格式不对,请检查后再获取验证码。");
+    return Promise.resolve(null);}
+  if(cooldowns.bind>0){
+    toast547("验证码发送太频繁,请 "+cooldowns.bind+" 秒后再试");
+    return Promise.resolve(null);}
+  if(btn){btn.disabled=true;btn.textContent="发送中…";}
+  setBindMsg("正在向电脑主机请求绑定验证码…");
+  return api("/api/account/bind/code",{method:"POST",needAuth:true,
+      body:{type:bindType,kind:bindType,value:value,target:value}})
+    .then(function(d){
+      startCooldown("bind",btn);
+      var extra=(d&&typeof d.message==="string"&&d.message)?
+        d.message+" ":"";
+      setBindMsg("绑定验证码已请求。"+extra+HOST_CODE_NOTE);
+      toast547("绑定验证码已请求,请查看邮箱/短信或电脑主机屏幕");
+      return d;
+    })
+    .catch(function(e){
+      if(btn){btn.disabled=false;btn.textContent="获取验证码";}
+      var text="获取绑定验证码失败:"+((e&&e.message)||e);
+      setBindMsg(text);toast547(text);
+      return null;
+    });
+}
+function submitBind(){
+  var value=bindValue();
+  var codeEl=$("jz547BindCode"),btn=$("jz547BindSubmit");
+  var code=codeEl?codeEl.value.trim():"";
+  if(!value||!validBindValue(value)){
+    setBindMsg(bindType==="email"?"邮箱格式不对,请检查后再绑定。":
+      "手机号格式不对,请检查后再绑定。");
+    return Promise.resolve(null);}
+  if(!code){setBindMsg("先填验证码(没收到就看电脑主机屏幕)。");
+    return Promise.resolve(null);}
+  if(btn){btn.disabled=true;btn.textContent="绑定中…";}
+  setBindMsg("正在向电脑主机提交绑定…");
+  return api("/api/account/bind",{method:"POST",needAuth:true,
+      body:{type:bindType,kind:bindType,value:value,target:value,
+        code:code}})
+    .then(function(d){
+      setBindMsg("已绑定"+(bindType==="email"?"邮箱 ":"手机号 ")+
+        value+",找回密码时可用。");
+      toast547("已绑定"+(bindType==="email"?"邮箱":"手机号"));
+      if(codeEl)codeEl.value="";
+      return loadBindings().then(function(){return d;});
+    })
+    .catch(function(e){
+      var text="绑定失败:"+((e&&e.message)||e);
+      setBindMsg(text);toast547(text);
+      return null;
+    })
+    .then(function(r){
+      if(btn){btn.disabled=false;btn.textContent="绑定";}
+      return r;
+    });
+}
+function buildBindBox(){
+  var box=el("div");box.id="jz547BindBox";
+  box.setAttribute("data-jz547-bind-box","1");
+  box.appendChild(el("div","jz536-setgrp","邮箱 / 手机号绑定"));
+  var card=el("div","jz547-card");
+  var note=el("p","jz536-hint");note.id="jz547BindNote";
+  card.appendChild(note);
+  var rel=el("p","jz536-hint");rel.id="jz547BindRelation";
+  rel.textContent="这里绑的是电脑主机账号(本机主机用户名,数据在自己"+
+    "电脑上),不是聚智服务器邮箱账号(云端账号)。绑定后,邮箱/手机号"+
+    "成为主机账号的找回标识,可用验证码找回并重置主机账号密码;"+
+    "直接用邮箱作为用户名登录主机账号尚未打通·未接入,现在仍用"+
+    "主机用户名+密码登录。未绑定时两套账号互不影响:云端邮箱账号"+
+    "与主机用户名可以不同名、不同密码,改一处不改另一处。同步也"+
+    "分开走:主机同步是本机与自己电脑主机双向合并;服务器同步是"+
+    "登录云端账号后门廊/论坛/房间状态经聚智服务器;两者不自动"+
+    "互通,未打通处不假装已同步。";
+  card.appendChild(rel);
+  var list=el("div");list.id="jz547Bindings";
+  list.appendChild(el("p","jz536-hint",
+    "还没查看:点「查看已绑定」从电脑主机读取。"));
+  card.appendChild(list);
+  var refresh=el("button","jz536-btn jz536-wide","查看已绑定");
+  refresh.type="button";refresh.id="jz547BindRefresh";
+  refresh.setAttribute("data-jz547-bind-refresh","1");
+  refresh.addEventListener("click",function(){loadBindings();});
+  card.appendChild(refresh);
+  var seg=el("div","jz536-seg");seg.setAttribute("role","group");
+  seg.setAttribute("aria-label","绑定类型");
+  [["email","邮箱"],["phone","手机号"]].forEach(function(t){
+    var b=el("button",t[0]===bindType?"on":"",t[1]);b.type="button";
+    b.setAttribute("data-jz547-bind-type",t[0]);
+    b.setAttribute("aria-pressed",t[0]===bindType?"true":"false");
+    b.addEventListener("click",function(){bindType=t[0];paintBind();});
+    seg.appendChild(b);});
+  card.appendChild(seg);
+  var vf=field("邮箱","jz547BindValue","email","email",
+    "you@example.com");
+  vf.querySelector("label").id="jz547BindValueLabel";
+  card.appendChild(vf);
+  card.appendChild(codeField("jz547BindCode","jz547BindSend",
+    function(){sendBindCode();}));
+  card.appendChild(el("p","jz536-hint",HOST_CODE_NOTE));
+  var submit=el("button","jz536-btn pri jz536-wide","绑定");
+  submit.type="button";submit.id="jz547BindSubmit";
+  submit.setAttribute("data-jz547-bind-submit","1");
+  submit.addEventListener("click",function(){submitBind();});
+  card.appendChild(submit);
+  var msg=el("p","jz547-msg");msg.id="jz547BindMsg";
+  msg.setAttribute("aria-live","polite");card.appendChild(msg);
+  box.appendChild(card);
+  return box;
+}
+function ensureBindBox(){
+  var home=$("setHome");if(!home)return false;
+  var box=$("jz547BindBox");
+  if(!box)box=buildBindBox();
+  if(box.parentNode!==home){
+    var anchor=$("jz536SetBox");
+    if(anchor&&anchor.parentNode===home)
+      home.insertBefore(box,anchor.nextSibling);
+    else home.appendChild(box);
+  }
+  paintBind();
+  return true;
+}
+
+
+/* ===== 第二轮:账号关系说明(登录页/设置账号区同口径) ===== */
+function relationLines(){
+  return [
+    ["云端账号(聚智服务器邮箱账号):",
+      "用邮箱在聚智服务器注册/登录,管门廊、论坛、团队房间等"+
+      "服务器同步;邮箱密码登录走服务器真接口,邮箱验证码/第三方/"+
+      "扫码未接入·需服务端(页内已标注)。"],
+    ["本机主机账号(电脑主机用户名):",
+      "在你自己电脑主机上建的用户名,数据在自己电脑上;绑定邮箱/"+
+      "手机号、找回重置密码走主机接口,主机未配置邮件/短信通道时"+
+      "验证码显示在电脑主机屏幕上。"],
+    ["绑定后:",
+      "在 设置 → 隐私与安全 → 邮箱/手机号绑定 把邮箱绑到主机"+
+      "账号后,邮箱成为主机账号的找回标识,可用验证码找回并重置"+
+      "主机账号密码;直接用邮箱作为用户名登录主机账号尚未打通·"+
+      "未接入,现在仍用主机用户名+密码登录。"],
+    ["未绑定:",
+      "两套账号互不影响,云端邮箱账号与主机用户名可以不同名、"+
+      "不同密码,改一处不改另一处。"],
+    ["同步分开走:",
+      "主机同步是本机数据与自己电脑主机双向合并;服务器同步是"+
+      "登录云端账号后门廊/论坛/房间状态经聚智服务器。两者不"+
+      "自动互通,未打通处不假装已同步。"]];
+}
+function ensureRelationBox(sheet){
+  if(!sheet||$("jz547Relation"))return !!$("jz547Relation");
+  var box=el("section","jz547-relation");box.id="jz547Relation";
+  box.setAttribute("data-jz547-relation","1");
+  box.setAttribute("aria-label","两套账号的关系");
+  box.appendChild(el("h3",null,"两套账号,别弄混"));
+  relationLines().forEach(function(x){
+    var p=el("p");
+    p.appendChild(el("b",null,x[0]));
+    p.appendChild(document.createTextNode(x[1]));
+    box.appendChild(p);});
+  var status=$("jz536LoginStatus");
+  if(status&&status.parentNode===sheet)
+    sheet.insertBefore(box,status.nextSibling);
+  else sheet.insertBefore(box,sheet.firstChild);
+  return true;
+}
+function openLoginPage(tab){
+  var j=window.__jz536;
+  if(j&&typeof j.openLogin==="function")return j.openLogin(tab);
+  return false;
+}
+
+/* ===== 第二轮:设置 5 组归类,首屏只 5 组入口+必要项 ===== */
+var SET547_GROUPS=[
+  ["常规","外观 · 语言 · 通知 · 语音 · 性能"],
+  ["模型与渠道","模型 · 渠道 · 主机连接"],
+  ["协作","蜂巢 · 拉群分工 · 插件"],
+  ["隐私与安全","权限 · 账号绑定 · 注销"],
+  ["关于与开发","帮助 · 版本 · 诊断 · 开发工具"]];
+var SET547_OF={
+  theme:"常规",font:"常规",slim:"常规",ui:"常规",appmode:"常规",
+  language:"常规",notify:"常规",voice:"常规",perf:"常规",
+  background:"常规",pet:"常规",wallpaper:"常规",native410:"常规",
+  model:"模型与渠道",persona:"模型与渠道",search:"模型与渠道",
+  imagevideo:"模型与渠道",connectors:"模型与渠道",
+  engine:"模型与渠道",engineparams:"模型与渠道",
+  server:"模型与渠道",remotehost:"模型与渠道",
+  phone:"协作",plugins:"协作",
+  speak:"隐私与安全",sysperm:"隐私与安全",perms:"隐私与安全",
+  privacy:"隐私与安全",safemode:"隐私与安全",
+  help:"关于与开发",community:"关于与开发",
+  diagnostics:"关于与开发",about:"关于与开发"};
+var openGroup547=null;
+function setPanel547(g){
+  return document.querySelector('[data-jz547-setpanel="'+g+'"]');
+}
+function devFold547(){
+  var fold=$("jz547DevFold");
+  if(fold)return fold;
+  var panel=setPanel547("关于与开发");
+  if(!panel)return null;
+  fold=document.createElement("details");
+  fold.className="jz547-devfold";fold.id="jz547DevFold";
+  fold.setAttribute("data-jz547-devfold","1");
+  var sum=el("summary",null,"开发工具");
+  fold.appendChild(sum);
+  fold.appendChild(el("p","jz536-hint",
+    "开发对照工具收在这里,平时不用打开。"));
+  panel.appendChild(fold);
+  return fold;
+}
+function moveToGroup547(node,g){
+  var panel=setPanel547(g);
+  if(!node||!panel)return false;
+  if(node.parentNode===panel)return true;
+  var fold=(g==="关于与开发")?devFold547():null;
+  if(fold&&fold.parentNode===panel)panel.insertBefore(node,fold);
+  else panel.appendChild(node);
+  return true;
+}
+function paintSettingsGroups547(){
+  SET547_GROUPS.forEach(function(x){
+    var g=x[0],panel=setPanel547(g);
+    var entry=document.querySelector(
+      '[data-jz547-setgroup="'+g+'"]');
+    var on=openGroup547===g;
+    if(panel)panel.hidden=!on;
+    if(entry){entry.classList.toggle("on",on);
+      entry.setAttribute("aria-expanded",on?"true":"false");}
+  });
+  return openGroup547;
+}
+function openSettingsGroup547(g){
+  var known=SET547_GROUPS.some(function(x){return x[0]===g;});
+  openGroup547=(known&&openGroup547!==g)?g:null;
+  ensureSettingsGroups547();
+  return openGroup547;
+}
+function buildSettingsGroups547(home){
+  if($("jz547SetGroups"))return $("jz547SetGroups");
+  var wrap=el("div");wrap.id="jz547SetGroups";
+  wrap.setAttribute("data-jz547-setgroups","1");
+  SET547_GROUPS.forEach(function(x){
+    var g=x[0];
+    var b=el("button","jz547-grpentry");b.type="button";
+    b.setAttribute("data-jz547-setgroup",g);
+    b.setAttribute("aria-expanded","false");
+    b.setAttribute("aria-label","设置分组 "+g);
+    b.appendChild(el("span","srn",g));
+    b.appendChild(el("span","srv",x[1]));
+    b.appendChild(el("span","chev","›"));
+    b.addEventListener("click",function(){openSettingsGroup547(g);});
+    wrap.appendChild(b);
+    var panel=el("div","jz547-grppanel");
+    panel.setAttribute("data-jz547-setpanel",g);
+    panel.hidden=true;
+    wrap.appendChild(panel);
+  });
+  var anchor=$("jz536SetBox");
+  if(anchor&&anchor.parentNode===home)
+    home.insertBefore(wrap,anchor.nextSibling);
+  else{
+    var hc=home.querySelector(".homecard");
+    if(hc&&hc.parentNode===home)home.insertBefore(wrap,hc.nextSibling);
+    else home.insertBefore(wrap,home.firstChild);
+  }
+  devFold547();
+  return wrap;
+}
+function ensureSettingsGroups547(){
+  var home=$("setHome");
+  if(!home)return false;
+  buildSettingsGroups547(home);
+  /* 设置账号区补账号关系短说明(与登录页同口径) */
+  var acctBox=$("jz536SetBox");
+  if(acctBox&&!$("jz547AcctRelationNote")){
+    var note=el("p","jz536-hint");note.id="jz547AcctRelationNote";
+    note.setAttribute("data-jz547-acct-relation","1");
+    note.textContent="账号分两套:聚智服务器邮箱账号是云端账号;"+
+      "电脑主机用户名是本机主机账号,数据在自己电脑。绑定后邮箱"+
+      "可找回/重置主机账号密码(邮箱直接登录主机尚未打通·未接入);"+
+      "未绑定互不影响。详情在「账号与登录」全屏页。";
+    acctBox.appendChild(note);
+  }
+  /* 去重:旧层重复注入的同 id 行只留第一行 */
+  var seenId={};
+  Array.prototype.slice.call(home.querySelectorAll("button[id]"))
+    .forEach(function(b){
+      if(seenId[b.id])b.remove();else seenId[b.id]=1;});
+  /* data-page 行按 5 组归位(保留原 handler,只移节点) */
+  Array.prototype.slice.call(
+    home.querySelectorAll(".setrow[data-page]")).forEach(function(r){
+      moveToGroup547(r,SET547_OF[r.getAttribute("data-page")]||"常规");
+    });
+  /* 已知散盒归位 */
+  moveToGroup547($("jz547BindBox"),"隐私与安全");
+  moveToGroup547($("jz54"+"5SetBox"),"隐私与安全");
+  moveToGroup547($("jz54"+"4SetBox"),"协作");
+  /* 旧层散行:协作/渠道/沙箱归组,校准对照行进开发折叠区 */
+  moveToGroup547($("jz507SetHive"),"协作");
+  moveToGroup547($("jz507SetLagun"),"协作");
+  moveToGroup547($("jz507SetChan"),"模型与渠道");
+  moveToGroup547($("jz508SetSandbox"),"隐私与安全");
+  var hub=$("jz508SetHub"),fold=devFold547();
+  if(hub&&fold&&hub.parentNode!==fold)fold.appendChild(hub);
+  var seenExtra={};
+  Array.prototype.slice.call(
+    home.querySelectorAll("[data-jz539-set-extra]")).forEach(function(b){
+      var ek=b.getAttribute("data-jz539-set-extra");
+      if(seenExtra[ek]){b.remove();return;}
+      seenExtra[ek]=1;
+      var k=b.getAttribute("data-jz539-set-extra");
+      if(k==="calibrate"){var f=devFold547();
+        if(f&&b.parentNode!==f)f.appendChild(b);}
+      else if(["version","update","onboarding"].indexOf(k)>=0)
+        moveToGroup547(b,"关于与开发");
+      else moveToGroup547(b,"隐私与安全");
+    });
+  /* 其余散落在首屏的节点一律归组,不留在首屏 */
+  Array.prototype.slice.call(home.children).forEach(function(c){
+    if(c.id==="jz536SetBox"||c.id==="jz547SetGroups")return;
+    if(c.classList&&(c.classList.contains("homecard")||
+      c.classList.contains("setwm")||
+      c.classList.contains("setgrp")))return;
+    if(c.tagName==="SCRIPT"||c.tagName==="STYLE")return;
+    var t=c.textContent||"";
+    if(t.indexOf("校准台")>=0||t.indexOf("DSH")>=0){
+      var rows=Array.prototype.slice.call(
+        c.querySelectorAll("button"));
+      var moved=false;
+      rows.forEach(function(r){
+        var rt=r.textContent||"";
+        if(rt.indexOf("校准台")>=0||rt.indexOf("DSH")>=0){
+          var f2=devFold547();
+          if(f2&&r.parentNode!==f2){f2.appendChild(r);moved=true;}
+        }else if(moveToGroup547(r,"隐私与安全"))moved=true;
+      });
+      if(!moved)moveToGroup547(c,"关于与开发");
+      else if(!c.querySelector("button,input,select,textarea"))
+        c.remove();
+      return;
+    }
+    if(/管理员|绑定|注销|账号/.test(t)&&c.id!=="jz536SetBox")
+      moveToGroup547(c,"隐私与安全");
+    else moveToGroup547(c,"常规");
+  });
+  /* jz539 五组头与本轮组名一致:移进对应组内作小标题(去重) */
+  var seenGrp539={};
+  Array.prototype.slice.call(
+    home.querySelectorAll("[data-jz539-setgrp]")).forEach(function(n){
+      var g=n.getAttribute("data-jz539-setgrp");
+      if(seenGrp539[g]){n.remove();return;}
+      seenGrp539[g]=1;moveToGroup547(n,g);});
+  /* 旧分组头清掉;带 id 的头(jz507/508 有 MutationObserver 盯着,
+     删了会反复重加)移进组内保留,不留首屏 */
+  var grp507=$("jz507SetGrp");
+  if(grp507)moveToGroup547(grp507,"协作");
+  var grp508=$("jz508SetGrp"),fold508=devFold547();
+  if(grp508&&fold508&&grp508.parentNode!==fold508)
+    fold508.appendChild(grp508);
+  Array.prototype.slice.call(home.querySelectorAll(".setgrp"))
+    .forEach(function(n){
+      if(n.id)return;
+      if(!n.closest("[data-jz547-setpanel]")&&
+        !n.closest("#jz536SetBox"))n.remove();});
+  /* jz507/508 入口层靠「帮助与关于」分组头作插入锚点,锚点不在
+     首屏直系子级会抛错反复重试:保留一个隐藏锚点头在首屏末尾 */
+  var anchor547=null;
+  Array.prototype.slice.call(home.querySelectorAll(".setgrp"))
+    .forEach(function(n){
+      if(n.textContent.trim()==="帮助与关于")anchor547=n;});
+  if(!anchor547){
+    anchor547=el("div","setgrp","帮助与关于");
+    anchor547.id="jz547SetAnchor";
+  }
+  anchor547.style.display="none";
+  anchor547.setAttribute("aria-hidden","true");
+  if(anchor547.parentNode!==home)home.appendChild(anchor547);
+  Array.prototype.slice.call(home.querySelectorAll(".setcard"))
+    .forEach(function(n){
+      if(n.closest("[data-jz547-setpanel]"))return;
+      if(!n.querySelector("button,input,select,textarea"))n.remove();});
+  paintSettingsGroups547();
+  return true;
+}
+function wrapOpenSheet547(){
+  if(typeof window.openSheet!=="function"||window.openSheet.__jz547)
+    return false;
+  var orig=window.openSheet;
+  var wrapped=function(){
+    var r=orig.apply(this,arguments);
+    setTimeout(function(){
+      openGroup547=null;ensureSettingsGroups547();},90);
+    setTimeout(ensureSettingsGroups547,450);
+    return r;};
+  wrapped.__jz547=true;
+  window.openSheet=wrapped;
+  return true;
+}
+
+/* ===== 初始化:打开登录面板即注入第一屏行并回滚到顶部 ===== */
+function wrapOpenLogin(){
+  var j=window.__jz536;
+  if(!j||j.__jz547Wrapped||typeof j.openLogin!=="function")return false;
+  j.__jz547Wrapped=true;
+  var orig=j.openLogin;
+  j.openLogin=function(){
+    var r=orig.apply(j,arguments);
+    ensureLogin();
+    var panel=$("jz536Login");
+    var sheet=panel?panel.querySelector(".jz536-sheet"):null;
+    if(sheet)sheet.scrollTop=0;
+    return r;
+  };
+  return true;
+}
+function ensure(){wrapOpenLogin();wrapOpenSheet547();ensureLogin();
+  ensureBindBox();ensureSettingsGroups547();
+  return true;}
+function init(){
+  applyRememberOnLoad(false);markSession();
+  ensure();
+  [600,1400,2600].forEach(function(ms){setTimeout(ensure,ms);});
+  setInterval(ensure,2500);
+}
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",
+    function(){setTimeout(init,60);});
+else setTimeout(init,60);
+window.__jz547={version:VERSION,ensure:ensure,apply:ensure,
+  openLoginPage:openLoginPage,
+  openSettingsGroup:openSettingsGroup547,
+  settingsGroups:SET547_GROUPS.map(function(x){return x[0];}),
+  openForgot:openForgot,sendResetCode:sendResetCode,
+  submitReset:submitReset,setRemember:setRemember,
+  rememberVal:rememberVal,applyRememberOnLoad:applyRememberOnLoad,
+  fingerprint:fingerprint,fingerprintBridge:fingerprintBridge,
+  loadBindings:loadBindings,sendBindCode:sendBindCode,
+  submitBind:submitBind,hostInfo:hostInfo,
+  state:function(){
+    var cds={};
+    Object.keys(cooldowns).forEach(function(k){cds[k]=cooldowns[k];});
+    return{version:VERSION,remember:rememberVal(),
+      cooldowns:cds,bindType:bindType,host:hostInfo(),
+      fingerprintBridge:!!fingerprintBridge(),
+      firstRow:!!$("jz547FirstRow"),bindBox:!!$("jz547BindBox"),
+      fullscreen:!!($("jz536Login")&&
+        $("jz536Login").classList.contains("jz547-full")),
+      relation:!!$("jz547Relation"),
+      settingsGroups:SET547_GROUPS.map(function(x){return x[0];}),
+      openGroup:openGroup547};}};
+})();
+/* /jz547 */
 </script>
 </body>
 </html>

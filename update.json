@@ -1,6 +1,6 @@
 {
-  "apkSha256": "dea86da98116a7be2189170330c26a3e992d4535bb92c967caee6d040b7b623b",
-  "apkSize": 2978664,
+  "apkSha256": "0d99e19048d61a02430e645ab952665b8af787fbdf77787fa8dd44322304f28a",
+  "apkSize": 2995047,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.5.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.31.0 首启引导+登录+首页抽屉图标管理员(jz543-546,页面v4.55.0):原生5屏引导欢迎→引导→登录,登录补全邮箱手机号验证码倒计时记住协议第三方扫码注销中英,首页三入口移设置问候去重权限chip工作区精简,抽屉四段,图标E5-1,管理员创建路径。回归1199/0 axe零违规模拟器清数据首启验。",
-  "pageSha256": "8ddf9df205f67076479ed98195a8b67fe1a26586f875415d40c5baacbd577134",
-  "pageSize": 4520737,
+  "notes": "1.32.0 登录对齐+账号绑定+设置5组(jz547,页面v4.56.0):全屏登录与弹层同源,忘记/记住/指纹第一步可见,邮箱手机号绑定服务端1.7.0香港已部署admin/create上线,两套账号关系写清,模式各自回答,设置5组校准台收开发折叠。test547 151/0回归全绿棘轮未涨。",
+  "pageSha256": "943184c7eead687dd22680411a6d2d5b5ec9fc1dab7ce31b23824b4ac0fae246",
+  "pageSize": 4566909,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.55.0",
-  "version": "1.31.0",
-  "versionCode": 103,
-  "versionName": "1.31.0"
+  "pageVersion": "v4.56.0",
+  "version": "1.32.0",
+  "versionCode": 104,
+  "versionName": "1.32.0"
 }
