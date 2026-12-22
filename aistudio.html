@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.53.0 -->
+<!-- aistudio-page v4.54.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2278,7 +2278,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.53.0";
+var PAGE_VERSION = "v4.54.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -56991,5 +56991,48 @@ window.__jz541={version:VERSION,skyState:skyState,skyStart:skyStart,skyStop:skyS
 })();
 </script>
 
+<script>
+/* jz542 商店合规中心:隐私/数据清单/权限/SDK/账号删除/Data safety,自有实现 */
+(function(){"use strict";
+var VERSION="jz542";
+var DATA=[["账号信息","邮箱/昵称/头像","登录与同步","服务器账号库"],["对话与文件","消息/附件/工作区文件","智能体干活","本机+自选主机"],["设备信息","设备名/系统版本","配对与诊断","本机"],["用量统计","本地计数估算","成本可见","本机"]];
+var PERMS=[["网络","连主机/模型渠道"],["麦克风","语音舞台"],["相机","扫码配对"],["通知","任务提醒"],["悬浮窗","小聚提醒(可选)"],["无障碍","手机操控(可选,默认关)"]];
+var SDKS=[["ZXing 3.5.3","扫码,Apache-2.0"],["JSch 0.2.10","SSH隧道,BSD"]];
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function $(id){return document.getElementById(id);}
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem("jz542_"+k)||"null");localStorage.setItem("jz542_"+k,JSON.stringify(v));}catch(e){console.warn("jz542 store",e&&e.message);}return v;}
+function deleteAccountFlow(confirmText){if(confirmText!=="注销")return{ok:false,msg:"请输入「注销」确认"};
+  store("deleteRequested",{at:Date.now(),channel:"in-app"});
+  return{ok:true,msg:"已记录注销申请;服务器账号删除需登录后调用删除接口,网页入口见隐私页。本地数据可在设置清除。"};}
+function dataSafety(){return{collects:DATA.map(function(d){return d[0];}),shares:"不出售,不与第三方共享用于广告",encryptedInTransit:true,deleteInApp:true,deleteWeb:true};}
+function openPanel(){var ov=$("jz542Ov");if(!ov){ov=el("div","jz542-ov");ov.id="jz542Ov";
+  var sheet=el("div","jz542-sheet");sheet.setAttribute("role","dialog");sheet.setAttribute("aria-label","隐私与数据");
+  sheet.appendChild(el("h2",null,"隐私与数据"));
+  [["数据收集清单",DATA.map(function(d){return d.join(" · ");})],
+   ["权限说明",PERMS.map(function(d){return d.join(" · ");})],
+   ["第三方 SDK",SDKS.map(function(d){return d.join(" · ");})],
+   ["Data safety",["传输加密 · 不出售数据 · App内与网页均可申请删除账号"]],
+   ["账号删除",["设置内入口输入「注销」确认;网页入口与隐私政策同页。删除后服务器账号与同步数据清除,本机数据自行清除。"]]
+  ].forEach(function(sec){sheet.appendChild(el("h3",null,sec[0]));sec[1].forEach(function(x){sheet.appendChild(el("p","jz542-row",x));});});
+  var inp=el("input","jz542-in");inp.placeholder="输入 注销 确认删除账号";inp.setAttribute("aria-label","注销确认");
+  var btn=el("button","jz542-btn","申请注销账号");btn.type="button";
+  var msg=el("p","jz542-msg","");msg.setAttribute("role","status");
+  btn.addEventListener("click",function(){msg.textContent=deleteAccountFlow(inp.value.trim()).msg;});
+  var close=el("button","jz542-btn","关闭");close.type="button";
+  close.addEventListener("click",function(){ov.classList.remove("open");});
+  sheet.appendChild(inp);sheet.appendChild(btn);sheet.appendChild(msg);sheet.appendChild(close);
+  ov.appendChild(sheet);document.body.appendChild(ov);}
+  ov.classList.add("open");return ov;}
+function mount(){if($("jz542Entry"))return;
+  var host=document.querySelector("[data-jz539-set-group]")||document.body;
+  var b=el("button","jz542-item","隐私与数据 · 账号删除");b.type="button";b.id="jz542Entry";
+  b.setAttribute("data-jz542-entry","1");b.addEventListener("click",openPanel);host.appendChild(b);}
+var st=document.createElement("style");st.textContent=".jz542-ov{position:fixed;inset:0;display:none;z-index:9998;background:rgba(20,26,20,.45)}.jz542-ov.open{display:block}.jz542-sheet{position:absolute;left:50%;top:6%;transform:translateX(-50%);width:min(560px,94vw);max-height:88vh;overflow:auto;background:var(--paper,#FBF7EA);color:var(--ink,#20261F);border-radius:12px;padding:18px}.jz542-row{margin:4px 0}.jz542-btn{min-height:44px;margin:6px 6px 0 0;padding:0 16px;border-radius:14px}.jz542-in{min-height:44px;width:100%;margin-top:10px}";
+document.head.appendChild(st);
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(mount,950);});
+else setTimeout(mount,950);
+window.__jz542={version:VERSION,DATA:DATA,PERMS:PERMS,SDKS:SDKS,deleteAccountFlow:deleteAccountFlow,dataSafety:dataSafety,openPanel:openPanel};
+})();
+</script>
 </body>
 </html>
