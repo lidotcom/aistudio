@@ -1,6 +1,6 @@
 {
-  "apkSha256": "8290993b64a972d46fff3570cd7dd43cc1aac04ae2f53382c3ae3d8d620665ce",
-  "apkSize": 3273577,
+  "apkSha256": "04932e81cc07fee9dc615cd672dec78fd172aa6cc462dc2a2178dace40546650",
+  "apkSize": 3277673,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,9 +11,9 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.5.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.27.0 F节远程工作台轮(jz538,页面v4.51.0):①电脑端远程工作台(连主机真fetch /api/status+选工作目录,扫码/账号密码/第三方并列,第三方标未接入,显示授权服务域名);②扫码配对(真二维码/核对电脑名服务器指纹/是这台开始配对/8位验证码真校验/一次性倒计时取消,跨设备真绑定标半自动);③首页问候语+今天想做点什么+工作区条+身份模式权限chips+4快捷卡+输入/唤出指令;④工作区sheet(全部对话数量/默认工作区路径/添加/管理);⑤网络详情(LAN→P2P→TURN→Relay选路/E2E说明/主机方式状态路径耗时RTT观测回落,真测延迟,未测标未测量)。test538 43/0 回归521-525/528/532-538共942/0 棘轮未涨 axe首页/工作台/配对/网络390+1280零违规。主机EXE 1.5.0未变。未验:真机观感/跨设备真配对/真账号群回填。",
-  "pageSha256": "db7dfccf0f7ed9564eab21773c6981b7e37649a9f5d2253a6f970fec933becea",
-  "pageSize": 4434113,
+  "notes": "1.27.0 F节远程工作台轮(jz538,页面v4.51.0):①电脑端远程工作台(连主机真fetch /api/status+选工作目录,扫码/账号密码/第三方并列,第三方标未接入,显示授权服务域名);②扫码配对(真二维码/核对电脑名服务器指纹/是这台开始配对/8位验证码真校验/一次性倒计时取消,跨设备真绑定标半自动);③首页问候语+今天想做点什么+工作区条+身份模式权限chips+4快捷卡+输入/唤出指令;④工作区sheet(全部对话数量/默认工作区路径/添加/管理);⑤网络详情(LAN→P2P→TURN→Relay选路/E2E说明/主机方式状态路径耗时RTT观测回落,真测延迟,未测标未测量)。test538 43/0 回归521-525/528/532-538共942/0 棘轮未涨 axe首页/工作台/配对/网络390+1280零违规。主机EXE 1.5.0未变。未验:真机观感/跨设备真配对/真账号群回填。 IA位置表jz539并入:顶栏会话名状态点右上…分享重命名导出/输入框下模型语音权限胶囊/任务卡步骤审批澄清折叠/首页无用量日志profile插件工作流/抽屉身份搜索新建全部对话模型底部小聚全部功能设置/全部功能四类含渠道中心模型来源渠道用量自动化编排工作流画布定时Kanban插件市场Browser会话分享管理/设置5组常规模型与渠道协作隐私与安全关于与开发/工作台Agent Browser终端日志标签/管理员首登强提示改密仅一次/麦克风全屏语音舞台。test539 73/0 回归共1015/0。",
+  "pageSha256": "e53ea784d32140c4270533f7402f022d74ea3188441538818fffd96a4cec36c1",
+  "pageSize": 4451969,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
   "pageVersion": "v4.51.0",
   "version": "1.27.0",
