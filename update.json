@@ -1,6 +1,6 @@
 {
-  "apkSha256": "9a586615ce99ee0a84f1204cc1272c2ed927eebbcc5e6cb7a19d6f1baad8af92",
-  "apkSize": 3265385,
+  "apkSha256": "8290993b64a972d46fff3570cd7dd43cc1aac04ae2f53382c3ae3d8d620665ce",
+  "apkSize": 3273577,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.5.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.26.9 图标/引导/登录/语言/管理员轮(jz536+jz537,页面v4.50.0):①新图标纸与墨全套(启动/圆形roundIcon/自适应adaptive/单色monochrome themed icon/直装商店极简三别名/favicon,各密度与assets-v3-paperink manifest hash一致);②5屏新手引导onboarding(新装自动出、设置可重看、跳过/上一屏/下一屏/圆点);③登录注册补全(邮箱密码真接聚智服务器、手机号/扫码/验证码等无后端项如实标注未接入·需服务端、忘记密码/记住登录/协议勾选/先用本机/账号列表切换/设备与资料);④界面语言只留中文/English(维语是智能体技能,在学习与维语里使用,不作界面语言);⑤管理员(服务端juzhi-server 1.5.0已部署香港测试服):入口在设置内、登录后按账号角色显示,登录页无管理员入口;管理员可做灰度flags(灰度版本/强制更新/回滚与渠道提示)/诊断/审计/改设置/管渠道,首登强制改密;服务端默认关,须运维在服务端env启用(JUZHI_ADMIN_ENABLED/JUZHI_ADMIN_PASSWORD)才种子管理员,未启用时普通注册登录不受影响、admin为保留名不可注册。test536 98/0 test537 67/0,回归521-525/528/532-537共899/0,棘轮404/390/0/153/6/16/9未涨,axe首页/设置/引导/登录390+1280零违规pageerror=0,模拟器1.26.8覆盖升级1.26.9启动无FATAL。主机EXE 1.5.0未变。未验:真账号群聊回填、真机观感、管理员真账号(服务端未启用env)。",
-  "pageSha256": "cb008910d30c0d6bd107973cff616ff3282898682a3af685058f0f264cae39b1",
-  "pageSize": 4408774,
+  "notes": "1.27.0 F节远程工作台轮(jz538,页面v4.51.0):①电脑端远程工作台(连主机真fetch /api/status+选工作目录,扫码/账号密码/第三方并列,第三方标未接入,显示授权服务域名);②扫码配对(真二维码/核对电脑名服务器指纹/是这台开始配对/8位验证码真校验/一次性倒计时取消,跨设备真绑定标半自动);③首页问候语+今天想做点什么+工作区条+身份模式权限chips+4快捷卡+输入/唤出指令;④工作区sheet(全部对话数量/默认工作区路径/添加/管理);⑤网络详情(LAN→P2P→TURN→Relay选路/E2E说明/主机方式状态路径耗时RTT观测回落,真测延迟,未测标未测量)。test538 43/0 回归521-525/528/532-538共942/0 棘轮未涨 axe首页/工作台/配对/网络390+1280零违规。主机EXE 1.5.0未变。未验:真机观感/跨设备真配对/真账号群回填。",
+  "pageSha256": "db7dfccf0f7ed9564eab21773c6981b7e37649a9f5d2253a6f970fec933becea",
+  "pageSize": 4434113,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.50.0",
-  "version": "1.26.9",
-  "versionCode": 98,
-  "versionName": "1.26.9"
+  "pageVersion": "v4.51.0",
+  "version": "1.27.0",
+  "versionCode": 99,
+  "versionName": "1.27.0"
 }
