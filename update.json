@@ -1,6 +1,6 @@
 {
-  "apkSha256": "5a53244d07677e2e242648e110de5248fe7a155628eb49a8ac13012d62c76763",
-  "apkSize": 3387741,
+  "apkSha256": "82a3eae5e6c54009406a4769c5ed0d13cc376d96689ea67111cf7f63c27c892f",
+  "apkSize": 3395934,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.5.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.26.7 第十/十一轮整合 Batch3(jz534,页面v4.48.0,DSH Run/main AGPL只借思路零上游代码):Super Agent总控台(工具52/审批门/等待队列/事件日志/线路/24h用量/投递队列/日志卡汇总本机真数据逐项标数据源,三工具注册进统一注册表真可调用);逐席位打包配置(每席位模型/思考深度/工作区独立,工作区独占冲突拦截,整包导出导入校验,凭证拒绝);跨主机投递可靠性(节点实例关联提问/接手/撤回回执、会话内顺序号、拒收后回答恢复、长正文分片重组查缺片、群同步协商v2兼容旧主机标legacy保留队列不冒充送达)。服务端juzhi-server 1.4.0 /api/delivery/*已部署香港测试服并公网实测(协商/投递/接手/分片重组/顺序号/删号清理)。test534 95/0,回归521-533共593/0,服务端delivery 36/0+全量npm test过,棘轮404/390/0/153/6/16/9未涨,Playwright双尺寸截图pageerror=0,axe首页/设置双尺寸零违规。主机EXE 1.5.0未变。未验:真账号群聊回填、真机观感。",
-  "pageSha256": "d760a75443386d0850502afcd19fa6526e7af728675cc83b86792138b0086547",
-  "pageSize": 4299500,
+  "notes": "1.26.8 改版轮(jz535,页面v4.49.0,按FIX-SPEC-20261222清单八项):①视觉原创纸与墨/墨绿金(纸色底#F6F0DD/墨绿accent#17573A/金#9A7414,只覆盖既有token值,去玻璃blur,不用冷蓝);②抽屉四段(会话/模型/功能入口/主机与设置)+入口四类(对话/渠道/协作/工具与自动化),抽屉与全部功能共用同一数据源entrySource(FEATURES+jz522映射)渲染;③状态行人话(英文状态翻中文)+不截断换行,composer权限/模型旧胶囊合并一行;④去掉「第五轮」悬浮胶囊(面板入口保留在全部功能,不删功能);⑤no_permission等英文错误码toast改中文;⑥设置分5组(账号与模型/权限与安全/外观与通用/主机与连接/帮助与关于,原行全保留);⑦权限四档(只读/工作区内可写/全部放行/自动审查)+确认方式三档(每次都问/只问高风险/不再询问)+新对话默认档位(每会话可覆盖,主机仍强制执行);⑧顶栏会话名+状态点(就绪/生成中/等待确认)。test535 46/0,回归521-525/528/532-535共734/0(526/527/529-531无独立测试文件,含于525/528),棘轮404/390/0/153/6/16/9未涨,axe首页/设置390+1280双尺寸零违规,截图evidence-20261222-v1268。主机EXE 1.5.0未变。未验:真账号群聊回填、真机观感。",
+  "pageSha256": "b556db79bcf7457cdc706755af668770f714c8ad8087a972a4c5b84d8c6f9cf0",
+  "pageSize": 4319578,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.48.0",
-  "version": "1.26.7",
-  "versionCode": 96,
-  "versionName": "1.26.7"
+  "pageVersion": "v4.49.0",
+  "version": "1.26.8",
+  "versionCode": 97,
+  "versionName": "1.26.8"
 }
