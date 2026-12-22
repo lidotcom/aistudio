@@ -1,6 +1,6 @@
 {
-  "apkSha256": "04932e81cc07fee9dc615cd672dec78fd172aa6cc462dc2a2178dace40546650",
-  "apkSize": 3277673,
+  "apkSha256": "df7bf82a88cc516161003dca743eca8cb051d50f89e37588e2af9721719b64c4",
+  "apkSize": 3281769,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.5.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.27.0 F节远程工作台轮(jz538,页面v4.51.0):①电脑端远程工作台(连主机真fetch /api/status+选工作目录,扫码/账号密码/第三方并列,第三方标未接入,显示授权服务域名);②扫码配对(真二维码/核对电脑名服务器指纹/是这台开始配对/8位验证码真校验/一次性倒计时取消,跨设备真绑定标半自动);③首页问候语+今天想做点什么+工作区条+身份模式权限chips+4快捷卡+输入/唤出指令;④工作区sheet(全部对话数量/默认工作区路径/添加/管理);⑤网络详情(LAN→P2P→TURN→Relay选路/E2E说明/主机方式状态路径耗时RTT观测回落,真测延迟,未测标未测量)。test538 43/0 回归521-525/528/532-538共942/0 棘轮未涨 axe首页/工作台/配对/网络390+1280零违规。主机EXE 1.5.0未变。未验:真机观感/跨设备真配对/真账号群回填。 IA位置表jz539并入:顶栏会话名状态点右上…分享重命名导出/输入框下模型语音权限胶囊/任务卡步骤审批澄清折叠/首页无用量日志profile插件工作流/抽屉身份搜索新建全部对话模型底部小聚全部功能设置/全部功能四类含渠道中心模型来源渠道用量自动化编排工作流画布定时Kanban插件市场Browser会话分享管理/设置5组常规模型与渠道协作隐私与安全关于与开发/工作台Agent Browser终端日志标签/管理员首登强提示改密仅一次/麦克风全屏语音舞台。test539 73/0 回归共1015/0。",
-  "pageSha256": "e53ea784d32140c4270533f7402f022d74ea3188441538818fffd96a4cec36c1",
-  "pageSize": 4451969,
+  "notes": "1.28.0 P0/P1/P2轮(jz540,页面v4.52.0):图标解包36/36 hash一致;第三方登录微信/Apple/Google/QQ无密钥标未接入+配置入口;跨设备配对服务端1.6.0端点香港实测(start/confirm8位码/bind/status)+权限档双向同步乐观锁;设置快捷行收拢;能力中心:项目记忆/hooks/子代理/产物截图验证/大上下文/搜索接地标来源/多模态/沙箱PR草稿/Docker未接入/检查点回滚diff成本/repo-map git/统一Agent目录/分享权限可撤销/每轮用量。商店隐私删号Data safety清单/截图/512+1024,AAB targetSdk36缺SDK标注。test540 36/0回归973/0服务端264/0棘轮未涨axe零违规。代码自查:新层TODO/console/innerHTML/空catch均0,存量innerHTML404棘轮封顶。",
+  "pageSha256": "0833d86b379a459769c205d3693415de91e29a1d6fd36008b78df2fb5bab6217",
+  "pageSize": 4465989,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.51.0",
-  "version": "1.27.0",
-  "versionCode": 99,
-  "versionName": "1.27.0"
+  "pageVersion": "v4.52.0",
+  "version": "1.28.0",
+  "versionCode": 100,
+  "versionName": "1.28.0"
 }
