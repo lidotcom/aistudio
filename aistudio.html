@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.49.0 -->
+<!-- aistudio-page v4.50.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2278,7 +2278,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.49.0";
+var PAGE_VERSION = "v4.50.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -45009,7 +45009,7 @@ function topbarInit(){
   else { header.appendChild(info); header.appendChild(overflow); }
   function syncTitle(){
     var t=$("capTitle"), cap=$("statusCapsule");
-    if(t && cap){ cap.title=t.textContent; cap.setAttribute("aria-label","会话轨迹："+t.textContent); }
+    if(t && cap){ cap.title=t.textContent; var sub=$("capSub"); cap.setAttribute("aria-label",t.textContent+(sub&&sub.textContent?" "+sub.textContent:"")+"，会话轨迹"); }
     var upd=$("jzUpdateBtn"), dot=$("jz504OverflowDot");
     if(dot) dot.style.display=(upd && upd.style.display!=="none")?"block":"none";
     /* 窄屏溢出钮常显、宽屏隐藏（团队/通话已直显） */
@@ -54025,6 +54025,1841 @@ window.__jz535={version:VERSION,CATS:CATS,entrySource:entrySource,
     +"状态行人话不截断;composer胶囊合并;第五轮胶囊去掉(面板保留);"
     +"no_permission改中文;设置5组;权限四档+确认三档+新对话默认;"
     +"顶栏会话名+状态点;真账号群回填仍未验"};
+})();
+</script>
+
+<!-- ===== jz536 v4.50.0:界面语言只中文/English + 5屏引导 + 登录注册补全面板 =====
+  真实性口径:邮箱密码登录/注册接现有聚智服务器(POST /api/login|/api/register,
+  邮箱作 username;既有 serverApi/v4ServerCfg/v4ApplyServerUser 在块2 IIFE 闭包内
+  未挂 window,层脚本够不着,故层内按同一协议实现等价客户端:同 DB.settings.server
+  存储/同默认地址/同错误文案/同 token+user 落字段,若将来暴露则优先用原函数);
+  主机账号注销接现有 openDeleteAccount
+  (DELETE /api/account)。无后端支撑项一律标注「未接入·需服务端」,点击给人话说明,
+  不假装成功:邮箱/短信验证码发送与登录、忘记密码重置、第三方 OAuth、扫码登录、
+  设备管理服务端列表、换绑、服务器改密、聚智服务器账号自助注销。
+  本机真实项:先用本机、多账号本机列表(不存明文密码)、记住登录 flag、首登昵称头像、
+  验证码 60s 本地倒计时防刷、失败锁定、协议未勾禁用提交。
+  持久化:DB.settings.jz536* 字段 + localStorage 镜像 jz536.state.v1 双写
+  (normalizeDataset 白名单会丢未知 settings 键,镜像保证重启不丢,启动时恢复回 DB)。 -->
+<style id="jz536-style">
+/* 设置首页新增行容器(不用 setgrp/setcard 类,避免被 jz535 重组逻辑清掉) */
+.jz536-setgrp{font-size:var(--jz-fs-caption);font-weight:700;color:var(--accent);
+  margin:14px 2px 6px;letter-spacing:.08em}
+.jz536-setcard{border:1px solid var(--line);border-radius:var(--r-md);
+  background:var(--card);padding:2px 14px;margin:0 0 6px}
+.jz536-na{display:inline-block;font-size:var(--jz-fs-caption);color:var(--gold);
+  border:1px solid var(--line);border-radius:var(--jz506-r-chip);
+  padding:1px 8px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+.jz536-hint{font-size:var(--jz-fs-caption);color:var(--muted);line-height:1.7;margin:6px 0}
+/* 5 屏引导 */
+.jz536-ob{position:fixed;inset:0;z-index:9000;display:none;flex-direction:column;
+  background:var(--glass);color:var(--ink);font-family:inherit}
+.jz536-ob.open{display:flex}
+.jz536-ob-top{display:flex;align-items:center;justify-content:space-between;
+  padding:14px 16px 4px}
+.jz536-ob-brand{font-size:var(--jz-fs-title);font-weight:700;color:var(--accent);
+  letter-spacing:.06em}
+.jz536-ob-skip{min-height:44px;min-width:44px;padding:8px 14px;font-family:inherit;
+  font-size:var(--jz-fs-body);color:var(--muted);background:none;
+  border:1px solid var(--line);border-radius:var(--jz506-r-chip);cursor:pointer}
+.jz536-ob-track{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;
+  scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.jz536-ob-track::-webkit-scrollbar{display:none}
+.jz536-ob-slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:20px 32px;box-sizing:border-box}
+.jz536-ob-icon{position:relative;width:120px;height:120px;margin-bottom:26px;
+  border-radius:var(--jz-r-card);background:var(--accent-soft);
+  display:flex;align-items:center;justify-content:center;overflow:hidden}
+.jz536-ob-icon svg{width:72px;height:72px}
+.jz536-ob-icon img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.jz536-ob-slide h2{font-size:var(--jz-fs-display);line-height:1.3;margin:0 0 12px;
+  color:var(--ink)}
+.jz536-ob-slide p{font-size:var(--jz-fs-head);line-height:1.8;color:var(--muted);
+  margin:0;max-width:520px}
+.jz536-ob-foot{padding:10px 16px 26px;display:flex;flex-direction:column;
+  align-items:center;gap:8px}
+.jz536-ob-dots{display:flex;gap:2px}
+.jz536-ob-dot{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;
+  background:none;border:none;cursor:pointer;display:flex;align-items:center;
+  justify-content:center;font-family:inherit}
+.jz536-ob-dot i{display:block;width:8px;height:8px;
+  border-radius:var(--jz506-r-chip);background:var(--line)}
+.jz536-ob-dot.on i{width:22px;background:var(--accent)}
+.jz536-ob-nav{display:flex;gap:10px;align-items:center}
+.jz536-btn{min-height:44px;padding:10px 22px;font-family:inherit;
+  font-size:var(--jz-fs-body);border-radius:var(--jz506-r-chip);cursor:pointer;
+  border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.jz536-btn.pri{background:var(--accent);border-color:var(--accent);color:var(--card);
+  font-weight:700}
+.jz536-btn.danger{color:var(--danger);border-color:var(--danger)}
+.jz536-btn[disabled]{opacity:.45;cursor:not-allowed}
+.jz536-btn:focus-visible,.jz536-ob-dot:focus-visible,.jz536-ob-skip:focus-visible,
+.jz536-tab:focus-visible,.jz536-seg button:focus-visible{outline:2px solid var(--accent);
+  outline-offset:2px}
+/* 登录注册面板 */
+.jz536-login{position:fixed;inset:0;z-index:9001;display:none;align-items:flex-end;
+  justify-content:center;background:rgba(20,35,26,.42);font-family:inherit}
+.jz536-login.open{display:flex}
+.jz536-sheet{background:var(--card);color:var(--ink);width:100%;max-width:640px;
+  max-height:92dvh;overflow-y:auto;border-radius:var(--jz-r-sheet) var(--jz-r-sheet) 0 0;
+  padding:18px 16px 30px;box-sizing:border-box}
+.jz536-sheet h2{font-size:var(--jz-fs-title);margin:0}
+.jz536-sheet h3{font-size:var(--jz-fs-head);margin:20px 0 8px;color:var(--ink)}
+.jz536-login-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.jz536-status{font-size:var(--jz-fs-caption);color:var(--muted);line-height:1.7;
+  margin:6px 0 10px}
+.jz536-tabs{display:flex;gap:6px;margin:10px 0}
+.jz536-tab{flex:1;min-height:44px;font-family:inherit;font-size:var(--jz-fs-body);
+  border:1px solid var(--line);border-radius:var(--jz506-r-chip);
+  background:none;color:var(--muted);cursor:pointer}
+.jz536-tab.on{background:var(--accent);border-color:var(--accent);color:var(--card);
+  font-weight:700}
+.jz536-seg{display:flex;gap:6px;margin:8px 0}
+.jz536-seg button{flex:1;min-height:44px;font-family:inherit;
+  font-size:var(--jz-fs-body);border:1px solid var(--line);
+  border-radius:var(--jz506-r-chip);background:none;color:var(--muted);cursor:pointer}
+.jz536-seg button.on{border-color:var(--accent);background:var(--accent-soft);
+  color:var(--accent);font-weight:700}
+.jz536-field{margin:10px 0}
+.jz536-field label{display:block;font-size:var(--jz-fs-caption);color:var(--muted);
+  margin-bottom:4px}
+.jz536-field input{width:100%;box-sizing:border-box;min-height:44px;padding:9px 12px;
+  font-family:inherit;font-size:var(--jz-fs-body);color:var(--ink);
+  border:1px solid var(--line);border-radius:var(--jz-r-input);background:var(--card)}
+.jz536-field input:focus{border-color:var(--accent);outline:none}
+.jz536-coderow{display:flex;gap:8px;align-items:stretch}
+.jz536-coderow input{flex:1}
+.jz536-coderow .jz536-btn{flex:none}
+.jz536-wide{width:100%;margin-top:10px}
+.jz536-checkrow{display:flex;align-items:flex-start;gap:8px;min-height:44px;
+  font-size:var(--jz-fs-body);color:var(--ink);line-height:1.6;padding:6px 0}
+.jz536-checkrow input{width:20px;height:20px;flex:none;margin-top:2px}
+.jz536-linkbtn{background:none;border:none;font-family:inherit;
+  font-size:var(--jz-fs-body);color:var(--accent);cursor:pointer;min-height:44px;
+  padding:6px 4px;text-decoration:underline}
+.jz536-qr{width:196px;height:196px;margin:12px auto;padding:10px;box-sizing:border-box;
+  border:1px solid var(--line);border-radius:var(--r-md);background:var(--card);
+  display:grid;grid-template-columns:repeat(21,1fr);grid-template-rows:repeat(21,1fr)}
+.jz536-qr-cell{background:transparent}
+.jz536-qr-cell.on{background:var(--accent)}
+.jz536-acct{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 0;
+  border-bottom:1px solid var(--line-soft)}
+.jz536-avatar{flex:none;width:40px;height:40px;border-radius:var(--jz506-r-chip);
+  background:var(--accent-soft);color:var(--accent);display:flex;align-items:center;
+  justify-content:center;font-size:var(--jz-fs-head);font-weight:700}
+.jz536-acct-main{flex:1;min-width:0}
+.jz536-acct-name{font-size:var(--jz-fs-body);font-weight:600;color:var(--ink)}
+.jz536-acct-sub{font-size:var(--jz-fs-caption);color:var(--muted);line-height:1.5}
+.jz536-third{display:flex;gap:8px}
+.jz536-third .jz536-btn{flex:1}
+.jz536-msg{font-size:var(--jz-fs-caption);color:var(--danger);line-height:1.7;
+  min-height:20px;margin:8px 0 0}
+</style>
+<script id="jz536-js">
+(function(){
+"use strict";
+var VERSION="v4.50.0";
+var LANGS=["zh","en"];
+var LS_KEY="jz536.state.v1";
+var COOLDOWN_SEC=60, MAX_FAILS=5, LOCK_SEC=120;
+var NOT_CONNECTED=["邮箱验证码发送/登录","短信验证码发送/登录","忘记密码验证码重置",
+  "第三方OAuth(微信/Google/Apple)","扫码登录","设备管理服务端列表/远程下线",
+  "换绑邮箱/手机号","聚智服务器账号改密","聚智服务器账号自助注销"];
+function $(id){return document.getElementById(id);}
+function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;
+  if(text!=null)n.textContent=text;return n;}
+function toast536(t){if(typeof window.toast==="function")window.toast(t);}
+function settings(){return (window.DB&&DB.settings)||null;}
+function naTag(){var s=el("span","jz536-na","未接入·需服务端");
+  s.setAttribute("data-jz536-na","1");return s;}
+
+/* ===== 状态:DB.settings.jz536* + localStorage 镜像双写 ===== */
+var S={onboarded:false,accounts:[],remember:true,localMode:false,
+  nickname:"",avatarChar:"",fails:0,lockUntil:0,deviceId:"",qrSeed:1};
+function loadMirror(){
+  try{var raw=localStorage.getItem(LS_KEY);
+    if(raw){var d=JSON.parse(raw);
+      if(d&&typeof d==="object"){
+        S.onboarded=d.onboarded===true;
+        S.accounts=Array.isArray(d.accounts)?d.accounts.filter(function(a){
+          return a&&a.username;}):[];
+        S.remember=d.remember!==false;
+        S.localMode=d.localMode===true;
+        S.nickname=String(d.nickname||"");S.avatarChar=String(d.avatarChar||"");
+        S.fails=(typeof d.fails==="number")?d.fails:0;
+        S.lockUntil=(typeof d.lockUntil==="number")?d.lockUntil:0;
+        S.deviceId=String(d.deviceId||"");
+      }}
+  }catch(e){if(window.jzCatch)window.jzCatch(e);}
+  var st=settings();
+  if(st){ /* DB 里已有(同会话内)时以 DB 为准合并 */
+    if(st.jz536Onboarded===true)S.onboarded=true;
+    if(Array.isArray(st.jz536Accounts)&&st.jz536Accounts.length&&!S.accounts.length)
+      S.accounts=st.jz536Accounts;
+    if(typeof st.jz536Remember==="boolean")S.remember=st.jz536Remember;
+    if(st.jz536LocalMode===true)S.localMode=true;
+    if(st.jz536Nickname)S.nickname=String(st.jz536Nickname);
+    if(st.jz536AvatarChar)S.avatarChar=String(st.jz536AvatarChar);
+  }
+  if(!S.deviceId)S.deviceId="dev-"+Date.now().toString(36)+
+    Math.random().toString(36).slice(2,8);
+}
+function applyToDB(){
+  var st=settings();if(!st)return;
+  st.jz536Onboarded=S.onboarded;
+  st.jz536Accounts=S.accounts;
+  st.jz536Remember=S.remember;
+  st.jz536LocalMode=S.localMode;
+  st.jz536Nickname=S.nickname;
+  st.jz536AvatarChar=S.avatarChar;
+}
+function persist(){
+  applyToDB();
+  try{localStorage.setItem(LS_KEY,JSON.stringify({
+    onboarded:S.onboarded,accounts:S.accounts,remember:S.remember,
+    localMode:S.localMode,nickname:S.nickname,avatarChar:S.avatarChar,
+    fails:S.fails,lockUntil:S.lockUntil,deviceId:S.deviceId}));}
+  catch(e){if(window.jzCatch)window.jzCatch(e);}
+  if(typeof window.saveData==="function"){try{window.saveData();}
+    catch(e){if(window.jzCatch)window.jzCatch(e);}}
+}
+function cfg(){
+  if(typeof window.v4ServerCfg==="function"){try{return window.v4ServerCfg();}
+    catch(e){if(window.jzCatch)window.jzCatch(e);}}
+  var st=settings();if(!st)return{username:"",token:"",displayName:""};
+  if(!st.server||typeof st.server!=="object")
+    st.server={address:"",token:"",username:"",userId:"",displayName:"",porchCode:""};
+  return st.server;
+}
+
+/* ===== 1) 界面语言只中文 / English ===== */
+function normalizeLang(){
+  var sel=$("uiLangSel"),st=settings();
+  if(sel){
+    Array.prototype.slice.call(sel.options).forEach(function(o){
+      if(LANGS.indexOf(o.value)<0)o.remove();});
+    if(!sel.querySelector('option[value="zh"]')){
+      var oz=el("option",null,"简体中文");oz.value="zh";sel.appendChild(oz);}
+    if(!sel.querySelector('option[value="en"]')){
+      var oe=el("option",null,"English (beta)");oe.value="en";sel.appendChild(oe);}
+    if(!sel.getAttribute("data-jz536-lang-guard")){
+      sel.setAttribute("data-jz536-lang-guard","1");
+      sel.addEventListener("change",function(){
+        if(LANGS.indexOf(sel.value)<0){sel.value="zh";
+          var s2=settings();if(s2){s2.uiLang="zh";persist();}
+          toast536("界面语言只有中文和 English,已切回中文");}});
+    }
+  }
+  if(st&&LANGS.indexOf(st.uiLang)<0){st.uiLang="zh";persist();}
+  if(sel&&st)sel.value=st.uiLang;
+  ensureLangNote();
+  return st?st.uiLang:"zh";
+}
+function ensureLangNote(){
+  var page=$("sp-language");if(!page||$("jz536LangNote"))return;
+  var p=el("p","hint","维语是智能体技能，在学习与维语里使用，不作界面语言。"+
+    "界面语言只提供简体中文与 English 两种。");
+  p.id="jz536LangNote";p.setAttribute("data-jz536-lang-note","1");
+  var sel=$("uiLangSel");
+  var field=sel&&sel.closest?sel.closest(".field"):null;
+  if(field&&field.parentNode)field.parentNode.insertBefore(p,field.nextSibling);
+  else page.appendChild(p);
+}
+
+/* ===== 2) 5 屏引导 ===== */
+var SLIDES=[
+ {key:"who",title:"聚智是谁",
+  desc:"聚智是你的个人 AI 智能体:一个账号,能在手机、电脑和网页上接着干活,"+
+    "有记忆、有技能、能装插件,不是只会聊天的窗口。",
+  glyph:[["path",{d:"M12 3l1.9 5.4L19.5 10l-5.6 1.6L12 17l-1.9-5.4L4.5 10l5.6-1.6z"}],
+         ["circle",{cx:"18.5",cy:"17.5",r:"2"}]]},
+ {key:"work",title:"能干活",
+  desc:"读文件、写代码、跑终端、查网页、做文档、排日程——交代一句,它自己拆步骤、"+
+    "调用工具、把结果交回来,过程全程可见。",
+  glyph:[["rect",{x:"4",y:"4",width:"16",height:"16",rx:"3"}],
+         ["path",{d:"M8.5 12.5l2.6 2.6L15.8 9.5"}]]},
+ {key:"channels",title:"多模型渠道",
+  desc:"用你自己已登录的模型账号或自备渠道,一条消息多模型一起答、互相核对;"+
+    "没接上的渠道会如实标注,绝不拿假回复凑数。",
+  glyph:[["circle",{cx:"6",cy:"6",r:"2.6"}],["circle",{cx:"18",cy:"6",r:"2.6"}],
+         ["circle",{cx:"12",cy:"18",r:"2.6"}],
+         ["path",{d:"M8.2 7.4l2.4 7M15.8 7.4l-2.4 7M8.6 6h6.8"}]]},
+ {key:"devices",title:"三端协同",
+  desc:"手机、电脑、网页同一个账号:会话、记忆和技能跟着你走。电脑当主机时,"+
+    "重活在电脑上跑,手机上随时看进度、下指令。",
+  glyph:[["rect",{x:"3",y:"5",width:"13",height:"10",rx:"2"}],
+         ["path",{d:"M7 19h6M9.5 15v4"}],
+         ["rect",{x:"17.5",y:"9",width:"4",height:"9",rx:"1.4"}]]},
+ {key:"privacy",title:"权限与隐私",
+  desc:"数据默认只存本机;写文件、执行命令、外发内容都有权限档位和确认;"+
+    "密码验证码永远交还你本人。没接上的功能会明说未接入,不装样子。",
+  glyph:[["path",{d:"M12 3.5l6.5 2.6v5.1c0 4.3-2.8 7.3-6.5 8.8-3.7-1.5-6.5-4.5-6.5-8.8V6.1z"}],
+         ["path",{d:"M9.2 11.8l2.1 2.1 3.9-4.1"}]]}
+];
+var obIndex=0;
+function svgGlyph(parts){
+  var NS="http://www.w3.org/2000/svg";
+  var svg=document.createElementNS(NS,"svg");
+  svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("fill","none");
+  svg.setAttribute("stroke","currentColor");svg.setAttribute("stroke-width","1.7");
+  svg.setAttribute("stroke-linecap","round");svg.setAttribute("stroke-linejoin","round");
+  svg.setAttribute("aria-hidden","true");
+  svg.style.color="var(--accent)";
+  parts.forEach(function(p,i){
+    var n=document.createElementNS(NS,p[0]);
+    Object.keys(p[1]).forEach(function(k){n.setAttribute(k,p[1][k]);});
+    if(i===parts.length-1)n.setAttribute("stroke","var(--gold)");
+    svg.appendChild(n);});
+  return svg;
+}
+function buildOnboarding(){
+  if($("jz536Onboard"))return $("jz536Onboard");
+  var ov=el("div","jz536-ob");ov.id="jz536Onboard";
+  ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
+  ov.setAttribute("aria-label","聚智新手引导");ov.tabIndex=-1;
+  var top=el("div","jz536-ob-top");
+  top.appendChild(el("div","jz536-ob-brand","聚智"));
+  var skip=el("button","jz536-ob-skip","跳过");skip.type="button";
+  skip.setAttribute("data-jz536-skip","1");skip.setAttribute("aria-label","跳过引导");
+  skip.addEventListener("click",function(){finishOnboarding("skip");});
+  top.appendChild(skip);ov.appendChild(top);
+  var track=el("div","jz536-ob-track");track.id="jz536ObTrack";track.tabIndex=0;track.setAttribute("role","region");track.setAttribute("aria-label","引导内容，可左右滑动");
+  SLIDES.forEach(function(s,i){
+    var sec=el("section","jz536-ob-slide");
+    sec.setAttribute("data-jz536-slide",s.key);
+    sec.setAttribute("aria-label","第"+(i+1)+"屏:"+s.title);
+    var icon=el("div","jz536-ob-icon");
+    icon.appendChild(svgGlyph(s.glyph));
+    var img=document.createElement("img");
+    img.src="jz536-icon.png";img.alt="";img.setAttribute("aria-hidden","true");
+    img.addEventListener("error",function(){img.style.display="none";});
+    icon.appendChild(img);sec.appendChild(icon);
+    sec.appendChild(el("h2",null,s.title));
+    sec.appendChild(el("p",null,s.desc));
+    track.appendChild(sec);});
+  track.addEventListener("scroll",function(){
+    var w=track.clientWidth;if(!w)return;
+    var i=Math.round(track.scrollLeft/w);
+    if(i!==obIndex&&i>=0&&i<SLIDES.length){obIndex=i;paintOnboarding();}});
+  ov.appendChild(track);
+  var foot=el("div","jz536-ob-foot");
+  var dots=el("div","jz536-ob-dots");dots.id="jz536ObDots";
+  SLIDES.forEach(function(s,i){
+    var d=el("button","jz536-ob-dot");d.type="button";
+    d.setAttribute("data-jz536-dot",String(i));
+    d.setAttribute("aria-label","第"+(i+1)+"屏:"+s.title);
+    d.appendChild(el("i"));
+    d.addEventListener("click",function(){goSlide(i);});
+    dots.appendChild(d);});
+  foot.appendChild(dots);
+  var nav=el("div","jz536-ob-nav");
+  var prev=el("button","jz536-btn","上一屏");prev.type="button";
+  prev.setAttribute("data-jz536-prev","1");
+  prev.addEventListener("click",function(){goSlide(obIndex-1);});
+  var next=el("button","jz536-btn pri","下一屏");next.type="button";
+  next.id="jz536ObNext";next.setAttribute("data-jz536-next","1");
+  next.addEventListener("click",function(){
+    if(obIndex>=SLIDES.length-1)finishOnboarding("start");
+    else goSlide(obIndex+1);});
+  nav.appendChild(prev);nav.appendChild(next);foot.appendChild(nav);
+  ov.appendChild(foot);
+  ov.addEventListener("keydown",function(e){
+    if(e.key==="ArrowRight"){e.preventDefault();
+      if(obIndex<SLIDES.length-1)goSlide(obIndex+1);}
+    else if(e.key==="ArrowLeft"){e.preventDefault();goSlide(obIndex-1);}
+    else if(e.key==="Escape"){e.preventDefault();finishOnboarding("skip");}});
+  document.body.appendChild(ov);
+  return ov;
+}
+function paintOnboarding(){
+  var dots=$("jz536ObDots");
+  if(dots)Array.prototype.forEach.call(dots.children,function(d,i){
+    d.className="jz536-ob-dot"+(i===obIndex?" on":"");
+    if(i===obIndex)d.setAttribute("aria-current","true");
+    else d.removeAttribute("aria-current");});
+  var next=$("jz536ObNext"),last=obIndex>=SLIDES.length-1;
+  if(next){next.textContent=last?"开始使用":"下一屏";
+    if(last)next.setAttribute("data-jz536-start","1");
+    else next.removeAttribute("data-jz536-start");
+    next.setAttribute("aria-label",last?"开始使用聚智":"下一屏");}
+  var prev=document.querySelector("[data-jz536-prev]");
+  if(prev)prev.style.visibility=obIndex===0?"hidden":"visible";
+  var track=$("jz536ObTrack");
+  if(track)Array.prototype.forEach.call(track.children,function(sec,i){
+    sec.setAttribute("aria-hidden",i===obIndex?"false":"true");});
+}
+function goSlide(i){
+  obIndex=Math.max(0,Math.min(SLIDES.length-1,i));
+  var track=$("jz536ObTrack");
+  if(track&&track.clientWidth){
+    try{track.scrollTo({left:obIndex*track.clientWidth,behavior:"smooth"});}
+    catch(e){track.scrollLeft=obIndex*track.clientWidth;}}
+  paintOnboarding();
+  return obIndex;
+}
+function showOnboarding(){
+  var ov=buildOnboarding();
+  ov.classList.add("open");obIndex=0;
+  var track=$("jz536ObTrack");if(track)track.scrollLeft=0;
+  paintOnboarding();
+  try{ov.focus();}catch(e){if(window.jzCatch)window.jzCatch(e);}
+  return true;
+}
+function hideOnboarding(){
+  var ov=$("jz536Onboard");if(ov)ov.classList.remove("open");}
+function finishOnboarding(how){
+  S.onboarded=true;persist();hideOnboarding();
+  toast536(how==="start"?"欢迎使用聚智,先从一句话开始交代任务吧":
+    "已跳过引导,设置里可随时重看");
+  return true;
+}
+function shouldShowOnboarding(){
+  if(S.onboarded)return false;
+  var st=settings();
+  if(st&&st.jz536Onboarded===true){S.onboarded=true;return false;}
+  var convs=(window.DB&&Array.isArray(DB.conversations))?DB.conversations:[];
+  if(convs.length>0){ /* 既有用户:不打扰,静默标记已看过 */
+    S.onboarded=true;persist();return false;}
+  return true; /* 无数据集(新装)或未标记且无会话 */
+}
+
+/* ===== 设置首页行:账号与登录 / 重看引导 ===== */
+function acctSummary(){
+  var c=cfg();
+  if(c.token)return "已登录 "+(c.displayName||c.username||"");
+  if(S.localMode)return "本机模式";
+  if(c.username)return "待登录 "+c.username;
+  return "未登录";
+}
+function ensureSettingsRows(){
+  var home=$("setHome");if(!home)return false;
+  if($("jz536SetBox")){var v=$("jz536AcctVal");
+    if(v)v.textContent=acctSummary();return true;}
+  var box=el("div");box.id="jz536SetBox";
+  box.appendChild(el("div","jz536-setgrp","账号与引导"));
+  var card=el("div","jz536-setcard");
+  function row(attr,name,val){
+    var b=el("button","setrow");b.type="button";b.setAttribute(attr,"1");
+    var srn=el("span","srn",name);b.appendChild(srn);
+    var srv=el("span","srv",val);b.appendChild(srv);
+    b.appendChild(el("span","chev","›"));
+    return {b:b,srv:srv};}
+  var r1=row("data-jz536-login-row","账号与登录",acctSummary());
+  r1.srv.id="jz536AcctVal";
+  r1.b.addEventListener("click",function(){openLogin();});
+  var r2=row("data-jz536-replay","重看引导","5 屏介绍");
+  r2.b.addEventListener("click",function(){showOnboarding();});
+  card.appendChild(r1.b);card.appendChild(r2.b);box.appendChild(card);
+  var homecard=home.querySelector(".homecard");
+  if(homecard&&homecard.parentNode===home)
+    home.insertBefore(box,homecard.nextSibling);
+  else home.insertBefore(box,home.firstChild);
+  return true;
+}
+
+/* ===== 3) 登录注册补全面板 ===== */
+var ui={tab:"email",intent:"login",emailMethod:"pw",forgotVia:"email",
+  cooldowns:{},cdTimers:{},lockTimer:null};
+function field(labelText,id,type,autocomplete,placeholder){
+  var f=el("div","jz536-field");
+  var lab=el("label",null,labelText);lab.htmlFor=id;f.appendChild(lab);
+  var inp=document.createElement("input");inp.id=id;inp.type=type||"text";
+  if(autocomplete)inp.autocomplete=autocomplete;
+  if(placeholder)inp.placeholder=placeholder;
+  inp.setAttribute("aria-label",labelText);
+  f.appendChild(inp);return {f:f,inp:inp};
+}
+function codeRow(inputId,sendKind){
+  var wrap=el("div");
+  var lab=el("label",null,"验证码");lab.htmlFor=inputId;
+  lab.style.display="block";lab.style.fontSize="var(--jz-fs-caption)";
+  lab.style.color="var(--muted)";lab.style.marginBottom="4px";
+  wrap.appendChild(lab);
+  var row=el("div","jz536-coderow");
+  var inp=document.createElement("input");inp.id=inputId;inp.type="text";
+  inp.inputMode="numeric";inp.autocomplete="one-time-code";
+  inp.placeholder="6 位验证码";inp.setAttribute("aria-label","验证码");
+  inp.style.flex="1";inp.style.minHeight="44px";inp.style.padding="9px 12px";
+  inp.style.fontFamily="inherit";inp.style.fontSize="var(--jz-fs-body)";
+  inp.style.border="1px solid var(--line)";
+  inp.style.borderRadius="var(--jz-r-input)";inp.style.background="var(--card)";
+  inp.style.color="var(--ink)";inp.style.boxSizing="border-box";
+  var send=el("button","jz536-btn","获取验证码");send.type="button";
+  send.setAttribute("data-jz536-send",sendKind);
+  send.setAttribute("aria-label","获取验证码(发送服务未接入)");
+  send.addEventListener("click",function(){sendCode(sendKind,send);});
+  row.appendChild(inp);row.appendChild(send);wrap.appendChild(row);
+  var note=el("p","jz536-hint","验证码发送");note.appendChild(naTag());
+  wrap.appendChild(note);
+  return wrap;
+}
+function segRow(attr,items,current,onPick){
+  var seg=el("div","jz536-seg");seg.setAttribute("role","group");
+  items.forEach(function(it){
+    var b=el("button",it.id===current?"on":"",it.name);b.type="button";
+    b.setAttribute(attr,it.id);b.setAttribute("aria-pressed",
+      it.id===current?"true":"false");
+    b.addEventListener("click",function(){onPick(it.id);});
+    seg.appendChild(b);});
+  return seg;
+}
+function paintSeg(attr,current){
+  Array.prototype.forEach.call(
+    document.querySelectorAll("["+attr+"]"),function(b){
+      var on=b.getAttribute(attr)===current;
+      b.className=on?"on":"";b.setAttribute("aria-pressed",on?"true":"false");});
+}
+function buildLogin(){
+  if($("jz536Login"))return $("jz536Login");
+  var ov=el("div","jz536-login");ov.id="jz536Login";
+  ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
+  ov.setAttribute("aria-label","账号与登录");
+  var sheet=el("div","jz536-sheet");
+  var head=el("div","jz536-login-head");
+  head.appendChild(el("h2",null,"账号与登录"));
+  var close=el("button","jz536-btn","关闭");close.type="button";
+  close.setAttribute("data-jz536-close","1");close.setAttribute("aria-label","关闭登录面板");
+  close.addEventListener("click",closeLogin);head.appendChild(close);
+  sheet.appendChild(head);
+  var status=el("p","jz536-status");status.id="jz536LoginStatus";
+  status.setAttribute("aria-live","polite");sheet.appendChild(status);
+
+  /* tabs:邮箱 / 手机号 / 扫码 */
+  var tabs=el("div","jz536-tabs");tabs.setAttribute("role","tablist");
+  [["email","邮箱"],["phone","手机号"],["qr","扫码"]].forEach(function(t){
+    var b=el("button","jz536-tab"+(t[0]==="email"?" on":""),t[1]);b.type="button";
+    b.setAttribute("role","tab");b.setAttribute("data-jz536-tab",t[0]);
+    b.setAttribute("aria-selected",t[0]==="email"?"true":"false");
+    b.addEventListener("click",function(){switchTab(t[0]);});
+    tabs.appendChild(b);});
+  sheet.appendChild(tabs);
+
+  /* 邮箱 pane */
+  var paneEmail=el("div");paneEmail.setAttribute("data-jz536-pane","email");
+  paneEmail.appendChild(segRow("data-jz536-intent",
+    [{id:"login",name:"登录"},{id:"register",name:"注册"}],ui.intent,
+    function(id){ui.intent=id;paintSeg("data-jz536-intent",id);paintSubmit();}));
+  paneEmail.appendChild(segRow("data-jz536-email-method",
+    [{id:"pw",name:"密码"},{id:"code",name:"验证码"}],ui.emailMethod,
+    function(id){ui.emailMethod=id;paintSeg("data-jz536-email-method",id);
+      paintEmailMethod();}));
+  paneEmail.appendChild(field("邮箱","jz536Email","email","email",
+    "you@example.com").f);
+  var pwF=field("密码","jz536Pass","password","current-password","登录密码");
+  pwF.f.id="jz536PassField";paneEmail.appendChild(pwF.f);
+  var codeWrap=codeRow("jz536EmailCode","email-code");
+  codeWrap.id="jz536EmailCodeWrap";codeWrap.style.display="none";
+  paneEmail.appendChild(codeWrap);
+  var submitEmail=el("button","jz536-btn pri jz536-wide","登录");
+  submitEmail.type="button";submitEmail.setAttribute("data-jz536-submit","email");
+  submitEmail.addEventListener("click",submitEmailAuth);
+  paneEmail.appendChild(submitEmail);
+  paneEmail.appendChild(el("p","jz536-hint",
+    "邮箱密码登录/注册走聚智服务器真实接口(邮箱作为账号名);验证码方式见上方标注。"));
+  sheet.appendChild(paneEmail);
+
+  /* 手机号 pane */
+  var panePhone=el("div");panePhone.setAttribute("data-jz536-pane","phone");
+  panePhone.style.display="none";
+  panePhone.appendChild(field("手机号","jz536Phone","tel","tel",
+    "11 位手机号").f);
+  panePhone.appendChild(codeRow("jz536PhoneCode","phone-code"));
+  var submitPhone=el("button","jz536-btn pri jz536-wide","手机号登录 / 注册");
+  submitPhone.type="button";submitPhone.setAttribute("data-jz536-submit","phone");
+  submitPhone.addEventListener("click",submitPhoneAuth);
+  panePhone.appendChild(submitPhone);
+  var phNote=el("p","jz536-hint","手机号验证码注册/登录");phNote.appendChild(naTag());
+  panePhone.appendChild(phNote);
+  sheet.appendChild(panePhone);
+
+  /* 扫码 pane */
+  var paneQr=el("div");paneQr.setAttribute("data-jz536-pane","qr");
+  paneQr.style.display="none";
+  var qr=el("div","jz536-qr");qr.setAttribute("data-jz536-qr","1");
+  qr.setAttribute("role","img");
+  qr.setAttribute("aria-label","扫码登录二维码占位,扫码服务未接入");
+  paneQr.appendChild(qr);
+  var qrNote=el("p","jz536-hint","扫码登录");qrNote.appendChild(naTag());
+  qrNote.appendChild(document.createTextNode(
+    " 上图只是占位图案,扫它不会登录;等服务端扫码通道接上后换成真二维码。"));
+  paneQr.appendChild(qrNote);
+  var qrRefresh=el("button","jz536-btn jz536-wide","刷新二维码");
+  qrRefresh.type="button";qrRefresh.setAttribute("data-jz536-qr-refresh","1");
+  qrRefresh.addEventListener("click",function(){
+    S.qrSeed++;paintQr();
+    toast536("占位图案已刷新。扫码登录未接入·需服务端,现在扫码不会登录");});
+  paneQr.appendChild(qrRefresh);
+  sheet.appendChild(paneQr);
+
+  /* 忘记密码 */
+  var forgotBtn=el("button","jz536-linkbtn","忘记密码?");forgotBtn.type="button";
+  forgotBtn.setAttribute("data-jz536-forgot-toggle","1");
+  forgotBtn.setAttribute("aria-expanded","false");
+  forgotBtn.addEventListener("click",function(){
+    var sec=$("jz536Forgot");if(!sec)return;
+    var open=sec.style.display==="none";
+    sec.style.display=open?"":"none";
+    forgotBtn.setAttribute("aria-expanded",open?"true":"false");});
+  sheet.appendChild(forgotBtn);
+  var forgot=el("div");forgot.id="jz536Forgot";forgot.style.display="none";
+  forgot.appendChild(el("h3",null,"忘记密码 / 重置密码"));
+  forgot.appendChild(segRow("data-jz536-forgot-via",
+    [{id:"email",name:"邮箱验证码"},{id:"phone",name:"手机号验证码"}],
+    ui.forgotVia,function(id){ui.forgotVia=id;
+      paintSeg("data-jz536-forgot-via",id);}));
+  forgot.appendChild(field("邮箱或手机号","jz536ForgotId","text","username",
+    "注册时用的邮箱或手机号").f);
+  forgot.appendChild(codeRow("jz536ForgotCode","forgot-code"));
+  forgot.appendChild(field("新密码","jz536ForgotPass","password",
+    "new-password","重置后的新密码").f);
+  var submitForgot=el("button","jz536-btn pri jz536-wide","重置密码");
+  submitForgot.type="button";submitForgot.setAttribute("data-jz536-submit","forgot");
+  submitForgot.addEventListener("click",submitForgotAuth);
+  forgot.appendChild(submitForgot);
+  var fgNote=el("p","jz536-hint","验证码重置密码");fgNote.appendChild(naTag());
+  forgot.appendChild(fgNote);
+  sheet.appendChild(forgot);
+
+  /* 记住登录 + 协议 */
+  var remRow=el("label","jz536-checkrow");
+  var rem=document.createElement("input");rem.type="checkbox";rem.id="jz536Remember";
+  rem.checked=S.remember;rem.setAttribute("aria-label","记住登录");
+  rem.addEventListener("change",function(){S.remember=rem.checked;persist();
+    toast536(rem.checked?"已记住登录状态(本机)":"已取消记住登录");});
+  remRow.appendChild(rem);remRow.appendChild(el("span",null,"记住登录"));
+  sheet.appendChild(remRow);
+  var agreeRow=el("label","jz536-checkrow");
+  var agree=document.createElement("input");agree.type="checkbox";agree.id="jz536Agree";
+  agree.setAttribute("aria-label","同意用户协议与隐私政策");
+  agree.addEventListener("change",paintGate);
+  agreeRow.appendChild(agree);
+  var agreeTxt=el("span",null,"我已阅读并同意");
+  var agrBtn=el("button","jz536-linkbtn","《用户协议》");agrBtn.type="button";
+  agrBtn.setAttribute("data-jz536-agreement","1");
+  agrBtn.addEventListener("click",function(e){e.preventDefault();showAgreement();});
+  var privBtn=el("button","jz536-linkbtn","《隐私政策》");privBtn.type="button";
+  privBtn.setAttribute("data-jz536-privacy","1");
+  privBtn.addEventListener("click",function(e){e.preventDefault();
+    if(typeof window.openPrivacy==="function")window.openPrivacy();
+    else toast536("隐私政策在 设置 → 隐私与分享 里查看");});
+  agreeTxt.appendChild(agrBtn);agreeTxt.appendChild(document.createTextNode("与"));
+  agreeTxt.appendChild(privBtn);
+  agreeRow.appendChild(agreeTxt);sheet.appendChild(agreeRow);
+  var msg=el("p","jz536-msg");msg.id="jz536AuthMsg";
+  msg.setAttribute("aria-live","polite");sheet.appendChild(msg);
+
+  /* 先用本机 */
+  var localBtn=el("button","jz536-btn jz536-wide","先用本机(不登录)");
+  localBtn.type="button";localBtn.setAttribute("data-jz536-local","1");
+  localBtn.addEventListener("click",useLocalMode);
+  sheet.appendChild(localBtn);
+  sheet.appendChild(el("p","jz536-hint",
+    "本机模式数据只存这台设备,随时可回来登录同步。"));
+
+  /* 第三方登录 */
+  var thirdHead=el("h3",null,"第三方登录");thirdHead.appendChild(naTag());
+  sheet.appendChild(thirdHead);
+  var third=el("div","jz536-third");
+  [["wechat","微信"],["google","Google"],["apple","Apple"]].forEach(function(t){
+    var b=el("button","jz536-btn",t[1]);b.type="button";
+    b.setAttribute("data-jz536-third",t[0]);
+    b.setAttribute("aria-label",t[1]+"登录(未接入)");
+    b.addEventListener("click",function(){
+      toast536(t[1]+"登录未接入·需服务端:第三方授权通道还没接上,"+
+        "请先用邮箱密码登录或先用本机");});
+    third.appendChild(b);});
+  sheet.appendChild(third);
+
+  /* 多账号切换 */
+  sheet.appendChild(el("h3",null,"多账号切换"));
+  var acctList=el("div");acctList.id="jz536AcctList";sheet.appendChild(acctList);
+  var acctAdd=el("button","jz536-btn jz536-wide","添加账号");
+  acctAdd.type="button";acctAdd.setAttribute("data-jz536-acct-add","1");
+  acctAdd.addEventListener("click",function(){switchTab("email");
+    var e=$("jz536Email");if(e){e.value="";e.focus();}
+    toast536("在上方邮箱页登录新账号,成功后会加入本机账号列表");});
+  sheet.appendChild(acctAdd);
+  sheet.appendChild(el("p","jz536-hint",
+    "本机只记账号名/昵称/头像字/登录方式/时间,不保存明文密码;"+
+    "切换后需重新输入密码登录验证。"));
+
+  /* 设备管理 */
+  var devHead=el("h3",null,"设备管理");devHead.appendChild(naTag());
+  sheet.appendChild(devHead);
+  var devList=el("div");devList.id="jz536DeviceList";sheet.appendChild(devList);
+  var devRefresh=el("button","jz536-btn jz536-wide","刷新设备列表");
+  devRefresh.type="button";devRefresh.setAttribute("data-jz536-devices-refresh","1");
+  devRefresh.addEventListener("click",function(){renderDevices();
+    toast536("已刷新本机设备;其他设备的服务端列表未接入·需服务端");});
+  sheet.appendChild(devRefresh);
+
+  /* 首登昵称头像 */
+  sheet.appendChild(el("h3",null,"昵称与头像(首登设置)"));
+  var profRow=el("div","jz536-acct");
+  var avatar=el("span","jz536-avatar","我");avatar.id="jz536AvatarPreview";
+  profRow.appendChild(avatar);
+  var profMain=el("div","jz536-acct-main");
+  profMain.appendChild(el("div","jz536-acct-sub",
+    "登录后在这里设置昵称和头像字,会同步到本机资料。"));
+  profRow.appendChild(profMain);sheet.appendChild(profRow);
+  sheet.appendChild(field("昵称","jz536Nickname","text","nickname",
+    "显示给别人看的名字").f);
+  sheet.appendChild(field("头像字(1 个字)","jz536AvatarChar","text","",
+    "例如:聚").f);
+  var profSave=el("button","jz536-btn jz536-wide","保存昵称头像");
+  profSave.type="button";profSave.setAttribute("data-jz536-profile-save","1");
+  profSave.addEventListener("click",saveProfile);
+  sheet.appendChild(profSave);
+
+  /* 账号管理:换绑/改密/注销 */
+  sheet.appendChild(el("h3",null,"账号管理"));
+  var rebind=el("button","jz536-btn jz536-wide","换绑邮箱 / 手机号");
+  rebind.type="button";rebind.setAttribute("data-jz536-rebind","1");
+  rebind.appendChild(naTag());
+  rebind.addEventListener("click",function(){
+    toast536("换绑未接入·需服务端:换绑要先验证旧邮箱/手机号,"+
+      "服务端验证通道还没接上");});
+  sheet.appendChild(rebind);
+  var changepw=el("button","jz536-btn jz536-wide","修改密码");
+  changepw.type="button";changepw.setAttribute("data-jz536-changepw","1");
+  changepw.appendChild(naTag());
+  changepw.addEventListener("click",function(){
+    toast536("聚智服务器改密未接入·需服务端:服务器还没提供改密接口");});
+  sheet.appendChild(changepw);
+  var del=el("button","jz536-btn danger jz536-wide","注销账号");
+  del.type="button";del.setAttribute("data-jz536-delete","1");
+  del.addEventListener("click",deleteAccount);
+  sheet.appendChild(del);
+  sheet.appendChild(el("p","jz536-hint",
+    "电脑主机账号注销走现有主机删除接口(登录主机后可用);"+
+    "聚智服务器账号自助注销未接入·需服务端,目前只能退出登录。"));
+
+  /* 帮助客服 */
+  var help=el("button","jz536-btn jz536-wide","帮助与客服");
+  help.type="button";help.setAttribute("data-jz536-help","1");
+  help.addEventListener("click",openHelp);
+  sheet.appendChild(help);
+  sheet.appendChild(el("p","jz536-hint",
+    "帮助页可问 AI 主持人;意见反馈保存在本机,可在数据管理里导出。"));
+
+  ov.appendChild(sheet);
+  ov.addEventListener("keydown",function(e){
+    if(e.key==="Escape"){e.preventDefault();closeLogin();}});
+  document.body.appendChild(ov);
+  paintQr();
+  return ov;
+}
+function switchTab(tab){
+  ui.tab=tab;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-jz536-tab]"),
+    function(b){var on=b.getAttribute("data-jz536-tab")===tab;
+      b.className="jz536-tab"+(on?" on":"");
+      b.setAttribute("aria-selected",on?"true":"false");});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-jz536-pane]"),
+    function(p){p.style.display=
+      p.getAttribute("data-jz536-pane")===tab?"":"none";});
+}
+function paintEmailMethod(){
+  var pw=$("jz536PassField"),code=$("jz536EmailCodeWrap");
+  if(pw)pw.style.display=ui.emailMethod==="pw"?"":"none";
+  if(code)code.style.display=ui.emailMethod==="code"?"":"none";
+  paintSubmit();
+}
+function paintSubmit(){
+  var b=document.querySelector('[data-jz536-submit="email"]');
+  if(b)b.textContent=(ui.intent==="register"?"注册":"登录")+
+    (ui.emailMethod==="code"?"(验证码)":"");
+  paintGate();
+}
+function lockRemainSec(){
+  return Math.max(0,Math.ceil((S.lockUntil-Date.now())/1000));}
+function paintGate(){
+  var agree=$("jz536Agree"),agreed=!!(agree&&agree.checked);
+  var locked=lockRemainSec()>0;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-jz536-submit]"),
+    function(b){b.disabled=!agreed||locked;
+      b.setAttribute("aria-disabled",(!agreed||locked)?"true":"false");});
+  var msg=$("jz536AuthMsg");
+  if(msg&&locked)msg.textContent="失败次数过多,已锁定,请 "+lockRemainSec()+
+    " 秒后再试(防刷保护)。";
+  else if(msg&&!agreed&&msg.getAttribute("data-jz536-keep")!=="1")
+    msg.textContent="先勾选同意《用户协议》与《隐私政策》才能提交。";
+  else if(msg&&agreed&&msg.getAttribute("data-jz536-keep")!=="1")
+    msg.textContent="";
+}
+function setMsg(t){var msg=$("jz536AuthMsg");
+  if(msg){msg.textContent=t;msg.setAttribute("data-jz536-keep","1");}}
+function recordFail(){
+  S.fails++;
+  if(S.fails>=MAX_FAILS){S.lockUntil=Date.now()+LOCK_SEC*1000;S.fails=0;
+    persist();startLockTicker();
+    setMsg("失败次数过多,已锁定 "+LOCK_SEC+" 秒,请稍后再试(防刷保护)。");
+    paintGate();return true;}
+  persist();
+  setMsg("还可尝试 "+(MAX_FAILS-S.fails)+" 次,超过将锁定 "+LOCK_SEC+" 秒。");
+  return false;
+}
+function startLockTicker(){
+  if(ui.lockTimer)clearInterval(ui.lockTimer);
+  ui.lockTimer=setInterval(function(){
+    if(lockRemainSec()<=0){clearInterval(ui.lockTimer);ui.lockTimer=null;
+      var msg=$("jz536AuthMsg");
+      if(msg){msg.removeAttribute("data-jz536-keep");msg.textContent="";}
+      paintGate();}
+    else paintGate();},1000);
+}
+function sendCode(kind,btn){
+  if(ui.cooldowns[kind]>0){
+    toast536("验证码发送太频繁,请 "+ui.cooldowns[kind]+" 秒后再试");return false;}
+  ui.cooldowns[kind]=COOLDOWN_SEC;
+  var paint=function(){
+    if(!btn)return;
+    if(ui.cooldowns[kind]>0){btn.disabled=true;
+      btn.textContent=ui.cooldowns[kind]+" 秒后重发";}
+    else{btn.disabled=false;btn.textContent="获取验证码";}};
+  paint();
+  if(ui.cdTimers[kind])clearInterval(ui.cdTimers[kind]);
+  ui.cdTimers[kind]=setInterval(function(){
+    ui.cooldowns[kind]--;
+    if(ui.cooldowns[kind]<=0){ui.cooldowns[kind]=0;
+      clearInterval(ui.cdTimers[kind]);ui.cdTimers[kind]=null;}
+    paint();},1000);
+  toast536("验证码发送未接入·需服务端:短信/邮件发送服务还没接上,"+
+    "这次不会真的发码;60 秒倒计时是本地防刷。");
+  setMsg("验证码发送未接入·需服务端,不会真的发码,请改用邮箱密码登录。");
+  return true;
+}
+function addAccount(rec){
+  if(!rec||!rec.username)return false;
+  var found=null;
+  S.accounts.forEach(function(a){if(a.username===rec.username)found=a;});
+  var entry={username:String(rec.username),
+    nickname:String(rec.nickname||S.nickname||""),
+    avatarChar:String(rec.avatarChar||S.avatarChar||"").slice(0,2),
+    method:String(rec.method||"邮箱密码"),ts:Date.now()};
+  if(found)Object.assign(found,entry);else S.accounts.push(entry);
+  persist();renderAccounts();ensureSettingsRows();
+  return true;
+}
+function switchAccount(username){
+  var acct=null;
+  S.accounts.forEach(function(a){if(a.username===username)acct=a;});
+  if(!acct){toast536("本机账号列表里没有这个账号");return false;}
+  var c=cfg();
+  c.username=acct.username;
+  c.displayName=acct.nickname||"";
+  c.token=""; /* 本机不存密码/token,切换后必须重新登录验证 */
+  S.localMode=false;S.nickname=acct.nickname||S.nickname;
+  S.avatarChar=acct.avatarChar||S.avatarChar;
+  persist();renderServerRow536();
+  renderLoginDynamic();ensureSettingsRows();
+  toast536("已切换到账号 "+acct.username+
+    "(本机不保存密码,请输入密码重新登录验证)");
+  switchTab("email");
+  var e=$("jz536Email");if(e)e.value=acct.username;
+  return true;
+}
+function removeAccount(username){
+  S.accounts=S.accounts.filter(function(a){return a.username!==username;});
+  persist();renderAccounts();
+  toast536("已从本机列表移除 "+username+"(服务器账号本身不受影响)");
+  return true;
+}
+function renderAccounts(){
+  var list=$("jz536AcctList");if(!list)return;
+  while(list.firstChild)list.removeChild(list.firstChild);
+  if(!S.accounts.length){
+    list.appendChild(el("p","jz536-hint",
+      "本机还没有存过账号,邮箱登录成功后会出现在这里。"));return;}
+  var c=cfg();
+  S.accounts.forEach(function(a){
+    var row=el("div","jz536-acct");
+    row.setAttribute("data-jz536-acct",a.username);
+    row.appendChild(el("span","jz536-avatar",
+      (a.avatarChar||a.nickname||a.username||"聚").slice(0,1)));
+    var main=el("div","jz536-acct-main");
+    main.appendChild(el("div","jz536-acct-name",
+      (a.nickname?a.nickname+" ":"")+a.username+
+      (c.username===a.username?"(当前)":"")));
+    main.appendChild(el("div","jz536-acct-sub",
+      a.method+" · "+new Date(a.ts||Date.now()).toLocaleString()));
+    row.appendChild(main);
+    var sw=el("button","jz536-btn","切换");sw.type="button";
+    sw.setAttribute("data-jz536-acct-switch",a.username);
+    sw.setAttribute("aria-label","切换到账号 "+a.username);
+    sw.addEventListener("click",function(){switchAccount(a.username);});
+    row.appendChild(sw);
+    var rm=el("button","jz536-btn","移除");rm.type="button";
+    rm.setAttribute("data-jz536-acct-remove",a.username);
+    rm.setAttribute("aria-label","从本机列表移除账号 "+a.username);
+    rm.addEventListener("click",function(){removeAccount(a.username);});
+    row.appendChild(rm);
+    list.appendChild(row);});
+}
+function deviceName(){
+  var p=(navigator&&navigator.platform)||"";
+  return "本机设备"+(p?"("+p+")":"");
+}
+function renderDevices(){
+  var list=$("jz536DeviceList");if(!list)return;
+  while(list.firstChild)list.removeChild(list.firstChild);
+  var row=el("div","jz536-acct");
+  row.setAttribute("data-jz536-device",S.deviceId);
+  row.appendChild(el("span","jz536-avatar","机"));
+  var main=el("div","jz536-acct-main");
+  main.appendChild(el("div","jz536-acct-name",deviceName()+"(当前设备)"));
+  main.appendChild(el("div","jz536-acct-sub",
+    "设备标识 "+S.deviceId+" · 本机记录"));
+  row.appendChild(main);list.appendChild(row);
+  var note=el("p","jz536-hint","其他设备列表与远程下线");
+  note.appendChild(naTag());list.appendChild(note);
+}
+function paintQr(){
+  var qr=document.querySelector("[data-jz536-qr]");if(!qr)return;
+  while(qr.firstChild)qr.removeChild(qr.firstChild);
+  var seed=S.qrSeed*2654435761>>>0;
+  function rnd(){seed=(seed*1103515245+12345)>>>0;return seed/4294967296;}
+  for(var y=0;y<21;y++)for(var x=0;x<21;x++){
+    var cell=el("div","jz536-qr-cell");
+    var finder=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);
+    var on;
+    if(finder){var fx=x>13?x-14:x,fy=y>13?y-14:y;
+      on=(fx===0||fx===6||fy===0||fy===6||(fx>1&&fx<5&&fy>1&&fy<5));}
+    else on=rnd()>0.52;
+    if(on)cell.className="jz536-qr-cell on";
+    qr.appendChild(cell);}
+}
+function renderLoginDynamic(){
+  var status=$("jz536LoginStatus"),c=cfg();
+  if(status)status.textContent=c.token?
+    ("当前已登录:"+(c.displayName||c.username||"")+"(@"+(c.username||"")+")"):
+    (S.localMode?"当前是本机模式(未登录),数据只存这台设备。":
+      "当前未登录。邮箱密码可真实登录聚智服务器,也可以先用本机。");
+  var rem=$("jz536Remember");if(rem)rem.checked=S.remember;
+  var nick=$("jz536Nickname");if(nick&&!nick.value)nick.value=S.nickname||"";
+  var avc=$("jz536AvatarChar");if(avc&&!avc.value)avc.value=S.avatarChar||"";
+  var prev=$("jz536AvatarPreview");
+  if(prev)prev.textContent=(S.avatarChar||S.nickname||"我").slice(0,1);
+  renderAccounts();renderDevices();paintGate();
+  if(lockRemainSec()>0)startLockTicker();
+}
+function openLogin(tab){
+  var ov=buildLogin();
+  ov.classList.add("open");
+  if(tab)switchTab(tab);
+  paintEmailMethod();renderLoginDynamic();
+  return true;
+}
+function closeLogin(){
+  var ov=$("jz536Login");if(ov)ov.classList.remove("open");}
+function useLocalMode(){
+  S.localMode=true;persist();closeLogin();ensureSettingsRows();
+  toast536("已切换为本机模式:数据只存这台设备,随时可回来登录");
+  return true;
+}
+function showAgreement(){
+  var text="用户协议(页内说明):聚智是个人 AI 智能体工具。"+
+    "你用自己的模型账号/渠道生成的内容归你所有;请勿用本工具做违法违规的事;"+
+    "未接入的功能会如实标注,不会假装可用。正式协议文本以商店上架版本为准。";
+  if(typeof window.infoPage==="function")window.infoPage("用户协议",text);
+  else toast536(text);
+}
+function saveProfile(){
+  var nick=$("jz536Nickname"),avc=$("jz536AvatarChar");
+  S.nickname=nick?nick.value.trim().slice(0,40):S.nickname;
+  S.avatarChar=avc?avc.value.trim().slice(0,2):S.avatarChar;
+  var st=settings();
+  if(st){if(!st.profile)st.profile={userName:"",hostName:"",avatarChar:"",greeting:""};
+    if(S.nickname)st.profile.userName=S.nickname;
+    if(S.avatarChar)st.profile.avatarChar=S.avatarChar;}
+  var c=cfg();
+  if(c.username)addAccount({username:c.username,nickname:S.nickname,
+    avatarChar:S.avatarChar,method:"邮箱密码"});
+  persist();renderLoginDynamic();
+  toast536("昵称头像已保存到本机资料");
+  return true;
+}
+function deleteAccount(){
+  var st=settings(),remote=st&&st.remote;
+  if(remote&&remote.token&&typeof window.openDeleteAccount==="function"){
+    closeLogin();window.openDeleteAccount();return true;}
+  toast536("聚智服务器账号自助注销未接入·需服务端,目前只能退出登录;"+
+    "电脑主机账号注销需先登录主机,再走主机删除接口");
+  setMsg("注销:主机账号走现有删除接口(登录主机后);"+
+    "聚智服务器账号自助注销未接入·需服务端。");
+  return false;
+}
+function openHelp(){
+  closeLogin();
+  if(typeof window.openSheet==="function"&&
+     typeof window.showSetView==="function"){
+    window.openSheet();window.showSetView("help");return true;}
+  toast536("帮助在 设置 → 使用帮助;反馈保存在本机,可在数据管理里导出");
+  return false;
+}
+function guardSubmit(){
+  var agree=$("jz536Agree");
+  if(!agree||!agree.checked){
+    toast536("先勾选同意《用户协议》与《隐私政策》才能提交");return false;}
+  if(lockRemainSec()>0){
+    toast536("失败次数过多,已锁定,请 "+lockRemainSec()+" 秒后再试");return false;}
+  return true;
+}
+/* 既有 serverApi/v4ApplyServerUser 在块2 IIFE 闭包内未挂 window;
+   此处按同一协议实现:同默认地址、同 DB.settings.server 落字段。
+   若将来原函数暴露到 window,优先走原函数。 */
+var SERVER_DEFAULT="https://li.tail6660a0.ts.net";
+function serverBase536(){
+  return String(cfg().address||SERVER_DEFAULT).replace(/\/+$/,"");}
+function renderServerRow536(){
+  var rv=$("rowValServer");if(!rv)return;
+  var c=cfg();
+  rv.textContent=c.token?("已登录 "+(c.username||"")):"未登录";
+}
+function applyServerUser(d){
+  if(typeof window.v4ApplyServerUser==="function"){
+    window.v4ApplyServerUser(d);return;}
+  var c=cfg(),u=(d&&d.user)||{};
+  if(d&&d.token)c.token=d.token;
+  c.userId=String(u.id||c.userId||"");
+  c.username=String(u.username||c.username||"");
+  c.displayName=String(u.displayName||c.displayName||"");
+  c.porchCode=String(u.porchCode||c.porchCode||"");
+  persist();renderServerRow536();
+}
+function serverAuth(path,username,password){
+  if(typeof window.serverApi==="function")
+    return window.serverApi(path,{method:"POST",
+      body:{username:username,password:password},auth:false});
+  return fetch(serverBase536()+path,{method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({username:username,password:password})})
+    .then(function(res){
+      return res.json().catch(function(){return null;})
+        .then(function(d){
+          if(!res.ok||!d||d.ok===false){
+            var msg=(d&&typeof d.error==="string"&&d.error)||
+              (d&&d.error&&d.error.message)||(d&&d.message)||
+              (d&&d.code)||("HTTP "+res.status);
+            var err=new Error(msg);err.status=res.status;throw err;}
+          return d;});},
+      function(e){
+        throw new Error("连不上聚智服务器("+serverBase536()+"):"+
+          ((e&&e.message)||e));});
+}
+function submitEmailAuth(){
+  if(!guardSubmit())return Promise.resolve(false);
+  var email=($("jz536Email")||{}).value||"";
+  email=email.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    setMsg("邮箱格式不对,请检查后再提交。");
+    toast536("邮箱格式不对");return Promise.resolve(false);}
+  if(ui.emailMethod==="code"){
+    toast536("邮箱验证码登录未接入·需服务端:发码服务还没接上,"+
+      "请切换到密码方式登录");
+    setMsg("邮箱验证码登录未接入·需服务端,请用密码登录。");
+    return Promise.resolve(false);}
+  var pass=($("jz536Pass")||{}).value||"";
+  if(!pass){setMsg("先输入密码。");toast536("先输入密码");
+    return Promise.resolve(false);}
+  var path=ui.intent==="register"?"/api/register":"/api/login";
+  var label=ui.intent==="register"?"注册":"登录";
+  setMsg(label+"中…");
+  return serverAuth(path,email,pass)
+    .then(function(d){
+      applyServerUser(d);
+      S.fails=0;S.lockUntil=0;S.localMode=false;
+      var c=cfg();
+      addAccount({username:c.username||email,
+        nickname:c.displayName||S.nickname,avatarChar:S.avatarChar,
+        method:"邮箱密码"});
+      persist();renderLoginDynamic();ensureSettingsRows();
+      var msg=$("jz536AuthMsg");
+      if(msg){msg.removeAttribute("data-jz536-keep");
+        msg.textContent=label+"成功,欢迎 "+(c.displayName||c.username||email)+
+          (S.nickname?"":"。首次登录可在下方设置昵称与头像。");}
+      toast536(label+"成功,欢迎 "+(c.displayName||c.username||email));
+      return true;})
+    .catch(function(e){
+      var locked=recordFail();
+      if(!locked)setMsg(label+"失败:"+(e&&e.message?e.message:e)+
+        "。还可尝试 "+(MAX_FAILS-S.fails)+" 次。");
+      toast536(label+"失败:"+(e&&e.message?e.message:e));
+      paintGate();
+      return false;});
+}
+function submitPhoneAuth(){
+  if(!guardSubmit())return false;
+  var phone=(($("jz536Phone")||{}).value||"").trim();
+  if(!/^\+?\d{6,15}$/.test(phone)){
+    setMsg("手机号格式不对,请检查后再提交。");
+    toast536("手机号格式不对");return false;}
+  toast536("手机号验证码登录/注册未接入·需服务端:短信发送服务还没接上,"+
+    "请先用邮箱密码登录或先用本机");
+  setMsg("手机号验证码未接入·需服务端,不会真的发码。");
+  return false;
+}
+function submitForgotAuth(){
+  if(!guardSubmit())return false;
+  toast536("忘记密码验证码重置未接入·需服务端:发码与重置接口还没接上,"+
+    "请先用记得的密码登录,或先用本机");
+  setMsg("密码重置未接入·需服务端。");
+  return false;
+}
+function state(){
+  var c=cfg(),cds={};
+  Object.keys(ui.cooldowns).forEach(function(k){cds[k]=ui.cooldowns[k];});
+  return {version:VERSION,langs:LANGS.slice(),onboarded:S.onboarded,
+    localMode:S.localMode,remember:S.remember,
+    accounts:S.accounts.map(function(a){return Object.assign({},a);}),
+    nickname:S.nickname,avatarChar:S.avatarChar,fails:S.fails,
+    locked:lockRemainSec()>0,lockRemainSec:lockRemainSec(),
+    cooldowns:cds,currentUser:c.username||"",loggedIn:!!c.token,
+    tab:ui.tab,intent:ui.intent,emailMethod:ui.emailMethod,
+    onboardIndex:obIndex,notConnected:NOT_CONNECTED.slice()};
+}
+
+/* ===== 初始化 ===== */
+function init(){
+  loadMirror();applyToDB();
+  normalizeLang();ensureSettingsRows();
+  if(shouldShowOnboarding())showOnboarding();
+}
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",function(){setTimeout(init,50);});
+else setTimeout(init,50);
+setTimeout(function(){loadMirror();applyToDB();normalizeLang();
+  ensureSettingsRows();},1200);
+window.__jz536={version:VERSION,langs:LANGS.slice(),
+  showOnboarding:showOnboarding,hideOnboarding:hideOnboarding,
+  finishOnboarding:finishOnboarding,goSlide:goSlide,
+  shouldShowOnboarding:shouldShowOnboarding,
+  openLogin:openLogin,closeLogin:closeLogin,switchTab:switchTab,
+  normalizeLang:normalizeLang,ensureSettingsRows:ensureSettingsRows,
+  addAccount:addAccount,switchAccount:switchAccount,
+  removeAccount:removeAccount,sendCode:sendCode,
+  submitEmailAuth:submitEmailAuth,submitPhoneAuth:submitPhoneAuth,
+  submitForgotAuth:submitForgotAuth,useLocalMode:useLocalMode,
+  saveProfile:saveProfile,deleteAccount:deleteAccount,
+  SLIDES:SLIDES.map(function(s){return{key:s.key,title:s.title};}),
+  NOT_CONNECTED:NOT_CONNECTED.slice(),state:state,
+  note:"界面语言只zh/en,维语是技能不作界面语言;5屏引导新装自动出、设置可重看;"+
+    "邮箱密码接服务器真接口,主机注销接现有删除接口,其余无后端项标注未接入·需服务端"};
+})();
+</script>
+
+<!-- ===== jz537 v4.50.0:App 管理员层(聚智 1.26.9) =====
+  口径:登录页/面板绝不出现管理员字样/入口/选项,管理员走普通登录框;
+  登录响应 user.role/mustChangePassword 落 DB.settings.server(cfg.role/
+  cfg.mustChangePassword),另加 localStorage 镜像 jz537.state.v1
+  (normalizeDataset 白名单会丢 server 未知字段,镜像保证重启不丢,
+  仅当 token 在且 username 与镜像一致时恢复;退出登录清 role+镜像)。
+  捕获路径三条,任一命中即同步:
+  1) 定义/包装 window.v4ApplyServerUser(jz536 面板优先走它;原函数在
+     块2 IIFE 闭包内未挂 window,故此处按同协议实现落字段,若已有则包装);
+  2) fetch 观察器:sp-server 设置页登录走闭包内 v4ApplyServerUser,
+     层脚本够不着,观察 /api/login|/api/register 响应克隆读取 role;
+  3) 启动时已有 token 但 role 未知(旧版本登录态):静默探
+     GET /api/admin/status,200 视为管理员,失败不打扰、不假装。
+  接口走现有 window.__v400.serverApi(同 base/同 Bearer);改密走直连
+  fetch,避免 serverApi 在 401 时清 token 把人登出(旧密填错不该掉线)。
+  设置首页仅 role==='admin' 且已登录时生成管理员标识行+入口,
+  非管理员/未登录 DOM 不生成。mustChangePassword 时弹改密框,
+  未改密前管理员面板禁用并提示先改密。接口失败人话 toast,不假装成功。 -->
+<style id="jz537-style">
+.jz537-setgrp{font-size:var(--jz-fs-caption);font-weight:700;color:var(--accent);
+  margin:14px 2px 6px;letter-spacing:.08em}
+.jz537-setcard{border:1px solid var(--line);border-radius:var(--r-md);
+  background:var(--card);padding:2px 14px;margin:0 0 6px}
+.jz537-badge{display:inline-block;font-size:var(--jz-fs-caption);color:var(--gold);
+  border:1px solid var(--line);border-radius:var(--jz506-r-chip);
+  padding:1px 8px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+.jz537-hint{font-size:var(--jz-fs-caption);color:var(--muted);line-height:1.7;margin:6px 0}
+.jz537-ov{position:fixed;inset:0;z-index:9002;display:none;align-items:flex-end;
+  justify-content:center;background:rgba(20,35,26,.42);font-family:inherit}
+.jz537-ov.open{display:flex}
+.jz537-ov.pw{z-index:9003}
+.jz537-sheet{background:var(--card);color:var(--ink);width:100%;max-width:640px;
+  max-height:92dvh;overflow-y:auto;border-radius:var(--jz-r-sheet) var(--jz-r-sheet) 0 0;
+  padding:18px 16px 30px;box-sizing:border-box}
+.jz537-sheet h2{font-size:var(--jz-fs-title);margin:0}
+.jz537-sheet h3{font-size:var(--jz-fs-head);margin:20px 0 8px;color:var(--ink)}
+.jz537-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.jz537-status{font-size:var(--jz-fs-caption);color:var(--muted);line-height:1.7;
+  margin:6px 0 10px}
+.jz537-warn{font-size:var(--jz-fs-body);color:var(--danger);line-height:1.7;
+  border:1px solid var(--danger);border-radius:var(--r-md);padding:10px 12px;margin:10px 0}
+.jz537-btn{min-height:44px;padding:10px 22px;font-family:inherit;
+  font-size:var(--jz-fs-body);border-radius:var(--jz506-r-chip);cursor:pointer;
+  border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.jz537-btn.pri{background:var(--accent);border-color:var(--accent);color:var(--card);
+  font-weight:700}
+.jz537-btn[disabled]{opacity:.45;cursor:not-allowed}
+.jz537-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.jz537-wide{width:100%;margin-top:10px}
+.jz537-row{display:flex;gap:8px;margin-top:10px}
+.jz537-row .jz537-btn{flex:1}
+.jz537-field{margin:10px 0}
+.jz537-field label{display:block;font-size:var(--jz-fs-caption);color:var(--muted);
+  margin-bottom:4px}
+.jz537-field input{width:100%;box-sizing:border-box;min-height:44px;padding:9px 12px;
+  font-family:inherit;font-size:var(--jz-fs-body);color:var(--ink);
+  border:1px solid var(--line);border-radius:var(--jz-r-input);background:var(--card)}
+.jz537-field input:focus{border-color:var(--accent);outline:none}
+.jz537-checkrow{display:flex;align-items:flex-start;gap:8px;min-height:44px;
+  font-size:var(--jz-fs-body);color:var(--ink);line-height:1.6;padding:6px 0}
+.jz537-checkrow input{width:20px;height:20px;flex:none;margin-top:2px}
+.jz537-msg{font-size:var(--jz-fs-caption);color:var(--danger);line-height:1.7;
+  min-height:20px;margin:8px 0 0}
+.jz537-box{border:1px solid var(--line-soft);border-radius:var(--r-md);
+  padding:10px 12px;margin:8px 0;font-size:var(--jz-fs-body);line-height:1.8;
+  color:var(--ink);word-break:break-word}
+.jz537-box .jz537-k{color:var(--muted)}
+.jz537-audit-row{border-bottom:1px solid var(--line-soft);padding:6px 0;
+  font-size:var(--jz-fs-caption);line-height:1.7;color:var(--ink)}
+.jz537-audit-row:last-child{border-bottom:none}
+.jz537-fs{border:none;margin:0;padding:0;min-width:0}
+.jz537-fs[disabled]{opacity:.55}
+</style>
+<script id="jz537-js">
+(function(){
+"use strict";
+var VERSION="v4.50.0";
+var LS_KEY="jz537.state.v1";
+var SERVER_DEFAULT="https://li.tail6660a0.ts.net";
+function $(id){return document.getElementById(id);}
+function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;
+  if(text!=null)n.textContent=text;return n;}
+function toast537(t){if(typeof window.toast==="function")window.toast(t);}
+function settings(){return (window.DB&&DB.settings)||null;}
+function cfg(){
+  if(typeof window.v4ServerCfg==="function"&&window.v4ServerCfg.__jz537!==true){
+    try{var c0=window.v4ServerCfg();if(c0&&typeof c0==="object")return c0;}
+    catch(e){if(window.jzCatch)window.jzCatch(e);}}
+  var st=settings();
+  if(!st)return{username:"",token:"",displayName:"",role:"",mustChangePassword:false};
+  if(!st.server||typeof st.server!=="object")
+    st.server={address:"",token:"",username:"",userId:"",displayName:"",porchCode:""};
+  return st.server;
+}
+function saveCfg(){
+  if(typeof window.saveData==="function"){try{window.saveData();}
+    catch(e){if(window.jzCatch)window.jzCatch(e);}}
+}
+function isAdmin(){var c=cfg();return !!(c.token&&c.role==="admin");}
+function mustChange(){var c=cfg();return !!(c.token&&c.mustChangePassword);}
+
+/* ===== 镜像:role/mustChangePassword 跨重启(normalize 白名单会丢) ===== */
+function persistMirror(){
+  var c=cfg();
+  try{
+    if(c.token&&(c.role||c.mustChangePassword))
+      localStorage.setItem(LS_KEY,JSON.stringify({username:c.username||"",
+        role:c.role||"",mustChangePassword:!!c.mustChangePassword}));
+    else localStorage.removeItem(LS_KEY);
+  }catch(e){if(window.jzCatch)window.jzCatch(e);}
+}
+function restoreMirror(){
+  var c=cfg();
+  if(!c.token||c.role)return;
+  try{var raw=localStorage.getItem(LS_KEY);if(!raw)return;
+    var d=JSON.parse(raw);
+    if(d&&d.username&&d.username===c.username){
+      c.role=String(d.role||"");
+      c.mustChangePassword=d.mustChangePassword===true;
+    }
+  }catch(e){if(window.jzCatch)window.jzCatch(e);}
+}
+
+/* ===== 登录响应捕获:role/mustChangePassword 落 cfg ===== */
+var promptedKey="";
+function applyRoleFrom(d){
+  if(!d||typeof d!=="object")return false;
+  var u=(d.user&&typeof d.user==="object")?d.user:{};
+  var c=cfg();
+  if(d.token)c.token=d.token;
+  if(u.id)c.userId=String(u.id);
+  if(u.username)c.username=String(u.username);
+  if(u.displayName)c.displayName=String(u.displayName);
+  if(u.porchCode)c.porchCode=String(u.porchCode);
+  if(u.role!==undefined)c.role=String(u.role||"");
+  else if(d.role!==undefined)c.role=String(d.role||"");
+  else c.role="";
+  if(u.mustChangePassword!==undefined)
+    c.mustChangePassword=u.mustChangePassword===true;
+  else if(d.mustChangePassword!==undefined)
+    c.mustChangePassword=d.mustChangePassword===true;
+  else c.mustChangePassword=false;
+  saveCfg();persistMirror();refreshEntry();
+  if(mustChange()){
+    var key=(c.username||"")+"|"+String(c.token||"").slice(-8);
+    if(promptedKey!==key){promptedKey=key;
+      setTimeout(function(){openChangePassword();},60);}
+  }
+  return true;
+}
+function clearRole(){
+  var c=cfg(),had=!!(c.role||c.mustChangePassword);
+  c.role="";c.mustChangePassword=false;promptedKey="";
+  try{localStorage.removeItem(LS_KEY);}
+  catch(e){if(window.jzCatch)window.jzCatch(e);}
+  if(had)saveCfg();
+  refreshEntry();closeAdmin();closeChangePassword();
+  return had;
+}
+
+/* 定义/包装 window.v4ApplyServerUser(jz536 面板优先走它) */
+(function wrapApply(){
+  var prev=(typeof window.v4ApplyServerUser==="function")?
+    window.v4ApplyServerUser:null;
+  if(prev&&prev.__jz537)return;
+  var fn=function(d){
+    if(prev){try{prev(d);}catch(e){if(window.jzCatch)window.jzCatch(e);}}
+    applyRoleFrom(d);
+    var rv=$("rowValServer"),c=cfg();
+    if(rv)rv.textContent=c.token?("已登录 "+(c.username||"")):"未登录";
+  };
+  fn.__jz537=true;
+  window.v4ApplyServerUser=fn;
+})();
+if(typeof window.v4ServerCfg!=="function"){
+  var cfgFn=function(){return cfg();};cfgFn.__jz537=true;
+  window.v4ServerCfg=cfgFn;
+}
+
+/* ===== 接口:优先现有 __v400.serverApi,兜底同协议直连 ===== */
+function serverBase537(){
+  return String(cfg().address||SERVER_DEFAULT).replace(/\/+$/,"");}
+function apiDirect(path,opts){
+  opts=opts||{};
+  var headers={"Content-Type":"application/json"};
+  var c=cfg();
+  if(c.token&&opts.auth!==false)headers["Authorization"]="Bearer "+c.token;
+  return fetch(serverBase537()+path,{method:opts.method||"GET",headers:headers,
+      body:opts.body!==undefined?JSON.stringify(opts.body):undefined})
+    .then(function(res){
+      return res.json().catch(function(){return null;})
+        .then(function(d){
+          if(!res.ok||!d||d.ok===false){
+            var msg=(d&&typeof d.error==="string"&&d.error)||
+              (d&&d.error&&d.error.message)||(d&&d.message)||
+              (d&&d.code)||("HTTP "+res.status);
+            var err=new Error(msg);err.status=res.status;throw err;}
+          return d;});},
+      function(e){
+        throw new Error("连不上聚智服务器("+serverBase537()+"):"+
+          ((e&&e.message)||e));});
+}
+function api(path,opts){
+  if(window.__v400&&typeof window.__v400.serverApi==="function")
+    return window.__v400.serverApi(path,opts||{});
+  if(typeof window.serverApi==="function"&&window.serverApi.__jz537!==true)
+    return window.serverApi(path,opts||{});
+  return apiDirect(path,opts);
+}
+if(typeof window.serverApi!=="function"){
+  var apiFn=function(path,opts){return api(path,opts);};
+  apiFn.__jz537=true;window.serverApi=apiFn;
+}
+
+/* fetch 观察器:闭包登录路径(sp-server)也捕获 role;退出清 role */
+(function observeFetch(){
+  if(typeof window.fetch!=="function"||window.fetch.__jz537)return;
+  var orig=window.fetch;
+  var wrapped=function(input,init){
+    var url="";
+    try{url=String((input&&input.url)||input||"");}catch(e){url="";}
+    var p=orig.apply(this,arguments);
+    if(/\/api\/(login|register|logout)(\?|$)/.test(url)&&p&&p.then){
+      p.then(function(res){
+        try{
+          if(!res||!res.ok)return;
+          if(/\/api\/logout(\?|$)/.test(url)){clearRole();return;}
+          if(res.clone){res.clone().json().then(function(d){
+            if(d&&d.ok!==false)applyRoleFrom(d);}).catch(function(){/* 非JSON响应忽略，角色保持不变 */});}
+          else if(res.json&&!res.__jz537Json){
+            var oj=res.json.bind(res);res.__jz537Json=true;
+            res.json=function(){return oj().then(function(d){
+              if(d&&d.ok!==false)applyRoleFrom(d);return d;});};
+          }
+        }catch(e){if(window.jzCatch)window.jzCatch(e);}
+      },function(){});
+    }
+    return p;
+  };
+  wrapped.__jz537=true;
+  window.fetch=wrapped;
+})();
+
+/* ===== 设置首页入口:仅管理员生成,非管理员/未登录 DOM 不生成 ===== */
+function refreshEntry(){
+  var home=$("setHome");
+  var box=$("jz537SetBox");
+  if(!isAdmin()){
+    if(box&&box.parentNode)box.parentNode.removeChild(box);
+    return false;
+  }
+  if(!home)return true;
+  if(!box){
+    box=el("div");box.id="jz537SetBox";
+    box.appendChild(el("div","jz537-setgrp","管理员"));
+    var card=el("div","jz537-setcard");
+    var b=el("button","setrow");b.type="button";
+    b.setAttribute("data-jz537-admin","1");
+    b.setAttribute("aria-label","打开管理员面板");
+    var srn=el("span","srn","管理员");
+    srn.appendChild(el("span","jz537-badge","管理员"));
+    b.appendChild(srn);
+    var srv=el("span","srv");srv.id="jz537AdminVal";b.appendChild(srv);
+    b.appendChild(el("span","chev","›"));
+    b.addEventListener("click",function(){openAdmin();});
+    card.appendChild(b);box.appendChild(card);
+  }
+  if(box.parentNode!==home){
+    var anchor=$("jz536SetBox");
+    if(anchor&&anchor.parentNode===home)
+      home.insertBefore(box,anchor.nextSibling);
+    else{
+      var homecard=home.querySelector(".homecard");
+      if(homecard&&homecard.parentNode===home)
+        home.insertBefore(box,homecard.nextSibling);
+      else home.insertBefore(box,home.firstChild);
+    }
+  }
+  var v=$("jz537AdminVal"),c=cfg();
+  if(v)v.textContent=mustChange()?"先改密":
+    ("已登录 "+(c.displayName||c.username||""));
+  return true;
+}
+
+/* ===== 管理员面板 ===== */
+function field537(labelText,id,placeholder){
+  var f=el("div","jz537-field");
+  var lab=el("label",null,labelText);lab.htmlFor=id;f.appendChild(lab);
+  var inp=document.createElement("input");inp.id=id;inp.type="text";
+  if(placeholder)inp.placeholder=placeholder;
+  inp.setAttribute("aria-label",labelText);
+  f.appendChild(inp);return f;
+}
+function buildAdmin(){
+  if($("jz537Admin"))return $("jz537Admin");
+  var ov=el("div","jz537-ov");ov.id="jz537Admin";
+  ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
+  ov.setAttribute("aria-label","管理员面板");
+  var sheet=el("div","jz537-sheet");
+  var head=el("div","jz537-head");
+  head.appendChild(el("h2",null,"管理员"));
+  var close=el("button","jz537-btn","关闭");close.type="button";
+  close.setAttribute("data-jz537-close","1");
+  close.setAttribute("aria-label","关闭管理员面板");
+  close.addEventListener("click",closeAdmin);head.appendChild(close);
+  sheet.appendChild(head);
+  var status=el("p","jz537-status");status.id="jz537AdminStatus";
+  status.setAttribute("aria-live","polite");sheet.appendChild(status);
+  var warn=el("div","jz537-warn",
+    "首次登录须先修改密码,改完才能用管理员功能。");
+  warn.id="jz537MustChangeHint";warn.style.display="none";
+  var pwBtn=el("button","jz537-btn pri jz537-wide","现在改密");
+  pwBtn.type="button";pwBtn.setAttribute("data-jz537-changepw-open","1");
+  pwBtn.addEventListener("click",function(){openChangePassword();});
+  warn.appendChild(pwBtn);sheet.appendChild(warn);
+  var msg=el("p","jz537-msg");msg.id="jz537AdminMsg";
+  msg.setAttribute("aria-live","polite");sheet.appendChild(msg);
+
+  var fs=el("fieldset","jz537-fs");fs.id="jz537AdminFieldset";
+
+  fs.appendChild(el("h3",null,"灰度 / 新版本测试"));
+  fs.appendChild(el("p","jz537-hint",
+    "切 feed 版本以服务端 flags 为准:这里保存的是服务端开关,"+
+    "App 更新检查会按服务端下发的灰度版本提示;改这里不会直接改"+
+    "本机已装版本,强制更新打开后 App 会提示必须更新。"));
+  fs.appendChild(field537("灰度 feed 版本(grayFeedVersion)",
+    "jz537GrayFeed","例如 1.26.9"));
+  var forceRow=el("label","jz537-checkrow");
+  var force=document.createElement("input");force.type="checkbox";
+  force.id="jz537ForceUpdate";force.setAttribute("aria-label","强制更新");
+  forceRow.appendChild(force);
+  forceRow.appendChild(el("span",null,"强制更新(forceUpdate)"));
+  fs.appendChild(forceRow);
+  fs.appendChild(field537("回滚提示(rollbackNotice)",
+    "jz537RollbackNotice","需要回滚时给用户看的提示,可空"));
+  fs.appendChild(field537("渠道提示(channelNotice)",
+    "jz537ChannelNotice","渠道公告,可空"));
+  var flagsRow=el("div","jz537-row");
+  var flagsLoad=el("button","jz537-btn","读取当前开关");flagsLoad.type="button";
+  flagsLoad.setAttribute("data-jz537-flags-load","1");
+  flagsLoad.addEventListener("click",function(){loadFlags();});
+  var flagsSave=el("button","jz537-btn pri","保存开关");flagsSave.type="button";
+  flagsSave.setAttribute("data-jz537-flags-save","1");
+  flagsSave.addEventListener("click",function(){saveFlags();});
+  flagsRow.appendChild(flagsLoad);flagsRow.appendChild(flagsSave);
+  fs.appendChild(flagsRow);
+
+  fs.appendChild(el("h3",null,"设置与渠道"));
+  var gotoRow=el("div","jz537-row");
+  var gotoSet=el("button","jz537-btn","改设置");gotoSet.type="button";
+  gotoSet.setAttribute("data-jz537-goto-settings","1");
+  gotoSet.addEventListener("click",function(){gotoSettings("home");});
+  var gotoCh=el("button","jz537-btn","管渠道");gotoCh.type="button";
+  gotoCh.setAttribute("data-jz537-goto-channels","1");
+  gotoCh.addEventListener("click",function(){gotoSettings("model");});
+  gotoRow.appendChild(gotoSet);gotoRow.appendChild(gotoCh);
+  fs.appendChild(gotoRow);
+  fs.appendChild(el("p","jz537-hint",
+    "改设置跳现有设置首页;管渠道跳现有模型页的渠道配置。"));
+
+  fs.appendChild(el("h3",null,"诊断"));
+  var diagBtn=el("button","jz537-btn jz537-wide","看诊断");diagBtn.type="button";
+  diagBtn.setAttribute("data-jz537-diag-load","1");
+  diagBtn.addEventListener("click",function(){loadDiagnostics();});
+  fs.appendChild(diagBtn);
+  var diag=el("div","jz537-box","还没读取诊断。");diag.id="jz537Diag";
+  diag.setAttribute("data-jz537-diag","1");fs.appendChild(diag);
+
+  fs.appendChild(el("h3",null,"审计"));
+  var auditBtn=el("button","jz537-btn jz537-wide","刷新审计列表");
+  auditBtn.type="button";auditBtn.setAttribute("data-jz537-audit-load","1");
+  auditBtn.addEventListener("click",function(){loadAudit();});
+  fs.appendChild(auditBtn);
+  var audit=el("div","jz537-box","还没读取审计列表。");audit.id="jz537Audit";
+  audit.setAttribute("data-jz537-audit","1");fs.appendChild(audit);
+
+  sheet.appendChild(fs);
+  ov.appendChild(sheet);
+  ov.addEventListener("keydown",function(e){
+    if(e.key==="Escape"){e.preventDefault();closeAdmin();}});
+  document.body.appendChild(ov);
+  return ov;
+}
+function setAdminMsg(t){var m=$("jz537AdminMsg");if(m)m.textContent=t||"";}
+function paintAdmin(){
+  var c=cfg(),status=$("jz537AdminStatus");
+  if(status)status.textContent=isAdmin()?
+    ("当前管理员:"+(c.displayName||c.username||"")+"(@"+(c.username||"")+")"):
+    "当前账号不是管理员。";
+  var warn=$("jz537MustChangeHint"),fs=$("jz537AdminFieldset");
+  if(warn)warn.style.display=mustChange()?"":"none";
+  if(fs)fs.disabled=mustChange();
+}
+function openAdmin(){
+  if(!isAdmin()){
+    toast537("当前账号没有管理员权限,管理员面板只对管理员账号开放");
+    refreshEntry();return false;
+  }
+  var ov=buildAdmin();
+  ov.classList.add("open");paintAdmin();setAdminMsg("");
+  if(mustChange()){
+    setAdminMsg("先改密:首次登录须修改密码,改完管理员功能才可用。");
+    toast537("先改密:改完密码才能用管理员功能");
+    return true;
+  }
+  loadFlags();loadDiagnostics();loadAudit();
+  return true;
+}
+function closeAdmin(){
+  var ov=$("jz537Admin");if(ov)ov.classList.remove("open");}
+function gotoSettings(view){
+  closeAdmin();
+  if(typeof window.openSheet==="function"&&
+     typeof window.showSetView==="function"){
+    window.openSheet();window.showSetView(view);return true;}
+  toast537(view==="model"?"渠道配置在 设置 → 模型 里":"设置在左上角菜单里打开");
+  return false;
+}
+function guardAdmin(action){
+  if(!isAdmin()){toast537("当前账号没有管理员权限,不能"+action);return false;}
+  if(mustChange()){
+    toast537("先改密:改完密码才能"+action);
+    setAdminMsg("先改密:首次登录须修改密码,改完管理员功能才可用。");
+    return false;}
+  return true;
+}
+function flagsOf(d){
+  if(!d||typeof d!=="object")return null;
+  if(d.flags&&typeof d.flags==="object")return d.flags;
+  if(d.data&&typeof d.data==="object"&&
+     (d.data.grayFeedVersion!==undefined||d.data.forceUpdate!==undefined))
+    return d.data;
+  if(d.grayFeedVersion!==undefined||d.forceUpdate!==undefined||
+     d.rollbackNotice!==undefined||d.channelNotice!==undefined)return d;
+  return null;
+}
+function fillFlags(f){
+  if(!f)return false;
+  var g=$("jz537GrayFeed"),fo=$("jz537ForceUpdate"),
+      r=$("jz537RollbackNotice"),ch=$("jz537ChannelNotice");
+  if(g)g.value=String(f.grayFeedVersion||"");
+  if(fo)fo.checked=f.forceUpdate===true;
+  if(r)r.value=String(f.rollbackNotice||"");
+  if(ch)ch.value=String(f.channelNotice||"");
+  return true;
+}
+function loadFlags(){
+  if(!guardAdmin("读取灰度开关"))return Promise.resolve(false);
+  return api("/api/admin/flags",{method:"GET"}).then(function(d){
+    if(fillFlags(flagsOf(d))){
+      setAdminMsg("已读取服务端当前开关。");return true;}
+    setAdminMsg("服务端返回里没有开关字段,没法回填,请看服务端版本。");
+    toast537("读取开关失败:服务端返回里没有开关字段");
+    return false;
+  }).catch(function(e){
+    var m="读取开关失败:"+(e&&e.message?e.message:e)+
+      "。面板里显示的不是服务端当前值,请检查网络和登录状态后重试。";
+    setAdminMsg(m);toast537(m);return false;});
+}
+function saveFlags(){
+  if(!guardAdmin("保存灰度开关"))return Promise.resolve(false);
+  var body={
+    grayFeedVersion:String(($("jz537GrayFeed")||{}).value||"").trim(),
+    forceUpdate:!!(($("jz537ForceUpdate")||{}).checked),
+    rollbackNotice:String(($("jz537RollbackNotice")||{}).value||"").trim(),
+    channelNotice:String(($("jz537ChannelNotice")||{}).value||"").trim()};
+  return api("/api/admin/flags",{method:"POST",body:body}).then(function(d){
+    fillFlags(flagsOf(d));
+    setAdminMsg("开关已保存到服务端,App 更新检查会按服务端 flags 提示。");
+    toast537("灰度开关已保存到服务端");
+    return true;
+  }).catch(function(e){
+    var m="保存失败:"+(e&&e.message?e.message:e)+
+      "。没有保存成功,服务端开关没变,请检查网络和登录状态后重试。";
+    setAdminMsg(m);toast537(m);return false;});
+}
+var DIAG_LABELS={ok:"状态",service:"服务",version:"服务端版本",
+  serverVersion:"服务端版本",uptime:"运行时间",uptimeSec:"运行秒数",
+  users:"用户数",userCount:"用户数",sessions:"会话数",sessionCount:"会话数",
+  node:"Node 版本",platform:"平台",time:"服务器时间",now:"服务器时间",
+  feedVersion:"feed 版本",grayFeedVersion:"灰度 feed 版本",
+  forceUpdate:"强制更新",channel:"渠道",memory:"内存",disk:"磁盘",
+  db:"数据库",database:"数据库",role:"角色",username:"账号",
+  admin:"管理员",isAdmin:"管理员",modules:"模块",checks:"检查项"};
+function diagValue(v){
+  if(v===true)return "是";if(v===false)return "否";
+  if(v==null)return "—";
+  if(Array.isArray(v))return v.map(diagValue).join("、")||"—";
+  if(typeof v==="object"){
+    var s;try{s=JSON.stringify(v);}catch(e){s=String(v);}
+    return s.length>200?s.slice(0,200)+"…":s;}
+  return String(v);
+}
+function renderDiagLines(box,title,d){
+  if(!d||typeof d!=="object")return;
+  var src=(d.diagnostics&&typeof d.diagnostics==="object")?d.diagnostics:
+    (d.status&&typeof d.status==="object")?d.status:
+    (d.data&&typeof d.data==="object")?d.data:d;
+  var head=el("div",null,title);head.style.fontWeight="700";
+  box.appendChild(head);
+  var shown=0;
+  Object.keys(src).forEach(function(k){
+    if(/token|password|secret|passwd|credential/i.test(k))return;
+    if(src[k]&&typeof src[k]==="object"&&!Array.isArray(src[k])&&
+       (k==="diagnostics"||k==="status"||k==="data"))return;
+    var line=el("div");
+    line.appendChild(el("span","jz537-k",(DIAG_LABELS[k]||k)+"："));
+    line.appendChild(document.createTextNode(diagValue(src[k])));
+    box.appendChild(line);shown++;});
+  if(!shown)box.appendChild(el("div",null,"服务端没返回可展示的字段。"));
+}
+function loadDiagnostics(){
+  if(!guardAdmin("看诊断"))return Promise.resolve(false);
+  var box=$("jz537Diag");
+  return Promise.all([
+    api("/api/admin/status",{method:"GET"}).then(
+      function(d){return{ok:true,d:d};},
+      function(e){return{ok:false,e:e};}),
+    api("/api/admin/diagnostics",{method:"GET"}).then(
+      function(d){return{ok:true,d:d};},
+      function(e){return{ok:false,e:e};})
+  ]).then(function(rs){
+    if(box){while(box.firstChild)box.removeChild(box.firstChild);}
+    var anyOk=false,errs=[];
+    if(rs[0].ok){anyOk=true;if(box)renderDiagLines(box,"服务状态",rs[0].d);}
+    else errs.push("状态读取失败:"+(rs[0].e&&rs[0].e.message||rs[0].e));
+    if(rs[1].ok){anyOk=true;if(box)renderDiagLines(box,"诊断详情",rs[1].d);}
+    else errs.push("诊断读取失败:"+(rs[1].e&&rs[1].e.message||rs[1].e));
+    if(errs.length){
+      var m=errs.join("；")+"。没读到的部分不会假装正常,请检查网络和登录状态后重试。";
+      if(box)box.appendChild(el("div",null,m));
+      setAdminMsg(m);toast537(m);
+    }else setAdminMsg("诊断已读取。");
+    return anyOk&&!errs.length;
+  });
+}
+function auditListOf(d){
+  if(Array.isArray(d))return d;
+  if(!d||typeof d!=="object")return null;
+  var keys=["audit","items","list","records","data","entries"];
+  for(var i=0;i<keys.length;i++)
+    if(Array.isArray(d[keys[i]]))return d[keys[i]];
+  return null;
+}
+function loadAudit(){
+  if(!guardAdmin("看审计"))return Promise.resolve(false);
+  var box=$("jz537Audit");
+  return api("/api/admin/audit?limit=50",{method:"GET"}).then(function(d){
+    var list=auditListOf(d);
+    if(!list){
+      var m="审计读取失败:服务端返回里没有审计列表字段。";
+      setAdminMsg(m);toast537(m);return false;}
+    if(box){
+      while(box.firstChild)box.removeChild(box.firstChild);
+      if(!list.length)box.appendChild(el("div",null,"暂无审计记录。"));
+      list.slice(0,50).forEach(function(it){
+        var row=el("div","jz537-audit-row");
+        if(it&&typeof it==="object"){
+          var when=it.at||it.time||it.ts||it.createdAt||"";
+          var who=it.actor||it.user||it.username||"";
+          var act=it.action||it.event||it.type||"";
+          var det=it.detail||it.message||it.note||"";
+          var parts=[];
+          if(when)parts.push(String(when));
+          if(who)parts.push(String(who));
+          if(act)parts.push(String(act));
+          if(det)parts.push(String(det));
+          row.textContent=parts.length?parts.join(" · "):
+            diagValue(it);
+        }else row.textContent=String(it);
+        box.appendChild(row);});
+    }
+    setAdminMsg("审计列表已读取,共 "+list.length+" 条。");
+    return true;
+  }).catch(function(e){
+    var m="审计读取失败:"+(e&&e.message?e.message:e)+
+      "。没有读到审计记录,请检查网络和登录状态后重试。";
+    setAdminMsg(m);toast537(m);return false;});
+}
+
+/* ===== 首登强制改密 ===== */
+function pwField(labelText,id,autocomplete){
+  var f=el("div","jz537-field");
+  var lab=el("label",null,labelText);lab.htmlFor=id;f.appendChild(lab);
+  var inp=document.createElement("input");inp.id=id;inp.type="password";
+  if(autocomplete)inp.autocomplete=autocomplete;
+  inp.setAttribute("aria-label",labelText);
+  f.appendChild(inp);return f;
+}
+function buildChangePw(){
+  if($("jz537ChangePw"))return $("jz537ChangePw");
+  var ov=el("div","jz537-ov pw");ov.id="jz537ChangePw";
+  ov.setAttribute("role","dialog");ov.setAttribute("aria-modal","true");
+  ov.setAttribute("aria-label","修改密码");
+  var sheet=el("div","jz537-sheet");
+  sheet.appendChild(el("h2",null,"修改密码"));
+  sheet.appendChild(el("p","jz537-status",
+    "首次登录须修改密码:新密码至少 10 位。改完之前管理员功能不可用。"));
+  sheet.appendChild(pwField("旧密码","jz537OldPass","current-password"));
+  sheet.appendChild(pwField("新密码(至少 10 位)","jz537NewPass","new-password"));
+  sheet.appendChild(pwField("确认新密码","jz537ConfirmPass","new-password"));
+  var msg=el("p","jz537-msg");msg.id="jz537ChangeMsg";
+  msg.setAttribute("aria-live","polite");sheet.appendChild(msg);
+  var submit=el("button","jz537-btn pri jz537-wide","确认改密");
+  submit.type="button";submit.setAttribute("data-jz537-changepw-submit","1");
+  submit.addEventListener("click",function(){submitChangePassword();});
+  sheet.appendChild(submit);
+  var later=el("button","jz537-btn jz537-wide","稍后再说");
+  later.type="button";later.setAttribute("data-jz537-changepw-later","1");
+  later.addEventListener("click",function(){
+    closeChangePassword();
+    toast537("还没改密:管理员功能仍不可用,下次打开管理员面板会再提示");});
+  sheet.appendChild(later);
+  ov.appendChild(sheet);
+  document.body.appendChild(ov);
+  return ov;
+}
+function openChangePassword(){
+  var ov=buildChangePw();ov.classList.add("open");return true;
+}
+function closeChangePassword(){
+  var ov=$("jz537ChangePw");if(ov)ov.classList.remove("open");}
+function setChangeMsg(t){var m=$("jz537ChangeMsg");if(m)m.textContent=t||"";}
+function submitChangePassword(){
+  var oldP=String(($("jz537OldPass")||{}).value||"");
+  var newP=String(($("jz537NewPass")||{}).value||"");
+  var conf=String(($("jz537ConfirmPass")||{}).value||"");
+  if(!cfg().token){
+    setChangeMsg("还没登录,先登录再改密。");toast537("还没登录,先登录再改密");
+    return Promise.resolve(false);}
+  if(!oldP){setChangeMsg("先输入旧密码。");toast537("先输入旧密码");
+    return Promise.resolve(false);}
+  if(newP.length<10){
+    setChangeMsg("新密码至少 10 位,现在只有 "+newP.length+" 位。");
+    toast537("新密码至少 10 位");return Promise.resolve(false);}
+  if(newP!==conf){
+    setChangeMsg("两次输入的新密码不一致,请重新输入。");
+    toast537("两次新密码不一致");return Promise.resolve(false);}
+  if(newP===oldP){
+    setChangeMsg("新密码不能和旧密码一样。");
+    toast537("新密码不能和旧密码一样");return Promise.resolve(false);}
+  /* 直连:旧密填错时服务端可能回 401,不能让 serverApi 把 token 清掉 */
+  return apiDirect("/api/account/password",{method:"POST",
+    body:{oldPassword:oldP,newPassword:newP}}).then(function(){
+    var c=cfg();c.mustChangePassword=false;promptedKey="";
+    saveCfg();persistMirror();refreshEntry();
+    closeChangePassword();
+    ["jz537OldPass","jz537NewPass","jz537ConfirmPass"].forEach(function(id){
+      var n=$(id);if(n)n.value="";});
+    toast537("密码已修改,管理员功能可用了");
+    var ov=$("jz537Admin");
+    if(ov&&ov.classList.contains("open")&&isAdmin()){
+      paintAdmin();setAdminMsg("密码已修改,管理员功能可用了。");
+      loadFlags();loadDiagnostics();loadAudit();}
+    return true;
+  }).catch(function(e){
+    var m="改密失败:"+(e&&e.message?e.message:e)+
+      "。密码没有改掉,请检查旧密码和网络后重试。";
+    setChangeMsg(m);toast537(m);return false;});
+}
+
+/* ===== 退出清 role:轮询 token 变空(覆盖所有退出路径)+入口自愈 ===== */
+setInterval(function(){
+  var c=cfg();
+  if(!c.token&&(c.role||c.mustChangePassword||$("jz537SetBox"))){
+    clearRole();return;
+  }
+  if(isAdmin()&&!$("jz537SetBox"))refreshEntry();
+},600);
+
+/* 启动:恢复镜像、刷新入口、旧登录态静默探 status、待改密弹框 */
+var probed=false;
+function probeStatus(){
+  if(probed)return;probed=true;
+  var c=cfg();
+  if(!c.token||c.role)return;
+  api("/api/admin/status",{method:"GET"}).then(function(d){
+    var role=(d&&d.user&&d.user.role)||(d&&d.role)||"";
+    if(role&&role!=="admin")return;
+    var c2=cfg();if(!c2.token)return;
+    c2.role="admin";
+    if(d&&d.user&&d.user.mustChangePassword!==undefined)
+      c2.mustChangePassword=d.user.mustChangePassword===true;
+    else if(d&&d.mustChangePassword!==undefined)
+      c2.mustChangePassword=d.mustChangePassword===true;
+    saveCfg();persistMirror();refreshEntry();
+    if(mustChange())openChangePassword();
+  }).catch(function(){/* 非管理员/离线:静默,不假装、不打扰 */});
+}
+function init(){
+  restoreMirror();refreshEntry();
+  if(mustChange())openChangePassword();
+}
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",function(){setTimeout(init,50);});
+else setTimeout(init,50);
+setTimeout(function(){init();probeStatus();},1200);
+
+window.__jz537={version:VERSION,isAdmin:isAdmin,openAdmin:openAdmin,
+  refreshEntry:refreshEntry,closeAdmin:closeAdmin,
+  openChangePassword:openChangePassword,
+  submitChangePassword:submitChangePassword,
+  loadFlags:loadFlags,saveFlags:saveFlags,
+  loadDiagnostics:loadDiagnostics,loadAudit:loadAudit,
+  state:function(){var c=cfg();return{version:VERSION,
+    loggedIn:!!c.token,username:c.username||"",role:c.role||"",
+    mustChangePassword:!!c.mustChangePassword,isAdmin:isAdmin()};},
+  note:"登录面板无管理员字样/入口,管理员走普通登录框;登录后按 role "+
+    "在设置首页生成管理员标识行+入口,非管理员 DOM 不生成;灰度开关/"+
+    "诊断/审计接服务端 admin 接口,失败人话 toast;首登强制改密,"+
+    "未改密前面板禁用;退出登录轮询清 role"};
 })();
 </script>
 
