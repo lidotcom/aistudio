@@ -1,6 +1,6 @@
 {
-  "apkSha256": "0d99e19048d61a02430e645ab952665b8af787fbdf77787fa8dd44322304f28a",
-  "apkSize": 2995047,
+  "apkSha256": "7c3c406fb55ae0cbc284809d589ba07bd06f6b60aacd3f89c3dbb5f2b3c96e2a",
+  "apkSize": 2999144,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.5.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.32.0 登录对齐+账号绑定+设置5组(jz547,页面v4.56.0):全屏登录与弹层同源,忘记/记住/指纹第一步可见,邮箱手机号绑定服务端1.7.0香港已部署admin/create上线,两套账号关系写清,模式各自回答,设置5组校准台收开发折叠。test547 151/0回归全绿棘轮未涨。",
-  "pageSha256": "943184c7eead687dd22680411a6d2d5b5ec9fc1dab7ce31b23824b4ac0fae246",
-  "pageSize": 4566909,
+  "notes": "1.33.0 催解决(jz548,页面v4.57.0):axe对比度修0、验证码通道状态卡(SMTP/短信未接标清+主机显码流程)、第三方未接入配置说明、管理员自检、商店/真机清单;服务端1.8.0香港部署(SMTP真发/短信webhook通道就绪无凭据host_local、配对+权限同步公网实测);android-36/AAB target36冒烟。test548 82/0回归全绿棘轮未涨。",
+  "pageSha256": "72e9001f7bbd69c3b1cfb3a05ced616c313e82fb65d6d2b06fe9859b5dadc040",
+  "pageSize": 4583020,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.56.0",
-  "version": "1.32.0",
-  "versionCode": 104,
-  "versionName": "1.32.0"
+  "pageVersion": "v4.57.0",
+  "version": "1.33.0",
+  "versionCode": 105,
+  "versionName": "1.33.0"
 }
