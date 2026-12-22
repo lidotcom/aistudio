@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.52.0 -->
+<!-- aistudio-page v4.53.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2278,7 +2278,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.52.0";
+var PAGE_VERSION = "v4.53.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -56721,7 +56721,7 @@ window.__jz539={version:VERSION,taskCard:taskCard,
 })();
 </script>
 
-<!-- ===== jz540 v4.52.0:P0/P1借鉴轮(1.28.0) ===== -->
+<!-- ===== jz540 v4.53.0:P0/P1借鉴轮(1.28.0) ===== -->
 <style id="jz540-style">
 .jz540-ov{position:fixed;inset:0;z-index:9006;display:none;align-items:flex-end;justify-content:center;background:var(--glass)}
 .jz540-ov.open{display:flex}
@@ -56739,7 +56739,7 @@ window.__jz539={version:VERSION,taskCard:taskCard,
 <script>
 (function(){
 "use strict";
-var VERSION="v4.52.0";
+var VERSION="v4.53.0";
 function $(id){return document.getElementById(id);}
 function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
 function toast540(t){if(typeof window.toast==="function")window.toast(t);}
@@ -56860,6 +56860,134 @@ window.__jz540={version:VERSION,providers:PROVIDERS,providerState:providerState,
   sandboxTask:sandboxTask,checkpoint:checkpoint,rollback:rollback,diffReview:diffReview,costVisible:costVisible,
   repoMap:repoMap,gitStatus:gitStatus,realtimeSearch:realtimeSearch,agentCatalog:agentCatalog,
   shareSession:shareSession,revokeShare:revokeShare,SHARE_SCOPES:SHARE_SCOPES,turnUsage:turnUsage,openPanel:openPanel};
+})();
+</script>
+
+<!-- ===== jz541 v4.53.0:上游第十二轮(1.29.0) 概念自研,零抄代码 ===== -->
+<style id="jz541-style">
+.jz541-ov{position:fixed;inset:0;z-index:9007;display:none;align-items:flex-end;justify-content:center;background:var(--glass)}
+.jz541-ov.open{display:flex}
+.jz541-sheet{background:var(--card);color:var(--ink);width:100%;max-width:680px;max-height:92dvh;overflow:auto;border-radius:var(--r-md) var(--r-md) 0 0;padding:18px;box-sizing:border-box}
+.jz541-sheet h2{color:var(--accent);font-size:var(--jz-fs-title);margin:0 0 8px}
+.jz541-sheet h3{font-size:var(--jz-fs-head);margin:16px 0 6px}
+.jz541-item{display:block;width:100%;min-height:44px;padding:8px 12px;margin:4px 0;font-family:inherit;font-size:var(--jz-fs-body);text-align:left;cursor:pointer;border:1px solid var(--line);border-radius:var(--r-md);background:var(--card);color:var(--ink)}
+.jz541-hint{font-size:var(--jz-fs-caption);color:var(--muted);line-height:1.7}
+.jz541-btn{min-height:44px;padding:10px 18px;font-family:inherit;cursor:pointer;font-size:var(--jz-fs-body);border:1px solid var(--line);border-radius:var(--jz506-r-chip);background:var(--card);color:var(--ink);margin:4px 4px 4px 0}
+.jz541-btn.pri{background:var(--accent);color:var(--card);font-weight:700}
+.jz541-btn:focus-visible,.jz541-item:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.jz541-island{position:fixed;left:50%;top:10px;transform:translateX(-50%) scaleX(.6);z-index:9008;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--jz506-r-chip);padding:8px 16px;font-size:var(--jz-fs-caption);display:none;transition:transform var(--dur) var(--ease)}
+.jz541-island.open{display:block;transform:translateX(-50%) scaleX(1)}
+.jz541-quote{border-left:3px solid var(--accent);padding:4px 10px;color:var(--muted);font-size:var(--jz-fs-caption)}
+.jz541-plain{border-top:1px solid var(--line);padding:6px 0;font-size:var(--jz-fs-body)}
+</style>
+<script>
+(function(){
+"use strict";
+var VERSION="v4.53.0";
+function $(id){return document.getElementById(id);}
+function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+function toast541(t){if(typeof window.toast==="function")window.toast(t);}
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem("jz541_"+k)||"null");localStorage.setItem("jz541_"+k,JSON.stringify(v));return v;}catch(e){void e;return null;}}
+
+/* DSH Skydive 概念:看屏/语音/字幕/批注/悬浮岛,小聚一直在 */
+var sky={sharing:false,stream:null,notes:[],subs:[]};
+function skyState(){return {sharing:sky.sharing,canShare:!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia),
+  label:sky.sharing?"看屏中":"未看屏",notes:sky.notes.length,subs:sky.subs.length};}
+function skyStart(){if(!skyState().canShare)return Promise.resolve({ok:false,error:"本机不支持看屏采集·未接入"});
+  return navigator.mediaDevices.getDisplayMedia({video:true}).then(function(s){sky.stream=s;sky.sharing=true;island("小聚在看屏");return {ok:true};})
+  .catch(function(e){return {ok:false,error:"看屏未授权："+String(e&&e.name||e)};});}
+function skyStop(){if(sky.stream)sky.stream.getTracks().forEach(function(t){t.stop();});sky.stream=null;sky.sharing=false;island("");return skyState();}
+function annotate(text){var n={t:text,at:Date.now(),seen:sky.sharing};sky.notes.push(n);return n;}
+function subtitle(text){var s={t:text,at:Date.now()};sky.subs.push(s);island(text);return s;}
+function island(text){var n=$("jz541Island");if(!n){n=el("div","jz541-island");n.id="jz541Island";n.setAttribute("role","status");document.body.appendChild(n);}
+  n.textContent=text||"";n.classList.toggle("open",!!text);return n;}
+function companionContext(){return {always:true,seen:sky.notes.map(function(n){return n.t;}),intoChat:true,intoMemory:true};}
+
+/* DSH 群聊气泡/纯文字 + 回复关系抬头 */
+function bubbleMode(mode){if(mode)store("bubble",mode);return store("bubble")||"气泡";}
+function replyHeader(m){m=m||{};return (m.from||"?")+" 回复 "+(m.to||"大家")+(m.at?" · "+new Date(m.at).toLocaleTimeString():"");}
+function renderReply(m){var mode=bubbleMode();var box=el("div",mode==="纯文字"?"jz541-plain":"jz541-quote");
+  box.textContent=replyHeader(m)+"｜"+(m.quote?"「"+m.quote+"」 ":"")+(m.text||"");return box;}
+
+/* Web/Desktop 复用会话插件:独立路由标注 */
+function crossRoutes(){return [{name:"手机",route:"app",reuse:true},{name:"网页",route:"web",reuse:true},
+  {name:"电脑主机",route:"host",reuse:!!(window.DB&&DB.settings&&DB.settings.server&&DB.settings.server.url)}];}
+
+/* DSH-Bot Leader 监督闭环 */
+function leaderTask(t){var list=store("leader")||[];var it={id:"lt"+Date.now(),title:t.title||t,deps:t.deps||[],
+  deliverables:t.deliverables||[],accept:t.accept||"",version:t.version||"",status:"待执行",at:Date.now(),lastEvent:Date.now()};
+  list.push(it);store("leader",list);return it;}
+function leaderReview(id,evidence){var list=store("leader")||[];var it=null;
+  list.forEach(function(x){if(x.id===id)it=x;});if(!it)return {ok:false,error:"任务不存在"};
+  var missing=(it.deliverables||[]).filter(function(d){return !(evidence&&evidence.files||[]).includes(d);});
+  var verdict=missing.length?"返工":(evidence&&evidence.version!==it.version?"复核·版本不一致":"通过");
+  it.status=verdict;it.lastEvent=Date.now();store("leader",list);
+  return {ok:true,verdict:verdict,missing:missing,next:verdict==="通过"?"补派下游":verdict};}
+function stallCheck(nowMs){nowMs=nowMs||Date.now();return (store("leader")||[])
+  .filter(function(x){return x.status==="待执行"&&nowMs-x.lastEvent>180000;})
+  .map(function(x){return {id:x.id,title:x.title,stallSec:Math.round((nowMs-x.lastEvent)/1000)};});}
+function hostTemplate(name){var t={name:name||"主持人模板",role:"主持人",preset:true};store("hostTpl",t);return t;}
+
+/* codex-host Relay 多节点自动路由概念 */
+function relayPick(nodes){var up=(nodes||[]).filter(function(n){return n.up;});
+  if(!up.length)return {ok:false,error:"无可用节点"};
+  up.sort(function(a,b){return (a.rtt||9999)-(b.rtt||9999);});
+  return {ok:true,node:up[0].name,fallback:up[1]?up[1].name:null,mode:"自动路由·故障切换"};}
+
+/* Parley guest 独立撤销/在场;无沙箱与凭证读取不借,只明示风险 */
+function guestLink(name){var g=store("guests")||[];var it={id:"g"+Date.now()+g.length,name:name,present:false,revoked:false,
+  risk:"访客只读·沙箱内·不读钥匙串凭证"};g.push(it);store("guests",g);return it;}
+function guestRevoke(id){var g=store("guests")||[];g.forEach(function(x){if(x.id===id)x.revoked=true;});store("guests",g);return g;}
+
+/* crewbase 私网配对/话题摘要/缓存权限重检;取消脱敏不借 */
+function topicSummary(msgs){msgs=msgs||[];return {total:msgs.length,recent:msgs.slice(-3),draftKept:true};}
+function cacheRecheck(allowed){return {recheck:true,allowed:!!allowed,desensitized:true,note:"原始值仍脱敏"};}
+
+/* rovai 通知去重/侧栏状态汇总 */
+var notified={};
+function notifyOnce(key,text){if(notified[key])return {sent:false,dedup:true};notified[key]=text||key;island(text||key);return {sent:true};}
+function sidebarSummary(items){var s={waiting:0,failed:0,done:0};(items||[]).forEach(function(i){
+  if(i.status==="waiting")s.waiting++;else if(i.status==="failed")s.failed++;else if(i.status==="done")s.done++;});return s;}
+
+/* LobsterAI 云端定时任务管理概念 */
+function cloudCron(name,expr){var c=store("cron")||[];var it={id:"c"+Date.now(),name:name,expr:expr,paused:false,
+  note:"云端执行·结果可续聊·待正式版通道"};c.push(it);store("cron",c);return it;}
+function cronToggle(id){var c=store("cron")||[];c.forEach(function(x){if(x.id===id)x.paused=!x.paused;});store("cron",c);return c;}
+
+var EXCLUDED=["受信任guest无沙箱普通会话","钥匙串凭证读取","数据源原始值取消脱敏","观察项不整合"];
+function section(sheet,title,lines){sheet.appendChild(el("h3",null,title));
+  lines.forEach(function(x){sheet.appendChild(el("p","jz541-hint",x));});}
+function openPanel(){var ov=$("jz541Ov");if(!ov){ov=el("div","jz541-ov");ov.id="jz541Ov";
+  var sheet=el("div","jz541-sheet");sheet.setAttribute("role","dialog");sheet.setAttribute("aria-label","第十二轮能力");
+  sheet.appendChild(el("h2",null,"看屏同链 · 群聊 · 验收"));
+  section(sheet,"小聚看屏（Skydive 概念自研）",["看屏/语音/字幕/批注/悬浮岛；所见带入对话与记忆。当前："+skyState().label+(skyState().canShare?"":"（本机不支持采集）")]);
+  var sb=el("button","jz541-btn pri","开始看屏");sb.type="button";sb.setAttribute("data-jz541-sky","1");
+  sb.addEventListener("click",function(){skyStart().then(function(r){toast541(r.ok?"看屏中":r.error);});});sheet.appendChild(sb);
+  var st=el("button","jz541-btn","停止看屏");st.type="button";
+  st.addEventListener("click",function(){skyStop();toast541("已停止看屏");});sheet.appendChild(st);
+  section(sheet,"群聊呈现",["当前："+bubbleMode()+"；气泡嵌原话，纯文字分隔线，抬头写明谁回复谁。"]);
+  ["气泡","纯文字"].forEach(function(m){var b=el("button","jz541-btn",m);b.type="button";b.setAttribute("data-jz541-bubble",m);
+    b.addEventListener("click",function(){bubbleMode(m);toast541("群聊呈现 "+m);});sheet.appendChild(b);});
+  section(sheet,"跨端复用",crossRoutes().map(function(r){return r.name+"（"+r.route+"）"+(r.reuse?"复用会话":"待连接");}));
+  section(sheet,"Leader 验收闭环",["任务依赖+必交文件+独立验收对应版本，180秒停滞提醒。任务 "+(store("leader")||[]).length+" 个。"]);
+  section(sheet,"Relay · 访客 · 话题 · 通知 · 定时",["多节点自动路由；访客独立撤销在场；话题摘要；通知去重；云端定时结果续聊。"]);
+  section(sheet,"不借项",EXCLUDED);
+  var close=el("button","jz541-btn","关闭");close.type="button";
+  close.addEventListener("click",function(){ov.classList.remove("open");});sheet.appendChild(close);
+  ov.appendChild(sheet);document.body.appendChild(ov);}
+  ov.classList.add("open");return ov;}
+function mount(){if($("jz541Entry"))return;
+  var host=document.querySelector("[data-jz539-set-group]")||document.body;
+  var b=el("button","jz541-item","看屏同链 · 群聊气泡 · 验收闭环");b.type="button";b.id="jz541Entry";
+  b.setAttribute("data-jz541-entry","1");b.addEventListener("click",openPanel);host.appendChild(b);}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(mount,900);});
+else setTimeout(mount,900);
+window.__jz541={version:VERSION,skyState:skyState,skyStart:skyStart,skyStop:skyStop,annotate:annotate,
+  subtitle:subtitle,island:island,companionContext:companionContext,bubbleMode:bubbleMode,replyHeader:replyHeader,
+  renderReply:renderReply,crossRoutes:crossRoutes,leaderTask:leaderTask,leaderReview:leaderReview,
+  stallCheck:stallCheck,hostTemplate:hostTemplate,relayPick:relayPick,guestLink:guestLink,guestRevoke:guestRevoke,
+  topicSummary:topicSummary,cacheRecheck:cacheRecheck,notifyOnce:notifyOnce,sidebarSummary:sidebarSummary,
+  cloudCron:cloudCron,cronToggle:cronToggle,EXCLUDED:EXCLUDED,openPanel:openPanel};
 })();
 </script>
 
