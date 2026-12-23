@@ -1,6 +1,6 @@
 {
-  "apkSha256": "f30a39d554dc3d5c7895f29ba87ee2efa9226d7d98732ef6c98b3d6878dff06c",
-  "apkSize": 3093351,
+  "apkSha256": "ee6a20eadcb65e0586e06cb6ad00ffde55d9b96ff0f7b5cd20febbaf9583fd3f",
+  "apkSize": 3097448,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.6.1",
   "minPageVersion": "v4.4.0",
-  "notes": "1.43.0 上游第十四轮(jz559,页面v4.67.0):更新失败自动回退演练/发布冒烟/Team map汇报关系/记忆共享bank/梯队小项。test559 31/0回归1739/0棘轮未涨axe零违规。",
-  "pageSha256": "a66a95f33f3efe9ec0f428f854b383ee1739d36edf8eacea31b91839cc63c54d",
-  "pageSize": 4817828,
+  "notes": "1.44.0 嵌套圆角规整连续(jz560,页面v4.68.0):外圆角=内圆角+间距公式全站卡片/表格审计修正token(sheet28/14/14,card20/8/12,panel20/6/14,table14/0/14),/radius面板。test560 28/0回归1767/0棘轮未涨axe零违规。",
+  "pageSha256": "f6748c4bdffcd9b2494b5439eff5a93c8682f715c4b5062c4ec3634dd789e606",
+  "pageSize": 4823416,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.67.0",
-  "version": "1.43.0",
-  "versionCode": 115,
-  "versionName": "1.43.0"
+  "pageVersion": "v4.68.0",
+  "version": "1.44.0",
+  "versionCode": 116,
+  "versionName": "1.44.0"
 }
