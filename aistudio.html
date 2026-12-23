@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.66.0 -->
+<!-- aistudio-page v4.67.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2278,7 +2278,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.66.0";
+var PAGE_VERSION = "v4.67.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -61416,6 +61416,118 @@ window.__jz558={version:VERSION,openHostLogin:openHostLogin,
 })();
  /* /jz558 */
 </script>
+<script>
+/* jz559: 上游第十四轮(自有实现,零抄代码)。
+   cccc:更新启动失败下次启动自动回退上一版/中断更新结算;
+   DSH:发布前插件注册与启动冒烟/增量直升口径;
+   OpenMausBot:Team map拖拽改汇报关系/外部记忆共享bank/
+   警告点只在使用时亮/Auto effort回报上轮;
+   梯队:cumora邀请预览+超时灰显+恢复回合只计自身token,
+   DSH-Bot旧会话恢复,crewbase等结果/沙箱隐藏token/保护分支先问,
+   switch房间Library技能,nakama插件调用限一层,rowboat文件预览,
+   bothouse一对话框配置,agentes审批卡置底,codex-host会话查找。
+   观察项与额度接力不整合。 */
+(function(){"use strict";
+var VERSION="v4.67.0";
+function S(){window.DB=window.DB||{};DB.settings=DB.settings||{};return DB.settings;}
+function save(){if(typeof window.saveDB==="function")window.saveDB();}
+function guard(){var s=S();s.updateGuard=s.updateGuard||{state:"idle",previous:"",pending:"",attempts:0,log:[]};return s.updateGuard;}
+function armUpdate(prev,next){var g=guard();g.previous=prev||"";g.pending=next||"";g.state="pending-boot";g.attempts=0;g.log.push("arm "+prev+"->"+next);save();return g;}
+function settleBoot(ok){var g=guard();if(g.state!=="pending-boot")return g;
+  if(ok){g.state="committed";g.log.push("boot ok "+g.pending);g.previous="";g.pending="";}
+  else{g.attempts++;g.state="rolled-back";g.log.push("boot fail,rollback to "+g.previous);g.pending="";}
+  save();return g;}
+function drillRollback(){armUpdate("1.42.0","1.43.0-drill");return settleBoot(false);}
+function runSmoke(){var checks=[];
+  function c(name,ok){checks.push({name:name,ok:!!ok});}
+  c("页面版本",window.PAGE_VERSION===VERSION);
+  c("数据层 DB",!!window.DB);
+  c("技能注册表",Array.isArray(window.SKILLS));
+  c("斜杠命令表",Array.isArray(window.SLASH_COMMANDS));
+  c("抽屉节点",!!document.body);
+  c("更新回退守卫",!!guard());
+  return {ok:checks.every(function(x){return x.ok;}),checks:checks};}
+function teamMap(){var s=S();s.teamMap=s.teamMap||{};return s.teamMap;}
+function setReportsTo(member,boss){teamMap()[member]=boss||"";save();return teamMap();}
+function bank(){var s=S();s.memoryBank=s.memoryBank||{name:"共享记忆",mode:"connect",shared:true};return s.memoryBank;}
+function setBank(patch){var b=bank();for(var k in patch)b[k]=patch[k];save();return b;}
+function warnDot(inUse,needsLogin){return !!(inUse&&needsLogin);}
+function invitePreview(name){return {title:"邀请加入聚智房间",from:name||"成员",expires:"链接有时效,打开先预览再决定"};}
+function timeoutGrey(askedAt,now,limitMs){return (now-askedAt)>(limitMs||86400000);}
+function ownTokens(round){return (round&&round.ownTokens)||0;}
+function restoreLegacy(sessions){return (sessions||[]).map(function(x){return {id:x.id,title:x.title||"旧会话",restored:true};});}
+function waitResult(member){return {member:member,state:"waiting-result"};}
+function sandboxEnv(env){var out={};for(var k in (env||{})){if(/token|vault|secret|key/i.test(k))continue;out[k]=env[k];}return out;}
+function protectedBranchAsk(branch){return /^(main|master|release)/.test(branch||"");}
+function roomLibrary(skills){return (skills||[]).map(function(x){return {id:x,scope:"room-all-members"};});}
+function pluginCallDepth(depth){return depth<1;}
+function filePreviewKind(name){if(/\.pdf$/i.test(name))return "pdf";if(/\.(csv|xlsx)$/i.test(name))return "table";return "code";}
+function folderAccessCfg(folder,full){return {folder:folder||"",fullAccess:!!full,oneDialog:true};}
+function approvalPinned(){return {position:"bottom",pill:"waiting-approvals"};}
+function sessionSearch(list,q){return (list||[]).filter(function(x){return (x.title||"").indexOf(q)>=0;});}
+function el(tag,txt,cls){var e=document.createElement(tag);if(txt)e.textContent=txt;if(cls)e.className=cls;return e;}
+function open(){close();
+  var ov=el("div","","jz559-ov");ov.id="jz559Ov";
+  var sheet=el("div","","jz559-sheet");sheet.setAttribute("role","dialog");
+  sheet.setAttribute("aria-label","第十四轮整合");
+  sheet.appendChild(el("h2","更新回退 · 团队关系 · 记忆 Bank"));
+  var smoke=runSmoke();
+  var card=el("div","","jz559-card");
+  card.appendChild(el("h3","发布冒烟 "+(smoke.ok?"全过":"有未过")));
+  smoke.checks.forEach(function(x){card.appendChild(el("div",(x.ok?"✓ ":"✗ ")+x.name));});
+  var g=guard();
+  card.appendChild(el("div","更新守卫:"+g.state+(g.previous?" 回退点 "+g.previous:"")));
+  var drill=el("button","演练更新失败回退","jz559-btn");
+  drill.onclick=function(){drillRollback();open();};
+  card.appendChild(drill);sheet.appendChild(card);
+  var tc=el("div","","jz559-card");tc.appendChild(el("h3","Team map(拖拽/选择改汇报关系)"));
+  var members=(window.DB&&DB.members)||[{name:"小聚"},{name:"Muse"}];
+  members.slice(0,8).forEach(function(m){
+    var row=el("div","","jz559-row");row.draggable=true;
+    row.appendChild(el("span",m.name||m.id||"成员"));
+    var sel=document.createElement("select");
+    sel.setAttribute("aria-label",(m.name||"成员")+"汇报给");
+    ["","主持人","小聚","Muse"].forEach(function(v){
+      var o=document.createElement("option");o.value=v;o.textContent=v||"不汇报";sel.appendChild(o);});
+    sel.value=teamMap()[m.name]||"";
+    sel.onchange=function(){setReportsTo(m.name,sel.value);};
+    row.appendChild(sel);tc.appendChild(row);});
+  sheet.appendChild(tc);
+  var bc=el("div","","jz559-card");var b=bank();
+  bc.appendChild(el("h3","外部记忆共享 Bank"));
+  bc.appendChild(el("div",b.name+" · 模式 "+b.mode+" · "+(b.shared?"房间共享":"仅自己")));
+  var tog=el("button",b.mode==="connect"?"切到替换记忆":"切到连接记忆","jz559-btn");
+  tog.onclick=function(){setBank({mode:b.mode==="connect"?"replace":"connect"});open();};
+  bc.appendChild(tog);sheet.appendChild(bc);
+  var closeBtn=el("button","关闭","jz559-btn");closeBtn.onclick=close;
+  sheet.appendChild(closeBtn);ov.appendChild(sheet);
+  ov.onclick=function(e){if(e.target===ov)close();};
+  document.body.appendChild(ov);return true;}
+function close(){var o=document.getElementById("jz559Ov");if(o)o.remove();}
+var css=document.createElement("style");css.id="jz559Css";
+css.textContent=".jz559-ov{position:fixed;inset:0;z-index:9997;background:rgba(20,26,20,.45);display:flex;align-items:flex-end;justify-content:center}"+
+".jz559-sheet{background:var(--card,#FBF7EA);color:var(--ink,#20261F);width:min(640px,100%);max-height:92dvh;overflow:auto;border-radius:18px 18px 0 0;padding:18px}"+
+".jz559-card{border:1px solid var(--line,#ddd);border-radius:14px;padding:12px;margin:10px 0}"+
+".jz559-row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:8px 0;min-height:44px}"+
+".jz559-btn{min-height:44px;padding:0 16px;border-radius:18px;border:1px solid var(--line,#ccc);background:transparent;color:inherit;cursor:pointer;margin:6px 6px 0 0}";
+document.head.appendChild(css);
+if(Array.isArray(window.SLASH_COMMANDS)&&
+ !window.SLASH_COMMANDS.some(function(c){return c&&c.cmd==="upstream14";}))
+ window.SLASH_COMMANDS.push({cmd:"upstream14",label:"更新回退与团队关系",
+  run:function(){open();}});
+window.__jz559={version:VERSION,armUpdate:armUpdate,settleBoot:settleBoot,
+ drillRollback:drillRollback,runSmoke:runSmoke,setReportsTo:setReportsTo,
+ teamMap:teamMap,bank:bank,setBank:setBank,warnDot:warnDot,
+ invitePreview:invitePreview,timeoutGrey:timeoutGrey,ownTokens:ownTokens,
+ restoreLegacy:restoreLegacy,waitResult:waitResult,sandboxEnv:sandboxEnv,
+ protectedBranchAsk:protectedBranchAsk,roomLibrary:roomLibrary,
+ pluginCallDepth:pluginCallDepth,filePreviewKind:filePreviewKind,
+ folderAccessCfg:folderAccessCfg,approvalPinned:approvalPinned,
+ sessionSearch:sessionSearch,open:open,close:close};
+})();
+/* /jz559 */
+</script>
+
 </body>
 
 </html>
