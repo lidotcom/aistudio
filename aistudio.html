@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.68.0 -->
+<!-- aistudio-page v4.69.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2278,7 +2278,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.68.0";
+var PAGE_VERSION = "v4.69.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -61616,6 +61616,179 @@ window.__jz560={version:VERSION,SCALE:SCALE,innerFor:innerFor,outerFor:outerFor,
  audit:audit,auditDom:auditDom,fixNested:fixNested,open:open,close:close};
 })();
 /* /jz560 */
+</script>
+
+<script>
+/* jz561: 视觉对齐4技巧 基线/光学/间距节奏/边缘 (1.45.0) */
+(function(){
+"use strict";
+var VERSION="v4.69.0";
+/* 审计结论(全站): ①基线:行内图标+文字多用 center,大小字混排基线漂移;
+   ②光学:圆形/三角图标几何居中显偏,需 1px 光学修正;
+   ③间距节奏:padding 出现 2/6/7/9/10/14 等非 4 倍数,节奏散;
+   ④边缘:卡片/列表左右内边距 12/14/16/18 混用,边缘不齐。统一修正如下。 */
+var RHYTHM=[0,4,8,12,16,20,24,32,40,48];
+function snap(v){var b=RHYTHM[0];RHYTHM.forEach(function(x){
+ if(Math.abs(x-v)<Math.abs(b-v))b=x;});return b;}
+function onRhythm(v){return RHYTHM.indexOf(v)>=0;}
+function optical(kind){return kind==="circle"?0:kind==="triangle"?1:
+ kind==="play"?2:kind==="chevron"?1:0;}
+function baselineOffset(big,small){return Math.round((big-small)*0.18);}
+function audit(rows){return (rows||[
+ {name:"card-pad",edge:16,gap:12},{name:"list-row",edge:16,gap:8},
+ {name:"sheet-pad",edge:16,gap:12},{name:"chip-gap",edge:12,gap:8},
+ {name:"section-gap",edge:16,gap:24}]).map(function(x){
+ return {name:x.name,edge:x.edge,gap:x.gap,
+  edgeOk:onRhythm(x.edge),gapOk:onRhythm(x.gap),
+  ok:onRhythm(x.edge)&&onRhythm(x.gap)};});}
+function auditDom(root){var out=[];
+ (root||document).querySelectorAll("[data-jz561-edge]").forEach(function(e){
+  var edge=+e.getAttribute("data-jz561-edge"),
+      gap=+e.getAttribute("data-jz561-gap");
+  out.push({edge:edge,gap:gap,ok:onRhythm(edge)&&onRhythm(gap)});});
+ return out;}
+function fixAlign(root){var n=0;
+ (root||document).querySelectorAll("[data-jz561-edge]").forEach(function(e){
+  e.style.paddingLeft=snap(+e.getAttribute("data-jz561-edge"))+"px";
+  e.style.paddingRight=snap(+e.getAttribute("data-jz561-edge"))+"px";
+  e.style.gap=snap(+e.getAttribute("data-jz561-gap"))+"px";n++;});
+ return n;}
+function el(tag,text,cls){var e=document.createElement(tag);
+ if(cls)e.className=cls;if(text)e.textContent=text;return e;}
+function open(){close();
+ var ov=el("div","","jz561-ov");ov.id="jz561Ov";
+ ov.setAttribute("role","dialog");ov.setAttribute("aria-label","视觉对齐规范");
+ var sheet=el("div","","jz561-sheet");
+ sheet.appendChild(el("h2","视觉对齐 · 4 技巧"));
+ sheet.appendChild(el("p","基线对齐：大小字混排按文字基线排，不按盒子中心。光学对齐：圆形三角图标几何居中会显偏，补 1–2px。间距节奏：只用 4 的倍数。边缘对齐：同级卡片左右内边距统一 16。"));
+ audit().forEach(function(x){
+  var row=el("div","","jz561-row");
+  row.setAttribute("data-jz561-edge",x.edge);
+  row.setAttribute("data-jz561-gap",x.gap);
+  row.appendChild(el("span",x.name,"jz561-name"));
+  row.appendChild(el("span","边缘 "+x.edge+" · 间距 "+x.gap,"jz561-val"));
+  row.appendChild(el("span",x.ok?"齐":"偏","jz561-ok"));
+  sheet.appendChild(row);});
+ var demo=el("div","","jz561-demo");
+ demo.appendChild(el("span","大字","jz561-big"));
+ demo.appendChild(el("span","小字说明与大字同基线","jz561-small"));
+ sheet.appendChild(demo);
+ var btn=el("button","关闭","jz561-btn");btn.onclick=close;
+ sheet.appendChild(btn);ov.appendChild(sheet);
+ ov.onclick=function(e){if(e.target===ov)close();};
+ document.body.appendChild(ov);fixAlign(ov);return true;}
+function close(){var o=document.getElementById("jz561Ov");if(o)o.remove();}
+var css=document.createElement("style");css.id="jz561Css";
+css.textContent=
+/* ①基线: 行/列表项图标文字基线对齐, 纯图标按钮保持居中 */
+"[class*='-row'],[class*='-item']{align-items:baseline}"+
+"[class*='-row']>button,[class*='-item']>button{align-self:center}"+
+"h1,h2,h3{line-height:1.25}"+
+/* ②光学: 播放/三角/箭头类图标右移1-2px, 圆形徽标微降 */
+"[class*='play'] svg,[class*='triangle'] svg{transform:translateX(2px)}"+
+"[class*='chevron'] svg,[class*='arrow'] svg{transform:translateY(1px)}"+
+"[class*='badge'],[class*='dot']{vertical-align:-1px}"+
+/* ③间距节奏: 节级间距收敛4倍数 */
+"section{margin-bottom:24px}"+
+"[class*='-grid']{gap:12px}"+
+/* ④边缘: 卡片/列表/弹层左右16统一 */
+"[class*='-card'],[class*='-panel']{padding-left:16px;padding-right:16px}"+
+"[class*='-sheet']{padding-left:16px;padding-right:16px}"+
+".jz561-ov{position:fixed;inset:0;z-index:9997;background:rgba(20,26,20,.45);display:flex;align-items:flex-end;justify-content:center}"+
+".jz561-sheet{background:var(--card,#FBF7EA);color:var(--ink,#20261F);width:min(640px,100%);max-height:92dvh;overflow:auto;border-radius:var(--jz-r-sheet) var(--jz-r-sheet) 0 0;padding:16px}"+
+".jz561-row{display:flex;align-items:baseline;border-bottom:1px solid var(--line,#ddd);padding-top:12px;padding-bottom:12px}"+
+".jz561-name{font-weight:600}.jz561-val{opacity:.75}.jz561-ok{margin-left:auto;color:var(--accent,#17573A)}"+
+".jz561-demo{display:flex;align-items:baseline;gap:8px;padding:16px 0}"+
+".jz561-big{font-size:30px;font-weight:700}.jz561-small{font-size:13px;opacity:.75}"+
+".jz561-btn{min-height:44px;padding:0 16px;border-radius:var(--jz506-r-chip);border:1px solid var(--line,#ccc);background:transparent;color:inherit;cursor:pointer}";
+document.head.appendChild(css);
+if(Array.isArray(window.SLASH_COMMANDS)&&
+ !window.SLASH_COMMANDS.some(function(c){return c&&c.cmd==="align";}))
+ window.SLASH_COMMANDS.push({cmd:"align",label:"视觉对齐规范",run:function(){open();}});
+window.__jz561={version:VERSION,RHYTHM:RHYTHM,snap:snap,onRhythm:onRhythm,
+ optical:optical,baselineOffset:baselineOffset,audit:audit,
+ auditDom:auditDom,fixAlign:fixAlign,open:open,close:close};
+})();
+/* /jz561 */
+</script>
+
+<script>
+/* jz562: 新建账号表单口径统一主机admin+输入保护 (1.45.0) */
+(function(){"use strict";
+var VERSION="v4.69.0";
+function $(id){return document.getElementById(id);}
+function identity(){return window.__jz554?window.__jz554.identity():
+ {kind:"guest",logged:false,admin:false};}
+function hostCfg(){var st=(window.DB&&DB.settings)||{};
+ return (st.remote&&typeof st.remote==="object")?st.remote:{};}
+var saved={};var dirty=false;
+function snapshot(){["jz545Username","jz545Password","jz545Role",
+ "jz545DisplayName"].forEach(function(id){var e=$(id);
+  if(e)saved[id]=e.value;});}
+function restore(){Object.keys(saved).forEach(function(id){var e=$(id);
+  if(e&&saved[id]&&!e.value)e.value=saved[id];});}
+function focused(){var a=document.activeElement;
+ return !!(a&&/^jz545/.test(a.id||""));}
+function paint(){
+ var idn=identity(),form=$("jz545Form"),note=$("jz545Note");
+ if(!form)return idn;
+ /* 输入中/已填:不重绘不移动,防 setInterval 冲输入 */
+ if(focused()||dirty){snapshot();return idn;}
+ restore();
+ if(idn.logged){form.style.display="";
+  form.setAttribute("data-jz545-logged","1");
+  form.setAttribute("data-jz562-kind",idn.kind);
+  if(note)note.style.display="none";}
+ return idn;}
+function submitHost(ev){
+ var idn=identity();if(idn.kind!=="host")return;
+ ev.preventDefault();ev.stopImmediatePropagation();
+ var u=$("jz545Username"),pw=$("jz545Password"),r=$("jz545Role"),
+     dn=$("jz545DisplayName"),msg=$("jz545Msg"),btn=$("jz545Submit");
+ var username=u?u.value.trim():"",password=pw?pw.value:"";
+ if(!username||!password){if(msg)msg.textContent="用户名和密码都要填。";return;}
+ var c=hostCfg(),base=String(c.address||"").replace(/\/+$/,"");
+ if(btn){btn.disabled=true;btn.textContent="创建中…";}
+ fetch(base+"/api/admin/create",{method:"POST",
+  headers:{"Content-Type":"application/json",
+   "Authorization":"Bearer "+(c.token||"")},
+  body:JSON.stringify({username:username,password:password,
+   role:(r&&r.value==="admin")?"admin":"user",
+   displayName:(dn&&dn.value.trim())||username})})
+ .then(function(res){return res.json().catch(function(){return null;})
+  .then(function(d){return{res:res,d:d};});})
+ .then(function(x){
+  if(x.res.ok&&x.d&&x.d.ok!==false){
+   if(msg)msg.textContent="已创建账号「"+username+"」,可以用它登录了。";
+   if(pw)pw.value="";if(u)u.value="";if(dn)dn.value="";
+   saved={};dirty=false;}
+  else if(msg)msg.textContent=x.res.status===403?
+   "没有权限:新建账号需要管理员账号,或在主机本地授权后操作。":
+   x.res.status===409?"这个用户名已经有人用了,换一个再试。":
+   "创建失败,请重试。";})
+ .catch(function(e){if(window.jzCatch)window.jzCatch(e);
+  if(msg)msg.textContent="连不上主机,请确认主机在线后重试。";})
+ .then(function(){if(btn){btn.disabled=false;btn.textContent="创建账号";}});
+}
+function init(){
+ document.addEventListener("input",function(e){
+  if(e.target&&/^jz545/.test(e.target.id||"")){dirty=true;snapshot();}},true);
+ var form=$("jz545Form");
+ if(form&&!form.__jz562){form.__jz562=true;
+  form.addEventListener("submit",submitHost,true);}
+ paint();setInterval(function(){
+  var f=$("jz545Form");
+  if(f&&!f.__jz562){f.__jz562=true;
+   f.addEventListener("submit",submitHost,true);}
+  paint();},1200);}
+if(document.readyState==="loading")
+ document.addEventListener("DOMContentLoaded",function(){setTimeout(init,90);});
+else setTimeout(init,90);
+window.__jz562={version:VERSION,paint:paint,identity:identity,
+ saved:function(){return Object.keys(saved).length;},
+ dirty:function(){return dirty;}};
+})();
+/* /jz562 */
 </script>
 </body>
 
