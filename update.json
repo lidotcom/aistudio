@@ -1,6 +1,6 @@
 {
-  "apkSha256": "659bde9664394b19b33988277e4f69045601fc325fe80d29b4a44a3c693bde55",
-  "apkSize": 3003239,
+  "apkSha256": "0b7404ad6d56910fbf01ab51c7b8e219cd523c5531c67b109790013d20fd0581",
+  "apkSize": 3076967,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.5.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.34.0 上游第十三轮(jz549,页面v4.58.0):桌面三平台口径(macOS/Linux未接入标清)+更新标识校验+看屏降级、任务恢复检查点/通知拒绝审批/位置先问/成员诊断/TTS上限/超时报告、群聊防串话/拖拽传图、更新不断活/工具就绪门、记忆反向链接、群内分活金额门槛审批。test549 43/0回归1412/0棘轮未涨axe零违规。",
-  "pageSha256": "36661890709983bd4db99f394f75d5db5f56725441d0ee330b3df34ba797c806",
-  "pageSize": 4599750,
+  "notes": "1.35.0 技能安全/维语字体/备份+来过的日子(jz550+jz551,页面v4.59.0):技能市场来源校验/审核清单/权限明示/沙箱隔离/未审核不可默认启用/一键停用卸载/可疑日志;Noto Sans Arabic维语子集内置离线(OFL-1.1可商用)/Naskh镜像一键装/UKIJ许可未核实不启用/字体选择维语生效;本地备份脱敏校验和/云同步备份/恢复确认/设置立即备份;抽屉来过N天可点/连续本月一共/月历翻月/过去一年热力格少多图例/本机同步真实统计空态。test550 60/0 test551 34/0回归1506/0棘轮未涨axe零违规。",
+  "pageSha256": "aec3b1e8e270fcec2039ad5c9d330ef05470e560cc27da9f768173a7da657a9a",
+  "pageSize": 4768754,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.58.0",
-  "version": "1.34.0",
-  "versionCode": 106,
-  "versionName": "1.34.0"
+  "pageVersion": "v4.59.0",
+  "version": "1.35.0",
+  "versionCode": 107,
+  "versionName": "1.35.0"
 }
