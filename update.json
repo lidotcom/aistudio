@@ -1,22 +1,22 @@
 {
-  "apkSha256": "be575309e91e6981f32265c5a5a9687be4d6e55969dea746c1c0b25ada682349",
+  "apkSha256": "5891214f43aefbf486bf7fa9e7e46680c35cc378c5e5442d23a9bc863adec27c",
   "apkSize": 3101544,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
     "feedbackLab": true
   },
-  "hostSha256": "42dfb5e6aa44c7085ae6f3a2a1b580fa9998c0296e18cef96da3dc2f8a6a3718",
-  "hostSize": 99151727,
+  "hostSha256": "476000eadcdec3ba271c9f7bc098ba5af0faa40156bb387fa39bbccfc5842eee",
+  "hostSize": 99216870,
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
-  "hostVersion": "1.6.1",
+  "hostVersion": "1.6.2",
   "minPageVersion": "v4.4.0",
-  "notes": "1.47.0 建号区块常驻隐私组(jz564,页面v4.71.0):修jz545/jz547定时搬移打架致新建账号区块不见/跳转落绑定区,区块固定隐私与安全组,去新建账号先归位展开再滚动聚焦。test564 31/0回归1862/0棘轮未涨axe零违规。",
-  "pageSha256": "576894a3e2434a9ee7a09867c178a40320b6727841fa943974c4c1a5f766f33a",
-  "pageSize": 4838842,
+  "notes": "1.48.0 git/PR真通道(jz565,页面v4.72.0,主机1.6.2):主机/api/git/status|log|pr登录+完全权限+仓库白名单,gh建draft PR只许测试分支禁推main;页面/gitpr入口。test565 33/0主机test-git162 12/0回归1895/0棘轮未涨axe零违规。",
+  "pageSha256": "fb05c1622d921c800913e0d09249e5b402d1b0c83faddef788a5fb37c979fed0",
+  "pageSize": 4844433,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.71.0",
-  "version": "1.47.0",
-  "versionCode": 119,
-  "versionName": "1.47.0"
+  "pageVersion": "v4.72.0",
+  "version": "1.48.0",
+  "versionCode": 120,
+  "versionName": "1.48.0"
 }
