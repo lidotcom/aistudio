@@ -1,6 +1,6 @@
 {
-  "apkSha256": "d63c6b77fb5b72ae3d92f2b3914bb71cbef6f8355ff10714b0dbcf1987a60f2d",
-  "apkSize": 3089256,
+  "apkSha256": "d7f9bf02643fce8b34f0a54d98e048026d73652aebce934df12b76eb5a9810d3",
+  "apkSize": 3093350,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.6.1",
   "minPageVersion": "v4.4.0",
-  "notes": "1.40.0 加载体验(jz556,页面v4.64.0):骨架屏扫光布局一致+内容stagger逐项入场、图片aspect占位模糊到清晰、列表提前600px加载、AI回复气泡呼吸点+流式段落、长任务步骤进度、reduced-motion全关。test556 37/0回归1659/0棘轮未涨axe390+1280零违规。",
-  "pageSha256": "0a8bf9d41817dd214c3340fb0a7c65be63df179821aae0031df4ce4da1429957",
-  "pageSize": 4799525,
+  "notes": "1.41.0 维语ASR(jz557,页面v4.65.0):ElgekAI OmniASR-CTC-300M-Uyghur-UAS Apache-2.0模型卡/CER,主机GPU推理入口配置,录音转文字UI链路,无模型标未下载。test557 28/0回归1687/0棘轮未涨axe零违规。",
+  "pageSha256": "e84ad997c7fc1a34f826230d266e4bde090dcb46c704a665841e19ed790178b9",
+  "pageSize": 4808052,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.64.0",
-  "version": "1.40.0",
-  "versionCode": 112,
-  "versionName": "1.40.0"
+  "pageVersion": "v4.65.0",
+  "version": "1.41.0",
+  "versionCode": 113,
+  "versionName": "1.41.0"
 }
