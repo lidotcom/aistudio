@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.59.0 -->
+<!-- aistudio-page v4.60.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2278,7 +2278,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.59.0";
+var PAGE_VERSION = "v4.60.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -60535,6 +60535,289 @@ window.__jz551={version:VERSION,ensure:ensure,apply:ensure,
         $("jz551Days").closest("#drawer .d-head"))};}};
 })();
 /* /jz551 */
+</script>
+
+<!-- ===== jz552: 1.36.0 对话规范·土豆姐四法 (自有实现,方法致谢 Lauren Tan @poteto) ===== -->
+<style id="jz552-style">
+#jz552Bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+  padding:6px 2px 2px}
+.jz552-lab{font-size:var(--jz-fs-caption);color:var(--muted)}
+.jz552-chip{min-height:36px;padding:4px 12px;border-radius:var(--jz506-r-chip);
+  border:1px solid var(--line);background:transparent;color:var(--ink);
+  font-size:var(--jz-fs-caption);cursor:pointer}
+.jz552-chip[aria-pressed="true"]{background:#17573A;color:#FBF7EA;
+  border-color:#17573A}
+.jz552-chip:focus-visible{outline:2px solid var(--accent);
+  outline-offset:2px}
+body[data-theme="night"] .jz552-chip[aria-pressed="true"]{
+  background:#2E7D52;color:#FBF7EA;border-color:#2E7D52}
+.jz552-page{color:var(--ink)}
+.jz552-page h2{margin:4px 0}
+.jz552-note{font-size:var(--jz-fs-caption);color:var(--muted);
+  line-height:1.7}
+.jz552-vocab{width:100%;border-collapse:collapse;margin:8px 0}
+.jz552-vocab td{border-top:1px solid var(--line);padding:7px 6px;
+  font-size:var(--jz-fs-body);vertical-align:top;line-height:1.6}
+.jz552-vocab td:first-child{white-space:nowrap;color:var(--muted)}
+.jz552-vocab b{color:#17573A}
+body[data-theme="night"] .jz552-vocab b{color:#A8CDB2}
+</style>
+<script>
+/* jz552 对话规范:开工复述/一次一问/交付证据/词汇扩容。
+   开关存 DB.settings.dialogNorms(默认全开),经 buildSystem 注入
+   系统提示;技能货架加「对话规范」「词汇扩容 /reframe」两技能;
+   /reframe 指令打开术语对照并可填入输入框。 */
+(function(){
+"use strict";
+var VERSION="v4.60.0";
+function $(id){return document.getElementById(id);}
+function el(tag,cls,text){var n=document.createElement(tag);
+  if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
+var DEFAULTS={restate:true,evidence:true,socratic:true,reframe:true};
+function norms(){
+  var db=window.DB;
+  if(!db||!db.settings)return Object.assign({},DEFAULTS);
+  if(!db.settings.dialogNorms||
+     typeof db.settings.dialogNorms!=="object")
+    db.settings.dialogNorms=Object.assign({},DEFAULTS);
+  var n=db.settings.dialogNorms;
+  Object.keys(DEFAULTS).forEach(function(k){
+    if(typeof n[k]!=="boolean")n[k]=DEFAULTS[k];});
+  return n;
+}
+function persist(){
+  if(typeof window.saveData==="function")window.saveData();
+  else if(typeof window.saveDB==="function")window.saveDB();
+}
+var TEXT={
+restate:"【对话规范·开工复述】收到新需求时,先用自己的话回一句"+
+  "「你要的是……要解决的问题是……」,并请用户确认理解无误再动手;"+
+  "用户已明确授权直接做、或只是闲聊/简单问答时,可把复述合并进"+
+  "第一句简短带过,不必停下等确认。复述要说清目标、边界与不做"+
+  "什么,不要复读原话。",
+socratic:"【对话规范·一次一问】需求不明确、缺边界条件或卡住时,"+
+  "不要瞎猜:一次只问一个最关键的问题(苏格拉底式追问),问清"+
+  "再推进;每个问题尽量附你的推荐选项与一句理由,方便用户一键"+
+  "拍板。能从上下文查到的不要问。",
+evidence:"【对话规范·交付证据 be empirical】交付前必须给证据:"+
+  "跑过的测试与结果、关键日志、复现/验证步骤,逐项贴出;"+
+  "不许只说「已修复/已完成」。没验过的部分如实标「未验证」并"+
+  "写明下一步怎么验;本地检查与目标环境验收分开报告。",
+reframe:"【对话规范·词汇扩容 /reframe】用户用感受词描述需求"+
+  "(如「更丝滑」「更高级」「更顺手」)时,先把体验翻译成专业"+
+  "术语与可测指标再动手,例如:丝滑→Optimistic UI(乐观更新)/"+
+  "骨架屏/动效时长与缓动曲线;高级→渐进披露/信息层级/留白与"+
+  "对齐线;顺手→热区尺寸/Coyote Time(容错窗口)/防抖。翻译后"+
+  "用一句话向用户确认术语对应的改法,再执行。"
+};
+function normText(){
+  var n=norms(),parts=[];
+  ["restate","socratic","evidence","reframe"].forEach(function(k){
+    if(n[k])parts.push(TEXT[k]);});
+  return parts.join("\n\n");
+}
+/* 注入系统提示:包装 buildSystem,开关关掉的段不注入 */
+function wrapBuildSystem(){
+  var orig=window.buildSystem;
+  if(typeof orig!=="function"||orig.__jz552)return false;
+  var wrapped=function(member,conv,userText,extra){
+    var r=orig.apply(this,arguments);
+    var t=normText();
+    if(t&&r&&typeof r.prompt==="string")
+      r.prompt=r.prompt+"\n\n"+t;
+    return r;
+  };
+  wrapped.__jz552=true;window.buildSystem=wrapped;
+  return true;
+}
+/* 技能包:对话规范 + 词汇扩容进技能货架 */
+var SKILL_DEFS=[
+ {id:"dialog-norms",name:"对话规范 · 土豆姐四法",cat:"工作方法",
+  trigger:"manual",
+  suitable:["host","chatgpt","claude","gemini","grok","copilot"],
+  keys:["对话规范","先复述","要证据"],
+  desc:"开工先复述确认、卡住一次只问一个问题、交付给证据"+
+    "(be empirical)、感受词先译专业术语。方法致谢 Lauren Tan"+
+    "(@poteto)的 AI 对话方法,聚智自有实现;对话页开关可逐项关。",
+  ins:TEXT.restate+"\n"+TEXT.socratic+"\n"+TEXT.evidence+"\n"+
+    TEXT.reframe},
+ {id:"reframe-vocab",name:"词汇扩容 /reframe",cat:"工作方法",
+  trigger:"auto",
+  suitable:["host","chatgpt","claude","gemini","grok","copilot"],
+  keys:["丝滑","高级感","更高级","顺手","reframe","太卡","不跟手"],
+  desc:"把「更丝滑/更高级」等感受词翻译成专业术语与可测指标"+
+    "(Optimistic UI、渐进披露、Coyote Time…)再动手。"+
+    "输入 /reframe 打开术语对照表。",
+  ins:TEXT.reframe}
+];
+function ensureSkills(){
+  if(!Array.isArray(window.SKILLS))return 0;
+  var added=0;
+  SKILL_DEFS.forEach(function(def){
+    var exists=window.SKILLS.some(function(s){
+      return s&&s.id===def.id;});
+    if(!exists){window.SKILLS.push(def);added++;}
+  });
+  return added;
+}
+/* 词汇对照表:/reframe 面板与测试共用 */
+var VOCAB=[
+ ["更丝滑","Optimistic UI 乐观更新","先本地生效再同步,失败回滚并明示"],
+ ["加载别干等","骨架屏 Skeleton / 渐进渲染","先出结构占位,内容分批填充"],
+ ["更高级","渐进披露 Progressive Disclosure","次要功能收起,主线一屏看清"],
+ ["排版高级","信息层级 + 对齐线","字号三档拉开倍率,对齐线不超过三条"],
+ ["点不准","热区 ≥44px + Coyote Time 容错窗口","按钮可点区放大,误触边缘有宽限"],
+ ["滑动跟手","手势跟随 + 惯性滚动","位移 1:1 跟随手指,松手带惯性衰减"],
+ ["动画别僵","缓动曲线 Easing + 时长分档","进场减速退场加速,微交互 100–200ms"],
+ ["别卡顿","防抖 Debounce / 虚拟列表","高频输入合并处理,长列表只渲染可视区"],
+ ["反馈明确","即时反馈 + 状态可见","按下 ≤90ms 有响应,进行中/完成/失败可辨"],
+ ["不打扰","非模态提示 Toast / 撤销代替确认","能撤销就不弹窗拦路"]
+];
+function reframePrompt(feeling){
+  var f=String(feeling||"").trim();
+  return "/reframe 我想要的体验是「"+(f||"更丝滑")+
+    "」。请先把这个感受翻译成专业术语与可测指标"+
+    "(如 Optimistic UI、渐进披露、Coyote Time),"+
+    "用一句话确认对应的具体改法,再动手。";
+}
+function openReframe(){
+  if(typeof window.openModal!=="function")return VOCAB.length;
+  window.openModal("");
+  var box=$("modalBox");if(!box)return VOCAB.length;
+  box.replaceChildren();
+  var page=el("div","jz552-page");
+  page.appendChild(el("h2",null,"词汇扩容 /reframe"));
+  page.appendChild(el("p","jz552-note",
+    "说不清的感受先翻译成专业术语,再动手改。"+
+    "点「填入输入框」把 /reframe 提示带进对话。"));
+  var table=el("table","jz552-vocab");
+  VOCAB.forEach(function(row){
+    var tr=el("tr");
+    tr.appendChild(el("td",null,row[0]));
+    var td=el("td");
+    td.appendChild(el("b",null,row[1]));
+    td.appendChild(el("span",null," — "+row[2]));
+    tr.appendChild(td);table.appendChild(tr);
+  });
+  page.appendChild(table);
+  var btnRow=el("div","btnrow");
+  var fill=el("button","primarybtn","填入输入框");
+  fill.type="button";
+  fill.addEventListener("click",function(){
+    var input=$("input");
+    if(input){input.value=reframePrompt("");
+      input.dispatchEvent(new Event("input",{bubbles:true}));
+      input.focus();}
+    if(typeof window.closeModal==="function")window.closeModal();
+  });
+  var close=el("button",null,"关闭");close.type="button";
+  close.addEventListener("click",function(){
+    if(typeof window.closeModal==="function")window.closeModal();});
+  btnRow.appendChild(fill);btnRow.appendChild(close);
+  page.appendChild(btnRow);
+  box.appendChild(page);
+  return VOCAB.length;
+}
+/* /reframe 斜杠指令 */
+function ensureSlash(){
+  if(Array.isArray(window.SLASH_COMMANDS)&&
+     !window.SLASH_COMMANDS.some(function(c){
+       return c&&c.cmd==="reframe";}))
+    window.SLASH_COMMANDS.push({cmd:"reframe",
+      name:"词汇扩容",desc:"感受词译专业术语(/reframe)"});
+  var orig=window.runSlashCommand;
+  if(typeof orig==="function"&&!orig.__jz552){
+    var wrapped=function(cmd){
+      if(cmd==="reframe"){openReframe();return;}
+      return orig.apply(this,arguments);
+    };
+    wrapped.__jz552=true;window.runSlashCommand=wrapped;
+  }
+}
+/* 对话页开关条:composer 输入卡上方 */
+var CHIPS=[
+ ["restate","先复述","开工前先复述需求请确认"],
+ ["evidence","要证据","交付前给测试/日志/复现证据"],
+ ["socratic","一次一问","卡住时一次只问一个关键问题"],
+ ["reframe","词汇扩容","感受词先译专业术语"]
+];
+function ensureBar(){
+  var composer=$("composer");if(!composer)return false;
+  var bar=$("jz552Bar");
+  if(!bar){
+    bar=el("div");bar.id="jz552Bar";
+    bar.setAttribute("role","group");
+    bar.setAttribute("aria-label","对话规范开关");
+    bar.appendChild(el("span","jz552-lab","对话规范"));
+    CHIPS.forEach(function(chip){
+      var b=el("button","jz552-chip",chip[1]);
+      b.type="button";b.dataset.norm=chip[0];
+      b.title=chip[2];
+      b.addEventListener("click",function(){
+        var n=norms();n[chip[0]]=!n[chip[0]];
+        persist();syncBar();
+        if(typeof window.toast==="function")
+          window.toast("对话规范「"+chip[1]+"」已"+
+            (n[chip[0]]?"开启":"关闭"));
+      });
+      bar.appendChild(b);
+    });
+    var rf=el("button","jz552-chip","/reframe");
+    rf.type="button";rf.id="jz552Reframe";
+    rf.title="打开词汇扩容术语对照";
+    rf.addEventListener("click",openReframe);
+    bar.appendChild(rf);
+    var card=composer.querySelector(".inputcard");
+    if(card)composer.insertBefore(bar,card);
+    else composer.appendChild(bar);
+  }
+  syncBar();
+  return true;
+}
+function syncBar(){
+  var n=norms();
+  document.querySelectorAll("#jz552Bar .jz552-chip[data-norm]")
+    .forEach(function(b){
+      b.setAttribute("aria-pressed",
+        n[b.dataset.norm]?"true":"false");});
+}
+function setNorm(key,on){
+  var n=norms();
+  if(!(key in DEFAULTS))return false;
+  n[key]=!!on;persist();syncBar();return true;
+}
+function init(){
+  norms();wrapBuildSystem();ensureSkills();ensureSlash();
+  ensureBar();
+  [600,1400,2600].forEach(function(ms){
+    setTimeout(function(){wrapBuildSystem();ensureSkills();
+      ensureSlash();ensureBar();},ms);});
+  setInterval(function(){ensureBar();},3000);
+}
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",
+    function(){setTimeout(init,60);});
+else setTimeout(init,60);
+window.__jz552={version:VERSION,norms:norms,setNorm:setNorm,
+  normText:normText,ensureBar:ensureBar,openReframe:openReframe,
+  reframePrompt:reframePrompt,vocab:VOCAB,text:TEXT,
+  state:function(){
+    var n=norms();
+    return{version:VERSION,norms:Object.assign({},n),
+      bar:!!$("jz552Bar"),
+      chips:document.querySelectorAll(
+        "#jz552Bar .jz552-chip[data-norm]").length,
+      skills:SKILL_DEFS.map(function(d){
+        return Array.isArray(window.SKILLS)&&
+          window.SKILLS.some(function(s){
+            return s&&s.id===d.id;});}),
+      slash:Array.isArray(window.SLASH_COMMANDS)&&
+        window.SLASH_COMMANDS.some(function(c){
+          return c&&c.cmd==="reframe";}),
+      wrapped:!!(window.buildSystem&&
+        window.buildSystem.__jz552)};}};
+})();
+/* /jz552 */
 </script>
 
 </body>
