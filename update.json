@@ -1,6 +1,6 @@
 {
-  "apkSha256": "d7f9bf02643fce8b34f0a54d98e048026d73652aebce934df12b76eb5a9810d3",
-  "apkSize": 3093350,
+  "apkSha256": "e74261d92b96222580312642bbf0d41174ec0fa346c5fc6bce64801b21afdb72",
+  "apkSize": 3093352,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.6.1",
   "minPageVersion": "v4.4.0",
-  "notes": "1.41.0 维语ASR(jz557,页面v4.65.0):ElgekAI OmniASR-CTC-300M-Uyghur-UAS Apache-2.0模型卡/CER,主机GPU推理入口配置,录音转文字UI链路,无模型标未下载。test557 28/0回归1687/0棘轮未涨axe零违规。",
-  "pageSha256": "e84ad997c7fc1a34f826230d266e4bde090dcb46c704a665841e19ed790178b9",
-  "pageSize": 4808052,
+  "notes": "1.42.0 失效横幅跳远程主机登录页(jz558,页面v4.66.0)+页面校验诊断日志/先推页面再推feed。test558 21/0回归1708/0棘轮未涨axe零违规。",
+  "pageSha256": "06e7fa59048cca9517fe57e665c4c77899f6e2738ce2db909dcab08760503a95",
+  "pageSize": 4809981,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.65.0",
-  "version": "1.41.0",
-  "versionCode": 113,
-  "versionName": "1.41.0"
+  "pageVersion": "v4.66.0",
+  "version": "1.42.0",
+  "versionCode": 114,
+  "versionName": "1.42.0"
 }
