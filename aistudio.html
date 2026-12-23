@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.65.0 -->
+<!-- aistudio-page v4.66.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2278,7 +2278,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.65.0";
+var PAGE_VERSION = "v4.66.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -61012,10 +61012,10 @@ function banner(){
     "border:0;background:var(--accent,#17573A);color:#fff;cursor:pointer";
   btn.addEventListener("click",function(){
     b.style.display="none";
-    if(window.__jz546&&window.__jz546.openAccount)
-      window.__jz546.openAccount();
-    else if(window.__jz536&&window.__jz536.openLogin)
-      window.__jz536.openLogin();});
+    /* jz558: 主机失效跳远程主机登录页(sync),不是云端账号页 */
+    if(typeof window.openSheet==="function")window.openSheet("sync");
+    else if(window.__jz558&&window.__jz558.openHostLogin)
+      window.__jz558.openHostLogin();});
   b.appendChild(btn);
   var x=document.createElement("button");x.type="button";
   x.textContent="知道了";x.setAttribute("aria-label","关闭提示");
@@ -61372,5 +61372,50 @@ window.__jz557={ensureSkill:ensureSkill,version:VERSION,model:MODEL,open:open,cl
 })();
 /* /jz557 */
 </script>
+
+<script>
+/* jz558: 失效横幅跳转修正 + 页面校验别名诊断口径。
+   横幅按钮改开远程主机页(openSheet sync,含主机地址/用户名/
+   密码/配对),不再开云端账号与登录弹层;文案补明是主机登录。
+   页面校验:feed pageUrl=raw main aistudio.html,标记
+   aistudio-page 与 PAGE_VERSION/pageSha256 三者一致才替换;
+   若 update.json 先于页面推送,主机会下到旧页判校验没过并
+   保留旧页(预期保护),下轮检查自愈。发版顺序:先推页面,
+   再推 update.json。 */
+(function(){"use strict";
+var VERSION="v4.66.0";
+function openHostLogin(){
+  if(typeof window.openSheet==="function"){
+    window.openSheet("sync");return "sync";}
+  return "";}
+function fixBanner(){
+  var b=document.getElementById("jz555Banner");if(!b)return false;
+  var btns=b.querySelectorAll("button");
+  for(var i=0;i<btns.length;i++){
+    if(btns[i].textContent.indexOf("重新登录")>=0){
+      btns[i].textContent="去主机登录 / 配对";
+      btns[i].setAttribute("data-jz558","host-login");}}
+  var tx=document.getElementById("jz555Text");
+  if(tx&&tx.textContent&&tx.textContent.indexOf("远程主机")<0)
+    tx.textContent+="（点按钮去「远程主机」页登录，不是云端账号）";
+  return true;}
+var obs=null;
+function init(){
+  fixBanner();
+  if(window.MutationObserver&&document.body){
+    obs=new MutationObserver(function(){fixBanner();});
+    obs.observe(document.body,{childList:true,subtree:true,
+      characterData:true});}}
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",
+    function(){setTimeout(init,60);});
+else setTimeout(init,60);
+window.__jz558={version:VERSION,openHostLogin:openHostLogin,
+  fixBanner:fixBanner,
+  pageCheck:{marker:"aistudio-page",order:"page-first-then-feed"}};
+})();
+ /* /jz558 */
+</script>
 </body>
+
 </html>
