@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.69.0 -->
+<!-- aistudio-page v4.70.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2278,7 +2278,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.69.0";
+var PAGE_VERSION = "v4.70.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -57512,7 +57512,10 @@ function cfg(){
       displayName:"",porchCode:""};
   return st.server;
 }
-function isLoggedIn(){return !!cfg().token;}
+function isLoggedIn(){if(cfg().token)return true;
+  var st=(window.DB&&DB.settings)||{};
+  var r=(st.remote&&typeof st.remote==="object")?st.remote:{};
+  return !!(r.token&&r.username);}
 function serverBase545(){
   return String(cfg().address||SERVER_DEFAULT).replace(/\/+$/,"");}
 function apiDirect(path,opts){
@@ -61733,7 +61736,11 @@ function paint(){
  var idn=identity(),form=$("jz545Form"),note=$("jz545Note");
  if(!form)return idn;
  /* 输入中/已填:不重绘不移动,防 setInterval 冲输入 */
- if(focused()||dirty){snapshot();return idn;}
+ if(focused()||dirty){snapshot();
+  if(idn.logged){form.style.display="";
+   form.setAttribute("data-jz545-logged","1");
+   if(note)note.style.display="none";}
+  return idn;}
  restore();
  if(idn.logged){form.style.display="";
   form.setAttribute("data-jz545-logged","1");
@@ -61789,6 +61796,61 @@ window.__jz562={version:VERSION,paint:paint,identity:identity,
  dirty:function(){return dirty;}};
 })();
 /* /jz562 */
+</script>
+
+<script>
+/* jz563: 建号表单状态锁定防闪烁 (1.46.0)
+   根因:jz545 paint 每2500ms只认云端 cfg().token,主机admin
+   (remote.token)时把表单 display:none;jz562 paint 每1200ms
+   本可恢复,但输入聚焦/dirty时跳过重绘,于是点用户名输入后
+   表单被藏且不再恢复,来回翻。本层:身份已登录即锁定可见,
+   MutationObserver 拦截任何把表单藏起的 style 变更并立即
+   还原,输入值快照保护;未登录不锁定(提示正常显示)。 */
+(function(){"use strict";
+var VERSION="v4.70.0";var flips=0;var saved={};
+function $(id){return document.getElementById(id);}
+function identity(){return window.__jz554?window.__jz554.identity():
+ {kind:"guest",logged:false,admin:false};}
+function snapshot(){["jz545Username","jz545Password","jz545Role",
+ "jz545DisplayName"].forEach(function(id){var e=$(id);
+  if(e&&e.value)saved[id]=e.value;});}
+function restore(){Object.keys(saved).forEach(function(id){var e=$(id);
+  if(e&&saved[id]&&!e.value)e.value=saved[id];});}
+function paint(){
+ var idn=identity(),form=$("jz545Form"),note=$("jz545Note");
+ if(!form)return idn;
+ snapshot();
+ if(idn.logged){
+  if(form.style.display==="none"){flips++;form.style.display="";}
+  form.setAttribute("data-jz545-logged","1");
+  form.setAttribute("data-jz563-locked","1");
+  if(note&&note.style.display!=="none")note.style.display="none";
+  restore();}
+ else form.removeAttribute("data-jz563-locked");
+ return idn;}
+var obs=null;
+function watch(){
+ var form=$("jz545Form");if(!form||form.__jz563obs)return;
+ form.__jz563obs=true;
+ if(typeof MutationObserver!=="undefined"){
+  obs=new MutationObserver(function(){paint();});
+  obs.observe(form,{attributes:true,attributeFilter:["style"]});}}
+function init(){
+ document.addEventListener("input",function(e){
+  if(e.target&&/^jz545/.test(e.target.id||"")){snapshot();paint();}},true);
+ document.addEventListener("focusin",function(e){
+  if(e.target&&/^jz545/.test(e.target.id||""))paint();},true);
+ paint();watch();
+ setInterval(function(){watch();paint();},400);}
+if(document.readyState==="loading")
+ document.addEventListener("DOMContentLoaded",function(){setTimeout(init,110);});
+else setTimeout(init,110);
+window.__jz563={version:VERSION,paint:paint,identity:identity,
+ flips:function(){return flips;},
+ locked:function(){var f=$("jz545Form");
+  return !!(f&&f.getAttribute("data-jz563-locked")==="1");}};
+})();
+/* /jz563 */
 </script>
 </body>
 
