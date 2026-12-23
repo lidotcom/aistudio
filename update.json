@@ -1,6 +1,6 @@
 {
-  "apkSha256": "e74261d92b96222580312642bbf0d41174ec0fa346c5fc6bce64801b21afdb72",
-  "apkSize": 3093352,
+  "apkSha256": "f30a39d554dc3d5c7895f29ba87ee2efa9226d7d98732ef6c98b3d6878dff06c",
+  "apkSize": 3093351,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.6.1",
   "minPageVersion": "v4.4.0",
-  "notes": "1.42.0 失效横幅跳远程主机登录页(jz558,页面v4.66.0)+页面校验诊断日志/先推页面再推feed。test558 21/0回归1708/0棘轮未涨axe零违规。",
-  "pageSha256": "06e7fa59048cca9517fe57e665c4c77899f6e2738ce2db909dcab08760503a95",
-  "pageSize": 4809981,
+  "notes": "1.43.0 上游第十四轮(jz559,页面v4.67.0):更新失败自动回退演练/发布冒烟/Team map汇报关系/记忆共享bank/梯队小项。test559 31/0回归1739/0棘轮未涨axe零违规。",
+  "pageSha256": "a66a95f33f3efe9ec0f428f854b383ee1739d36edf8eacea31b91839cc63c54d",
+  "pageSize": 4817828,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.66.0",
-  "version": "1.42.0",
-  "versionCode": 114,
-  "versionName": "1.42.0"
+  "pageVersion": "v4.67.0",
+  "version": "1.43.0",
+  "versionCode": 115,
+  "versionName": "1.43.0"
 }
