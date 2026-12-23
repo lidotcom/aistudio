@@ -1,22 +1,22 @@
 {
-  "apkSha256": "ceab890d154a14bde24509de297772b4e88ec79636a2b5daba8c1bcc05796587",
+  "apkSha256": "168b55fd62ed051639bff3c7d2ad036eec10bcc8a6068539a7b688eeec947140",
   "apkSize": 3085160,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
     "feedbackLab": true
   },
-  "hostSha256": "c4a648e20bd9ca75ce43384d03a0abd10c425f0949913cfbf4b90dd5ceab9e0e",
-  "hostSize": 99143734,
+  "hostSha256": "42dfb5e6aa44c7085ae6f3a2a1b580fa9998c0296e18cef96da3dc2f8a6a3718",
+  "hostSize": 99151727,
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
-  "hostVersion": "1.6.0",
+  "hostVersion": "1.6.1",
   "minPageVersion": "v4.4.0",
-  "notes": "1.38.0 身份口径统一(jz554,页面v4.62.0)+主机1.6.0:配对admin登录后抽屉/首页芯片/设置统一admin@主机,先用本机后配对自动刷新,管理员自检算主机admin role(/api/status核);主机补邮箱/手机号绑定bindings/bind/code/bind+主机显码、admin/create、绑定标识登录,旧主机如实提示不支持。test554 22/0回归1603/0主机test-bind160 18/0+run-tests 48/0棘轮未涨axe390+1280零违规。",
-  "pageSha256": "f308ebb43656933282d024b8f99675cbb9357e4ed301d509e54c0e6794f7e873",
-  "pageSize": 4787648,
+  "notes": "1.39.0 主机会话重启不掉线(jz555,页面v4.63.0)+主机1.6.1:登录会话落盘(只存token哈希,90天过期清理,明文不落盘),主机重启后手机旧token仍有效;旧主机/会话真失效时手机清失效token、身份刷新、横幅提示重新登录/配对,不再裸报unauthorized。test555 19/0回归1622/0主机test-session161 11/0+bind18/0+run48/0棘轮未涨axe390+1280零违规。",
+  "pageSha256": "dac2519623ca5755faf0980b9a4a28d2096391a7cd67ef0055e54d2451ae60a0",
+  "pageSize": 4792266,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.62.0",
-  "version": "1.38.0",
-  "versionCode": 110,
-  "versionName": "1.38.0"
+  "pageVersion": "v4.63.0",
+  "version": "1.39.0",
+  "versionCode": 111,
+  "versionName": "1.39.0"
 }

@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.62.0 -->
+<!-- aistudio-page v4.63.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2278,7 +2278,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.62.0";
+var PAGE_VERSION = "v4.63.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -60980,6 +60980,112 @@ window.__jz554={version:VERSION,identity:identity,paint:paint,
       roleChecked:roleChecked};}};
 })();
 /* /jz554 */
+</script>
+
+<script>
+/* jz555: 主机会话失效口径。主机 1.6.0 前 token 只存内存,重启后
+   手机仍显示已登录、调接口却 unauthorized。本层:启动/回前台带
+   token 探 /api/status,401 即清失效 token(保留地址与用户名方便
+   重登)、刷新身份三处、横幅提示重新登录/配对;全局 fetch 带
+   本机主机 token 收到 401 同样处理,不再裸报 unauthorized。 */
+(function(){"use strict";
+var VERSION="v4.63.0";
+function settings(){return (window.DB&&DB.settings)||null;}
+function remote(){var st=settings();
+  return (st&&st.remote&&typeof st.remote==="object")?st.remote:null;}
+var expired=false,probing=false;
+function banner(){
+  var b=document.getElementById("jz555Banner");
+  if(b)return b;
+  b=document.createElement("div");b.id="jz555Banner";
+  b.setAttribute("role","alert");
+  b.style.cssText="position:fixed;left:12px;right:12px;bottom:84px;"+
+    "z-index:9999;background:var(--surface,#fff);color:var(--ink,#20261F);"+
+    "border:1px solid var(--line,#ddd);border-radius:12px;"+
+    "padding:12px 14px;display:none;align-items:center;gap:10px;"+
+    "box-shadow:0 8px 28px rgba(0,0,0,.18);font-size:13px";
+  var tx=document.createElement("span");tx.id="jz555Text";
+  tx.style.flex="1";b.appendChild(tx);
+  var btn=document.createElement("button");btn.type="button";
+  btn.textContent="重新登录 / 配对";
+  btn.style.cssText="min-height:40px;padding:0 14px;border-radius:18px;"+
+    "border:0;background:var(--accent,#17573A);color:#fff;cursor:pointer";
+  btn.addEventListener("click",function(){
+    b.style.display="none";
+    if(window.__jz546&&window.__jz546.openAccount)
+      window.__jz546.openAccount();
+    else if(window.__jz536&&window.__jz536.openLogin)
+      window.__jz536.openLogin();});
+  b.appendChild(btn);
+  var x=document.createElement("button");x.type="button";
+  x.textContent="知道了";x.setAttribute("aria-label","关闭提示");
+  x.style.cssText="min-height:40px;padding:0 10px;border-radius:18px;"+
+    "border:1px solid var(--line,#ddd);background:transparent;"+
+    "color:inherit;cursor:pointer";
+  x.addEventListener("click",function(){b.style.display="none";});
+  b.appendChild(x);
+  document.body.appendChild(b);
+  return b;}
+function expire(reason){
+  var r=remote();if(!r||!r.token)return false;
+  var who=r.username||"主机账号";
+  r.token="";r.role="";expired=true;
+  if(typeof window.saveData==="function"){
+    try{window.saveData();}catch(e){if(window.jzCatch)window.jzCatch(e);}}
+  if(window.__jz554&&window.__jz554.paint)window.__jz554.paint();
+  var b=banner();
+  document.getElementById("jz555Text").textContent=
+    "主机登录已失效（"+who+"）：主机可能重启或会话已过期，"+
+    "请重新登录或重新配对后再试。";
+  b.style.display="flex";
+  return true;}
+function probe(){
+  var r=remote();
+  if(!r||!r.token||!r.address||probing)
+    return Promise.resolve(false);
+  probing=true;var tok=r.token;
+  var base=String(r.address).replace(/\/+$/,"");
+  return fetch(base+"/api/status",{headers:
+      {"Authorization":"Bearer "+r.token}})
+    .then(function(res){
+      if(res.status===401){expire("status");
+        return !remote()||remote().token!==tok;}
+      return false;})
+    .catch(function(e){if(window.jzCatch)window.jzCatch(e);
+      return false;})
+    .then(function(v){probing=false;return v;});}
+/* 全局 fetch:带当前主机 token 的请求回 401 -> 同一失效处理 */
+if(window.fetch&&!window.fetch.__jz555){
+  var origFetch=window.fetch;
+  var wrapped=function(input,init){
+    var auth="";
+    try{
+      var h=init&&init.headers;
+      if(h){
+        if(typeof h.get==="function")auth=h.get("Authorization")||"";
+        else auth=h.Authorization||h.authorization||"";}
+    }catch(e){if(window.jzCatch)window.jzCatch(e);}
+    return origFetch.apply(this,arguments).then(function(res){
+      var r=remote();
+      if(res&&res.status===401&&r&&r.token&&
+         auth==="Bearer "+r.token)expire("fetch");
+      return res;});};
+  wrapped.__jz555=true;window.fetch=wrapped;}
+function init(){
+  setTimeout(probe,900);
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden)probe();});}
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",
+    function(){setTimeout(init,80);});
+else setTimeout(init,80);
+window.__jz555={version:VERSION,probe:probe,expire:expire,
+  state:function(){var r=remote()||{};
+    return{version:VERSION,expired:expired,
+      hasToken:!!r.token,username:r.username||"",
+      banner:!!document.getElementById("jz555Banner")};}};
+})();
+/* /jz555 */
 </script>
 </body>
 </html>
