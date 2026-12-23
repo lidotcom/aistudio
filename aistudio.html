@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.71.0 -->
+<!-- aistudio-page v4.72.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2278,7 +2278,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.71.0";
+var PAGE_VERSION = "v4.72.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -61933,6 +61933,93 @@ window.__jz564={version:VERSION,place:place,goto:goto,
    return !!(b&&pan&&b.parentNode===pan);}};
 })();
 /* /jz564 */
+</script>
+
+<script>
+/* jz565: git/PR 真通道页面入口 (1.48.0) 主机 /api/git/status|log|pr
+   只许测试分支建 draft PR,禁推 main;未连主机/非完全权限如实提示。 */
+(function(){
+"use strict";
+var VERSION="v4.72.0";
+function remote(){return (window.DB&&DB.settings&&DB.settings.remote)||{};}
+function base(){var r=remote();return String(r.address||r.url||"").replace(/\/$/,"");}
+function headers(){var r=remote();var h={"Content-Type":"application/json"};
+ if(r.token)h.Authorization="Bearer "+r.token;return h;}
+function validBranch(b){return /^(test|jz-test|juzhi-test)[/-][A-Za-z0-9._/-]+$/.test(String(b||""));}
+function call(path,opts){
+ if(!base())return Promise.resolve({ok:false,error:"no_host",
+  message:"未连接主机：先在远程主机页登录/配对，再回来用 git/PR"});
+ opts=opts||{};opts.headers=headers();
+ return fetch(base()+path,opts).then(function(r){return r.json();})
+  .catch(function(e){return {ok:false,error:"network",
+   message:"连不上主机："+String(e&&e.message||e)};});}
+function status(repo){return call("/api/git/status?repo="+
+ encodeURIComponent(repo||""));}
+function log(repo,limit){return call("/api/git/log?repo="+
+ encodeURIComponent(repo||"")+"&limit="+(limit||20));}
+function pr(repo,branch,title,body){
+ if(!validBranch(branch))return Promise.resolve({ok:false,
+  error:"branch_not_allowed",
+  message:"只允许测试分支（test/、jz-test-、juzhi-test- 前缀），禁推 main/master"});
+ return call("/api/git/pr",{method:"POST",body:JSON.stringify(
+  {repo:repo||"",branch:branch,title:title||"",body:body||"",base:"main"})});}
+function el(tag,text,cls){var e=document.createElement(tag);
+ if(cls)e.className=cls;if(text)e.textContent=text;return e;}
+function field(sheet,label,id,ph){
+ var lab=el("label",label,"jz565-lab");lab.htmlFor=id;sheet.appendChild(lab);
+ var inp=el("input","","jz565-in");inp.id=id;inp.placeholder=ph||"";
+ sheet.appendChild(inp);return inp;}
+function open(){close();
+ var ov=el("div","","jz565-ov");ov.id="jz565Ov";
+ ov.setAttribute("role","dialog");ov.setAttribute("aria-label","git 与 PR");
+ var sheet=el("div","","jz565-sheet");
+ sheet.appendChild(el("h2","git / PR 真通道"));
+ sheet.appendChild(el("p",
+  "走主机 /api/git：看分支与改动、看提交记录、推测试分支并用 gh 建 draft PR。"+
+  "只允许 test/、jz-test-、juzhi-test- 前缀分支，禁推 main；"+
+  "需要主机登录 + 完全权限档，仓库在白名单内（工作区/E:\\Muse）。","jz565-hint"));
+ var repo=field(sheet,"仓库（相对工作区或白名单绝对路径，空=工作区）",
+  "jz565Repo","如 repo1 或 E:\\Muse\\aistudio");
+ var branch=field(sheet,"测试分支","jz565Branch","test/jz565");
+ var title=field(sheet,"PR 标题","jz565Title","draft PR 标题");
+ var out=el("pre","","jz565-out");out.id="jz565Out";
+ out.setAttribute("aria-live","polite");
+ out.textContent=base()?"主机："+base():"未连接主机：先登录/配对远程主机";
+ function show(j){out.textContent=JSON.stringify(j,null,2);}
+ function btn(label,fn,pri){var b=el("button",label,
+   "jz565-btn"+(pri?" pri":""));b.type="button";
+  b.addEventListener("click",function(){out.textContent="处理中…";
+   fn().then(show);});sheet.appendChild(b);return b;}
+ btn("看状态",function(){return status(repo.value.trim());});
+ btn("看记录",function(){return log(repo.value.trim(),20);});
+ btn("建 draft PR",function(){return pr(repo.value.trim(),
+  branch.value.trim(),title.value.trim(),"");},true);
+ sheet.appendChild(out);
+ var closeBtn=el("button","关闭","jz565-btn");closeBtn.type="button";
+ closeBtn.onclick=close;sheet.appendChild(closeBtn);
+ ov.appendChild(sheet);
+ ov.onclick=function(e){if(e.target===ov)close();};
+ document.body.appendChild(ov);return true;}
+function close(){var o=document.getElementById("jz565Ov");if(o)o.remove();}
+var css=document.createElement("style");css.id="jz565Css";
+css.textContent=
+".jz565-ov{position:fixed;inset:0;z-index:9997;background:rgba(20,26,20,.45);display:flex;align-items:flex-end;justify-content:center}"+
+".jz565-sheet{background:var(--card,#FBF7EA);color:var(--ink,#20261F);width:min(640px,100%);max-height:92dvh;overflow:auto;border-radius:var(--jz-r-sheet,28px) var(--jz-r-sheet,28px) 0 0;padding:16px}"+
+".jz565-hint{font-size:var(--jz-fs-caption,13px);color:var(--muted,#666);line-height:1.7}"+
+".jz565-lab{display:block;margin:12px 0 4px;font-size:var(--jz-fs-caption,13px)}"+
+".jz565-in{display:block;width:100%;box-sizing:border-box;min-height:44px;padding:8px 12px;border:1px solid var(--line,#ccc);border-radius:var(--r-md,14px);background:var(--card,#FBF7EA);color:inherit;font-family:inherit}"+
+".jz565-btn{min-height:44px;padding:0 16px;margin:12px 8px 0 0;border-radius:var(--jz506-r-chip,999px);border:1px solid var(--line,#ccc);background:transparent;color:inherit;cursor:pointer;font-family:inherit}"+
+".jz565-btn.pri{background:var(--accent,#17573A);color:var(--card,#FBF7EA);font-weight:700}"+
+".jz565-out{white-space:pre-wrap;word-break:break-word;background:rgba(23,87,58,.06);border:1px solid var(--line,#ccc);border-radius:var(--r-md,14px);padding:12px;margin:12px 0;font-size:var(--jz-fs-caption,13px);line-height:1.6}";
+document.head.appendChild(css);
+if(Array.isArray(window.SLASH_COMMANDS)&&
+ !window.SLASH_COMMANDS.some(function(c){return c&&c.cmd==="gitpr";}))
+ window.SLASH_COMMANDS.push({cmd:"gitpr",label:"git / PR 真通道",
+  run:function(){open();}});
+window.__jz565={version:VERSION,status:status,log:log,pr:pr,
+ validBranch:validBranch,open:open,close:close};
+})();
+/* /jz565 */
 </script>
 </body>
 
