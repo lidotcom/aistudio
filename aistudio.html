@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.61.0 -->
+<!-- aistudio-page v4.62.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2278,7 +2278,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.61.0";
+var PAGE_VERSION = "v4.62.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -2527,7 +2527,8 @@ function normalizeDataset(d){
     if (d.settings.remote) base.settings.remote = {
       address: d.settings.remote.address || "",
       token: d.settings.remote.token || "",
-      username: d.settings.remote.username || ""
+      username: d.settings.remote.username || "",
+      role: d.settings.remote.role === "admin" ? "admin" : ""
     };
     if (d.settings.server && typeof d.settings.server === "object") base.settings.server = {
       address: String(d.settings.server.address || "").slice(0, 500),
@@ -2537,7 +2538,8 @@ function normalizeDataset(d){
       displayName: String(d.settings.server.displayName || "").slice(0, 80),
       porchCode: String(d.settings.server.porchCode || "").slice(0, 80),
       pendingPickup: String(d.settings.server.pendingPickup || "").slice(0, 200),
-      pendingProvider: String(d.settings.server.pendingProvider || "").slice(0, 40)
+      pendingProvider: String(d.settings.server.pendingProvider || "").slice(0, 40),
+      role: d.settings.server.role === "admin" ? "admin" : ""
     };
     if (d.settings.depth) base.settings.depth = d.settings.depth;
     if (["all","host","off"].indexOf(d.settings.speakPermission) >= 0) base.settings.speakPermission = d.settings.speakPermission;
@@ -58458,6 +58460,10 @@ function renderBindings(d){
   while(list.firstChild)list.removeChild(list.firstChild);
   var items=[];
   if(d&&Array.isArray(d.bindings))items=d.bindings.slice();
+  if(d&&d.bindings&&typeof d.bindings==="object"&&
+      !Array.isArray(d.bindings)){
+    if(d.bindings.email)items.push({type:"email",value:d.bindings.email});
+    if(d.bindings.phone)items.push({type:"phone",value:d.bindings.phone});}
   if(d&&d.email)items.push({type:"email",value:d.email});
   if(d&&d.phone)items.push({type:"phone",value:d.phone});
   var seen={},rows=[];
@@ -58502,7 +58508,9 @@ function loadBindings(){
       return d;
     })
     .catch(function(e){
-      var text="读取已绑定失败:"+((e&&e.message)||e);
+      var text=(e&&e.status===404)?
+        "这台电脑主机版本太旧,不支持邮箱/手机号绑定接口,请先把主机更新到新版再绑定。":
+        "读取已绑定失败:"+((e&&e.message)||e);
       var list=$("jz547Bindings");
       if(list){while(list.firstChild)list.removeChild(list.firstChild);
         list.appendChild(el("p","jz536-hint",text));}
@@ -58530,7 +58538,7 @@ function sendBindCode(){
   if(btn){btn.disabled=true;btn.textContent="发送中…";}
   setBindMsg("正在向电脑主机请求绑定验证码…");
   return api("/api/account/bind/code",{method:"POST",needAuth:true,
-      body:{type:bindType,kind:bindType,value:value,target:value}})
+      body:{channel:bindType,type:bindType,kind:bindType,value:value,target:value}})
     .then(function(d){
       startCooldown("bind",btn);
       var extra=(d&&typeof d.message==="string"&&d.message)?
@@ -58559,8 +58567,8 @@ function submitBind(){
   if(btn){btn.disabled=true;btn.textContent="绑定中…";}
   setBindMsg("正在向电脑主机提交绑定…");
   return api("/api/account/bind",{method:"POST",needAuth:true,
-      body:{type:bindType,kind:bindType,value:value,target:value,
-        code:code}})
+      body:{channel:bindType,type:bindType,kind:bindType,value:value,
+        target:value,code:code}})
     .then(function(d){
       setBindMsg("已绑定"+(bindType==="email"?"邮箱 ":"手机号 ")+
         value+",找回密码时可用。");
@@ -60839,6 +60847,139 @@ window.__jz553={version:VERSION,providers:PROVIDERS.slice(),
     fab:!!document.getElementById("jz503Fab")};}};
 })();
 /* /jz553 */
+</script>
+
+<script>
+/* jz554: 身份口径统一。根因:抽屉身份区(jz539)/首页芯片(jz538)只读
+   服务器账号 DB.settings.server,配对登录写的是主机账号
+   DB.settings.remote,先点「使用本机」再配对后两处不刷新;
+   管理员自检(jz548)只认服务器 role,不算主机 admin。
+   本层统一解析:主机已登录优先(admin@主机),其次服务器账号,
+   都没有才是本机访客;主机 role 向主机 /api/status 核(登录带
+   isAdmin/role),落 remote.role 跨重启保留;定时+事件刷新三处。 */
+(function(){"use strict";
+var VERSION="v4.62.0";
+function $(id){return document.getElementById(id);}
+function settings(){return (window.DB&&DB.settings)||null;}
+function hostOf(addr){
+  var a=String(addr||"").replace(/^https?:\/\//,"").replace(/\/.*$/,"");
+  return a;}
+function identity(){
+  var st=settings();if(!st)
+    return{kind:"guest",name:"本机访客",sub:"未登录 · 本机模式",
+      logged:false,admin:false};
+  var r=(st.remote&&typeof st.remote==="object")?st.remote:{};
+  var s=(st.server&&typeof st.server==="object")?st.server:{};
+  if(r.token&&r.username){
+    var host=hostOf(r.address);
+    var admin=r.role==="admin"||
+      (s.role==="admin"&&s.username===r.username);
+    return{kind:"host",username:r.username,host:host,
+      name:r.username+(host?"@"+host:""),
+      sub:admin?"管理员 · 已登录主机":"已登录主机",
+      logged:true,admin:admin};}
+  if(s.token&&(s.username||s.displayName)){
+    var admin2=s.role==="admin";
+    return{kind:"server",username:s.username||"",
+      name:s.displayName||s.username,
+      sub:admin2?"管理员 · 已登录":"已登录",
+      logged:true,admin:admin2};}
+  return{kind:"guest",name:"本机访客",sub:"未登录 · 本机模式",
+    logged:false,admin:false};
+}
+function paint(){
+  var idn=identity();
+  var ident=$("jz539Ident");
+  if(ident){
+    var ava=ident.querySelector(".jz539-ava");
+    if(ava)ava.textContent=idn.name.slice(0,1).toUpperCase();
+    var tx=ident.children[1];
+    if(tx&&tx.children[0])tx.children[0].textContent=idn.name;
+    if(tx&&tx.children[1])tx.children[1].textContent=idn.sub;
+    ident.setAttribute("data-jz554-identity",idn.kind);
+  }
+  var chips=$("jz538Chips");
+  if(chips&&chips.children[0])
+    chips.children[0].textContent="身份:"+idn.name;
+  var acct=$("jz536AcctVal");
+  if(acct)acct.textContent=idn.logged?("已登录 "+idn.name):
+    (idn.kind==="guest"?"本机模式":acct.textContent);
+  var check=$("jz548AdminCheck");
+  if(check&&check.textContent){
+    if(idn.admin)
+      check.textContent="自检:当前是管理员账号("+idn.name+
+        "),新建账号入口可见,在 设置 → 隐私与安全 →"+
+        "「新建账号 / 管理员」。";
+    else if(idn.logged&&/普通账号/.test(check.textContent)&&
+        roleChecked)
+      check.textContent="自检:当前是普通账号("+idn.name+
+        ")。新建账号入口在 设置 → 隐私与安全,但提交需要"+
+        "管理员账号或主机本地授权,普通账号提交会被主机拒绝。";
+  }
+  return idn;
+}
+var roleChecked=false,roleFetching=false;
+function refreshRole(){
+  var st=settings();if(!st)return Promise.resolve(identity());
+  var r=(st.remote&&typeof st.remote==="object")?st.remote:{};
+  if(!r.token||!r.address){roleChecked=true;return Promise.resolve(paint());}
+  if(roleFetching)return Promise.resolve(identity());
+  roleFetching=true;
+  var base=String(r.address).replace(/\/+$/,"");
+  return fetch(base+"/api/status",{headers:
+      {"Authorization":"Bearer "+r.token}})
+    .then(function(res){return res.json().catch(function(){return null;});})
+    .then(function(d){
+      roleChecked=true;
+      if(d&&(d.role==="admin"||d.isAdmin===true))r.role="admin";
+      else if(d&&(d.role==="user"||d.isAdmin===false))r.role="";
+      if(typeof window.saveData==="function"){
+        try{window.saveData();}catch(e){if(window.jzCatch)window.jzCatch(e);}}
+      return paint();})
+    .catch(function(e){if(window.jzCatch)window.jzCatch(e);
+      return paint();})
+    .then(function(idn){roleFetching=false;return idn;});
+}
+/* 管理员判断含主机 admin:jz548 自检走 __jz537.isAdmin,一并修正 */
+function wrapAdmin(){
+  var j=window.__jz537;
+  if(j&&typeof j.isAdmin==="function"&&!j.isAdmin.__jz554){
+    var orig=j.isAdmin;
+    var wrapped=function(){
+      var idn=identity();
+      if(idn.admin)return true;
+      try{return !!orig();}catch(e){if(window.jzCatch)window.jzCatch(e);
+        return false;}};
+    wrapped.__jz554=true;j.isAdmin=wrapped;}
+}
+var lastKey="";
+function tick(){
+  wrapAdmin();
+  var idn=identity();
+  var key=idn.kind+"|"+idn.name+"|"+idn.admin;
+  if(key!==lastKey){lastKey=key;paint();
+    if(idn.kind==="host"&&!roleChecked)refreshRole();}
+  else paint();
+}
+function init(){
+  tick();refreshRole();
+  [600,1600,3000].forEach(function(ms){setTimeout(tick,ms);});
+  setInterval(tick,3000);
+  document.addEventListener("visibilitychange",function(){
+    if(!document.hidden){roleChecked=false;tick();refreshRole();}});
+}
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",
+    function(){setTimeout(init,80);});
+else setTimeout(init,80);
+window.__jz554={version:VERSION,identity:identity,paint:paint,
+  refreshRole:refreshRole,
+  state:function(){var idn=identity();
+    return{version:VERSION,kind:idn.kind,name:idn.name,
+      sub:idn.sub,logged:idn.logged,admin:idn.admin,
+      roleChecked:roleChecked};}};
+})();
+/* /jz554 */
 </script>
 </body>
 </html>

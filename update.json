@@ -1,22 +1,22 @@
 {
-  "apkSha256": "5a79b19a770a5a14eceee56fe8ca2bc3d41285a3f6cba2f7278e09943170a8ce",
+  "apkSha256": "ceab890d154a14bde24509de297772b4e88ec79636a2b5daba8c1bcc05796587",
   "apkSize": 3085160,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
     "feedbackLab": true
   },
-  "hostSha256": "f8fb076792cbd04af8eb7ef007b2ac761005c9d7cf20af70badd27a43550ec0b",
-  "hostSize": 98338727,
+  "hostSha256": "c4a648e20bd9ca75ce43384d03a0abd10c425f0949913cfbf4b90dd5ceab9e0e",
+  "hostSize": 99143734,
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
-  "hostVersion": "1.5.0",
+  "hostVersion": "1.6.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.37.0 第三方登录只保留 Apple/Google(jz553,页面v4.61.0):QQ 与微信入口/文案/配置/文档全删无空位,原生全屏登录页与账号弹层同口径,旧存已移除渠道配置自动清理;第五轮悬浮胶囊 dock 壳连根删无回归。test553 35/0回归1581/0棘轮404/390/0/153/6/16/9未涨axe登录390+1280零违规pageerror=0。",
-  "pageSha256": "083b4c6ee2adb619757457df2fb9c23eee75acf4d1fc2a4115b6b15062537d5e",
-  "pageSize": 4781594,
+  "notes": "1.38.0 身份口径统一(jz554,页面v4.62.0)+主机1.6.0:配对admin登录后抽屉/首页芯片/设置统一admin@主机,先用本机后配对自动刷新,管理员自检算主机admin role(/api/status核);主机补邮箱/手机号绑定bindings/bind/code/bind+主机显码、admin/create、绑定标识登录,旧主机如实提示不支持。test554 22/0回归1603/0主机test-bind160 18/0+run-tests 48/0棘轮未涨axe390+1280零违规。",
+  "pageSha256": "f308ebb43656933282d024b8f99675cbb9357e4ed301d509e54c0e6794f7e873",
+  "pageSize": 4787648,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.61.0",
-  "version": "1.37.0",
-  "versionCode": 109,
-  "versionName": "1.37.0"
+  "pageVersion": "v4.62.0",
+  "version": "1.38.0",
+  "versionCode": 110,
+  "versionName": "1.38.0"
 }
