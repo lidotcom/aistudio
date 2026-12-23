@@ -1,6 +1,6 @@
 {
-  "apkSha256": "63d24ebde5b9046f35571b20953137bd5a335295a54cb90f2f6096c7ea0d5caf",
-  "apkSize": 3081065,
+  "apkSha256": "5a79b19a770a5a14eceee56fe8ca2bc3d41285a3f6cba2f7278e09943170a8ce",
+  "apkSize": 3085160,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.5.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.36.0 对话规范·土豆姐四法(jz552,页面v4.60.0):开工先复述开关默认开(你要的是…要解决的问题是…请确认)/卡住一次只问一个关键问题苏格拉底式/交付证据be empirical写进系统提示(测试日志复现,不许只说已修复)/词汇扩容reframe感受词译专业术语(Optimistic UI/渐进披露/Coyote Time);对话页四开关+/reframe指令术语对照面板可填入输入框;技能货架加对话规范与词汇扩容两技能。test552 46/0回归1552/0棘轮未涨axe零违规。方法致谢Lauren Tan(@poteto)自有实现。",
-  "pageSha256": "9541d5aa084bff7ffbaee16b5fc62221b894421507d997589f7a33889050ecc2",
-  "pageSize": 4781194,
+  "notes": "1.37.0 第三方登录只保留 Apple/Google(jz553,页面v4.61.0):QQ 与微信入口/文案/配置/文档全删无空位,原生全屏登录页与账号弹层同口径,旧存已移除渠道配置自动清理;第五轮悬浮胶囊 dock 壳连根删无回归。test553 35/0回归1581/0棘轮404/390/0/153/6/16/9未涨axe登录390+1280零违规pageerror=0。",
+  "pageSha256": "083b4c6ee2adb619757457df2fb9c23eee75acf4d1fc2a4115b6b15062537d5e",
+  "pageSize": 4781594,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.60.0",
-  "version": "1.36.0",
-  "versionCode": 108,
-  "versionName": "1.36.0"
+  "pageVersion": "v4.61.0",
+  "version": "1.37.0",
+  "versionCode": 109,
+  "versionName": "1.37.0"
 }

@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.60.0 -->
+<!-- aistudio-page v4.61.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2278,7 +2278,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.60.0";
+var PAGE_VERSION = "v4.61.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -45490,7 +45490,7 @@ function settingsFix504(){
   if(ui && !$("jz504DockRestore")){
     var wrap=document.createElement("div"); wrap.id="jz504DockRestore";
     wrap.innerHTML="<div class='cathead'>快捷胶囊</div>"+
-      "<p class='hint'>左下角胶囊（第五轮/本机模式）可收起或逐个隐藏，状态会保存。</p>"+
+      "<p class='hint'>左下角胶囊（本机模式）可收起或隐藏，状态会保存。</p>"+
       "<div class='btnrow'><button class='ghostbtn' id='jz504DockShowAll'>恢复全部胶囊</button>"+
       "<button class='ghostbtn' id='jz504DockToggle'>展开/收起胶囊</button></div>";
     ui.appendChild(wrap);
@@ -54164,7 +54164,7 @@ var LANGS=["zh","en"];
 var LS_KEY="jz536.state.v1";
 var COOLDOWN_SEC=60, MAX_FAILS=5, LOCK_SEC=120;
 var NOT_CONNECTED=["邮箱验证码发送/登录","短信验证码发送/登录","忘记密码验证码重置",
-  "第三方OAuth(微信/Google/Apple)","扫码登录","设备管理服务端列表/远程下线",
+  "第三方OAuth(Apple/Google)","扫码登录","设备管理服务端列表/远程下线",
   "换绑邮箱/手机号","聚智服务器账号改密","聚智服务器账号自助注销"];
 function $(id){return document.getElementById(id);}
 function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;
@@ -54661,7 +54661,7 @@ function buildLogin(){
   var thirdHead=el("h3",null,"第三方登录");thirdHead.appendChild(naTag());
   sheet.appendChild(thirdHead);
   var third=el("div","jz536-third");
-  [["wechat","微信"],["google","Google"],["apple","Apple"]].forEach(function(t){
+  [["apple","Apple"],["google","Google"]].forEach(function(t){
     var b=el("button","jz536-btn",t[1]);b.type="button";
     b.setAttribute("data-jz536-third",t[0]);
     b.setAttribute("aria-label",t[1]+"登录(未接入)");
@@ -56748,7 +56748,7 @@ function serverBase(){var s=(window.DB&&DB.settings&&DB.settings.server)||{};ret
 function authHeaders(){var s=(window.DB&&DB.settings&&DB.settings.server)||{};var h={"Content-Type":"application/json"};if(s.token)h.Authorization="Bearer "+s.token;return h;}
 
 /* P0 第三方登录:无密钥标未接入+配置入口 */
-var PROVIDERS=[["wechat","微信"],["apple","Apple"],["google","Google"],["qq","QQ"]];
+var PROVIDERS=[["apple","Apple"],["google","Google"]];
 function providerState(id){var c=store("oauth")||{};return c[id]&&c[id].clientId?"已配置·待服务端回调":"未接入·需密钥";}
 function saveProvider(id,clientId){var c=store("oauth")||{};c[id]={clientId:clientId};store("oauth",c);return providerState(id);}
 
@@ -57035,7 +57035,7 @@ window.__jz542={version:VERSION,DATA:DATA,PERMS:PERMS,SDKS:SDKS,deleteAccountFlo
 })();
 </script>
 <script>
-/* jz543 首启顺序页面侧修复 + 登录面板补齐(中英切换/指纹/QQ/注销入口/记住本机)
+/* jz543 首启顺序页面侧修复 + 登录面板补齐(中英切换/指纹/注销入口/记住本机)
    背景:原生首启顺序已修(欢迎→5屏→登录);页面 jz536 引导此前因 convs>0
    静默标记已看过而够不着。本层在 jz536 init(DOMContentLoaded+50ms)之前
    先快照标记状态,init 后对账:未标记且无登录 token 时引导可触发,不因
@@ -57043,13 +57043,12 @@ window.__jz542={version:VERSION,DATA:DATA,PERMS:PERMS,SDKS:SDKS,deleteAccountFlo
    已标记则同步标记不重复弹。finish 时 jz543 与 jz536(DB+镜像)双写对齐。
    设置「重看引导」保留(jz536 行与 showOnboarding 不拦截)。
    登录面板核对 jz536 已有:邮箱密码+验证码/手机号/忘记密码/倒计时/
-   记住登录/协议隐私勾选/第三方(微信GoogleApple)/扫码/注销;本层补
-   面板内中英切换、指纹(未接入)、QQ(未接入)、显式注销入口、记住本机。 */
+   记住登录/协议隐私勾选/第三方(Apple/Google)/扫码/注销;本层补
+   面板内中英切换、指纹(未接入)、显式注销入口、记住本机。 */
 (function(){"use strict";
 var VERSION="jz543";
 var LS543="jz543.onboarded.v1", LS536="jz536.state.v1";
 var NOT_CONNECTED=["指纹/面容解锁未接入·需原生桥",
-  "QQ第三方登录未接入·需服务端",
   "聚智服务器账号自助注销未接入·需服务端"];
 function $(id){return document.getElementById(id);}
 function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;
@@ -57198,16 +57197,6 @@ function setRemember(on){on=!!on;var st=settings();
   return on;}
 function injectLoginExtras(){var panel=$("jz536Login");if(!panel)return false;
   var sheet=panel.querySelector(".jz536-sheet")||panel;
-  /* QQ 补进既有第三方行 */
-  var third=panel.querySelector(".jz536-third");
-  if(third&&!panel.querySelector('[data-jz543-third="qq"]')){
-    var qq=el("button","jz536-btn","QQ");qq.type="button";
-    qq.setAttribute("data-jz543-third","qq");
-    qq.setAttribute("aria-label","QQ登录(未接入)");
-    qq.addEventListener("click",function(){
-      toast543("QQ登录未接入·需服务端:第三方授权通道还没接上,"+
-        "请先用邮箱密码登录或先用本机");});
-    third.appendChild(qq);}
   if($("jz543LoginExtras")){paintLang();
     var rb=$("jz543RememberDevice");if(rb)rb.checked=rememberVal();
     return true;}
@@ -57261,9 +57250,8 @@ function injectLoginExtras(){var panel=$("jz536Login");if(!panel)return false;
 function auditLoginPanel(){var p=$("jz536Login");
   function has(sel){return !!(p&&p.querySelector(sel));}
   var thirds=p?Array.prototype.map.call(
-    p.querySelectorAll("[data-jz536-third],[data-jz543-third]"),
-    function(b){return b.getAttribute("data-jz536-third")||
-      b.getAttribute("data-jz543-third");}):[];
+    p.querySelectorAll("[data-jz536-third]"),
+    function(b){return b.getAttribute("data-jz536-third");}):[];
   return{panel:!!p,
     emailPassword:has("#jz536Email")&&has("#jz536Pass"),
     emailCode:has('[data-jz536-email-method="code"]')&&
@@ -58999,7 +58987,7 @@ window.__jz547={version:VERSION,ensure:ensure,apply:ensure,
     的通道字段(channels/email/smtp/sms 等多种字段名都认);没连
     主机/接口无字段/读失败一律如实标未接,不编造已配置。附主机
     显码流程说明(未接通道时验证码在主机控制台/主机页查看步骤)。
- 3) 第三方登录微信/Apple/Google/QQ 状态行:同读 /api/status 的
+ 3) 第三方登录 Apple/Google 状态行:同读 /api/status 的
     thirdParty/oauth 字段,没有就标「未接入·需密钥」并写清配置
     入口(各平台开放平台申请 AppID/密钥后在服务端配置,本机不
     假装有开关)。
@@ -59108,8 +59096,7 @@ function parseStatus(d){
   });
   if(!tpRoot&&ch.thirdParty&&typeof ch.thirdParty==="object")
     tpRoot=ch.thirdParty;
-  [["wechat",["wechat","weixin","wx"]],["apple",["apple"]],
-   ["google",["google"]],["qq",["qq"]]].forEach(function(pair){
+  [["apple",["apple"]],["google",["google"]]].forEach(function(pair){
     var f=pickFlag(tpRoot,pair[1]);
     if(f===null)f=pickFlag(root,pair[1].map(function(k){
       return k+"Configured";}));
@@ -59125,8 +59112,7 @@ function paintStatus(){
   }
   badge("jz548EmailBadge",status548.email===true,"未接");
   badge("jz548SmsBadge",status548.sms===true,"未接");
-  [["wechat","jz548WechatBadge"],["apple","jz548AppleBadge"],
-   ["google","jz548GoogleBadge"],["qq","jz548QqBadge"]]
+  [["apple","jz548AppleBadge"],["google","jz548GoogleBadge"]]
     .forEach(function(pair){
       badge(pair[1],status548.third[pair[0]]===true,"未接入·需密钥");
     });
@@ -59271,15 +59257,11 @@ function buildBox(){
   card.appendChild(steps);
 
   card.appendChild(el("div","jz536-setgrp","第三方登录"));
-  card.appendChild(statusRow("微信",
-    "需微信开放平台 AppID/密钥","jz548WechatBadge"));
   card.appendChild(statusRow("Apple",
     "需 Apple 开发者账号与 Sign in with Apple 密钥",
     "jz548AppleBadge"));
   card.appendChild(statusRow("Google",
     "需 Google Cloud OAuth 客户端 ID/密钥","jz548GoogleBadge"));
-  card.appendChild(statusRow("QQ",
-    "需 QQ 互联 AppID/密钥","jz548QqBadge"));
   card.appendChild(el("p","jz548-hint",
     "配置入口说明:第三方登录的密钥配在服务端,不在本机。先到各"+
     "平台开放平台申请应用拿到 AppID/密钥,再由服务端配置后这里"+
@@ -60820,5 +60802,43 @@ window.__jz552={version:VERSION,norms:norms,setNorm:setNorm,
 /* /jz552 */
 </script>
 
+<script>
+/* jz553: 第三方登录只保留 Apple/Google;清掉本机旧存的已移除渠道配置 */
+(function(){"use strict";
+var VERSION="v4.61.0";
+var PROVIDERS=["apple","google"];
+function purge(){
+  try{
+    var raw=localStorage.getItem("jz540_oauth");
+    if(raw){var o=JSON.parse(raw);
+      if(o&&typeof o==="object"){var changed=false;
+        Object.keys(o).forEach(function(k){
+          if(PROVIDERS.indexOf(k)<0){delete o[k];changed=true;}});
+        if(changed)localStorage.setItem("jz540_oauth",
+          JSON.stringify(o));}}
+  }catch(e){/* 本机存储不可用时跳过,不影响登录页 */}
+  return PROVIDERS.slice();
+}
+purge();
+/* 第五轮悬浮胶囊回归兜底:jz504 dock 会把 fab 收进胶囊条留壳,连壳删 */
+function removeFab(){
+  var fab=document.getElementById("jz503Fab");
+  if(fab&&fab.parentNode)fab.parentNode.removeChild(fab);
+  var wrap=document.querySelector("[data-jz504-dock='fab']");
+  if(wrap&&wrap.parentNode)wrap.parentNode.removeChild(wrap);
+  return !document.getElementById("jz503Fab")&&
+    !document.querySelector("[data-jz504-dock='fab']");
+}
+removeFab();
+[600,1600,3000].forEach(function(ms){setTimeout(removeFab,ms);});
+window.__jz553={version:VERSION,providers:PROVIDERS.slice(),
+  purge:purge,
+  removeFab:removeFab,
+  state:function(){return{version:VERSION,
+    providers:PROVIDERS.slice(),
+    fab:!!document.getElementById("jz503Fab")};}};
+})();
+/* /jz553 */
+</script>
 </body>
 </html>
