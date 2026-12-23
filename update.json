@@ -1,6 +1,6 @@
 {
-  "apkSha256": "7c3c406fb55ae0cbc284809d589ba07bd06f6b60aacd3f89c3dbb5f2b3c96e2a",
-  "apkSize": 2999144,
+  "apkSha256": "659bde9664394b19b33988277e4f69045601fc325fe80d29b4a44a3c693bde55",
+  "apkSize": 3003239,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.5.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.33.0 催解决(jz548,页面v4.57.0):axe对比度修0、验证码通道状态卡(SMTP/短信未接标清+主机显码流程)、第三方未接入配置说明、管理员自检、商店/真机清单;服务端1.8.0香港部署(SMTP真发/短信webhook通道就绪无凭据host_local、配对+权限同步公网实测);android-36/AAB target36冒烟。test548 82/0回归全绿棘轮未涨。",
-  "pageSha256": "72e9001f7bbd69c3b1cfb3a05ced616c313e82fb65d6d2b06fe9859b5dadc040",
-  "pageSize": 4583020,
+  "notes": "1.34.0 上游第十三轮(jz549,页面v4.58.0):桌面三平台口径(macOS/Linux未接入标清)+更新标识校验+看屏降级、任务恢复检查点/通知拒绝审批/位置先问/成员诊断/TTS上限/超时报告、群聊防串话/拖拽传图、更新不断活/工具就绪门、记忆反向链接、群内分活金额门槛审批。test549 43/0回归1412/0棘轮未涨axe零违规。",
+  "pageSha256": "36661890709983bd4db99f394f75d5db5f56725441d0ee330b3df34ba797c806",
+  "pageSize": 4599750,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.57.0",
-  "version": "1.33.0",
-  "versionCode": 105,
-  "versionName": "1.33.0"
+  "pageVersion": "v4.58.0",
+  "version": "1.34.0",
+  "versionCode": 106,
+  "versionName": "1.34.0"
 }

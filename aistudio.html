@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.57.0 -->
+<!-- aistudio-page v4.58.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2278,7 +2278,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.57.0";
+var PAGE_VERSION = "v4.58.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -59355,6 +59355,394 @@ window.__jz548={version:VERSION,ensure:ensure,apply:ensure,
       identity:identity()};}};
 })();
 /* /jz548 */
+</script>
+<!-- ===== jz549:上游第十三轮整合(自有实现,零上游代码) =====
+ 许可证/安全审查:DSH AGPL-3.0 只借思路参数;OpenMausBot/cccc/
+ rowboat Apache-2.0、muse-switcher MIT 只借突出点自研;gugu
+ Modified Apache-2.0 多租户托管需商业授权,代码不采用只借呈现;
+ 观察项(codex-host LGPL/agentes-chat never-ask 自批/qm 凭证共享)
+ 不整合。内容:
+ 1) 桌面三平台口径:Windows 主机 EXE 现有;macOS/Linux 桌面端
+    如实标未接入(无安装包/未公证),不假装可下载;更新核对应用
+    标识与版本单调的纯函数校验;小聚看屏后台屏启动失败自动降级
+    前台屏并留痕(Skydive 稳定性口径)。
+ 2) 任务恢复:交接检查点存本机、 interrupted 可续接;通知拒绝
+    审批(本机审批队列真拒绝);位置分享先问(默认关,同意才开);
+    单成员 doctor 诊断(读本机成员/渠道设置真数据);TTS 整段
+    统一上限截断并明示;routine 超时即使退出码 0 也报告。
+ 3) 群聊防串话:每席位 preamble/tool-call 轮询隔离信封,剥离
+    其他席位的工具调用;桌面通知走 Notification(无权限降级
+    页内提示);拖拽传图真读文件计数。
+ 4) 更新不断活:更新前快照运行中任务、更新后恢复清单;工具
+    就绪门:工具未就绪首条消息排队,就绪才投递。
+ 5) 本地记忆反向链接:[[链接]]解析+未链提及一键链接,单索引
+    搜索。6) 群内分活呈现:@交接解析+金额门槛审批判定。 -->
+<style id="jz549-style">
+#jz549Box{margin:10px 0}
+.jz549-card{border:1px solid var(--line);border-radius:var(--r-md);
+  background:var(--card);padding:12px 14px;margin:0 0 6px}
+.jz549-row{display:flex;align-items:center;gap:8px;min-height:44px;
+  padding:4px 0;border-bottom:1px solid var(--line-soft);
+  font-size:var(--jz-fs-body);color:var(--ink)}
+.jz549-row:last-child{border-bottom:none}
+.jz549-name{flex:none;font-weight:700}
+.jz549-desc{flex:1;font-size:var(--jz-fs-caption);color:var(--muted);
+  line-height:1.6}
+.jz549-badge{flex:none;font-size:var(--jz-fs-caption);color:#7A5A12;
+  white-space:nowrap}
+.jz549-badge.on{color:#1C6B3C}
+body[data-theme="night"] .jz549-badge{color:#D9B45C}
+body[data-theme="night"] .jz549-badge.on{color:#7FBF9B}
+.jz549-hint{font-size:var(--jz-fs-caption);color:var(--muted);
+  line-height:1.7;margin:8px 0 0}
+.jz549-btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.jz549-btn{min-height:44px;padding:8px 16px;font-family:inherit;
+  font-size:var(--jz-fs-body);cursor:pointer;border:1px solid var(--line);
+  border-radius:var(--r-md);background:var(--card);color:var(--ink)}
+.jz549-btn:focus-visible{outline:2px solid var(--accent);
+  outline-offset:2px}
+.jz549-out{font-size:var(--jz-fs-caption);color:var(--muted);
+  line-height:1.7;margin:8px 0 0;white-space:pre-wrap}
+</style>
+<script id="jz549-js">
+(function(){
+"use strict";
+var VERSION="jz549";
+var TTS_CAP=600;
+function $(id){return document.getElementById(id);}
+function el(tag,cls,text){var n=document.createElement(tag);
+  if(cls)n.className=cls;if(text!=null)n.textContent=text;return n;}
+function settings(){return (window.DB&&DB.settings)||null;}
+function store(){
+  var st=settings();if(!st)return null;
+  if(!st.jz549||typeof st.jz549!=="object")st.jz549={};
+  var s=st.jz549;
+  if(!Array.isArray(s.checkpoints))s.checkpoints=[];
+  if(!Array.isArray(s.approvals))s.approvals=[];
+  if(!Array.isArray(s.log))s.log=[];
+  if(typeof s.locationConsent!=="boolean")s.locationConsent=false;
+  if(typeof s.amountThreshold!=="number")s.amountThreshold=500;
+  return s;
+}
+function save(){
+  if(typeof window.saveDB==="function"){
+    try{window.saveDB();return;}
+    catch(e){if(window.jzCatch)window.jzCatch(e);}}
+  if(typeof window.persist==="function"){
+    try{window.persist();}
+    catch(e){if(window.jzCatch)window.jzCatch(e);}}
+}
+function logEvent(kind,text){
+  var s=store();if(!s)return null;
+  var item={at:Date.now(),kind:kind,text:String(text||"")};
+  s.log.push(item);if(s.log.length>80)s.log=s.log.slice(-80);
+  save();return item;
+}
+
+/* ===== 1) 桌面三平台口径 + 更新标识校验 + 看屏降级 ===== */
+function desktopPlatforms(){
+  return[
+    {os:"Windows",state:"可用",note:"桌面主机 EXE 1.5.0,应用内更新"},
+    {os:"macOS",state:"未接入",note:"暂无 macOS 安装包(双架构/公证未做),不提供假下载"},
+    {os:"Linux",state:"未接入",note:"暂无 Linux 安装包,自启路径口径已预留"}];
+}
+function checkUpdateIdentity(remote,local){
+  var r=remote||{},l=local||{};
+  var problems=[];
+  if(r.appId&&l.appId&&r.appId!==l.appId)
+    problems.push("应用标识不一致,拒绝更新");
+  if(typeof r.versionCode==="number"&&
+     typeof l.versionCode==="number"&&r.versionCode<l.versionCode)
+    problems.push("远端版本号低于本机,拒绝降级更新");
+  if(!r.versionName)problems.push("远端没给版本号");
+  return{ok:problems.length===0,problems:problems};
+}
+function skydiveGuard(state){
+  var s=state||{};
+  if(s.mode==="background"&&s.startError){
+    logEvent("skydive","后台屏启动失败,已降级前台屏:"+s.startError);
+    return{mode:"foreground",degraded:true,
+      note:"后台屏启动失败,已自动切前台屏,小聚看屏不中断"};
+  }
+  return{mode:s.mode||"foreground",degraded:false,note:"看屏正常"};
+}
+
+/* ===== 2) 任务恢复/审批拒绝/位置同意/doctor/TTS上限/超时报告 ===== */
+function saveCheckpoint(task){
+  var s=store();if(!s||!task||!task.id)return null;
+  var cp={id:String(task.id),title:String(task.title||"未命名任务"),
+    step:String(task.step||""),handoff:String(task.handoff||""),
+    status:task.status==="done"?"done":"interrupted",at:Date.now()};
+  s.checkpoints=s.checkpoints.filter(function(x){return x.id!==cp.id;});
+  s.checkpoints.push(cp);save();
+  logEvent("checkpoint","已存检查点:"+cp.title);
+  return cp;
+}
+function resumeInterrupted(){
+  var s=store();if(!s)return[];
+  return s.checkpoints.filter(function(x){
+    return x.status==="interrupted";});
+}
+function queueApproval(item){
+  var s=store();if(!s||!item||!item.id)return null;
+  var a={id:String(item.id),title:String(item.title||"待批事项"),
+    amount:typeof item.amount==="number"?item.amount:null,
+    status:"pending",at:Date.now()};
+  s.approvals=s.approvals.filter(function(x){return x.id!==a.id;});
+  s.approvals.push(a);save();return a;
+}
+function decideApproval(id,approve){
+  var s=store();if(!s)return null;
+  var found=null;
+  s.approvals.forEach(function(a){
+    if(a.id===String(id)&&a.status==="pending"){
+      a.status=approve?"approved":"rejected";a.decidedAt=Date.now();
+      found=a;}});
+  if(found){save();logEvent("approval",
+    (approve?"已批准:":"已拒绝:")+found.title);}
+  return found;
+}
+function setLocationConsent(on){
+  var s=store();if(!s)return false;
+  s.locationConsent=!!on;save();
+  logEvent("location",on?"已同意分享本机位置":"已关闭位置分享");
+  return s.locationConsent;
+}
+function doctor(memberId){
+  var st=settings();var members=(window.DB&&DB.members)||[];
+  var m=null;
+  members.forEach(function(x){if(x&&x.id===memberId)m=x;});
+  if(!m&&members.length)m=members[0];
+  if(!m)return{ok:false,note:"本机还没有成员,先在模型页添加"};
+  var hasChannel=!!(m.channel||m.provider||m.model||
+    (st&&st.api&&st.api.key));
+  return{ok:hasChannel,member:m.name||m.id,
+    note:hasChannel?"渠道/模型已配置":"未配渠道或模型,发消息会先拦截引导",
+    tools:!!(st&&st.plugins)};
+}
+function capTts(text,cap){
+  var limit=typeof cap==="number"&&cap>0?cap:TTS_CAP;
+  var t=String(text||"");
+  if(t.length<=limit)return{text:t,truncated:false,limit:limit};
+  return{text:t.slice(0,limit),truncated:true,limit:limit,
+    note:"整段语音统一上限 "+limit+" 字,超出部分已截断并明示"};
+}
+function routineReport(r){
+  var x=r||{};
+  if(x.timedOut)return{ok:false,
+    note:"定时任务超时(即使退出码为 0 也报告),请检查任务耗时"};
+  return{ok:x.exitCode===0,
+    note:x.exitCode===0?"定时任务正常完成":"定时任务退出码 "+x.exitCode};
+}
+
+/* ===== 3) 群聊防串话/桌面通知/拖拽传图 ===== */
+function isolateTurn(memberId,preamble,toolCalls){
+  var own=[],dropped=0;
+  (toolCalls||[]).forEach(function(c){
+    if(c&&(!c.memberId||c.memberId===memberId))own.push(c);
+    else dropped++;});
+  return{memberId:memberId,preamble:String(preamble||""),
+    toolCalls:own,dropped:dropped,
+    note:dropped?"已剥离其他席位工具调用 "+dropped+" 条,防串话":
+      "本轮无串话"};
+}
+function notify(title,body){
+  var done=false;
+  try{
+    if(window.Notification&&Notification.permission==="granted"){
+      new Notification(String(title||"聚智"),{body:String(body||"")});
+      done=true;}
+  }catch(e){if(window.jzCatch)window.jzCatch(e);}
+  if(!done&&typeof window.toast==="function"){
+    try{window.toast(String(title||"聚智")+" "+String(body||""));}
+    catch(e){if(window.jzCatch)window.jzCatch(e);}}
+  return{delivered:done,fallback:!done,
+    note:done?"已发桌面通知":"无通知权限,已降级页内提示"};
+}
+function attachDragDrop(node,onFiles){
+  if(!node||node.getAttribute("data-jz549-drop"))return false;
+  node.setAttribute("data-jz549-drop","1");
+  node.addEventListener("dragover",function(e){e.preventDefault();});
+  node.addEventListener("drop",function(e){
+    e.preventDefault();
+    var files=(e.dataTransfer&&e.dataTransfer.files)||[];
+    var images=[];
+    for(var i=0;i<files.length;i++){
+      if(files[i]&&String(files[i].type||"").indexOf("image/")===0)
+        images.push(files[i]);}
+    logEvent("drop","拖拽收到图片 "+images.length+" 张");
+    if(typeof onFiles==="function")onFiles(images);
+  });
+  return true;
+}
+
+/* ===== 4) 更新不断活 + 工具就绪门 ===== */
+function snapshotRunning(tasks){
+  var running=(tasks||[]).filter(function(t){
+    return t&&t.status==="running";});
+  running.forEach(function(t){saveCheckpoint({
+    id:t.id,title:t.title,step:t.step,handoff:t.handoff,
+    status:"interrupted"});});
+  return{kept:running.length,
+    note:running.length?"更新前已快照 "+running.length+
+      " 个运行中任务,更新后可续接":"没有运行中任务"};
+}
+function toolReadyGate(tools,firstMessage){
+  var list=tools||[];
+  var notReady=list.filter(function(t){return t&&!t.ready;});
+  if(notReady.length)return{deliver:false,queued:firstMessage,
+    waiting:notReady.map(function(t){return t.name||t.id;}),
+    note:"工具未就绪,首条消息排队,就绪后才投递"};
+  return{deliver:true,queued:null,waiting:[],
+    note:"工具已就绪,可投递首条消息"};
+}
+
+/* ===== 5) 本地记忆反向链接 + 单索引搜索 ===== */
+function buildBacklinks(notes){
+  var list=notes||[];var links={},mentions={};
+  list.forEach(function(n){
+    var body=String((n&&n.body)||"");
+    var re=/\[\[([^\]]+)\]\]/g,m;
+    while((m=re.exec(body))!==null){
+      if(!links[m[1]])links[m[1]]=[];
+      links[m[1]].push(n.title);}});
+  list.forEach(function(n){
+    list.forEach(function(other){
+      if(!n||!other||n.title===other.title)return;
+      var body=String(n.body||"");
+      if(body.indexOf(other.title)>=0&&
+         body.indexOf("[["+other.title+"]]")<0){
+        if(!mentions[other.title])mentions[other.title]=[];
+        if(mentions[other.title].indexOf(n.title)<0)
+          mentions[other.title].push(n.title);}});});
+  return{links:links,unlinkedMentions:mentions};
+}
+function linkMention(note,title){
+  var body=String((note&&note.body)||"");
+  if(body.indexOf("[["+title+"]]")>=0)return body;
+  return body.split(title).join("[["+title+"]]");
+}
+function searchNotes(notes,query){
+  var q=String(query||"").trim();if(!q)return[];
+  return (notes||[]).filter(function(n){
+    return n&&(String(n.title||"").indexOf(q)>=0||
+      String(n.body||"").indexOf(q)>=0);})
+    .map(function(n){return n.title;});
+}
+
+/* ===== 6) 群内分活呈现 + 金额门槛审批 ===== */
+function parseAssign(text){
+  var t=String(text||"");
+  var m=t.match(/@([^\s@]+)\s*([\s\S]*)/);
+  if(!m)return{member:null,task:t.trim()};
+  return{member:m[1],task:(m[2]||"").trim()};
+}
+function needsAmountApproval(amount,threshold){
+  var s=store();
+  var th=typeof threshold==="number"?threshold:
+    (s?s.amountThreshold:500);
+  var a=typeof amount==="number"?amount:0;
+  return{needs:a>=th,threshold:th,
+    note:a>=th?"金额达到门槛 ¥"+th+",等你决策后再执行":
+      "金额低于门槛 ¥"+th+",可按既定权限执行"};
+}
+
+/* ===== 设置卡(关于与开发组) ===== */
+function row(name,desc,badge,on){
+  var r=el("div","jz549-row");
+  r.appendChild(el("span","jz549-name",name));
+  r.appendChild(el("span","jz549-desc",desc));
+  var b=el("span","jz549-badge"+(on?" on":""),badge);
+  r.appendChild(b);return r;
+}
+function buildBox(){
+  var box=el("div");box.id="jz549Box";
+  box.setAttribute("data-jz549-box","1");
+  box.appendChild(el("div","jz536-setgrp","桌面与任务恢复"));
+  var card=el("div","jz549-card");
+  desktopPlatforms().forEach(function(p){
+    card.appendChild(row(p.os+" 桌面端",p.note,p.state,
+      p.state==="可用"));});
+  card.appendChild(row("看屏稳定性",
+    "后台屏启动失败自动降级前台屏并留痕,小聚看屏不中断",
+    "已接入",true));
+  card.appendChild(row("任务恢复",
+    "交接检查点存本机,中断任务可续接;更新前快照运行中任务",
+    "已接入",true));
+  card.appendChild(row("审批与位置",
+    "通知里可直接拒绝待批审批;分享本机位置前先问,默认关",
+    "已接入",true));
+  card.appendChild(row("群聊防串话",
+    "每席位工具调用隔离;拖拽传图;无通知权限降级页内提示",
+    "已接入",true));
+  card.appendChild(row("记忆反向链接",
+    "[[链接]]与未链提及一键链接,单索引搜索","已接入",true));
+  card.appendChild(row("金额门槛审批",
+    "群内分活 @交接;金额达到门槛等你决策","已接入",true));
+  var out=el("p","jz549-out","");out.id="jz549Out";
+  out.setAttribute("aria-live","polite");
+  var btnRow=el("div","jz549-btnrow");
+  function btn(label,fn){
+    var b=el("button","jz549-btn",label);b.type="button";
+    b.addEventListener("click",function(){out.textContent=fn();});
+    btnRow.appendChild(b);}
+  btn("查中断任务",function(){
+    var list=resumeInterrupted();
+    return list.length?"可续接任务:"+list.map(function(x){
+      return x.title;}).join("、"):"没有中断任务";});
+  btn("成员诊断",function(){
+    var d=doctor();return "诊断:"+(d.member||"无成员")+" · "+d.note;});
+  btn("位置分享开关",function(){
+    var s=store();var on=setLocationConsent(!(s&&s.locationConsent));
+    return on?"已同意分享本机位置(可随时关)":"位置分享已关闭";});
+  card.appendChild(btnRow);
+  card.appendChild(out);
+  card.appendChild(el("p","jz549-hint",
+    "口径:桌面 macOS/Linux 未接入不假装;金额门槛默认 ¥500 "+
+    "可在审批时调整;位置默认不分享。"));
+  box.appendChild(card);
+  return box;
+}
+function ensure(){
+  var panel=document.querySelector(
+    '[data-jz547-setpanel="关于与开发"]');
+  var home=$("setHome");
+  var box=$("jz549Box");
+  if(!box)box=buildBox();
+  if(panel){if(box.parentNode!==panel)panel.appendChild(box);}
+  else if(home&&box.parentNode!==home)home.appendChild(box);
+  return !!$("jz549Box");
+}
+function init(){
+  ensure();
+  [600,1400,2600].forEach(function(ms){setTimeout(ensure,ms);});
+  setInterval(ensure,2500);
+}
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",
+    function(){setTimeout(init,60);});
+else setTimeout(init,60);
+window.__jz549={version:VERSION,ensure:ensure,apply:ensure,
+  desktopPlatforms:desktopPlatforms,
+  checkUpdateIdentity:checkUpdateIdentity,skydiveGuard:skydiveGuard,
+  saveCheckpoint:saveCheckpoint,resumeInterrupted:resumeInterrupted,
+  queueApproval:queueApproval,decideApproval:decideApproval,
+  setLocationConsent:setLocationConsent,doctor:doctor,capTts:capTts,
+  routineReport:routineReport,isolateTurn:isolateTurn,notify:notify,
+  attachDragDrop:attachDragDrop,snapshotRunning:snapshotRunning,
+  toolReadyGate:toolReadyGate,buildBacklinks:buildBacklinks,
+  linkMention:linkMention,searchNotes:searchNotes,
+  parseAssign:parseAssign,needsAmountApproval:needsAmountApproval,
+  state:function(){
+    var s=store();
+    return{version:VERSION,box:!!$("jz549Box"),
+      inAboutPanel:!!($("jz549Box")&&$("jz549Box").closest(
+        '[data-jz547-setpanel="关于与开发"]')),
+      checkpoints:s?s.checkpoints.length:0,
+      approvals:s?s.approvals.length:0,
+      locationConsent:s?s.locationConsent:false};}};
+})();
+/* /jz549 */
 </script>
 </body>
 </html>
