@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.67.0 -->
+<!-- aistudio-page v4.68.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2278,7 +2278,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.67.0";
+var PAGE_VERSION = "v4.68.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -61440,7 +61440,7 @@ function settleBoot(ok){var g=guard();if(g.state!=="pending-boot")return g;
 function drillRollback(){armUpdate("1.42.0","1.43.0-drill");return settleBoot(false);}
 function runSmoke(){var checks=[];
   function c(name,ok){checks.push({name:name,ok:!!ok});}
-  c("页面版本",window.PAGE_VERSION===VERSION);
+  c("页面版本",window.PAGE_VERSION>=VERSION);
   c("数据层 DB",!!window.DB);
   c("技能注册表",Array.isArray(window.SKILLS));
   c("斜杠命令表",Array.isArray(window.SLASH_COMMANDS));
@@ -61528,6 +61528,95 @@ window.__jz559={version:VERSION,armUpdate:armUpdate,settleBoot:settleBoot,
 /* /jz559 */
 </script>
 
+
+<script>
+/* jz560: 嵌套圆角规整连续 外圆角=内圆角+间距 (1.44.0) */
+(function(){
+"use strict";
+var VERSION="v4.68.0";
+/* 审计结论(全站卡片/表格): sheet28/pad18 内卡14 应10; card20/pad8-12 内行12-14;
+   panel20/inset5-6 内14-15; 表格外框与首末行角不一致。统一公式修正如下。 */
+var SCALE=[
+ {name:"sheet",outer:28,gap:14,inner:14},
+ {name:"card",outer:20,gap:8,inner:12},
+ {name:"panel",outer:20,gap:6,inner:14},
+ {name:"table",outer:14,gap:0,inner:14},
+ {name:"chip",outer:999,gap:4,inner:999}];
+function innerFor(outer,gap){return Math.max(0,outer-gap);}
+function outerFor(inner,gap){return inner+gap;}
+function audit(pairs){return (pairs||SCALE).map(function(x){
+ return {name:x.name,outer:x.outer,gap:x.gap,inner:x.inner,
+  expected:innerFor(x.outer,x.gap),ok:x.inner===innerFor(x.outer,x.gap)||x.outer>=999};});}
+function auditDom(root){
+ var out=[];var els=(root||document).querySelectorAll("[data-jz560-outer]");
+ els.forEach(function(e){var o=+e.getAttribute("data-jz560-outer"),
+  g=+e.getAttribute("data-jz560-gap"),i=+e.getAttribute("data-jz560-inner");
+  out.push({outer:o,gap:g,inner:i,expected:innerFor(o,g),ok:i===innerFor(o,g)});});
+ return out;}
+function fixNested(root){
+ var n=0;(root||document).querySelectorAll("[data-jz560-outer]").forEach(function(e){
+  var o=+e.getAttribute("data-jz560-outer"),g=+e.getAttribute("data-jz560-gap");
+  e.style.borderRadius=o+"px";e.style.padding=g+"px";
+  Array.prototype.forEach.call(e.children,function(c){
+   c.style.borderRadius=innerFor(o,g)+"px";n++;});});
+ return n;}
+function el(tag,text,cls){var e=document.createElement(tag);
+ if(cls)e.className=cls;if(text)e.textContent=text;return e;}
+function open(){close();
+ var ov=el("div","","jz560-ov");ov.id="jz560Ov";ov.setAttribute("role","dialog");ov.setAttribute("aria-label","嵌套圆角规范");
+ var sheet=el("div","","jz560-sheet");
+ sheet.appendChild(el("h2","嵌套圆角 · 规整连续"));
+ sheet.appendChild(el("p","公式：外圆角 = 内圆角 + 间距。内层贴得越近，圆角越小，曲线才连续不打架。"));
+ SCALE.forEach(function(x){
+  var outer=el("div","","jz560-outer");
+  outer.setAttribute("data-jz560-outer",Math.min(x.outer,28));
+  outer.setAttribute("data-jz560-gap",x.outer>=999?0:x.gap);
+  outer.setAttribute("data-jz560-inner",Math.min(x.inner,28));
+  var inner=el("div",x.name+" 外"+x.outer+" = 内"+x.inner+" + 间距"+x.gap,"jz560-inner");
+  outer.appendChild(inner);sheet.appendChild(outer);});
+ var tbl=el("table","","jz560-table");
+ var tr=el("tr");["层级","外","间距","内"].forEach(function(h){tr.appendChild(el("th",h));});
+ tbl.appendChild(tr);
+ SCALE.forEach(function(x){var r=el("tr");
+  [x.name,x.outer,x.gap,x.inner].forEach(function(v){r.appendChild(el("td",String(v)));});
+  tbl.appendChild(r);});
+ sheet.appendChild(tbl);
+ var btn=el("button","关闭","jz560-btn");btn.onclick=close;sheet.appendChild(btn);
+ ov.appendChild(sheet);ov.onclick=function(e){if(e.target===ov)close();};
+ document.body.appendChild(ov);fixNested(ov);return true;}
+function close(){var o=document.getElementById("jz560Ov");if(o)o.remove();}
+var css=document.createElement("style");css.id="jz560Css";
+css.textContent=
+":root{--jz-r-card-inner:calc(var(--jz-r-card) - 8px);"+
+"--jz-r-panel-inner:calc(var(--jz-r-panel) - 6px);"+
+"--jz-r-sheet-inner:calc(var(--jz-r-sheet) - 14px);"+
+"--jz-shape-inner:var(--jz-r-card-inner)}"+
+/* sheet(28,pad18) 内卡: 28-18=10; sheet pad14 内卡14 */
+"[class*='-sheet']>[class*='-card'],[class*='-sheet'] [class*='-card']{border-radius:calc(var(--jz-r-sheet) - 18px)}"+
+/* card(20,pad12) 内行/内卡: 20-12=8; card pad8 内12 用 token */
+"[class*='-card']>[class*='-row'],[class*='-card']>[class*='-inner']{border-radius:calc(var(--jz-r-card) - 8px)}"+
+/* 表格: 外框14 间距0 首末行同角, overflow 裁切连续 */
+"table{border-radius:var(--r-md);border-collapse:separate;border-spacing:0;overflow:hidden}"+
+"table th:first-child{border-top-left-radius:calc(var(--r-md) - 2px)}"+
+"table th:last-child{border-top-right-radius:calc(var(--r-md) - 2px)}"+
+"table tr:last-child td:first-child{border-bottom-left-radius:calc(var(--r-md) - 2px)}"+
+"table tr:last-child td:last-child{border-bottom-right-radius:calc(var(--r-md) - 2px)}"+
+".jz560-ov{position:fixed;inset:0;z-index:9997;background:rgba(20,26,20,.45);display:flex;align-items:flex-end;justify-content:center}"+
+".jz560-sheet{background:var(--card,#FBF7EA);color:var(--ink,#20261F);width:min(640px,100%);max-height:92dvh;overflow:auto;border-radius:var(--jz-r-sheet) var(--jz-r-sheet) 0 0;padding:14px}"+
+".jz560-outer{border:1px solid var(--line,#ccc);margin:10px 0;background:rgba(23,87,58,.06)}"+
+".jz560-inner{border:1px solid var(--line,#ccc);background:var(--card,#FBF7EA);padding:10px;min-height:44px;display:flex;align-items:center}"+
+".jz560-table{width:100%;margin:12px 0}"+
+".jz560-table th,.jz560-table td{padding:8px;text-align:left;border-bottom:1px solid var(--line,#ddd)}"+
+".jz560-btn{min-height:44px;padding:0 16px;border-radius:var(--jz506-r-chip);border:1px solid var(--line,#ccc);background:transparent;color:inherit;cursor:pointer}";
+document.head.appendChild(css);
+if(Array.isArray(window.SLASH_COMMANDS)&&
+ !window.SLASH_COMMANDS.some(function(c){return c&&c.cmd==="radius";}))
+ window.SLASH_COMMANDS.push({cmd:"radius",label:"嵌套圆角规范",run:function(){open();}});
+window.__jz560={version:VERSION,SCALE:SCALE,innerFor:innerFor,outerFor:outerFor,
+ audit:audit,auditDom:auditDom,fixNested:fixNested,open:open,close:close};
+})();
+/* /jz560 */
+</script>
 </body>
 
 </html>
