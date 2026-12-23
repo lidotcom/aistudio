@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.63.0 -->
+<!-- aistudio-page v4.64.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2278,7 +2278,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.63.0";
+var PAGE_VERSION = "v4.64.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -61086,6 +61086,144 @@ window.__jz555={version:VERSION,probe:probe,expire:expire,
       banner:!!document.getElementById("jz555Banner")};}};
 })();
 /* /jz555 */
+</script>
+<script>
+/* jz556: 加载体验。骨架屏扫光且布局与内容一致、内容 stagger
+   逐项入场、图片 aspect 占位模糊到清晰、列表提前加载、AI 回复
+   气泡呼吸点+流式段落、长任务步骤进度;prefers-reduced-motion
+   时全部动画关闭、直接呈现。 */
+(function(){"use strict";
+var VERSION="v4.64.0";
+function reduced(){try{return !!(window.matchMedia&&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches);}
+  catch(e){if(window.jzCatch)window.jzCatch(e);return false;}}
+var css=document.createElement("style");css.id="jz556Css";
+css.textContent=
+".jz556-skel{display:block;border-radius:10px;margin:8px 0;"+
+"background:linear-gradient(100deg,var(--line-soft,#eee) 40%,var(--card,#fff) 50%,var(--line-soft,#eee) 60%);"+
+"background-size:200% 100%;animation:jz556sweep 1.2s linear infinite}"+
+"@keyframes jz556sweep{from{background-position:120% 0}to{background-position:-80% 0}}"+
+".jz556-in{animation:jz556in .38s ease both}"+
+"@keyframes jz556in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}"+
+".jz556-imgwrap{display:block;overflow:hidden;border-radius:12px;background:var(--line-soft,#eee)}"+
+".jz556-imgwrap img{display:block;width:100%;height:100%;object-fit:cover;filter:blur(14px);transform:scale(1.04);transition:filter .45s ease,transform .45s ease}"+
+".jz556-imgwrap img.jz556-clear{filter:none;transform:none}"+
+".jz556-dots{display:inline-flex;gap:5px;align-items:center;padding:6px 2px}"+
+".jz556-dots i{width:7px;height:7px;border-radius:50%;background:var(--muted,#888);animation:jz556breath 1.4s ease-in-out infinite}"+
+".jz556-dots i:nth-child(2){animation-delay:.18s}.jz556-dots i:nth-child(3){animation-delay:.36s}"+
+"@keyframes jz556breath{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}"+
+".jz556-stream p{margin:0 0 8px;animation:jz556in .3s ease both}"+
+".jz556-steps{margin:8px 0}.jz556-bar{height:6px;border-radius:4px;background:var(--line-soft,#eee);overflow:hidden}"+
+".jz556-bar i{display:block;height:100%;background:var(--accent,#17573A);border-radius:4px;transition:width .4s ease}"+
+".jz556-steplabel{font-size:13px;color:var(--muted,#666);margin-top:6px}"+
+"@media (prefers-reduced-motion:reduce){.jz556-skel,.jz556-in,.jz556-dots i,.jz556-stream p{animation:none!important}"+
+".jz556-imgwrap img{filter:none;transform:none;transition:none}.jz556-bar i{transition:none}}";
+document.head.appendChild(css);
+/* 骨架:spec 为 [{w,h}] 与真实内容同布局;done(nodes) 逐项 stagger 换入 */
+function skeleton(el,spec){
+  if(!el)return null;
+  var rows=(spec&&spec.length)?spec:[{w:"92%",h:16},{w:"78%",h:16},{w:"55%",h:16}];
+  el.setAttribute("aria-busy","true");
+  var bars=rows.map(function(r){var b=document.createElement("span");
+    b.className="jz556-skel";b.style.width=r.w||"100%";
+    b.style.height=(r.h||16)+"px";el.appendChild(b);return b;});
+  return{done:function(nodes){
+    bars.forEach(function(b){b.remove();});
+    el.removeAttribute("aria-busy");
+    (nodes||[]).forEach(function(n,i){
+      if(!reduced()){n.classList.add("jz556-in");
+        n.style.animationDelay=(i*60)+"ms";}
+      el.appendChild(n);});
+    return el;},
+    cancel:function(){bars.forEach(function(b){b.remove();});
+      el.removeAttribute("aria-busy");}};}
+/* 图片:aspect 占位防跳动,模糊到清晰,lazy+async 解码 */
+function enhanceImages(root){
+  var imgs=(root||document).querySelectorAll("img:not([data-jz556])");
+  var n=0;
+  imgs.forEach(function(img){
+    img.setAttribute("data-jz556","1");n++;
+    if(!img.getAttribute("loading"))img.setAttribute("loading","lazy");
+    img.setAttribute("decoding","async");
+    var w=parseInt(img.getAttribute("width")||"",10),
+        h=parseInt(img.getAttribute("height")||"",10);
+    if(w>0&&h>0&&img.parentNode&&
+       !img.parentNode.classList.contains("jz556-imgwrap")){
+      var wrap=document.createElement("span");
+      wrap.className="jz556-imgwrap";
+      wrap.style.aspectRatio=w+" / "+h;
+      img.parentNode.insertBefore(wrap,img);wrap.appendChild(img);}
+    var clear=function(){img.classList.add("jz556-clear");};
+    if(img.complete&&img.naturalWidth>0)clear();
+    else{img.addEventListener("load",clear);
+      img.addEventListener("error",clear);}});
+  return n;}
+/* 列表提前加载:哨兵进入视口前 600px 就触发下一页 */
+function prefetch(sentinel,cb,margin){
+  if(!sentinel||typeof cb!=="function")return null;
+  if(typeof IntersectionObserver!=="function"){cb();return null;}
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){if(e.isIntersecting){io.disconnect();cb();}});},
+    {rootMargin:(margin||600)+"px"});
+  io.observe(sentinel);return io;}
+/* AI 气泡:呼吸点等待,流式文本按段落逐段长出 */
+function bubble(el){
+  if(!el)return null;
+  var dots=document.createElement("span");dots.className="jz556-dots";
+  dots.setAttribute("role","status");dots.setAttribute("aria-label","正在回复");
+  for(var i=0;i<3;i++)dots.appendChild(document.createElement("i"));
+  el.appendChild(dots);
+  var body=document.createElement("div");body.className="jz556-stream";
+  body.style.display="none";el.appendChild(body);
+  var buf="";
+  return{append:function(text){
+      buf+=String(text||"");
+      if(dots.parentNode)dots.remove();
+      body.style.display="";
+      var paras=buf.split(/\n{2,}/);
+      while(body.children.length<paras.length)
+        body.appendChild(document.createElement("p"));
+      paras.forEach(function(p,i){body.children[i].textContent=p;});
+      return paras.length;},
+    finish:function(t){if(t!=null){buf=String(t);this.append("");}
+      if(dots.parentNode)dots.remove();body.style.display="";
+      return buf;},
+    text:function(){return buf;}};}
+/* 长任务:步骤进度条+当前步文案,不只转圈 */
+function task(el,steps){
+  if(!el)return null;
+  var total=Math.max(1,(steps||[]).length);
+  var wrap=document.createElement("div");wrap.className="jz556-steps";
+  var bar=document.createElement("div");bar.className="jz556-bar";
+  bar.setAttribute("role","progressbar");
+  bar.setAttribute("aria-label","任务进度");
+  bar.setAttribute("aria-valuemin","0");
+  bar.setAttribute("aria-valuemax",String(total));
+  var fill=document.createElement("i");fill.style.width="0%";
+  bar.appendChild(fill);
+  var label=document.createElement("div");
+  label.className="jz556-steplabel";
+  wrap.appendChild(bar);wrap.appendChild(label);el.appendChild(wrap);
+  function setStep(i,text){
+    var cur=Math.min(total,Math.max(0,i));
+    fill.style.width=Math.round(cur/total*100)+"%";
+    bar.setAttribute("aria-valuenow",String(cur));
+    label.textContent=text||((steps&&steps[cur])||"")+
+      (cur<total?"（第 "+(cur+1)+" / "+total+" 步）":"（完成）");
+    return cur;}
+  setStep(0);
+  return{setStep:setStep,
+    done:function(){return setStep(total,"完成");}};}
+function init(){enhanceImages(document);}
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",
+    function(){setTimeout(init,80);});
+else setTimeout(init,80);
+window.__jz556={version:VERSION,skeleton:skeleton,
+  enhanceImages:enhanceImages,prefetch:prefetch,bubble:bubble,
+  task:task,reducedMotion:reduced};
+})();
+/* /jz556 */
 </script>
 </body>
 </html>
