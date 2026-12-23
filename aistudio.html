@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.70.0 -->
+<!-- aistudio-page v4.71.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2278,7 +2278,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.70.0";
+var PAGE_VERSION = "v4.71.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -57610,7 +57610,8 @@ function ensureBox(){
   var home=$("setHome");if(!home)return false;
   var box=$("jz545SetBox");
   if(!box)box=buildBox();
-  if(box.parentNode!==home){
+  /* jz564:已在设置内(含隐私与安全面板)不拽回首屏,防与 jz547 搬移打架 */
+  if(!home.contains(box)){
     var anchor=$("jz536SetBox");
     if(anchor&&anchor.parentNode===home)
       home.insertBefore(box,anchor.nextSibling);
@@ -59205,7 +59206,11 @@ function adminCheck(){
     formVisible:formVisible,text:text};
 }
 function gotoCreate(){
+  /* jz564:先归位再展开再滚动,落点必须是建号区块本身 */
+  if(window.__jz564&&typeof window.__jz564.goto==="function")
+    return window.__jz564.goto();
   var j=window.__jz547;
+  if(j&&typeof j.ensure==="function")j.ensure();
   if(j&&typeof j.openSettingsGroup==="function"){
     var cur=j.state&&j.state().openGroup;
     if(cur!=="隐私与安全")j.openSettingsGroup("隐私与安全");
@@ -61851,6 +61856,83 @@ window.__jz563={version:VERSION,paint:paint,identity:identity,
   return !!(f&&f.getAttribute("data-jz563-locked")==="1");}};
 })();
 /* /jz563 */
+</script>
+
+<script>
+/* jz564: 建号区块常驻隐私组+跳转落点 (1.47.0)
+   根因:jz545 ensureBox 每2500ms 见 parentNode!==setHome 就把
+   区块从隐私面板拽回设置首屏,jz547 ensure 再塞回面板末尾,
+   区块位置/顺序来回 churn;点「去新建账号」时区块可能不在
+   隐私组内或刚被搬走,滚动落到绑定区、区块像不见了。
+   本层:区块常驻隐私与安全面板(绑定盒后、jz548盒前固定
+   次序),守卫只在位置不对时搬一次并保输入;goto 先归位
+   展开隐私组(已展开不 toggle 关掉)再滚动到区块并聚焦。 */
+(function(){"use strict";
+var VERSION="v4.71.0";var moves=0;var saved={};
+function $(id){return document.getElementById(id);}
+function panel(){return document.querySelector(
+ '[data-jz547-setpanel="隐私与安全"]');}
+function snapshot(){["jz545Username","jz545Password","jz545Role",
+ "jz545DisplayName"].forEach(function(id){var e=$(id);
+  if(e&&e.value)saved[id]=e.value;});}
+function restore(){Object.keys(saved).forEach(function(id){var e=$(id);
+  if(e&&saved[id]&&!e.value)e.value=saved[id];});}
+function place(){
+ var box=$("jz545SetBox"),pan=panel();
+ if(!box||!pan)return false;
+ snapshot();
+ var bind=$("jz547BindBox"),cap=$("jz548Box");
+ var anchor=(cap&&cap.parentNode===pan)?cap:null;
+ var wantPrev=(bind&&bind.parentNode===pan)?bind:null;
+ var okPlace=box.parentNode===pan&&
+   (!anchor||box.nextElementSibling===anchor||anchor===box);
+ if(!okPlace){
+   if(anchor)pan.insertBefore(box,anchor);
+   else if(wantPrev)pan.insertBefore(box,wantPrev.nextSibling);
+   else pan.appendChild(box);
+   moves++;}
+ if(box.style.display==="none")box.style.display="";
+ box.removeAttribute("hidden");
+ box.setAttribute("data-jz564-resident","1");
+ restore();
+ return box.parentNode===pan;}
+function goto(){
+ place();
+ var j=window.__jz547;
+ if(j&&typeof j.openSettingsGroup==="function"){
+   var cur=j.state&&j.state().openGroup;
+   if(cur!=="隐私与安全")j.openSettingsGroup("隐私与安全");}
+ place();
+ var box=$("jz545SetBox");
+ var done=function(){place();
+   var b=$("jz545SetBox");
+   if(b&&typeof b.scrollIntoView==="function"){
+     try{b.scrollIntoView({block:"start"});}
+     catch(e){if(window.jzCatch)window.jzCatch(e);}}
+   var u=$("jz545Username"),f=$("jz545Form");
+   if(u&&f&&f.style.display!=="none"){
+     try{u.focus({preventScroll:true});}
+     catch(e){if(window.jzCatch)window.jzCatch(e);}}};
+ if(typeof requestAnimationFrame==="function")
+   requestAnimationFrame(function(){setTimeout(done,30);});
+ else setTimeout(done,30);
+ return !!box;}
+function init(){
+ document.addEventListener("click",function(e){
+   if(e.target&&e.target.id==="jz548GotoCreate"){
+     e.preventDefault();e.stopImmediatePropagation();goto();}
+ },true);
+ place();setInterval(place,400);}
+if(document.readyState==="loading")
+ document.addEventListener("DOMContentLoaded",
+  function(){setTimeout(init,130);});
+else setTimeout(init,130);
+window.__jz564={version:VERSION,place:place,goto:goto,
+ moves:function(){return moves;},
+ resident:function(){var b=$("jz545SetBox"),pan=panel();
+   return !!(b&&pan&&b.parentNode===pan);}};
+})();
+/* /jz564 */
 </script>
 </body>
 
