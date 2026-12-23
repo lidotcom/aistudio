@@ -1,6 +1,6 @@
 {
-  "apkSha256": "0b7404ad6d56910fbf01ab51c7b8e219cd523c5531c67b109790013d20fd0581",
-  "apkSize": 3076967,
+  "apkSha256": "63d24ebde5b9046f35571b20953137bd5a335295a54cb90f2f6096c7ea0d5caf",
+  "apkSize": 3081065,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.5.0",
   "minPageVersion": "v4.4.0",
-  "notes": "1.35.0 技能安全/维语字体/备份+来过的日子(jz550+jz551,页面v4.59.0):技能市场来源校验/审核清单/权限明示/沙箱隔离/未审核不可默认启用/一键停用卸载/可疑日志;Noto Sans Arabic维语子集内置离线(OFL-1.1可商用)/Naskh镜像一键装/UKIJ许可未核实不启用/字体选择维语生效;本地备份脱敏校验和/云同步备份/恢复确认/设置立即备份;抽屉来过N天可点/连续本月一共/月历翻月/过去一年热力格少多图例/本机同步真实统计空态。test550 60/0 test551 34/0回归1506/0棘轮未涨axe零违规。",
-  "pageSha256": "aec3b1e8e270fcec2039ad5c9d330ef05470e560cc27da9f768173a7da657a9a",
-  "pageSize": 4768754,
+  "notes": "1.36.0 对话规范·土豆姐四法(jz552,页面v4.60.0):开工先复述开关默认开(你要的是…要解决的问题是…请确认)/卡住一次只问一个关键问题苏格拉底式/交付证据be empirical写进系统提示(测试日志复现,不许只说已修复)/词汇扩容reframe感受词译专业术语(Optimistic UI/渐进披露/Coyote Time);对话页四开关+/reframe指令术语对照面板可填入输入框;技能货架加对话规范与词汇扩容两技能。test552 46/0回归1552/0棘轮未涨axe零违规。方法致谢Lauren Tan(@poteto)自有实现。",
+  "pageSha256": "9541d5aa084bff7ffbaee16b5fc62221b894421507d997589f7a33889050ecc2",
+  "pageSize": 4781194,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.59.0",
-  "version": "1.35.0",
-  "versionCode": 107,
-  "versionName": "1.35.0"
+  "pageVersion": "v4.60.0",
+  "version": "1.36.0",
+  "versionCode": 108,
+  "versionName": "1.36.0"
 }
