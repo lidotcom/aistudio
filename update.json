@@ -1,6 +1,6 @@
 {
-  "apkSha256": "ce59b344f2667d248edf3ff26949a75bf6c1ee8dc45fe2c6dc99db0bc490eae0",
-  "apkSize": 3097447,
+  "apkSha256": "ea18b8d3562e2f7d8b2adcfb35e339eb0ac79dbe5b493e537842139831e0dc9c",
+  "apkSize": 3101543,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.6.1",
   "minPageVersion": "v4.4.0",
-  "notes": "1.45.0 视觉对齐4技巧(jz561,页面v4.69.0):基线对齐/光学对齐/间距节奏4倍数/边缘16统一全站审计修正,/align面板;新建账号表单统一主机admin可见可输入,setInterval不冲输入(jz562)。test561 38/0回归1805/0棘轮未涨axe零违规。",
-  "pageSha256": "898b7b2d0a62dad25e7363df28ecfea49bd0f47bfe70449f5fd10df4e92dd904",
-  "pageSize": 4832655,
+  "notes": "1.46.0 修建号表单闪烁(jz563,页面v4.70.0):根因jz545定时paint只认云端token藏表单+jz562输入中跳过恢复;isLoggedIn认主机admin,身份已登录状态锁定MutationObserver防藏,输入快照保护。test563 26/0回归1831/0棘轮未涨axe零违规。",
+  "pageSha256": "4829eff7f10cfea4aaaca8336660e8a960821d9031d5cdb6ca8fbd6be720ab7f",
+  "pageSize": 4835358,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.69.0",
-  "version": "1.45.0",
-  "versionCode": 117,
-  "versionName": "1.45.0"
+  "pageVersion": "v4.70.0",
+  "version": "1.46.0",
+  "versionCode": 118,
+  "versionName": "1.46.0"
 }
