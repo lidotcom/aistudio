@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.74.4 -->
+<!-- aistudio-page v4.74.5 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -18,7 +18,7 @@
  document.documentElement.lang=lang==="en"?"en":"zh-CN";
  document.documentElement.dataset.uiLang=lang;
  if(lang==="en"){var st=document.createElement("style");st.id="jz571-early-style";
-  st.textContent="body{visibility:hidden!important}";
+  st.textContent="body{visibility:hidden!important}body::before{visibility:visible;content:\"Loading…\";position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:600 16px system-ui,sans-serif;color:#17573A;background:#FBF7EA;z-index:99999}";
   document.head.appendChild(st);
   setTimeout(function(){var x=document.getElementById("jz571-early-style");if(x)x.remove();},2500);}
 }catch(e){void e;}})();
@@ -2295,7 +2295,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.74.4";
+var PAGE_VERSION = "v4.74.5";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -6861,7 +6861,7 @@ async function doSync(){
    已知边界（如实记录）：两端同时改同一个会话时，按会话整场「后写者胜」，不做逐条合并。 */
 async function liveSyncTick(){
   var r = DB.settings.remote;
-  if (!r.address || !r.token) return;
+  if (!r || !r.address || !r.token) return;
   if (syncState.busy) return;
   if (typeof document !== "undefined" && document.hidden) return;
   syncState.busy = true;
@@ -63045,6 +63045,205 @@ if(document.readyState==="loading")
 window.__jz571={version:VERSION,lang:lang,applyNow:applyNow,reveal:reveal,persist:persist};
 })();
 /* /jz571 */
+</script>
+<!-- jz572: Hive Channel center整页英文+冷启动遮罩 v4.74.5 -->
+<script id="jz572-js">
+(function(){"use strict";
+var VERSION="v4.74.5";
+/* 整段词典:禁单词/碎片替换。Hive collaboration + Channel center 全页,
+   含已被旧层单词替换污染的混杂形态,整段认领回完整英文。 */
+var EN={
+"蜂巢协作":"Hive collaboration","渠道中心":"Channel center","蜂巢地图":"Hive map",
+"房间":"Rooms","审计":"Audit","蜂巢房间":"Hive room","未命名房间":"Untitled room",
+"本地模式：未登录聚智服务器，蜂巢数据只存本机。登录后房间状态经服务器跨设备同步。":"Local mode: not signed in to the JuZhi server, so hive data stays on this device. Sign in to sync room state across devices via the server.",
+"统一渠道中心：按模态分组，标注接入方式与真实状态。快速切换=设为当前；故障转移=失败时按顺序换下一渠道。无真渠道的标「待接入」，不造假。":"Channel center: grouped by modality, with access method and real status labelled. Quick switch makes a channel current; failover moves to the next channel in order when one fails. Channels without a real connection are labelled Not connected yet — nothing is faked.",
+"文本渠道":"Text channels","图片渠道":"Image channels","视频渠道":"Video channels",
+"文本":"Text","图片":"Image","视频":"Video",
+"官方登录":"Official sign-in","免费额度":"Free quota",
+"已接入·未真账号验证":"Connected · not yet verified with a real account",
+"配置后可用":"Available after setup","官方直达·手动回填":"Official site · manual backfill",
+"待接入":"Not connected yet","当前":"Current","快速切换":"Quick switch",
+"加入转移链":"Add to failover chain","移出转移链":"Remove from failover chain",
+"官方直达":"Open official site","已快速切换渠道":"Channel switched",
+"添加自配渠道（API）":"Add your own channel (API)",
+"渠道名，如：我的图片接口":"Channel name, e.g. My image API",
+"接口地址 base，如 https://api.example.com/v1":"Base URL, e.g. https://api.example.com/v1",
+"API Key（只存本机，不同步）":"API key (stored on this device only, never synced)",
+"模型名":"Model name","添加渠道":"Add channel","渠道名和接口地址必填":"Channel name and base URL are required",
+"自配渠道":"Your own channel","自配渠道，可真调用":"Your own channel, ready for real calls",
+"自配渠道，缺 Key/模型暂不可用":"Your own channel — key/model missing, not usable yet",
+"本地协议互转网关（Anthropic/OpenAI/Gemini 互转）由桌面主机提供，见主机 /api/gateway/status；主机未升级或未验证时这里如实标注，不冒充可用。":"The local protocol gateway (Anthropic/OpenAI/Gemini translation) is provided by the desktop host — see /api/gateway/status on the host. If the host is not upgraded or not verified, that is labelled here honestly instead of pretending it works.",
+"官方账号自动派单已接入，未真账号验证":"Official-account auto dispatch connected, not yet verified with a real account",
+"默认半自动预填，未真账号验证":"Semi-auto prefill by default, not yet verified with a real account",
+"官方账号派单未真账号验证":"Official-account dispatch, not yet verified with a real account",
+"xAI 独立 AI 队友 App，无网页聊天页，官方直达下载使用":"xAI's standalone AI teammate app; no web chat page — open the official site to download it",
+"在设置里配渠道/Key 后真调用，故障转移按下方顺序":"Real calls after you set up the channel/key in Settings; failover follows the order below",
+"免费额度渠道在设置中配置，未配置不产生回复":"Free-quota channel configured in Settings; no replies are produced until configured",
+"ChatGPT 官方账号生图，自动派单未真账号验证":"Image generation via your ChatGPT official account; auto dispatch not yet verified with a real account",
+"Gemini 官方账号生图，自动派单未真账号验证":"Image generation via your Gemini official account; auto dispatch not yet verified with a real account",
+"付费订阅且条款禁自动工具，官方直达手动回填":"Paid subscription and its terms ban automation tools; open the official site and backfill manually",
+"官方 Playground 为开发者控制台，官方直达":"The official Playground is a developer console; open the official site",
+"Gemini 官方账号生成视频，自动派单未真账号验证":"Video generation via your Gemini official account; auto dispatch not yet verified with a real account",
+"即梦官方账号派单未真账号验证":"Jimeng official-account dispatch, not yet verified with a real account",
+"网页/App 已停服，仅导出页，官方直达标注":"Web/app service discontinued; export page only, labelled as official-site only",
+"下方填 base+Key+模型后真调用":"Real calls after you fill in base + key + model below",
+"各家视频接口不统一，配置后尝试调用，未验证":"Video APIs differ per provider; calls are attempted after setup and are unverified",
+"Grok Bot（xAI）":"Grok Bot (xAI)","通义千问":"Qwen","豆包":"Doubao","智谱清言":"Zhipu Qingyan",
+"自配 API（OpenAI 兼容）":"Your own API (OpenAI-compatible)","免费渠道预设":"Free channel preset",
+"GPT Image（ChatGPT生图）":"GPT Image (ChatGPT images)","Imagen（Gemini生图）":"Imagen (Gemini images)",
+"即梦生图":"Jimeng images","通义万相生图":"Tongyi Wanxiang images","可灵生图":"Kling images","豆包生图":"Doubao images",
+"自配图片 API（兼容 /images/generations）":"Your own image API (/images/generations compatible)",
+"Veo（Gemini视频）":"Veo (Gemini video)","Seedance（即梦视频）":"Seedance (Jimeng video)",
+"可灵视频":"Kling video","海螺视频":"Hailuo video","通义万相视频":"Tongyi Wanxiang video",
+"Sora（已停服）":"Sora (discontinued)","自配视频 API（兼容端点）":"Your own video API (compatible endpoint)",
+"无中心指挥：每个席位平等，可直接互问（send/wait/read）。格子=席位，蜜色进度=房间任务完成度，圆点=状态。":"No central commander: every seat is equal and can ask the others directly (send/wait/read). Cells are seats, the honey bar is room task progress, dots are status.",
+"还没有房间。去「房间」页建一个，挑成员/多模态渠道坐席。":"No rooms yet. Create one on the Rooms tab and pick members / multimodal channels as seats.",
+"各想各的":"Think separately","分工做":"Split the work","已暂停":"Paused",
+"建房：挑席位（文本成员/图片/视频渠道），每席位有权限档。房间内群聊气泡、共享任务清单、失败交接都在房内。":"Create a room: pick seats (text members / image / video channels), each with a permission tier. Group bubbles, the shared task list and failure handoffs all live in the room.",
+"房间名，如：新品发布蜂巢":"Room name, e.g. Product launch hive",
+"图片席位":"Image seat","视频席位":"Video seat","建房":"Create room","进房间":"Enter room","删除":"Delete",
+"至少选一个席位":"Pick at least one seat",
+"← 全部房间":"← All rooms","恢复房间":"Resume room","全部停下":"Stop everything","重试排队提问":"Retry queued questions",
+"席位与权限（变更留审计；与收件箱审批/始终允许打通：可审批席位的批准请求进收件箱）：":"Seats and permissions (changes are audited; linked to inbox approvals / always-allow: approval requests from approver seats go to the inbox):",
+"只读":"Read-only","可派活":"Can assign","可审批":"Can approve","管理员":"Admin","官方账号":"Official account",
+"在忙":"Busy","等通道":"Waiting for a channel","做不下去":"Stuck","空闲":"Idle",
+"共享任务清单（结构化派活；完成附验收证据，产物至多 12 个）：":"Shared task list (structured assignments; completion needs acceptance evidence, at most 12 artifacts):",
+"任务，如：出三版主图（图片）":"Task, e.g. Make three hero images (image)",
+"文本活":"Text task","图片活":"Image task","视频活":"Video task","等认领":"Waiting to be claimed","加任务":"Add task",
+"未认领":"Unclaimed","已完成":"Done","进行中":"In progress","待认领":"To be claimed",
+"认领/派给":"Claim / assign","派活提问":"Ask with task","完成":"Done","失败交接":"Hand off on failure",
+"房间群聊（投递/已读/已回复分开记；Mail 留收件箱不打断）：":"Room group chat (delivered / read / answered tracked separately; Mail waits in the inbox without interrupting):",
+"发送+等回复":"Send + wait for reply","发送":"Send","Mail 不打断":"Mail, no interruption",
+"对席位说的话 / 提问（第一行写结论）":"Message / question for the seat (conclusion first)",
+"审计留痕（只追加）：权限变更、渠道切换、任务交接都在这里；登录服务器后同步到服务端审计表。":"Audit trail (append-only): permission changes, channel switches and task handoffs are recorded here; after signing in to the server they sync to the server audit table.",
+"暂无记录。":"No records yet.","排队中":"Queued","已投递":"Delivered","已读":"Read","已回复":"Answered","失败":"Failed",
+"你停下了整个房间，等你再开口。":"You stopped the whole room; it waits for you to speak again.",
+"房间已恢复，提问预算重置。":"Room resumed; question budget reset.","没有排队提问":"No queued questions",
+"先在下拉里选接手的席位":"Pick the receiving seat in the dropdown first",
+"手动标记完成（无自动证据）":"Marked done manually (no automatic evidence)","千问生图（Qwen）":"Qwen images","智谱生图（CogView）":"Zhipu images (CogView)",
+"MiniMax 生图":"MiniMax images","xAI 生图（Grok）":"xAI images (Grok)",
+"未真验 · 需自备该平台 API Key：在渠道中心下方「添加自配渠道」填 base/Key/模型后才可能调用；未自配前不可用，不冒充已接入。":"Not yet verified · bring your own API key for this platform: fill in base/key/model under Add your own channel below before it can be called; unusable until configured, never presented as connected.",
+"产物":"Artifact"};
+function lang(){var m="";try{m=localStorage.getItem("juzhi.uiLang.v1")||"";}catch(e){void e;}
+ return (window.DB&&DB.settings&&DB.settings.uiLang)||window.__jz571Lang||m||"zh";}
+function norm(t){return t.replace(/\s+/g," ").trim();}
+function tr(t){
+ if(!t)return t;var k=norm(t);
+ if(EN[k])return t.replace(t.trim(),EN[k]);
+ if(!/[一-鿿]/.test(t))return t;
+ /* 已被旧层单词替换污染的整段,整段认领 */
+ if(/蜂巢数据只存本机/.test(k))return EN["本地模式：未登录聚智服务器，蜂巢数据只存本机。登录后房间状态经服务器跨设备同步。"];
+ if(/按模态分组/.test(k))return EN["统一渠道中心：按模态分组，标注接入方式与真实状态。快速切换=设为当前；故障转移=失败时按顺序换下一渠道。无真渠道的标「待接入」，不造假。"];
+ if(/本地协议互转网关/.test(k))return EN["本地协议互转网关（Anthropic/OpenAI/Gemini 互转）由桌面主机提供，见主机 /api/gateway/status；主机未升级或未验证时这里如实标注，不冒充可用。"];
+ if(/未真验/.test(k)&&/需自备/.test(k))return EN["未真验 · 需自备该平台 API Key：在渠道中心下方「添加自配渠道」填 base/Key/模型后才可能调用；未自配前不可用，不冒充已接入。"];
+ if(/审计留痕/.test(k))return EN["审计留痕（只追加）：权限变更、渠道切换、任务交接都在这里；登录服务器后同步到服务端审计表。"];
+ if(/无中心指挥/.test(k))return EN["无中心指挥：每个席位平等，可直接互问（send/wait/read）。格子=席位，蜜色进度=房间任务完成度，圆点=状态。"];
+ if(/建房：挑席位/.test(k))return EN["建房：挑席位（文本成员/图片/视频渠道），每席位有权限档。房间内群聊气泡、共享任务清单、失败交接都在房内。"];
+ if(/席位与权限/.test(k))return EN["席位与权限（变更留审计；与收件箱审批/始终允许打通：可审批席位的批准请求进收件箱）："];
+ if(/房间群聊（投递/.test(k))return EN["房间群聊（投递/已读/已回复分开记；Mail 留收件箱不打断）："];
+ var m;
+ m=k.match(/^转移序\s*(\d+)$/);if(m)return "Failover #"+m[1];
+ m=k.match(/^(\d+)\s*席位\s*·\s*(\d+)\/(\d+)\s*任务完成\s*·\s*来回\s*(\d+)\s*次$/);
+ if(m)return m[1]+" seats · "+m[2]+"/"+m[3]+" tasks done · "+m[4]+" rounds";
+ m=k.match(/^任务\s*(\d+)\s*·\s*进度\s*(\d+)%$/);if(m)return "Tasks "+m[1]+" · progress "+m[2]+"%";
+ m=k.match(/^提问预算\s*(\d+)\/(\d+)\s*·\s*来回\s*(\d+)\/(\d+)$/);
+ if(m)return "Question budget "+m[1]+"/"+m[2]+" · rounds "+m[3]+"/"+m[4];
+ m=k.match(/^(\d+)\s*分钟没动静$/);if(m)return "Quiet for "+m[1]+" min";
+ m=k.match(/^·\s*未读\s*(.+)$/);if(m)return "· "+m[1]+" unread";
+ m=k.match(/^负责：(.+)$/);if(m)return "Owner: "+(EN[m[1]]||m[1]);
+ m=k.match(/^指定\s+(.+)$/);if(m)return "Assign to "+m[1];
+ m=k.match(/^问\s+(.+)$/);if(m)return "Ask "+m[1];
+ m=k.match(/^重试\s*(\d+)\s*条排队提问$/);if(m)return "Retrying "+m[1]+" queued questions";
+ m=k.match(/^共享任务清单（结构化派活；完成附验收证据，产物至多\s*(\d+)\s*个）：$/);
+ if(m)return "Shared task list (structured assignments; completion needs acceptance evidence, at most "+m[1]+" artifacts):";
+ m=k.match(/^(文本|图片|视频)\s*·\s*(只读|可派活|可审批|管理员)$/);
+ if(m)return EN[m[1]]+" · "+EN[m[2]];
+ return t;}
+var applying=false;
+function mergeDicts(){
+ ["__jz568","__jz569","__jz570"].forEach(function(n){
+  var o=window[n];if(o&&o.enDict)Object.keys(EN).forEach(function(k){o.enDict[k]=EN[k];});});
+ if(window.__jz568&&__jz568.mergeEn)__jz568.mergeEn();}
+function applyEn(){
+ if(lang()!=="en"||applying)return lang();
+ applying=true;
+ if(window.__jz572Obs)window.__jz572Obs.disconnect();
+ try{
+  mergeDicts();
+  var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;
+  while(n=walker.nextNode()){
+   var el=n.parentElement;
+   if(!el||el.closest("script,style"))continue;
+   if(el.closest("#msgs")&&!el.closest(".jz480-card,.jz480-note,.jz480-tabs,#jz480SyncNote"))continue;
+   var v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}
+  document.querySelectorAll("[placeholder],[title],[aria-label]").forEach(function(el){
+   ["placeholder","title","aria-label"].forEach(function(a){
+    var v=el.getAttribute(a);if(!v)return;var nv=tr(v);
+    if(nv!==v)el.setAttribute(a,nv);});});
+  var b=document.getElementById("jz480Btn");
+  if(b&&/[一-鿿]/.test(b.textContent)){var badge=document.getElementById("jz480Badge");
+   b.childNodes[0].nodeValue="Hive collaboration";if(badge)b.appendChild(badge);}
+  var c=document.getElementById("jz480ChanBtn");
+  if(c&&c.textContent.trim()!=="Channel center")c.textContent="Channel center";
+ }finally{applying=false;
+  if(window.__jz572Obs&&document.body)
+   window.__jz572Obs.observe(document.body,{childList:true,subtree:true,characterData:true});}
+ return lang();}
+function residual(root){
+ root=root||document.body;var out=[];
+ var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);var n;
+ while(n=walker.nextNode()){var t=n.nodeValue.trim();
+  if(!/[一-鿿]/.test(t))continue;
+  var el=n.parentElement;if(!el||el.closest("script,style,#msgs,#convList"))continue;
+  var cs=getComputedStyle(el);if(cs.display==="none"||cs.visibility==="hidden")continue;
+  var r=el.getBoundingClientRect();if(!r.width||!r.height)continue;
+  if(out.indexOf(t)<0)out.push(t);}
+ return out;}
+/* 冷启动遮罩:en 时盖住首帧到翻译稳定,英文 Loading 不白屏;
+   同步重加遮罩(解析期,首帧前),DOMContentLoaded 后连查两轮无残留才揭,
+   上限 6s 兜底不锁死。zh 不遮。 */
+var maskTimer=null,revealed=false;
+function addMask(){
+ if(lang()!=="en"||revealed)return false;
+ var st=document.getElementById("jz572-mask-style");
+ if(!st){st=document.createElement("style");st.id="jz572-mask-style";
+  st.textContent="body{visibility:hidden!important}body::before{visibility:visible;content:\"Loading…\";position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font:600 16px system-ui,sans-serif;color:#17573A;background:#FBF7EA;z-index:99999}";
+  document.head.appendChild(st);}
+ return true;}
+function reveal(){
+ revealed=true;
+ var x=document.getElementById("jz572-mask-style");if(x)x.remove();
+ var y=document.getElementById("jz571-early-style");if(y)y.remove();
+ document.documentElement.dataset.jz572Ready="1";
+ if(maskTimer){clearTimeout(maskTimer);maskTimer=null;}
+ return true;}
+function settleReveal(){
+ if(revealed)return;
+ applyEn();
+ var left=residual().filter(function(t){return !/^[一-鿿]{1,2}$/.test(t);});
+ if(!left.length){reveal();return;}
+ if(!maskTimer)maskTimer=setTimeout(reveal,6000);
+ setTimeout(settleReveal,400);}
+function init(){
+ mergeDicts();applyEn();
+ if(window.MutationObserver&&!window.__jz572Obs){
+  var queued=false;
+  window.__jz572Obs=new MutationObserver(function(){
+   if(queued||applying||lang()!=="en")return;queued=true;
+   Promise.resolve().then(function(){queued=false;applyEn();});});
+  window.__jz572Obs.observe(document.body,{childList:true,subtree:true,characterData:true});}
+ if(!window.__jz572Timer)window.__jz572Timer=setInterval(function(){
+  if(lang()==="en")applyEn();},900);
+ if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",function(){settleReveal();});
+ else settleReveal();
+ setTimeout(reveal,6500);}
+addMask();
+init();
+window.__jz572={version:VERSION,enDict:EN,translate:tr,applyEn:applyEn,residual:residual,
+ addMask:addMask,reveal:reveal,isRevealed:function(){return revealed;}};
+})();
+/* /jz572 */
 </script>
 </body>
 
