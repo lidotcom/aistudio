@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.74.5 -->
+<!-- aistudio-page v4.74.6 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2295,7 +2295,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.74.5";
+var PAGE_VERSION = "v4.74.6";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -45560,14 +45560,14 @@ function engineParams504(){
     DB.settings.api.contextWindow=isNaN(cw)?0:cw;
     syncOld(); save504();
     var pm=$("rowValParams");
-    if(pm) pm.textContent="温度 "+DB.settings.model.temperature+" · 思考 "+DB.settings.model.thinking;
+    if(pm) pm.textContent=(DB.settings&&DB.settings.uiLang==="en"?"Temperature ":"温度 ")+DB.settings.model.temperature+(DB.settings&&DB.settings.uiLang==="en"?" · Thinking ":" · 思考 ")+DB.settings.model.thinking;
     toast504("引擎参数已保存");
   }
   ["jz504Temp","jz504Thinking","jz504Context","jz504CtxWin"].forEach(function(id){
     $(id).addEventListener("change",persist);
   });
   var pm=$("rowValParams");
-  if(pm) pm.textContent="温度 "+mp.temperature+" · 思考 "+(mp.thinking||"high");
+  if(pm) pm.textContent=(DB.settings&&DB.settings.uiLang==="en"?"Temperature ":"温度 ")+mp.temperature+(DB.settings&&DB.settings.uiLang==="en"?" · Thinking ":" · 思考 ")+(mp.thinking||"high");
 }
 /* 设置权限行直达权限中心（显示档位与目的地一致）；手机操控行标签修正 */
 document.addEventListener("click",function(ev){
@@ -45596,7 +45596,7 @@ if(typeof renderSetHome==="function" && !renderSetHome.__jz504){
       if(badge) badge.textContent=window.PAGE_VERSION||VERSION;
       var mp=(typeof modelParams==="function")?modelParams():null;
       var pm=$("rowValParams");
-      if(pm&&mp) pm.textContent="温度 "+mp.temperature+" · 思考 "+(mp.thinking||"high");
+      if(pm&&mp) pm.textContent=(DB.settings&&DB.settings.uiLang==="en"?"Temperature ":"温度 ")+mp.temperature+(DB.settings&&DB.settings.uiLang==="en"?" · Thinking ":" · 思考 ")+(mp.thinking||"high");
       settingsFix504();
     }catch(e){jzCatch(e)}
     return r;
@@ -63244,6 +63244,205 @@ window.__jz572={version:VERSION,enDict:EN,translate:tr,applyEn:applyEn,residual:
  addMask:addMask,reveal:reveal,isRevealed:function(){return revealed;}};
 })();
 /* /jz572 */
+</script>
+<!-- jz573: 设置搜索拼音/中文别名+子页条目命中,温度摘要英文 v4.74.6 -->
+<script id="jz573-js">
+(function(){"use strict";
+var VERSION="v4.74.6";
+/* 设置搜索别名组:中文/英文/拼音同组,任一命中整组可搜。
+   英文界面 DOM 已译英文,靠别名组把中文/拼音查询接回英文行与子页条目。 */
+var GROUPS=[
+["语言","界面语言","中文","英文","language","chinese","english","yuyan","zhongwen","yingwen","jiemianyuyan","回答语言","reply language","术语","glossary","shuyu"],
+["温度","temperature","wendu","思考","thinking","sikao","引擎参数","engine params","yinqingcanshu","参数","params","parameters","canshu","上下文","context","shangxiawen"],
+["模型","model","models","moxing","渠道","channel","channels","qudao"],
+["主题","theme","zhuti","深色","dark","shense","外观","appearance","waiguan","字号","font","zihao","字体","ziti"],
+["权限","permission","permissions","quanxian","系统权限","system permissions","xitongquanxian"],
+["通知","notification","notifications","tongzhi","语音","voice","yuyin","朗读","langdu"],
+["后台","background","houtai","常亮","changliang","性能","performance","xingneng"],
+["隐私","privacy","yinsi","安全","safety","security","anquan","分享","sharing","fenxiang"],
+["账号","account","zhanghao","登录","login","sign in","denglu","注销","delete account","zhuxiao","绑定","bind","bangding"],
+["连接器","connector","connectors","lianjieqi","mcp","插件","plugin","plugins","chajian"],
+["搜索","search","sousuo","联网","lianwang","手机","phone","shouji","操控","caokong"],
+["主机","host","zhuji","远程","remote","yuancheng","服务器","server","fuwuqi","引擎","engine","yinqing"],
+["备份","backup","beifen","恢复","restore","huifu","数据","data","shuju","导出","export","daochu"],
+["个性化","personalization","gexinghua","图像","image","images","tuxiang","视频","video","shipin"],
+["社区","community","shequ","反馈","feedback","fankui","诊断","diagnostics","zhenduan"],
+["关于","about","guanyu","版本","version","banben","更新","update","gengxin","帮助","help","bangzhu"],
+["模式","mode","moshi","界面","interface","jiemian","精简","slim","jingjian","记忆","memory","jiyi"]];
+function lang(){var m="";try{m=localStorage.getItem("juzhi.uiLang.v1")||"";}catch(e){void e;}
+ return (window.DB&&DB.settings&&DB.settings.uiLang)||window.__jz571Lang||m||"zh";}
+function norm(s){return String(s||"").toLowerCase().replace(/[\s·・_\-—/]+/g,"");}
+function expand(text){
+ var hay=norm(text);
+ GROUPS.forEach(function(g){
+  var hit=g.some(function(t){return hay.indexOf(norm(t))>=0;});
+  if(hit)hay+="|"+g.map(norm).join("|");});
+ return hay;}
+function matches(text,q){
+ if(!q)return true;
+ return expand(text).indexOf(norm(q))>=0;}
+function pageTitle(page){
+ var row=document.querySelector("#setHome .setrow[data-page='"+page+"'] .srn");
+ if(row&&row.textContent.trim())return row.textContent.trim();
+ if(window.SET_TITLES&&SET_TITLES[page])return SET_TITLES[page];
+ return page;}
+/* 子页条目索引:每张 .setpage 里的标签/分节/开关/按钮,去重限长 */
+function subEntries(){
+ var out=[],seen={};
+ document.querySelectorAll("#sheet .setpage[id^='sp-']").forEach(function(pg){
+  var page=pg.id.slice(3);
+  var sels=[".cathead",".field>label","label.switchrow>span:first-child",
+   ".setrow .srn","h3","button.ghostbtn","button.primarybtn","button.chip"];
+  sels.forEach(function(sel){
+   pg.querySelectorAll(sel).forEach(function(el){
+    var label=(el.textContent||"").replace(/\s+/g," ").trim();
+    if(!label||label.length>60||label==="›")return;
+    var key=page+"|"+label;
+    if(seen[key])return;seen[key]=1;
+    out.push({page:page,label:label,el:el,
+     title:pageTitle(page)});});});});
+ return out;}
+function search(q){
+ q=String(q||"").trim();
+ var homeRows=[];
+ document.querySelectorAll("#setHome .setrow[data-page]").forEach(function(row){
+  var page=row.getAttribute("data-page");
+  var text=row.textContent+" "+page+" "+
+   ((window.SET_TITLES&&SET_TITLES[page])||"");
+  if(matches(text,q))homeRows.push(page);});
+ var subs=q?subEntries().filter(function(e){
+  return matches(e.label+" "+e.title+" "+e.page,q);}):[];
+ return {home:homeRows,subs:subs.slice(0,12)};}
+function resultsBox(){
+ var box=document.getElementById("jz573Results");
+ if(box)return box;
+ var inp=document.getElementById("settingsSearch");
+ if(!inp||!inp.parentElement)return null;
+ box=document.createElement("div");box.id="jz573Results";
+ box.setAttribute("role","listbox");
+ box.style.cssText="display:none;margin-top:8px";
+ inp.parentElement.appendChild(box);
+ return box;}
+function renderResults(subs,q){
+ var box=resultsBox();if(!box)return;
+ while(box.firstChild)box.removeChild(box.firstChild);
+ if(!q||!subs.length){box.style.display="none";return;}
+ var head=document.createElement("div");
+ head.className="cathead";
+ head.textContent=lang()==="en"?"In subpages":"子页条目";
+ box.appendChild(head);
+ subs.forEach(function(e){
+  var b=document.createElement("button");
+  b.type="button";b.className="setrow jz573-hit";
+  b.setAttribute("data-jz573-page",e.page);
+  b.style.cssText="display:flex;width:100%;text-align:left;"+
+   "font-size:var(--jz-fs-body);padding:10px 12px;min-height:44px";
+  var name=document.createElement("span");name.className="srn";
+  name.textContent=e.label;
+  var where=document.createElement("span");where.className="srv";
+  where.textContent=e.title;
+  var chev=document.createElement("span");chev.className="chev";
+  chev.textContent="›";
+  b.appendChild(name);b.appendChild(where);b.appendChild(chev);
+  b.addEventListener("click",function(){gotoEntry(e);});
+  box.appendChild(b);});
+ box.style.display="";}
+function gotoEntry(e){
+ if(typeof window.showSetView==="function")showSetView(e.page);
+ var el=e.el;
+ setTimeout(function(){
+  try{el.scrollIntoView({block:"center"});}catch(err){void err;}
+  var old=el.style.outline;
+  el.style.outline="2px solid var(--jz-accent,#17573A)";
+  el.style.outlineOffset="2px";
+  setTimeout(function(){el.style.outline=old;el.style.outlineOffset="";},2400);
+ },80);
+ return e.page;}
+/* 覆盖 filterSettings:主页行按别名过滤,子页命中同时亮父行并出结果列表 */
+function filter573(q){
+ q=String(q||"").trim();
+ var r=search(q);
+ var show={};
+ r.home.forEach(function(p){show[p]=1;});
+ r.subs.forEach(function(e){show[e.page]=1;});
+ document.querySelectorAll("#setHome .setcard").forEach(function(card){
+  var any=false;
+  card.querySelectorAll(".setrow").forEach(function(row){
+   var page=row.getAttribute("data-page");
+   var hit=!q||(page?!!show[page]:matches(row.textContent,q));
+   row.style.display=hit?"":"none";
+   if(hit)any=true;});
+  card.style.display=any?"":"none";
+  var grp=card.previousElementSibling;
+  if(grp&&grp.classList.contains("setgrp"))
+   grp.style.display=any?"":"none";});
+ var hc=document.querySelector("#setHome .homecard");
+ if(hc)hc.style.display=(!q||matches(hc.textContent,q))?"":"none";
+ renderResults(r.subs,q);
+ return r;}
+/* 温度摘要英文:动态拼接句整段认领,不做单词替换 */
+var THINK={off:"off",low:"low",high:"high",max:"max",
+ "关":"off","低":"low","高":"high","最高":"max"};
+function fixTempText(t){
+ var m=String(t||"").trim().match(
+  /^(?:Engine Params\s*)?温度\s*([\d.]+)\s*·\s*(?:思考|Thinking)\s*(\S+)$/);
+ if(m)return "Temperature "+m[1]+" · Thinking "+(THINK[m[2]]||m[2]);
+ m=String(t||"").trim().match(/^温度\s*([\d.]+)$/);
+ if(m)return "Temperature "+m[1];
+ return t;}
+function fixAria(){
+ if(lang()!=="en")return false;
+ var changed=false;
+ document.querySelectorAll("button[data-jz547-setgroup],#homeAcctMain")
+  .forEach(function(el){
+   var vis=(el.textContent||"").replace(/\s+/g," ").trim();
+   var al=el.getAttribute("aria-label");
+   if(al&&vis&&al!==vis){
+    el.removeAttribute("aria-label");changed=true;}});
+ return changed;}
+function fixTemp(){
+ fixAria();
+ if(lang()!=="en")return false;
+ var changed=false;
+ document.querySelectorAll("#rowValParams,#setHome .srv").forEach(
+  function(el){
+   var nv=fixTempText(el.textContent);
+   if(nv!==el.textContent){el.textContent=nv;changed=true;}});
+ return changed;}
+var EN={"温度":"Temperature","思考深度":"Thinking depth",
+"生成参数（真实下发）":"Generation parameters (sent for real)",
+"上下文消息数":"Context messages","子页条目":"In subpages",
+"温度 Temperature（0-2）":"Temperature (0-2)","上下文窗口（tokens，留空自动；仅驱动圆环/压缩提醒）":"Context window (tokens, blank = auto; ring/compression hint only)","温度/思考/上下文条数真实进入请求或历史截断；上下文窗口是显示与压缩估算口径，不冒充请求参数。":"Temperature, thinking and context count really go into requests or history truncation; the context window is a display/compression estimate, not a request parameter.","留空 = 按模型自动识别":"Blank = auto by model"};
+function mergeDicts(){
+ ["__jz568","__jz569","__jz570","__jz572"].forEach(function(n){
+  var o=window[n];if(o&&o.enDict)
+   Object.keys(EN).forEach(function(k){o.enDict[k]=EN[k];});});}
+function init(){
+ mergeDicts();fixTemp();
+ if(window.__jz568&&__jz568.applyEn)__jz568.applyEn();
+ if(typeof window.filterSettings==="function"&&
+    !window.filterSettings.__jz573){
+  filter573.__jz573=true;
+  window.filterSettings=filter573;}
+ var inp=document.getElementById("settingsSearch");
+ if(inp&&!inp.__jz573){
+  inp.__jz573=true;
+  inp.addEventListener("input",function(){filter573(inp.value);});}
+ if(!window.__jz573Timer)window.__jz573Timer=setInterval(fixTemp,900);
+ if(window.MutationObserver&&!window.__jz573Obs&&document.body){
+  var queued=false;
+  window.__jz573Obs=new MutationObserver(function(){
+   if(queued||lang()!=="en")return;queued=true;
+   Promise.resolve().then(function(){queued=false;fixTemp();});});
+  window.__jz573Obs.observe(document.body,
+   {childList:true,subtree:true,characterData:true});}}
+init();
+window.__jz573={version:VERSION,groups:GROUPS,search:search,
+ filter:filter573,subEntries:subEntries,matches:matches,
+ fixTemp:fixTemp,fixTempText:fixTempText,gotoEntry:gotoEntry,
+ enDict:EN};
+})();
+/* /jz573 */
 </script>
 </body>
 
