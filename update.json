@@ -1,6 +1,6 @@
 {
-  "apkSha256": "34f16a2ddcc839f27d62be664ba574338285d1587d7657e562f6e3cf025102d8",
-  "apkSize": 3134311,
+  "apkSha256": "ab3861352605217050fcff86b8c416cafd5f1c145779079e818f01f2e61c3ff3",
+  "apkSize": 3138408,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.6.2",
   "minPageVersion": "v4.4.0",
-  "notes": "1.50.6 设置搜索别名+温度英文(jz573,页面v4.74.6):设置搜索加拼音/中文/英文别名组(zhongwen/语言/yuyan→Language,tongzhi→通知,wendu→温度),子页条目可搜(In subpages结果列表点击直达子页并高亮条目,父行同时亮);Engine Params摘要温度改Temperature(源头语言感知+动态整段认领),上下文窗口标签补译,设置分组aria-label与可见文案一致。test573 42/0回归2135/0棘轮未涨axe390+1280零违规。",
-  "pageSha256": "8352afc3ba429e5fc4423172f6f1d9409afa89e51b64e897e6f05a67b8b4adc5",
-  "pageSize": 4953335,
+  "notes": "1.50.7 虚拟机逐屏自测修复+上游第十六轮(jz574+jz575,页面v4.74.7):修输入斜杠崩溃、/info等指令真执行、首页裁切、双绿点、小热区、英文残留;第十六轮 routine每日上限可配、密钥文件拒读、MCP热重启标记、更新快照/桥接不覆盖、名册交接保留、升级重新同意、交接去重、三态核对、截断续答、失败人话、IME回车不误发。test574 18/0 test575 22/0 回归2153/0 棘轮未涨 axe390+1280零违规。",
+  "pageSha256": "d077409f20b1f594f2a5d0de299b617dbfb4b90e5af5c94c6ae6fdcb4a206ed6",
+  "pageSize": 4967171,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.74.6",
-  "version": "1.50.6",
-  "versionCode": 128,
-  "versionName": "1.50.6"
+  "pageVersion": "v4.74.7",
+  "version": "1.50.7",
+  "versionCode": 129,
+  "versionName": "1.50.7"
 }
