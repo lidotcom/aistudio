@@ -1,6 +1,6 @@
 {
-  "apkSha256": "39f3a65d1447329b468c9ded2dd262a2fd05800c4fb1c33f0140abc12270d6ff",
-  "apkSize": 3146598,
+  "apkSha256": "7458d0ddf5b5eef0bca5fe1f166c9209085eb3adb8789f77b0fc11a56b86e403",
+  "apkSize": 3154793,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.6.2",
   "minPageVersion": "v4.4.0",
-  "notes": "1.51.0全覆盖点按真测修(jz578,页面v4.75.0):模型胶囊无反应改DSH式底部选模型弹窗,权限胶囊定位文件权限段,来过日子热力格手指滑动实时读数,首页卡等高,触控44,按压即时反馈,touch-action去延迟,jz577定时器1.5s降5s隐藏跳过;单引导守卫只一遍+语言不重置;英文残留Language顶部整段译+验证码6-digit code(页面+原生)。test578 15/0 棘轮404/390/0/144/6/2/9 axe390+1280零违规 模拟器装机欢迎-引导-登录截图。",
-  "pageSha256": "426e996960d5cceb6ac1a1376f2737fcbd8b2d00e9bf4a0a0bb8fe3640ffd49b",
-  "pageSize": 4990084,
+  "notes": "1.51.1登录流程重做(jz579,页面v4.75.1):蓝色框使用聚智账号登录入口(页面+原生),中间头像随账号变,登录/注册双标签滑动指示,注册邮箱或手机号+验证码框最右获取验证码60s倒计时+设密码注册并登录真接服务器,登录密码框最右显示/隐藏,人话错误+错误抖动,错满5次锁定120s+图形验证码,忘记密码/找回账号,协议勾选/记住设备/Apple Google扫码指纹标注,英文全屏。去塑料感:禁渐变发光emoji图标,1px细边微明度差,单一强调色,间距8/12/16/24。test579 26/0回归2253/0棘轮未涨axe零违规模拟器装机欢迎-引导-登录蓝框截图。",
+  "pageSha256": "ab62d83f3f484457d33e1db7aa023161d9782c100629471fbed3b1619072dc0e",
+  "pageSize": 5011893,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.75.0",
-  "version": "1.51.0",
-  "versionCode": 132,
-  "versionName": "1.51.0"
+  "pageVersion": "v4.75.1",
+  "version": "1.51.1",
+  "versionCode": 133,
+  "versionName": "1.51.1"
 }
