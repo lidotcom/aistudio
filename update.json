@@ -1,6 +1,6 @@
 {
-  "apkSha256": "5891214f43aefbf486bf7fa9e7e46680c35cc378c5e5442d23a9bc863adec27c",
-  "apkSize": 3101544,
+  "apkSha256": "de57fb928e18a63ba9965a5aab3a5c5f196b95abaec95cf4040e6f267d3cad37",
+  "apkSize": 3105639,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.6.2",
   "minPageVersion": "v4.4.0",
-  "notes": "1.48.0 git/PR真通道(jz565,页面v4.72.0,主机1.6.2):主机/api/git/status|log|pr登录+完全权限+仓库白名单,gh建draft PR只许测试分支禁推main;页面/gitpr入口。test565 33/0主机test-git162 12/0回归1895/0棘轮未涨axe零违规。",
-  "pageSha256": "fb05c1622d921c800913e0d09249e5b402d1b0c83faddef788a5fb37c979fed0",
-  "pageSize": 4844433,
+  "notes": "1.49.0 上游第十五轮(jz566,页面v4.73.0):DSH2.3.3 Skydive权限保存/后台悬浮预览/401-403分开/语音默认开保关闭;cccc0.4.87带凭证下载host白名单/不误标已发送/长消息不ping;OpenMausBot topics/切本机/交接模型/分块导出/上下文目录;crewbase/muse-switcher/Parley+观察梯队。test566 47/0回归1942/0棘轮未涨axe零违规。",
+  "pageSha256": "65008d37eb4b3aa3b8f7feccc2c8d76e46ab6bf9a04805f2f81ad77e10787bff",
+  "pageSize": 4854300,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.72.0",
-  "version": "1.48.0",
-  "versionCode": 120,
-  "versionName": "1.48.0"
+  "pageVersion": "v4.73.0",
+  "version": "1.49.0",
+  "versionCode": 121,
+  "versionName": "1.49.0"
 }
