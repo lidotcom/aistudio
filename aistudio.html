@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.72.0 -->
+<!-- aistudio-page v4.73.0 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2278,7 +2278,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.72.0";
+var PAGE_VERSION = "v4.73.0";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -62020,6 +62020,158 @@ window.__jz565={version:VERSION,status:status,log:log,pr:pr,
  validBranch:validBranch,open:open,close:close};
 })();
 /* /jz565 */
+</script>
+
+<script>
+/* jz566: 上游第十五轮 (1.49.0) DSH2.3.3/cccc0.4.87/OpenMausBot main/
+   crewbase0.9.67/muse-switcher1.9.7/Parley0.48.0 + main观察梯队,自有实现零抄代码。
+   AGPL/ModifiedApache/PolyForm/LGPL只借思路;代答basic auth/额度接力不借。 */
+(function(){
+"use strict";
+var VERSION="v4.73.0";
+function db(){return (window.DB&&DB.settings)||{};}
+function save(){if(window.saveData)try{saveData();}catch(e){/* 本机保存失败不阻断 */}}
+/* DSH: Skydive操控权限保存+后台屏悬浮预览;401/403分开;实时语音默认开保关闭 */
+function skydivePerm(granted){var s=db();s.jz566Sky=s.jz566Sky||{};
+ if(typeof granted==="boolean"){s.jz566Sky.control=granted;save();}
+ return !!s.jz566Sky.control;}
+function bgPreview(show){var s=db();s.jz566Sky=s.jz566Sky||{};
+ if(typeof show==="boolean"){s.jz566Sky.preview=show;save();paintPreview();}
+ return !!s.jz566Sky.preview;}
+function paintPreview(){var o=document.getElementById("jz566Prev");
+ if(!bgPreview()){if(o)o.remove();return;}
+ if(!o){o=document.createElement("div");o.id="jz566Prev";o.className="jz566-prev";
+  o.setAttribute("role","status");o.textContent="小聚后台屏预览（悬浮）·真机可见待验";
+  document.body.appendChild(o);}}
+function authMsg(status,serverMsg){
+ if(status===401)return {kind:"login_expired",
+  text:"登录已失效：请重新登录或重新配对"+(serverMsg?"（服务器："+serverMsg+"）":"")};
+ if(status===403)return {kind:"rejected",
+  text:"被服务器拒绝（风控/权限），不是登录失效"+(serverMsg?"："+serverMsg:"")};
+ return {kind:"other",text:"请求失败（"+status+"）"+(serverMsg?"："+serverMsg:"")};}
+function voiceDefault(){var s=db();
+ if(s.jz566Voice===undefined){s.jz566Voice=true;save();}
+ return !!s.jz566Voice;}
+function setVoice(on){db().jz566Voice=!!on;save();return voiceDefault();}
+/* cccc: 带凭证下载host白名单;跳过/过大不误标已发送;长消息截断不ping所有人 */
+var CRED_HOSTS=["files.slack.com"];
+function credDownload(url){var host="";try{host=new URL(url).hostname;}catch(e){host="";}
+ var ok=CRED_HOSTS.indexOf(host)>=0;
+ return {url:String(url||""),host:host,withCredential:ok,
+  action:ok?"download":"skip_external",
+  note:ok?"白名单host可带凭证下载":"外部文件跳过且不带凭证"};}
+function deliveryState(item){item=item||{};
+ if(item.skipped||item.tooLarge)return {sent:false,
+  label:item.tooLarge?"过大未发送":"已跳过未发送"};
+ return {sent:!!item.ok,label:item.ok?"已发送":"未发送"};}
+function longMsg(text,limit){var t=String(text||"");limit=limit||2000;
+ var cut=t.length>limit;
+ return {text:cut?t.slice(0,limit)+"…（已截断）":t,truncated:cut,
+  pingAll:false,note:"截断不 @所有人"};}
+/* OpenMausBot: Topics feed切线程/远程切本机/交接模型/上传参数/分块导出/上下文目录 */
+function topicFeed(topics,active){return (topics||[]).map(function(t){
+ return {id:t.id,title:t.title,active:t.id===active};});}
+function placeSwitch(place){return {from:place||"remote",to:"local",
+ label:"远程在屏切回本机"};}
+function handoff(model){return {newThread:true,model:model||"",
+ label:"交接新线程用所选模型："+(model||"未选")};}
+function uploadParam(file){file=file||{};return {name:file.name||"",
+ size:file.size||0,asAppFileParam:true};}
+function exportChunks(total,size){size=size||1048576;var n=Math.max(1,Math.ceil((total||0)/size));
+ var out=[];for(var i=0;i<n;i++)out.push({index:i,offset:i*size,
+  resumable:true});return out;}
+function ctxWindow(catalog,model){var c=(catalog||{})[model];
+ return {model:model,window:c&&c.contextWindow||0,
+  source:c?"模型目录声明":"目录未声明·不猜"};}
+/* crewbase/muse-switcher/Parley */
+function introAssistant(name){return {name:name||"assistant",
+ text:"聊天内介绍：我是"+(name||"assistant")+"，工作区已简化"};}
+function sideChatGate(allowed){return {open:allowed===true,
+ failClosed:true,label:allowed===true?"side-chat已放行":"side-chat默认关闭（fail-closed）"};}
+function savedFiles(list){return {savedFiles:(list||[]).slice()};}
+function redactFeed(text){return String(text||"")
+ .replace(/(password|passwd|browser_auth)\s*[:=]\s*\S+/gi,"$1=•••隐藏");}
+function frameMark(frame){return {frame:frame||"",marked:true,
+ label:"批注frame标记："+(frame||"")};}
+/* main观察梯队 */
+function cumoraTab(tabs,chosen,read){return {tabs:tabs||[],chosen:chosen||"",
+ readGate:!!read};}
+function huddleCost(est){return {huddle:true,costHint:"事前成本提示：约¥"+(est||0)};}
+function delegateOnDemand(task){return {task:task||"",mode:"on_demand",
+ label:"按需查委托，不走长协议"};}
+function avatarStack(members){return {stack:(members||[]).slice(0,5),
+ overflow:Math.max(0,(members||[]).length-5)};}
+function rejectReason(reason){return {rejected:true,
+ reason:reason||"未说明原因"};}
+function noAnswerContinue(){return {canContinue:true,
+ label:"不答也可继续"};}
+function connStatus(on){return {online:!!on,label:on?"已连接":"未连接·明示"};}
+function approvalTranscript(cards){return {keptInTranscript:true,
+ batchSelect:(cards||[]).length};}
+function el(tag,text,cls){var e=document.createElement(tag);
+ if(cls)e.className=cls;if(text)e.textContent=text;return e;}
+function open(){close();
+ var ov=el("div","","jz566-ov");ov.id="jz566Ov";
+ ov.setAttribute("role","dialog");ov.setAttribute("aria-label","上游第十五轮");
+ var sheet=el("div","","jz566-sheet");
+ sheet.appendChild(el("h2","上游第十五轮"));
+ var lines=[
+  "DSH 2.3.3：Skydive操控权限保存="+(skydivePerm()?"已保存":"未保存")+
+   "，后台屏悬浮预览="+(bgPreview()?"开":"关")+"（真机可见待验）",
+  "401/403分开："+authMsg(401,"").text+"；"+authMsg(403,"风控").text,
+  "实时语音默认开（保留关闭选择）：当前"+(voiceDefault()?"开":"关"),
+  "cccc 0.4.87：带凭证下载只认 files.slack.com，外部文件跳过不带凭证；"+
+   "跳过/过大不误标已发送；长消息截断不 @所有人",
+  "OpenMausBot main：Topics feed切线程、远程切本机、交接用所选模型、"+
+   "上传作应用文件参数、分块可续传导出、上下文以模型目录为准",
+  "crewbase/muse-switcher/Parley：聊天内介绍、side-chat fail-closed、"+
+   "savedFiles、feed密码隐藏（代答basic auth不借）、批注frame标记",
+  "观察梯队：tab自选/已读关卡、huddle成本事前提示、按需委托、头像叠站、"+
+   "拒绝说明、不答可继续、连接明示、审批卡留transcript批量多选"];
+ lines.forEach(function(t){sheet.appendChild(el("p",t,"jz566-hint"));});
+ var out=el("pre","","jz566-out");out.id="jz566Out";
+ out.setAttribute("aria-live","polite");
+ out.textContent=JSON.stringify({cred:credDownload("https://evil.example/x"),
+  auth401:authMsg(401),auth403:authMsg(403,"denied")},null,2);
+ sheet.appendChild(out);
+ function btn(label,fn){var b=el("button",label,"jz566-btn");b.type="button";
+  b.addEventListener("click",function(){out.textContent=
+   JSON.stringify(fn(),null,2);});sheet.appendChild(b);return b;}
+ btn("保存操控权限",function(){return {control:skydivePerm(true)};});
+ btn("悬浮预览开关",function(){return {preview:bgPreview(!bgPreview())};});
+ btn("语音开关",function(){return {voice:setVoice(!voiceDefault())};});
+ var cb=el("button","关闭","jz566-btn");cb.type="button";cb.onclick=close;
+ sheet.appendChild(cb);ov.appendChild(sheet);
+ ov.onclick=function(e){if(e.target===ov)close();};
+ document.body.appendChild(ov);return true;}
+function close(){var o=document.getElementById("jz566Ov");if(o)o.remove();}
+var css=document.createElement("style");css.id="jz566Css";
+css.textContent=
+".jz566-ov{position:fixed;inset:0;z-index:9997;background:rgba(20,26,20,.45);display:flex;align-items:flex-end;justify-content:center}"+
+".jz566-sheet{background:var(--card,#FBF7EA);color:var(--ink,#20261F);width:min(640px,100%);max-height:92dvh;overflow:auto;border-radius:var(--jz-r-sheet,28px) var(--jz-r-sheet,28px) 0 0;padding:16px}"+
+".jz566-hint{font-size:var(--jz-fs-caption,13px);color:var(--muted,#5a665a);line-height:1.7}"+
+".jz566-btn{min-height:44px;padding:0 16px;margin:12px 8px 0 0;border-radius:var(--jz506-r-chip,999px);border:1px solid var(--line,#ccc);background:transparent;color:inherit;cursor:pointer;font-family:inherit}"+
+".jz566-out{white-space:pre-wrap;word-break:break-word;background:rgba(23,87,58,.06);border:1px solid var(--line,#ccc);border-radius:var(--r-md,14px);padding:12px;margin:12px 0;font-size:var(--jz-fs-caption,13px);line-height:1.6}"+
+".jz566-prev{position:fixed;right:16px;bottom:96px;z-index:9996;background:var(--card,#FBF7EA);color:var(--ink,#20261F);border:1px solid var(--line,#ccc);border-radius:var(--r-md,14px);padding:8px 12px;font-size:13px}";
+document.head.appendChild(css);
+if(Array.isArray(window.SLASH_COMMANDS)&&
+ !window.SLASH_COMMANDS.some(function(c){return c&&c.cmd==="upstream15";}))
+ window.SLASH_COMMANDS.push({cmd:"upstream15",label:"上游第十五轮",
+  run:function(){open();}});
+voiceDefault();paintPreview();
+window.__jz566={version:VERSION,skydivePerm:skydivePerm,bgPreview:bgPreview,
+ authMsg:authMsg,voiceDefault:voiceDefault,setVoice:setVoice,
+ credDownload:credDownload,deliveryState:deliveryState,longMsg:longMsg,
+ topicFeed:topicFeed,placeSwitch:placeSwitch,handoff:handoff,
+ uploadParam:uploadParam,exportChunks:exportChunks,ctxWindow:ctxWindow,
+ introAssistant:introAssistant,sideChatGate:sideChatGate,savedFiles:savedFiles,
+ redactFeed:redactFeed,frameMark:frameMark,cumoraTab:cumoraTab,
+ huddleCost:huddleCost,delegateOnDemand:delegateOnDemand,
+ avatarStack:avatarStack,rejectReason:rejectReason,
+ noAnswerContinue:noAnswerContinue,connStatus:connStatus,
+ approvalTranscript:approvalTranscript,open:open,close:close};
+})();
+/* /jz566 */
 </script>
 </body>
 
