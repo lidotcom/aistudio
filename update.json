@@ -1,6 +1,6 @@
 {
-  "apkSha256": "25828796204399448bde6a6e1abe47ca6bd1075065a49cc7ca2f93117b5174ef",
-  "apkSize": 3142504,
+  "apkSha256": "39f3a65d1447329b468c9ded2dd262a2fd05800c4fb1c33f0140abc12270d6ff",
+  "apkSize": 3146598,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.6.2",
   "minPageVersion": "v4.4.0",
-  "notes": "1.50.9大修减法(jz577,页面v4.74.9):同类大模型/智能体/运行时teardown后,单引导开机零弹窗,登录表单置顶说明墙折叠进更多账号选项,首页状态胶囊/贴纸/空轨迹/对话规范收纳,抽屉来过入口去重空态加新建对话。test577 20/0 回归2190/0 棘轮404/390/0/144/6/2/9 axe390+1280零违规 模拟器装机欢迎-引导-登录截图。",
-  "pageSha256": "3fdcc96c1f824b31cd05ffcffe247658aca76fe162c4ae111b473b9425f9347e",
-  "pageSize": 4980624,
+  "notes": "1.51.0全覆盖点按真测修(jz578,页面v4.75.0):模型胶囊无反应改DSH式底部选模型弹窗,权限胶囊定位文件权限段,来过日子热力格手指滑动实时读数,首页卡等高,触控44,按压即时反馈,touch-action去延迟,jz577定时器1.5s降5s隐藏跳过;单引导守卫只一遍+语言不重置;英文残留Language顶部整段译+验证码6-digit code(页面+原生)。test578 15/0 棘轮404/390/0/144/6/2/9 axe390+1280零违规 模拟器装机欢迎-引导-登录截图。",
+  "pageSha256": "426e996960d5cceb6ac1a1376f2737fcbd8b2d00e9bf4a0a0bb8fe3640ffd49b",
+  "pageSize": 4990084,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.74.9",
-  "version": "1.50.9",
-  "versionCode": 131,
-  "versionName": "1.50.9"
+  "pageVersion": "v4.75.0",
+  "version": "1.51.0",
+  "versionCode": 132,
+  "versionName": "1.51.0"
 }
