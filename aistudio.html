@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.74.7 -->
+<!-- aistudio-page v4.74.8 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2295,7 +2295,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.74.7";
+var PAGE_VERSION = "v4.74.8";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -63662,6 +63662,141 @@ window.__jz575={version:VERSION,open:open,routineCap:routineCap,
  humanError:humanError,evidenceReceipt:evidenceReceipt};
 })();
 /* /jz575 */
+</script>
+<!-- jz576: 真机录屏红圈修+点击无反应根因 v4.74.8 -->
+<style id="jz576-css">
+/* 点击无反应根因一:冷启动遮罩 body::before 全屏盖住且吃点击,
+   残留未清时揭罩拖到 6s+,期间点哪都没反应。遮罩只展示不拦截。 */
+body::before{pointer-events:none!important}
+/* 根因二:未打开的固定遮罩层仍可能拦截触摸,统一不拦截 */
+.jz536-ob:not(.open),.jz536-login:not(.open),.jz537-ov:not(.open),
+.jz538-ov:not(.open),.jz539-ov:not(.open),.jz539-voice:not(.open),
+.jz540-ov:not(.open),.jz541-ov:not(.open),#jz504InfoScrim:not(.open),
+#cpView:not(.open),#tvView:not(.open){pointer-events:none!important}
+/* 根因三:胶囊 dock 固定浮层横跨左下,容器吃点击且把手压住 Trace 行 */
+#jz504Dock{pointer-events:none!important;left:0!important}
+#jz504Dock button,#jz504DockItems{pointer-events:auto!important}
+#jz504DockHandle{width:28px!important;min-width:28px!important;height:40px!important;
+  min-height:40px!important;opacity:.85}
+/* Trace 行裁切:给 dock 把手留位,行内不溢出不截断 */
+#jz567Trace{box-sizing:border-box!important;width:100%!important;
+  padding:4px 16px 4px 40px!important;flex-wrap:wrap!important;
+  overflow:visible!important}
+#jz567Trace span{min-width:0;overflow-wrap:anywhere}
+/* Models/Voice/Permissions 胶囊与 composer 重叠:胶囊行在 composer 内
+   静态排布,composer 贴底并留安全区,不再浮压输入卡 */
+#composer{position:sticky!important;bottom:0!important;z-index:20!important;
+  padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
+  background:var(--bg,#FBF7EA)}
+#jz539ComposerRow{position:static!important;margin:8px 2px 0!important;
+  padding:0!important;flex-wrap:wrap!important}
+.jz539-capsule{min-height:44px!important}
+.inputcard{position:relative;z-index:21}
+#input{pointer-events:auto!important;touch-action:manipulation}
+button{touch-action:manipulation}
+/* 双套首页合并:jz538 首页为唯一首页,旧 homeView 问候/卡片不再叠加 */
+body.jz576-single-home #homeView{display:none!important}
+/* 顶栏双省略号:只留 jz504 溢出钮,jz539 更多并入其菜单 */
+#jz539More{display:none!important}
+@media (max-width:640px){
+  header{gap:6px!important}
+  header .roundbtn{flex:none}
+  #statusCapsule{min-width:0!important;flex:1 1 auto!important}
+}
+</style>
+<script id="jz576-js">
+(function(){"use strict";
+var VERSION="v4.74.8";
+function $(id){return document.getElementById(id);}
+function lang(){var m="";try{m=localStorage.getItem("juzhi.uiLang.v1")||"";}catch(e){void e;}
+ return (window.DB&&DB.settings&&DB.settings.uiLang)||window.__jz571Lang||m||"zh";}
+/* 输入框预填模板:英文模式给英文,中文模式给中文,整段映射不碎片替换 */
+var TEMPLATES={
+"帮我写一段文字:":"Help me write a passage:",
+"帮我把这件事理清思路:":"Help me think this through:",
+"我想连上电脑主机处理文件,先看看工作区里有什么":"Connect to my computer host and see what's in the workspace",
+"拉几个模型一起商量这件事:":"Bring several models together to discuss this:",
+"帮我核查这件事：":"Help me cross-check this:",
+"帮我策划一个视频：主题是，目标观众是，希望时长，请给出选题角度、结构大纲和分镜要点。":"Help me plan a video: topic, target audience, desired length — give topic angles, an outline and storyboard points.",
+"帮我在和之间做决定，我的情况是：":"Help me decide between and ; my situation is:",
+"我的想法/计划是：，请用 grill-me 拷问我。":"My idea/plan is: . Please grill me with grill-me."};
+var REVERSE={};Object.keys(TEMPLATES).forEach(function(k){REVERSE[TEMPLATES[k]]=k;});
+function fixPrefill(){
+ var inp=$("input");if(!inp)return false;
+ var v=inp.value;if(!v)return false;
+ var want=lang()==="en"?TEMPLATES[v]:REVERSE[v];
+ if(!want||want===v)return false;
+ inp.value=want;
+ inp.dispatchEvent(new Event("input",{bubbles:true}));
+ return true;}
+/* 遮罩兜底:2.5s 必揭,首次触摸立即揭,不再点哪都没反应 */
+function revealMask(){
+ var x=$("jz572-mask-style");if(x)x.remove();
+ var y=$("jz571-early-style");if(y)y.remove();
+ if(window.__jz572&&window.__jz572.reveal)window.__jz572.reveal();
+ return true;}
+/* 双套首页合并标记:jz538 首页在场时旧 homeView 隐藏 */
+function singleHome(){
+ var on=!!$("jz538Home");
+ document.body.classList.toggle("jz576-single-home",on);
+ return on;}
+/* 顶栏双省略号合并:jz504 溢出菜单打开时补分享/重命名/导出,
+   转发到已隐藏的 jz539 菜单项,功能不丢 */
+function mergeOverflow(){
+ var menu=$("jz539Menu");if(!menu)return false;
+ document.querySelectorAll("#modalBox .btnrow").forEach(function(row){
+  if(row.getAttribute("data-jz576-merged"))return;
+  if(!row.querySelector("#jz504OvTeam"))return;
+  row.setAttribute("data-jz576-merged","1");
+  [["分享","share"],["重命名","rename"],["导出","export"]].forEach(function(x){
+   var b=document.createElement("button");b.type="button";
+   b.className="ghostbtn";b.textContent=lang()==="en"?
+    {share:"Share",rename:"Rename",export:"Export"}[x[1]]:x[0];
+   b.setAttribute("data-jz576-menu",x[1]);
+   b.addEventListener("click",function(){
+    if(typeof window.closeModal==="function")window.closeModal();
+    var item=menu.querySelector("[data-jz539-menu='"+x[1]+"']");
+    if(item)item.click();});
+   var close=row.querySelector(".primarybtn");
+   if(close)row.insertBefore(b,close);else row.appendChild(b);});});
+ return true;}
+/* 输入卡整卡可点聚焦:点卡片空白也进输入框,不再无反应 */
+function cardFocus(){
+ var card=document.querySelector(".inputcard");
+ if(!card||card.getAttribute("data-jz576"))return false;
+ card.setAttribute("data-jz576","1");
+ card.addEventListener("click",function(e){
+  if(e.target.closest("button,textarea,input,select,a"))return;
+  var inp=$("input");if(inp)inp.focus();});
+ return true;}
+function audit(){
+ var trace=$("jz567Trace"),row=$("jz539ComposerRow"),comp=$("composer");
+ var more=$("jz539More");
+ return{singleHome:document.body.classList.contains("jz576-single-home"),
+  homeViewHidden:!$("homeView")||getComputedStyle($("homeView")).display==="none",
+  jz539MoreHidden:!more||getComputedStyle(more).display==="none",
+  tracePadLeft:trace?getComputedStyle(trace).paddingLeft:null,
+  rowStatic:row?getComputedStyle(row).position:null,
+  composerSticky:comp?getComputedStyle(comp).position:null,
+  maskPresent:!!($("jz572-mask-style")||$("jz571-early-style")),
+  inputValue:$("input")?$("input").value:""};}
+function init(){
+ fixPrefill();singleHome();cardFocus();mergeOverflow();
+ setTimeout(revealMask,2500);
+ document.addEventListener("pointerdown",function(){revealMask();},
+  {capture:true,once:true});
+ document.addEventListener("click",function(e){
+  if(e.target.closest&&e.target.closest(".jz538-card,.hcard"))
+   setTimeout(fixPrefill,60);
+  setTimeout(mergeOverflow,80);},true);
+ if(!window.__jz576Timer)window.__jz576Timer=setInterval(function(){
+  fixPrefill();singleHome();cardFocus();},1200);}
+init();
+window.__jz576={version:VERSION,templates:TEMPLATES,fixPrefill:fixPrefill,
+ revealMask:revealMask,singleHome:singleHome,mergeOverflow:mergeOverflow,
+ cardFocus:cardFocus,audit:audit};
+})();
+/* /jz576 */
 </script>
 </body>
 
