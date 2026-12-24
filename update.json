@@ -1,6 +1,6 @@
 {
-  "apkSha256": "ab3861352605217050fcff86b8c416cafd5f1c145779079e818f01f2e61c3ff3",
-  "apkSize": 3138408,
+  "apkSha256": "559bb0f6ba9d266a1f2a879cd1ebfda596d4aab1ccf59b77b4924ca1e49b0bb4",
+  "apkSize": 3142504,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.6.2",
   "minPageVersion": "v4.4.0",
-  "notes": "1.50.7 虚拟机逐屏自测修复+上游第十六轮(jz574+jz575,页面v4.74.7):修输入斜杠崩溃、/info等指令真执行、首页裁切、双绿点、小热区、英文残留;第十六轮 routine每日上限可配、密钥文件拒读、MCP热重启标记、更新快照/桥接不覆盖、名册交接保留、升级重新同意、交接去重、三态核对、截断续答、失败人话、IME回车不误发。test574 18/0 test575 22/0 回归2153/0 棘轮未涨 axe390+1280零违规。",
-  "pageSha256": "d077409f20b1f594f2a5d0de299b617dbfb4b90e5af5c94c6ae6fdcb4a206ed6",
-  "pageSize": 4967171,
+  "notes": "1.50.8 真机录屏红圈修(jz576,页面v4.74.8):英文模式快捷卡预填改英文模板(用户自打字不动);模型/语音/权限胶囊不再与输入框重叠贴底;轨迹行左裁切修(左内边距避让收起把手);双套首页合并只留一套;顶栏双省略号合并为一个(分享/重命名/导出并入);点击无反应根因修(冷启动遮罩不挡点击+2.5秒硬揭、未打开浮层不吃触摸、收起把手容器不挡、输入卡空白处点按聚焦)。test576 17/0 回归2170/0 棘轮404/390/0/144/6/2/9未涨 axe390+1280零违规;安卓模拟器jz-sim-02装机真测:欢迎→引导跳过→登录,点邮箱框键盘弹出。真机点击手感待用户复核。",
+  "pageSha256": "51fabe57bd06e74945ae11efca892e6aa1cfd7df544fce0b11e7886a8f753200",
+  "pageSize": 4974452,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.74.7",
-  "version": "1.50.7",
-  "versionCode": 129,
-  "versionName": "1.50.7"
+  "pageVersion": "v4.74.8",
+  "version": "1.50.8",
+  "versionCode": 130,
+  "versionName": "1.50.8"
 }
