@@ -1,6 +1,6 @@
 {
-  "apkSha256": "59b3735b6f53cc797b8bd28a6447e1f9aaea17febaace851abc0416e2ab5daab",
-  "apkSize": 3109736,
+  "apkSha256": "529ebe2dbbc0c4e079cfa781c7466ec9f4e3806283eedf5b0302caa4f491b4c7",
+  "apkSize": 3117928,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.6.2",
   "minPageVersion": "v4.4.0",
-  "notes": "1.50.0 真机红圈全改(jz567,页面v4.74.0):引导左右滑动、新对话标题、信息/插件页签指标、字号5档token、首屏键盘胶囊噪声黑话权限成员卡、定时降频治ANR、没配模型去设置、顶栏P2P/trace/目标/命令/插话停止。test567 26/0回归1968/0棘轮404/390/0/144/6/2/9 axe零违规。 侧栏更多/连接器+分组最近全部+多选批量文件夹置顶归档删除。",
-  "pageSha256": "bf4b8d9187b58c5244331730c9ec34d66d4598c022f5fd76f60e797b41570eb2",
-  "pageSize": 4872062,
+  "notes": "1.50.1 permPill撑满修复+English整屏(jz568,页面v4.74.1):胶囊flex-none内容宽137x36不换行svg15不压状态行/输入框,输入点击不重绘trace+paint幂等治ANR;English整段词典禁单字替换,账号/登录/注销/语言页完整翻译,整屏残留0。test568 20/0回归1991/0棘轮404/390/0/144/6/2/9 axe390+1280零违规。",
+  "pageSha256": "1aa71ebce979b9b9014352bee4d1e3e99847503b33981b2b60a1bf1099dd712e",
+  "pageSize": 4897574,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.74.0",
-  "version": "1.50.0",
-  "versionCode": 122,
-  "versionName": "1.50.0"
+  "pageVersion": "v4.74.1",
+  "version": "1.50.1",
+  "versionCode": 123,
+  "versionName": "1.50.1"
 }
