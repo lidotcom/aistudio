@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.74.6 -->
+<!-- aistudio-page v4.74.7 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2295,7 +2295,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.74.6";
+var PAGE_VERSION = "v4.74.7";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -5428,6 +5428,7 @@ if (act && apark && act.parentNode !== apark) apark.appendChild(act);
 function openModal(html){
 rescueParked();
 $("modalBox").innerHTML = html;
+$("modalWrap").style.display = "";
 $("modalWrap").classList.add("open");
 }
 function closeModal(){ rescueParked(); $("modalWrap").classList.remove("open"); $("modalBox").replaceChildren();}
@@ -6439,10 +6440,10 @@ var m = upto.match(/(^|\s)([\/@$])([^\s\/@$]*)$/);
 if (!m){ hideAc(); return;}
 var sigil = m[2], word = (m[3] || "").toLowerCase();
 if (sigil === "/"){
-var cmdItems = SLASH_COMMANDS.filter(function(c){ return c.cmd.indexOf(word) >= 0 || c.name.indexOf(word) >= 0;})
-.map(function(c){ return { title: "/" + c.cmd + " · " + c.name, desc: c.desc, cmd: c.cmd};});
-var items = cmdItems.concat(allTemplates().filter(function(t){ return t.name.toLowerCase().indexOf(word) >= 0;})
-.map(function(t){ return { title: "/ " + t.name, desc: t.body.slice(0, 60), tpl: t};}));
+var cmdItems = SLASH_COMMANDS.filter(function(c){ return c && c.cmd && (c.cmd.indexOf(word) >= 0 || (c.name||c.label||"").indexOf(word) >= 0);})
+.map(function(c){ return { title: "/" + c.cmd + " · " + (c.name||c.label||c.cmd), desc: c.desc||"", cmd: c.cmd};});
+var items = cmdItems.concat(allTemplates().filter(function(t){ return t && t.name && t.name.toLowerCase().indexOf(word) >= 0;})
+.map(function(t){ return { title: "/ " + t.name, desc: (t.body||"").slice(0, 60), tpl: t};}));
 showAc(items, function(it){
 inp.value = v.slice(0, caret - m[0].length + (m[1]? 1: 0)) + v.slice(caret);
 if (it.cmd) runSlashCommand(it.cmd); else useTemplate(it.tpl.id);
@@ -6456,7 +6457,7 @@ if (pendingSkills.indexOf(it.skill.id) < 0) pendingSkills.push(it.skill.id);
 renderPending(); inp.focus();
 });
 } else if (sigil === "@"){
-var items3 = allMembers().filter(function(mm){ return mm.name.toLowerCase().indexOf(word) >= 0;})
+var items3 = allMembers().filter(function(mm){ return mm && mm.name && mm.name.toLowerCase().indexOf(word) >= 0;})
 .map(function(mm){ return { title: "@" + mm.name, desc: (mm.caps || "") + " · 本条只发给该成员", member: mm};});
 /* v3.3.0：@ 还能引用文件（作附件）与对话（插入近况引用块） */
 var fileItems = (DB.files || []).filter(function(f){ return (f.name || "").toLowerCase().indexOf(word) >= 0;}).slice(0, 5)
@@ -8235,6 +8236,11 @@ downloadFile((conv.title || "aistudio") + ".md", exportMarkdown(conv), "text/mar
 toast("已导出会话日志（Markdown）");
 }
 else if (cmd === "feedback") openFeedback();
+else {
+var entry = SLASH_COMMANDS.filter(function(c){ return c && c.cmd === cmd; })[0];
+if (entry && typeof entry.run === "function") entry.run();
+else toast("未知指令 /" + cmd);
+}
 }
 
 function renderStatLine(){
@@ -63245,10 +63251,10 @@ window.__jz572={version:VERSION,enDict:EN,translate:tr,applyEn:applyEn,residual:
 })();
 /* /jz572 */
 </script>
-<!-- jz573: 设置搜索拼音/中文别名+子页条目命中,温度摘要英文 v4.74.6 -->
+<!-- jz573: 设置搜索拼音/中文别名+子页条目命中,温度摘要英文 v4.74.7 -->
 <script id="jz573-js">
 (function(){"use strict";
-var VERSION="v4.74.6";
+var VERSION="v4.74.7";
 /* 设置搜索别名组:中文/英文/拼音同组,任一命中整组可搜。
    英文界面 DOM 已译英文,靠别名组把中文/拼音查询接回英文行与子页条目。 */
 var GROUPS=[
@@ -63443,6 +63449,91 @@ window.__jz573={version:VERSION,groups:GROUPS,search:search,
  enDict:EN};
 })();
 /* /jz573 */
+</script>
+<!-- jz574: 虚拟机逐屏自测修复 v4.74.7 -->
+<style id="jz574-css">
+/* 顶栏胶囊:副标题移动端隐藏时同步点伪元素还在,成上下两绿点压标题 */
+@media (max-width:640px){
+ header #capSub::before{display:none!important}
+ header #statusCapsule{display:flex;align-items:center;min-height:44px}
+}
+/* 首页卡片底文被容器裁切:卡片自适应高,容器不截断 */
+#homeView.show{flex:none!important;height:auto!important;overflow:visible!important;padding:10px 16px 0!important}
+#jz538Home{flex:none!important;height:auto!important;max-height:none!important;overflow:visible!important}
+#chat{overflow-y:auto!important}
+#composer{position:sticky!important;bottom:0;z-index:6}
+#jz535TopDot{display:none!important}
+header #statusCapsule{flex-direction:row!important;align-items:center;gap:6px}
+#jz539Dot{flex:none;order:2}
+.jz538-cards{align-items:stretch}
+.jz538-card{height:auto!important;min-height:0!important;overflow:visible!important}
+.jz538-card span{display:block;line-height:1.45}
+/* 首页导语单行截断读不完:允许换行 */
+.gsub{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.5}
+/* 对话规范行:横滚加右缘渐隐提示可滑,末 chip 不硬切 */
+#jz552Bar{scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+/* 设置分组副标题省略号截断:放宽并允许换行 */
+#setHome .setrow .srv{max-width:58%!important;white-space:normal!important;text-align:right;line-height:1.35}
+/* 小热区补到 40px */
+#jzSignBtn{width:40px!important;height:40px!important}
+#jzNewMsgCapsule{min-height:40px!important;padding:8px 16px!important}
+.jz551-days{min-height:40px!important}
+/* 引导下一屏按钮居中,不贴右 */
+.jz536-ob-nav{justify-content:center!important;gap:12px}
+</style>
+<script id="jz574-js">
+(function(){"use strict";
+var VERSION="v4.74.7";
+var EN={"在'All Chats'中 ∨":"In 'All Chats' ∨",
+"在『All Chats』中 ∨":"In 'All Chats' ∨",
+"在『全部对话』中 ∨":"In 'All Chats' ∨"};
+function lang(){var m="";try{m=localStorage.getItem("juzhi.uiLang.v1")||"";}catch(e){void e;}
+ return (window.DB&&DB.settings&&DB.settings.uiLang)||window.__jz571Lang||m||"zh";}
+function fixResidual(){
+ if(lang()!=="en")return false;
+ var changed=false;
+ document.querySelectorAll("body *:not(script):not(style)").forEach(function(el){
+  if(el.children.length)return;
+  var t=(el.textContent||"").trim();
+  if(EN[t]){el.textContent=EN[t];changed=true;}});
+ return changed;}
+function mergeDicts(){
+ ["__jz568","__jz569","__jz570","__jz572","__jz573"].forEach(function(n){
+  var o=window[n];if(o&&o.enDict)
+   Object.keys(EN).forEach(function(k){o.enDict[k]=EN[k];});});}
+/* 输入 /info 直接点发送应执行指令,而不是当消息发/被没配模型拦 */
+function slashSend(){
+ if(typeof window.sendMessage!=="function"||window.sendMessage.__jz574)return false;
+ var prev=window.sendMessage;
+ var wrapped=async function(){
+  var inp=document.getElementById("input");
+  var text=inp?inp.value.trim():"";
+  var m=text.match(/^\/([a-z][a-z0-9-]*)$/i);
+  if(m&&Array.isArray(window.SLASH_COMMANDS)){
+   var cmd=m[1].toLowerCase();
+   var known=window.SLASH_COMMANDS.some(function(c){return c&&c.cmd===cmd;});
+   if(known){
+    inp.value="";
+    inp.dispatchEvent(new Event("input",{bubbles:true}));
+    if(typeof window.runSlashCommand==="function")window.runSlashCommand(cmd);
+    return;}}
+  return prev.apply(this,arguments);};
+ wrapped.__jz574=true;
+ window.sendMessage=wrapped;
+ return true;}
+function init(){mergeDicts();fixResidual();slashSend();
+ if(!window.__jz574Timer)window.__jz574Timer=setInterval(slashSend,900);
+ if(window.MutationObserver&&!window.__jz574Obs&&document.body){
+  var queued=false;
+  window.__jz574Obs=new MutationObserver(function(){
+   if(queued||lang()!=="en")return;queued=true;
+   Promise.resolve().then(function(){queued=false;fixResidual();});});
+  window.__jz574Obs.observe(document.body,
+   {childList:true,subtree:true,characterData:true});}}
+init();
+window.__jz574={version:VERSION,enDict:EN,fixResidual:fixResidual,slashSend:slashSend};
+})();
+/* /jz574 */
 </script>
 </body>
 
