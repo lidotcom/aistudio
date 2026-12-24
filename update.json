@@ -1,5 +1,5 @@
 {
-  "apkSha256": "aa95ff79153ff3ead12c5df7eabee2a128a1fd502f6f3d8669856fedde88aff3",
+  "apkSha256": "59b3735b6f53cc797b8bd28a6447e1f9aaea17febaace851abc0416e2ab5daab",
   "apkSize": 3109736,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
@@ -11,9 +11,9 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.6.2",
   "minPageVersion": "v4.4.0",
-  "notes": "1.50.0 真机红圈全改(jz567,页面v4.74.0):引导左右滑动、新对话标题、信息/插件页签指标、字号5档token、首屏键盘胶囊噪声黑话权限成员卡、定时降频治ANR、没配模型去设置、顶栏P2P/trace/目标/命令/插话停止。test567 26/0回归1968/0棘轮404/390/0/144/6/2/9 axe零违规。",
-  "pageSha256": "dc0e914cd0ff12d60fbffd26ecf3249d1a8201bc65f5583644add523f27519ee",
-  "pageSize": 4868488,
+  "notes": "1.50.0 真机红圈全改(jz567,页面v4.74.0):引导左右滑动、新对话标题、信息/插件页签指标、字号5档token、首屏键盘胶囊噪声黑话权限成员卡、定时降频治ANR、没配模型去设置、顶栏P2P/trace/目标/命令/插话停止。test567 26/0回归1968/0棘轮404/390/0/144/6/2/9 axe零违规。 侧栏更多/连接器+分组最近全部+多选批量文件夹置顶归档删除。",
+  "pageSha256": "bf4b8d9187b58c5244331730c9ec34d66d4598c022f5fd76f60e797b41570eb2",
+  "pageSize": 4872062,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
   "pageVersion": "v4.74.0",
   "version": "1.50.0",
