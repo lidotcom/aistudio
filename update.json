@@ -1,6 +1,6 @@
 {
-  "apkSha256": "de57fb928e18a63ba9965a5aab3a5c5f196b95abaec95cf4040e6f267d3cad37",
-  "apkSize": 3105639,
+  "apkSha256": "aa95ff79153ff3ead12c5df7eabee2a128a1fd502f6f3d8669856fedde88aff3",
+  "apkSize": 3109736,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.6.2",
   "minPageVersion": "v4.4.0",
-  "notes": "1.49.0 上游第十五轮(jz566,页面v4.73.0):DSH2.3.3 Skydive权限保存/后台悬浮预览/401-403分开/语音默认开保关闭;cccc0.4.87带凭证下载host白名单/不误标已发送/长消息不ping;OpenMausBot topics/切本机/交接模型/分块导出/上下文目录;crewbase/muse-switcher/Parley+观察梯队。test566 47/0回归1942/0棘轮未涨axe零违规。",
-  "pageSha256": "65008d37eb4b3aa3b8f7feccc2c8d76e46ab6bf9a04805f2f81ad77e10787bff",
-  "pageSize": 4854300,
+  "notes": "1.50.0 真机红圈全改(jz567,页面v4.74.0):引导左右滑动、新对话标题、信息/插件页签指标、字号5档token、首屏键盘胶囊噪声黑话权限成员卡、定时降频治ANR、没配模型去设置、顶栏P2P/trace/目标/命令/插话停止。test567 26/0回归1968/0棘轮404/390/0/144/6/2/9 axe零违规。",
+  "pageSha256": "dc0e914cd0ff12d60fbffd26ecf3249d1a8201bc65f5583644add523f27519ee",
+  "pageSize": 4868488,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.73.0",
-  "version": "1.49.0",
-  "versionCode": 121,
-  "versionName": "1.49.0"
+  "pageVersion": "v4.74.0",
+  "version": "1.50.0",
+  "versionCode": 122,
+  "versionName": "1.50.0"
 }
