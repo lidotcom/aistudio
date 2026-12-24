@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.74.8 -->
+<!-- aistudio-page v4.74.9 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2295,7 +2295,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.74.8";
+var PAGE_VERSION = "v4.74.9";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -63797,6 +63797,136 @@ window.__jz576={version:VERSION,templates:TEMPLATES,fixPrefill:fixPrefill,
  cardFocus:cardFocus,audit:audit};
 })();
 /* /jz576 */
+</script>
+<!-- jz577: 1.50.9大修减法 同类teardown后:单引导/登录简洁/首页收纳 v4.74.9 -->
+<style id="jz577-css">
+/* 登录简洁:说明墙与账号管理默认折叠,表单一屏看完 */
+.jz536-sheet .jz577-fold{display:none!important}
+.jz536-sheet.jz577-more-open .jz577-fold{display:block!important}
+.jz536-sheet.jz577-more-open div.jz577-fold{display:flex!important}
+#jz577MoreBtn{width:100%;min-height:48px;margin:14px 0 4px;background:none;
+ border:1px solid var(--line);border-radius:999px;color:var(--muted);
+ font-family:inherit;font-size:var(--jz-fs-body);cursor:pointer}
+.jz536-sheet{padding-top:22px!important}
+.jz536-login-head h2{font-size:var(--jz-fs-title)!important;letter-spacing:.02em}
+/* 首页收纳:状态胶囊/贴纸/空轨迹/对话规范不再挤输入框 */
+#jz538Chips,#stickerRow,.jz538-slash{display:none!important}
+#jz552Bar{display:none!important}
+#jz567Trace.jz577-empty{display:none!important}
+.jz538-cards .jz538-card{min-height:56px!important;padding:14px 16px!important}
+.jz538-card small,.jz538-card .jz538-card-sub{display:none!important}
+.jz538-home{padding-top:18px!important}
+.jz538-greet{font-size:var(--jz-fs-title)!important}
+/* 抽屉:来过只留身份区一处,空态有行动 */
+#drawerVisits{display:none!important}
+.empty-note .jz577-cta{display:block;margin:14px auto 4px;min-height:48px;
+ padding:10px 26px;border:none;border-radius:999px;background:var(--accent);
+ color:#fff;font-family:inherit;font-size:var(--jz-fs-body);cursor:pointer}
+</style>
+<script id="jz577-js">
+(function(){"use strict";
+var VERSION="v4.74.9";
+function $(id){return document.getElementById(id);}
+function lang(){try{return localStorage.getItem("juzhi.uiLang.v1")||"zh";}catch(e){void e;return "zh";}}
+function en(){return lang()==="en";}
+/* 单引导:原生欢迎已是一套,页面五屏不再自动叠;开机弹窗全停 */
+function singleOnboarding(){
+ var native=!!window.AiStudioNative;
+ if(native&&window.__jz536&&window.__jz536.hideOnboarding)
+  window.__jz536.hideOnboarding();
+ try{
+  if(window.DB&&DB.settings){
+   DB.settings.slimAsked=true;
+   DB.settings.officialNoticeVer=window.PAGE_VERSION;
+   if(native)DB.settings.jz536Onboarded=true;
+  }
+ }catch(e){void e;}
+ var mw=$("modalWrap"),mb=$("modalBox");
+ if(mw&&mb&&mw.classList.contains("open")&&
+  /要精简一点吗|认准官方下载渠道/.test(mb.textContent)){
+  if(typeof window.closeModal==="function")window.closeModal();}
+ return native;}
+/* 登录简洁:折叠说明墙/多账号/设备/昵称/注销,加更多选项开关 */
+function foldLogin(){
+ var sheet=document.querySelector(".jz536-sheet");
+ if(!sheet)return false;
+ var title=sheet.querySelector(".jz536-login-head h2");
+ if(title)title.textContent=en()?"Sign in to JuZhi":"登录聚智";
+ var status=$("jz536LoginStatus");
+ if(status&&/当前未登录|邮箱密码可真实/.test(status.textContent))
+  status.textContent=en()?"Sign in to sync, or keep using this device.":
+   "登录后多端同步,也可以先用本机。";
+ var foldIds=["jz547FirstRow","jz547Forgot","jz547Relation",
+  "jz536AcctList","jz536DeviceList","jz543LoginExtras"];
+ foldIds.forEach(function(id){var el=$(id);
+  if(el)el.classList.add("jz577-fold");});
+ /* 第三方登录起的整段账号管理全折叠(功能不删,展开可见) */
+ var seen=false;
+ Array.prototype.forEach.call(sheet.children,function(el){
+  if(el.tagName==="H3"&&/第三方登录|Third-party/.test(el.textContent))seen=true;
+  if(seen)el.classList.add("jz577-fold");});
+ if(!$("jz577MoreBtn")){
+  var btn=document.createElement("button");
+  btn.type="button";btn.id="jz577MoreBtn";
+  btn.textContent=en()?"More account options":"更多账号选项";
+  btn.setAttribute("aria-expanded","false");
+  btn.addEventListener("click",function(){
+   var open=sheet.classList.toggle("jz577-more-open");
+   btn.setAttribute("aria-expanded",open?"true":"false");
+   btn.textContent=open?(en()?"Hide account options":"收起账号选项"):
+    (en()?"More account options":"更多账号选项");});
+  var local=[].slice.call(sheet.querySelectorAll("button")).filter(
+   function(b){return /先用本机|Use this device/.test(b.textContent);})[0];
+  if(local&&local.parentNode===sheet)
+   sheet.insertBefore(btn,local.nextSibling);
+  else sheet.appendChild(btn);}
+ return true;}
+/* 首页收纳:空轨迹隐藏,有轨迹才出 */
+function tidyHome(){
+ var trace=$("jz567Trace");
+ if(trace){
+  var empty=/轨迹\s*0\s*条|Trace\s*0/.test(trace.textContent);
+  trace.classList.toggle("jz577-empty",empty);}
+ return true;}
+/* 抽屉空态:一句灰字改成可行动 */
+function drawerEmpty(){
+ document.querySelectorAll("#drawer .empty-note").forEach(function(el){
+  if(el.querySelector(".jz577-cta"))return;
+  var btn=document.createElement("button");
+  btn.type="button";btn.className="jz577-cta";
+  btn.textContent=en()?"New chat":"新建对话";
+  btn.addEventListener("click",function(){
+   var nb=document.querySelector("#drawer .d-head button, #newChatBtn");
+   if(nb)nb.click();
+   var inp=$("input");if(inp)inp.focus();});
+  el.appendChild(btn);});
+ return true;}
+function audit(){
+ var sheet=document.querySelector(".jz536-sheet");
+ var rel=$("jz547Relation");
+ return{version:VERSION,
+  loginFolded:!!(rel&&rel.classList.contains("jz577-fold")&&
+   getComputedStyle(rel).display==="none"),
+  moreBtn:!!$("jz577MoreBtn"),
+  chipsHidden:!$("jz538Chips")||
+   getComputedStyle($("jz538Chips")).display==="none",
+  normsHidden:!$("jz552Bar")||
+   getComputedStyle($("jz552Bar")).display==="none",
+  stickerHidden:!$("stickerRow")||
+   getComputedStyle($("stickerRow")).display==="none",
+  drawerVisitsHidden:!$("drawerVisits")||
+   getComputedStyle($("drawerVisits")).display==="none",
+  sheetTitle:sheet&&sheet.querySelector("h2")?
+   sheet.querySelector("h2").textContent:""};}
+function init(){
+ singleOnboarding();foldLogin();tidyHome();drawerEmpty();
+ if(!window.__jz577Timer)window.__jz577Timer=setInterval(function(){
+  foldLogin();tidyHome();drawerEmpty();},1500);}
+init();
+window.__jz577={version:VERSION,singleOnboarding:singleOnboarding,
+ foldLogin:foldLogin,tidyHome:tidyHome,drawerEmpty:drawerEmpty,audit:audit};
+})();
+/* /jz577 */
 </script>
 </body>
 
