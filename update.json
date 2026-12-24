@@ -1,6 +1,6 @@
 {
-  "apkSha256": "745958d0d563e0bbcdcad8cea54a71ca37bd9b4387f1600d1dd3b3f5228fdc9f",
-  "apkSize": 3122024,
+  "apkSha256": "ba3823c869760811753a38d4d52e73d5850ff4c2b11a7ade02fd983a95c8c813",
+  "apkSize": 3126120,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.6.2",
   "minPageVersion": "v4.4.0",
-  "notes": "1.50.2 English残留补齐(jz569,页面v4.74.2):状态行已聊/累计、还没选模型、身份、新消息单复数、对话规范胶囊短标签单行横滚、未完成已保留/重试/编辑后重发英文;大绿勾12px、胶囊与输入框10px距+40px命中区防误触、composer贴底home可滚动。test569 23/0 axe390+1280零违规逐屏残留0。",
-  "pageSha256": "64c8ce527efc85c20ba2ffe2151a5ac974d1f60a9f11090b1254b92ec49efaef",
-  "pageSize": 4903618,
+  "notes": "1.50.3 English整屏扫补(jz570,页面v4.74.3):工作区/身份/对话规范胶囊短标签防重绘退中文/输入占位/成员接入方式网页自动整页/润色改Refine;没配模型发送严格守卫(未检测登录态不当可用)只弹去设置模型与渠道不甩ChatGPT官网。test570 34/0回归2048/0棘轮未涨axe零违规逐屏残留0。",
+  "pageSha256": "bc0cb20d01a184bd46d975aceee2777dd63f0c8758426e5f17e368bf9a9e6837",
+  "pageSize": 4919741,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.74.2",
-  "version": "1.50.2",
-  "versionCode": 124,
-  "versionName": "1.50.2"
+  "pageVersion": "v4.74.3",
+  "version": "1.50.3",
+  "versionCode": 125,
+  "versionName": "1.50.3"
 }
