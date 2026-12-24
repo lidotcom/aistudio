@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.74.3 -->
+<!-- aistudio-page v4.74.4 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -6,6 +6,23 @@
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>聚智 · AI 群聊室</title>
+<script id="jz571-early">
+/* jz571 cold-start language: decide before first paint from mirror/native/dataset */
+(function(){try{
+ var lang="";try{lang=localStorage.getItem("juzhi.uiLang.v1")||"";}catch(e){void e;}
+ if(lang!=="en"&&lang!=="zh"){var raw="";
+  try{if(window.AiStudioNative&&AiStudioNative.getLocalData)raw=AiStudioNative.getLocalData()||"";}catch(e){void e;}
+  if(!raw){try{raw=localStorage.getItem("aistudio_dataset_v1")||"";}catch(e){void e;}}
+  var m=raw.match(/"uiLang"\s*:\s*"(en|zh)"/);lang=m?m[1]:"zh";}
+ window.__jz571Lang=lang;
+ document.documentElement.lang=lang==="en"?"en":"zh-CN";
+ document.documentElement.dataset.uiLang=lang;
+ if(lang==="en"){var st=document.createElement("style");st.id="jz571-early-style";
+  st.textContent="body{visibility:hidden!important}";
+  document.head.appendChild(st);
+  setTimeout(function(){var x=document.getElementById("jz571-early-style");if(x)x.remove();},2500);}
+}catch(e){void e;}})();
+</script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   :root{
@@ -2278,7 +2295,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.74.3";
+var PAGE_VERSION = "v4.74.4";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -62950,6 +62967,84 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.__jz570={version:VERSION,enDict:EN,translate:tr,applyEn:applyEn,residual:residual,paintChips:paintChips,channelState:channelState570,openNoModelGuide:openNoModelGuide,guardSend:guardSend570};
 })();
 /* /jz570 */
+</script>
+<!-- jz571: 冷启动语言首帧同步 v4.74.4 -->
+<script id="jz571-js">
+(function(){"use strict";
+var VERSION="v4.74.4";
+function mirror(){try{return localStorage.getItem("juzhi.uiLang.v1")||"";}catch(e){return "";}}
+var lastDb="";
+function lang(){
+ var m=mirror();
+ if(window.DB&&DB.settings&&(DB.settings.uiLang==="en"||DB.settings.uiLang==="zh")){
+  /* DB changed after init (user/test switch) -> adopt DB */
+  if(lastDb&&DB.settings.uiLang!==lastDb&&DB.settings.uiLang!==m){
+   lastDb=DB.settings.uiLang;window.__jz571Lang=lastDb;
+   try{localStorage.setItem("juzhi.uiLang.v1",lastDb);}catch(e){void e;}
+   return lastDb;}
+  /* cold sync/restore may briefly reset uiLang to zh; mirror wins */
+  if((m==="en"||m==="zh")&&DB.settings.uiLang!==m&&window.__jz571Lang===m)
+   DB.settings.uiLang=m;
+  lastDb=DB.settings.uiLang;return lastDb;}
+ return window.__jz571Lang||m||"zh";}
+function persist(){var l=lang();window.__jz571Lang=l;
+ try{localStorage.setItem("juzhi.uiLang.v1",l);}catch(e){void e;}
+ document.documentElement.lang=l==="en"?"en":"zh-CN";
+ document.documentElement.dataset.uiLang=l;return l;}
+var applying=false;
+function applyNow(){
+ if(applying)return lang();
+ var l=persist();if(l!=="en")return l;
+ applying=true;
+ if(window.__jz571Obs)window.__jz571Obs.disconnect();
+ try{
+  if(window.__jz568&&__jz568.applyEn)__jz568.applyEn();
+  if(window.__jz569&&__jz569.applyEn)__jz569.applyEn();
+  if(window.__jz570&&__jz570.applyEn)__jz570.applyEn();
+  /* targeted identity chip painters overwrite zh on timers */
+  var chips=document.getElementById("jz538Chips");
+  if(chips&&chips.children[0]&&/^身份[:：]/.test(chips.children[0].textContent))
+   chips.children[0].textContent=chips.children[0].textContent.replace(/^身份[:：]\s*/,"Identity: ");
+  document.querySelectorAll("[aria-label],[title]").forEach(function(el){
+   ["aria-label","title"].forEach(function(a){var v=el.getAttribute(a);
+    if(v&&/[一-鿿]/.test(v)){var nv=v.replace(/，会话轨迹/g,", chat trace")
+     .replace(/会话轨迹/g,"chat trace").replace(/新对话/g,"New chat");
+     if(nv!==v)el.setAttribute(a,nv);}});});
+  var sec=document.getElementById("jz-autodispatch-settings");
+  if(sec&&window.__jz570&&__jz570.applyEn)__jz570.applyEn();
+ }finally{applying=false;
+  if(window.__jz571Obs&&document.body)
+   window.__jz571Obs.observe(document.body,{childList:true,subtree:true,characterData:true});}
+ return l;}
+function reveal(){applyNow();
+ var x=document.getElementById("jz571-early-style");if(x)x.remove();
+ document.documentElement.dataset.jz571Ready="1";}
+function init(){
+ reveal();
+ var sel=document.getElementById("uiLangSel");
+ if(sel&&!sel.getAttribute("data-jz571")){sel.setAttribute("data-jz571","1");
+  sel.addEventListener("change",function(){
+   window.__jz571Lang=sel.value;
+   try{localStorage.setItem("juzhi.uiLang.v1",sel.value);}catch(e){void e;}
+   if(window.DB&&DB.settings)DB.settings.uiLang=sel.value;
+   reveal();});}
+ if(window.MutationObserver&&!window.__jz571Obs){
+  var queued=false;
+  window.__jz571Obs=new MutationObserver(function(){
+   if(queued||applying||lang()!=="en")return;queued=true;
+   /* microtask: repaint before next paint, no 80ms/1.2s lag */
+   Promise.resolve().then(function(){queued=false;applyNow();});});
+  window.__jz571Obs.observe(document.body,{childList:true,subtree:true,characterData:true});}
+ if(!window.__jz571Timer)window.__jz571Timer=setInterval(function(){
+  if(lang()==="en")applyNow();},600);
+}
+/* run synchronously at parse end, before DOMContentLoaded/first stable frame */
+init();
+if(document.readyState==="loading")
+ document.addEventListener("DOMContentLoaded",function(){init();reveal();});
+window.__jz571={version:VERSION,lang:lang,applyNow:applyNow,reveal:reveal,persist:persist};
+})();
+/* /jz571 */
 </script>
 </body>
 
