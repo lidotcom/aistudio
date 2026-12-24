@@ -1,6 +1,6 @@
 {
-  "apkSha256": "6957a90eb0f424909f6308438c62d886866b73c9ea33ad98d3836451bd509409",
-  "apkSize": 3126121,
+  "apkSha256": "a44e68a7d5d72f40f8eeeac6a6de8fe1248a10a6463dae05242fbb28fe1cf228",
+  "apkSize": 3130214,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.6.2",
   "minPageVersion": "v4.4.0",
-  "notes": "1.50.4 冷启动语言首帧同步(jz571,页面v4.74.4):head早期脚本按镜像/原生/数据集uiLang首帧前定语言,en遮罩至同步翻译完成;镜像juzhi.uiLang.v1防冷恢复重置zh;观察者微任务即时重绘身份/成员接入页,不再先中文后英文21秒。test571 16/0回归2064/0棘轮未涨。",
-  "pageSha256": "3b2ccbde1b06a1869f309704825c34b8f64f21c9c4bc72b3cd84fd572358840b",
-  "pageSize": 4924485,
+  "notes": "1.50.5 Hive Channel center整页英文(jz572,页面v4.74.5):蜂巢协作/渠道中心整段词典禁单词替换,本地模式/统一渠道中心/文本图片视频渠道/官方登录/已接入未真账号验证/快速切换/加入转移链/自配渠道/生图渠道全英文,旧层污染混杂整段认领;冷启动en遮罩英文Loading盖住中文首帧,翻译稳定才揭6s兜底。test572 29/0回归2093/0棘轮未涨。",
+  "pageSha256": "e2fcc3b64fca468d7f7c8489285d17e2eb4dd6adc1747cb958717f17e2bc05e4",
+  "pageSize": 4942761,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.74.4",
-  "version": "1.50.4",
-  "versionCode": 126,
-  "versionName": "1.50.4"
+  "pageVersion": "v4.74.5",
+  "version": "1.50.5",
+  "versionCode": 127,
+  "versionName": "1.50.5"
 }
