@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.74.1 -->
+<!-- aistudio-page v4.74.2 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2278,7 +2278,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.74.1";
+var PAGE_VERSION = "v4.74.2";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -62631,6 +62631,100 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.__jz568={version:VERSION,audit:audit,fix:fix,enDict:EN,mergeEn:mergeEn,applyEn:applyEn,residual:residual};
 })();
 /* /jz568 */
+</script>
+
+<!-- jz569: English残留补齐+绿勾缩小+胶囊防误触 v4.74.2 -->
+<style id="jz569-style">
+#permPill svg,#permPill .ic{width:12px!important;height:12px!important;flex:0 0 12px!important}
+#composer .jz535-composer-row,#jzPermWrap{margin-bottom:10px!important}
+#jz552Bar{gap:8px!important;margin-bottom:10px!important}
+#jz552Bar .jz552-chip{min-height:40px!important;padding:6px 14px!important}
+.failstate .fsbtn{min-height:36px;padding:6px 14px}
+#jz552Bar{flex-wrap:nowrap!important;overflow-x:auto!important;white-space:nowrap;scrollbar-width:none}
+#jz552Bar::-webkit-scrollbar{display:none}
+#jz552Bar .jz552-chip,#jz552Bar .jz552-lab{flex:0 0 auto!important;white-space:nowrap}
+#composer{position:relative!important;flex:0 0 auto!important;z-index:6;margin-top:auto}
+#chat{min-height:0!important}
+#jz538Home{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+#msgs{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+</style>
+<script id="jz569-js">
+(function(){"use strict";
+var VERSION="v4.74.2";
+var EN={
+"还没选模型，点这里选":"No model selected yet — tap to choose",
+"还没选模型,点这里选":"No model selected yet — tap to choose",
+"尚未接入任何生成通道。发送前会引导选择自动派单 / 官方直达 / 免费渠道 / 填 Key":"No generation channel connected yet. Before sending, you will be guided to choose auto-dispatch, official direct, a free channel, or add a key",
+"对话规范":"Dialogue norms","先复述":"Restate first","要证据":"Require evidence",
+"一次一问":"One question at a time","词汇扩容":"Vocabulary expansion",
+"对话规范开关":"Dialogue norms toggle",
+"开工前先复述需求请确认":"Restate the request before starting",
+"交付前给测试/日志/复现证据":"Provide tests, logs or reproduction evidence before delivery",
+"卡住时一次只问一个关键问题":"When stuck, ask one key question at a time",
+"感受词先译专业术语":"Translate feeling words into professional terms",
+"未完成 · 已保留":"Unfinished · kept","重试":"Retry","编辑后重发":"Edit and resend",
+"正在生成中，请稍候":"Generating, please wait",
+"已放回输入框，发送时将替换这条失败轮次":"Put back in the input box; sending will replace this failed round"};
+function lang(){return (window.DB&&DB.settings&&DB.settings.uiLang)||"zh";}
+function tr(t){
+ if(EN[t.trim()])return t.replace(t.trim(),EN[t.trim()]);
+ var m=t.match(/(就绪|Ready|完成|Done)\s*·\s*已聊\s*(\d+)\s*(?:轮|rounds?)\s*·\s*(\d+)\s*(?:条回复|replies)\s*·\s*(?:累计|total)\s*(\d+)\s*(?:字|chars?)(?:\s*·\s*真实 tokens\s*(\d+))?/);
+ if(m){var head=(m[1]==="完成"||m[1]==="Done")?"Done":"Ready";
+  return t.replace(m[0],head+" · "+m[2]+(m[2]==="1"?" round":" rounds")+" · "+m[3]+(m[3]==="1"?" reply":" replies")+" · "+m[4]+" characters total"+(m[5]?" · "+m[5]+" real tokens":""));}
+ m=t.match(/(\d+)\s*(?:条|items?)\s*新消息\s*↓/);
+ if(m)return t.replace(m[0],m[1]+(m[1]==="1"?" new message":" new messages")+" ↓");
+ m=t.match(/来过\s*(\d+)\s*天/);
+ if(m)return t.replace(m[0],m[1]+(m[1]==="1"?" day visited":" days visited"));
+ m=t.match(/身份\s*[:：]\s*/);
+ if(m)return t.replace(m[0],"Identity: ");
+ m=t.match(/模式\s*[:：]\s*每人各答一份/);
+ if(m)return t.replace(m[0],"Mode: Everyone answers separately");
+ m=t.match(/权限\s*[:：]\s*/);
+ if(m&&/[\u4e00-\u9fff]/.test(t.slice(m.index+m[0].length))){
+   var rest=t.slice(m.index+m[0].length);
+   if(window.__jz568&&__jz568.enDict[rest.trim()])rest=__jz568.enDict[rest.trim()];
+   return t.slice(0,m.index)+"Permissions: "+rest;}
+ return t;}
+function applyEn(){
+ if(lang()!=="en")return lang();
+ if(window.__jz568){Object.keys(EN).forEach(function(k){__jz568.enDict[k]=EN[k];});__jz568.mergeEn();}
+ var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;
+ while(n=walker.nextNode()){
+  var el=n.parentElement;
+  if(!el||el.closest("script,style,#msgs"))continue;
+  var v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}
+ document.querySelectorAll("[placeholder],[title],[aria-label]").forEach(function(el){
+  ["placeholder","title","aria-label"].forEach(function(a){
+   var v=el.getAttribute(a);if(!v)return;var nv=tr(v);
+   if(nv!==v)el.setAttribute(a,nv);});});
+ document.querySelectorAll(".jz538-chip").forEach(function(el){var v=tr(el.textContent);if(v!==el.textContent)el.textContent=v;});
+ document.querySelectorAll("#msgs .failstate").forEach(function(row){
+  row.querySelectorAll("span,button").forEach(function(el){
+   var v=tr(el.textContent);if(v!==el.textContent)el.textContent=v;});});
+ var bar=document.getElementById("jz552Bar");
+ if(bar){bar.setAttribute("aria-label","Dialogue norms toggle");
+  var lab=bar.querySelector(".jz552-lab");if(lab)lab.textContent="Norms";
+  var names={restate:["Restate","Restate the request before starting"],
+   evidence:["Evidence","Provide tests, logs or reproduction evidence before delivery"],
+   socratic:["One question","When stuck, ask one key question at a time"],
+   reframe:["Vocabulary","Translate feeling words into professional terms"]};
+  bar.querySelectorAll(".jz552-chip[data-norm]").forEach(function(b){
+   var x=names[b.dataset.norm];if(x){b.textContent=x[0];b.title=x[1];}});}
+ return lang();}
+function residual(root){
+ if(window.__jz568)return __jz568.residual(root);
+ return [];}
+function init(){applyEn();
+ if(window.MutationObserver&&!window.__jz569Obs){
+  var pending=false;
+  window.__jz569Obs=new MutationObserver(function(){
+   if(pending||lang()!=="en")return;pending=true;
+   setTimeout(function(){pending=false;applyEn();},120);});
+  window.__jz569Obs.observe(document.body,{childList:true,subtree:true,characterData:true});}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+window.__jz569={version:VERSION,enDict:EN,translate:tr,applyEn:applyEn,residual:residual};
+})();
+/* /jz569 */
 </script>
 </body>
 
