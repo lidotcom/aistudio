@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.74.0 -->
+<!-- aistudio-page v4.74.1 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2278,7 +2278,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.74.0";
+var PAGE_VERSION = "v4.74.1";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -23585,10 +23585,10 @@ window.__v370 = { porch: porch, parsePorchCode: parsePorchCode, porchCardCode: p
 <style id="jz468">
 #composer{padding:2px 12px calc(8px + env(safe-area-inset-bottom))}
 /* ③ 权限胶囊常显 + 伙伴探头 */
-#jzPermWrap{position:relative;display:inline-flex;flex-direction:column;align-items:flex-start;margin:0 0 8px 2px}
+#jzPermWrap{position:relative;display:inline-flex;flex-direction:column;align-items:flex-start;margin:0 0 8px 2px;width:fit-content;max-width:100%;flex:0 0 auto}
 #jzPeek{width:34px;height:22px;margin:0 0 -3px 14px;border:none;background:none;padding:0;cursor:pointer;overflow:hidden;border-radius:var(--r-md) 17px 0 0;display:block}
 #jzPeek svg{display:block;width:34px;height:34px}
-#composer #permPill{display:inline-flex!important;align-items:center;gap:6px;height:36px!important;font-size:var(--jz-fs-body)!important;padding:0 14px;margin:0;border-radius:var(--jz506-r-chip);border:none;background:#E4F0E6;color:#2e6b3e;font-size:var(--jz-fs-body);font-weight:600;cursor:pointer;font-family:inherit;box-shadow:0 2px 8px rgba(11,21,45,.06)}
+#composer #permPill{display:inline-flex!important;align-items:center;gap:6px;height:36px!important;flex:0 0 auto!important;width:auto!important;max-width:100%;white-space:nowrap!important;font-size:var(--jz-fs-body)!important;padding:0 14px;margin:0;border-radius:var(--jz506-r-chip);border:none;background:#E4F0E6;color:#2e6b3e;font-size:var(--jz-fs-body);font-weight:600;cursor:pointer;font-family:inherit;box-shadow:0 2px 8px rgba(11,21,45,.06)}
 #permPill.warn{background:#F6E7C1;color:#7A5A12}
 #permPill .jz-chev{opacity:.55;font-weight:400}
 body[data-theme="night"] #permPill{background:rgba(80,180,110,.18);color:#9fd8ae}
@@ -37317,7 +37317,7 @@ header .capsule,#statusCapsule{padding:4px 19px!important}
 #composer #jzModelPill{padding:0 16px!important}
 /* 权限胶囊 h36 r18 图标14：左 (36-14)/2=11，右 视觉12+4=16 */
 #composer #permPill{padding:0 16px 0 11px!important;gap:6px!important}
-#permPill .ic{width:14px;height:14px;flex:none}
+#permPill .ic,#permPill svg{width:15px!important;height:15px!important;flex:0 0 15px!important}
 /* 新对话 h42 r21 图标20：左 (42-20)/2=11，右 视觉13+5=18 */
 #drawer .newbtn{padding:0 18px 0 11px!important;gap:5px!important}
 #drawer .newbtn .ic{width:20px;height:20px;flex:none}
@@ -44499,8 +44499,8 @@ window.__jz503={version:VERSION,
 #jz504Dock.jz504-collapsed #jz504DockItems{display:none}
 #jz504Dock .jz503-fab{position:static!important;bottom:auto!important;z-index:auto!important;
   padding:7px 12px;font-size:var(--jz-fs-caption);box-shadow:0 4px 14px rgba(10,40,80,.25)}
-#jz504Dock #jzPermWrap{display:inline-flex;align-items:center;gap:6px}
-#jz504Dock #permPill{height:34px!important;display:inline-flex!important;align-items:center;gap:6px;padding:0 14px;border-radius:var(--jz506-r-chip);border:none;background:#E4F0E6;color:#2e6b3e;font-size:var(--jz-fs-body);font-weight:600;cursor:pointer;font-family:inherit}
+#jz504Dock #jzPermWrap{display:inline-flex;align-items:center;gap:6px;width:fit-content;max-width:100%;flex:0 0 auto}
+#jz504Dock #permPill{height:34px!important;display:inline-flex!important;align-items:center;gap:6px;flex:0 0 auto!important;width:auto!important;max-width:calc(100vw - 72px);white-space:nowrap!important;padding:0 14px;border-radius:var(--jz506-r-chip);border:none;background:#E4F0E6;color:#2e6b3e;font-size:var(--jz-fs-body);font-weight:600;cursor:pointer;font-family:inherit}
 .jz504-dockx{width:22px;height:22px;border-radius:50%;border:1px solid var(--line-soft,#dbe3f2);
   background:var(--card,#fff);color:var(--muted,#6b7686);font-size:var(--jz-fs-caption);line-height:1;cursor:pointer;flex:none;padding:0}
 /* ---- 顶栏防截断：窄屏团队/通话/更新收进溢出，标题优先占宽 ---- */
@@ -45739,7 +45739,7 @@ window.__jz504={version:VERSION,
 .jz504-dockx::after{content:"";position:absolute;inset:-11px;border-radius:50%}
 .attchip .anx::after{content:"";position:absolute;inset:-11px}
 #jz504DockHandle{min-width:44px!important;min-height:44px!important;width:44px!important;height:44px!important}
-#jz504Dock #permPill{min-height:44px!important;height:44px!important}
+#jz504Dock #permPill{min-height:44px!important;height:44px!important;flex:0 0 auto!important;width:auto!important;white-space:nowrap!important}
 .jz504-modelchev{width:44px!important;height:44px!important;min-width:44px;min-height:44px}
 .primarybtn{min-height:44px!important}
 .jz504-tabs button{min-height:44px}
@@ -53653,7 +53653,7 @@ header{border-bottom:1px solid var(--line-soft)}
 #statModel{white-space:normal}
 /* ③ composer 旧胶囊合并:permPill 与模型胶囊并入同一行容器 */
 .jz535-composer-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 2px}
-.jz535-composer-row #permPill{margin:0}
+.jz535-composer-row #permPill{margin:0;flex:0 0 auto;width:auto;white-space:nowrap}
 /* ② 抽屉四段 */
 .jz535-seghead{font-size:var(--jz-fs-caption);font-weight:700;color:var(--accent);
   margin:14px 14px 6px;letter-spacing:.08em}
@@ -61831,7 +61831,7 @@ function init(){
  document.addEventListener("focusin",function(e){
   if(e.target&&/^jz545/.test(e.target.id||""))paint();},true);
  paint();watch();
- setInterval(function(){watch();paint();},400);}
+ setInterval(function(){if(document.hidden)return;var f=$("jz545Form");if(!f)return;watch();paint();},400);}
 if(document.readyState==="loading")
  document.addEventListener("DOMContentLoaded",function(){setTimeout(init,110);});
 else setTimeout(init,110);
@@ -62288,6 +62288,9 @@ function paintDsh(){
  var c=conv(),msgs=(c&&c.messages)||[];
  var goal=(c&&(c.goal||c.title))||"新对话";
  var gen=!!window.generating;
+ var sig=msgs.length+"|"+goal+"|"+gen;
+ if(bar.getAttribute("data-sig")===sig)return true;
+ bar.setAttribute("data-sig",sig);
  bar.replaceChildren(
   el("span",null,"轨迹 "+msgs.length+" 条"),
   el("span",null,"目标："+goal),
@@ -62371,7 +62374,7 @@ function paintSidebarRow(){
 function init(){
  document.querySelectorAll(".jz536-ob-track").forEach(bindSwipe);
  kbWatch();dedupeNoise();paintDsh();paintSidebarRow();
- document.addEventListener("click",function(){requestAnimationFrame(paintDsh);},true);
+ var _pd=0;document.addEventListener("click",function(e){if(e.target&&e.target.id==="input")return;var n=Date.now();if(n-_pd<800)return;_pd=n;requestAnimationFrame(paintDsh);},true);
  var ring=$("ctxRing");
  if(ring&&!ring.getAttribute("data-jz567")){ring.setAttribute("data-jz567","1");
   ring.addEventListener("click",function(){open("信息");});}
@@ -62387,6 +62390,247 @@ window.__jz567={version:VERSION,metrics:metrics,open:open,close:close,
  dedupeNoise:dedupeNoise,kbWatch:kbWatch,paintDsh:paintDsh,interject:interject,openSidebar:openSidebar,sideGroups:sideGroups,sideBatch:sideBatch,sideSel:function(){return sideSel;}};
 })();
 /* /jz567 */
+</script>
+<!-- jz568: permPill撑满修复+ANR降频 v4.74.1 -->
+<style id="jz568-style">
+#permPill{flex:0 0 auto!important;width:auto!important;max-width:100%!important;white-space:nowrap!important;box-sizing:border-box}
+#permPill svg,#permPill .ic{width:15px!important;height:15px!important;flex:0 0 15px!important}
+#jzPermWrap{width:fit-content!important;max-width:100%!important;flex:0 0 auto!important}
+.jz535-composer-row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.jz535-composer-row::-webkit-scrollbar{display:none}
+#statBar{position:relative;z-index:1}
+.inputcard{position:relative;z-index:1}
+</style>
+<script id="jz568-js">
+(function(){"use strict";
+var VERSION="v4.74.1";
+function $(id){return document.getElementById(id);}
+function audit(){
+ var p=$("permPill");if(!p)return{present:false};
+ var cs=getComputedStyle(p),svg=p.querySelector("svg");
+ var r=p.getBoundingClientRect(),comp=$("composer");
+ var stat=$("statBar"),card=document.querySelector(".inputcard");
+ function overlap(a,b){if(!a||!b)return false;var x=a.getBoundingClientRect(),y=b.getBoundingClientRect();
+  return x.bottom>y.top+1&&x.top<y.bottom-1&&x.right>y.left&&x.left<y.right;}
+ return{present:true,width:Math.round(r.width),height:Math.round(r.height),
+  composerWidth:comp?Math.round(comp.getBoundingClientRect().width):0,
+  whiteSpace:cs.whiteSpace,flexGrow:cs.flexGrow,flexShrink:cs.flexShrink,
+  svgW:svg?Math.round(svg.getBoundingClientRect().width):0,
+  svgH:svg?Math.round(svg.getBoundingClientRect().height):0,
+  text:p.textContent.trim(),overlapStat:overlap(p,stat),overlapInput:overlap(p,card),
+  ok:r.width>0&&r.width<220&&r.height<=48&&cs.whiteSpace==="nowrap"&&
+   (!svg||(svg.getBoundingClientRect().width>=14&&svg.getBoundingClientRect().width<=16))&&
+   !overlap(p,stat)&&!overlap(p,card)};
+}
+function fix(){
+ var p=$("permPill");if(!p)return false;
+ p.style.flex="0 0 auto";p.style.width="auto";p.style.maxWidth="100%";
+ p.style.whiteSpace="nowrap";
+ var svg=p.querySelector("svg");
+ if(svg){svg.setAttribute("width","15");svg.setAttribute("height","15");}
+ return audit().ok;
+}
+
+/* English整屏:整段词典,禁单字/碎片替换 */
+var EN={
+"聚智 · 个人 AI 智能体":"JuZhi · Personal AI Agent","个人 AI 智能体":"Personal AI Agent",
+"本机访客":"Local guest","未登录 · 本机模式":"Not signed in · Local mode","来过 0 天":"0 days visited",
+"还没有聊过。问第一个问题，群聊就会自动建起来。":"No chats yet. Ask your first question and a group chat will be created.",
+"想让大家讨论点什么？五位风格人设成员已经就位，选一张卡片直接开始，或从左侧打开已有会话。":"What should everyone discuss? Five style personas are ready. Pick a card or open a chat on the left.",
+"在『全部对话』中 ∨":"In 'All Chats' ∨","多方核查":"Cross-check","多位成员交叉核对一件事，附可核查断言清单":"Members cross-check a claim with a verifiable assertion list",
+"策划视频":"Plan a video","从选题、结构到分镜，多方帮你把视频策划出来":"From topic and structure to storyboard, planned together",
+"帮我做决定":"Help me decide","结构化评分对比，给出明确推荐与翻盘条件":"Structured scoring with a clear recommendation and reversal conditions",
+"拷问我的想法":"Grill my idea","用 grill-me 决策树逐轮拷问，直到没有未定假设":"Grill-me decision tree until no assumption is left open",
+"看看工作区":"Explore workspace","列出文件和项目":"List files and projects","写个小脚本":"Write a script",
+"统计词频并跑一次":"Count word frequency and run it","新建项目":"New project","带测试的脚手架":"Scaffold with tests",
+"讲讲 Git":"Explain Git","rebase 和 merge":"rebase and merge","上午好":"Good morning","下午好":"Good afternoon","晚上好":"Good evening","夜深了":"It's late",
+"今天想做点什么？":"What would you like to do today?","工作区:默认工作区  ›":"Workspace: Default workspace ›",
+"工作区:默认工作区 ›":"Workspace: Default workspace ›","默认工作区":"Default workspace",
+"身份:本机访客":"Identity: Local guest","模式:每人各答一份":"Mode: Everyone answers separately",
+"权限:工作区内可写 · 只问高风险":"Permissions: Workspace writable · Ask only for high risk",
+"工作区内可写 · 只问高风险":"Workspace writable · Ask only for high risk","工作区内可写":"Workspace writable","只问高风险":"Ask only for high risk",
+"写点东西":"Write something","帮我写一段文字:":"Help me write a passage:","理清思路":"Clarify my thinking",
+"帮我把这件事理清思路:":"Help me think this through:","连电脑干活":"Work with my computer",
+"我想连上电脑主机处理文件,先看看工作区里有什么":"Connect to my computer host and see what's in the workspace",
+"多模型商量":"Ask multiple models","拉几个模型一起商量这件事:":"Bring several models together to discuss this:",
+"输入 / 唤出指令（压缩上下文、切换模型等）":"Type / for commands (compact context, switch models, etc.)",
+"轨迹 0 条":"Trace: 0 items","目标：新对话":"Goal: New Chat","命令：就绪":"Command: Ready","就绪":"Ready",
+"群助手在岗 · 想到什么就问，大家一起帮你想":"Group assistant ready · Ask anything",
+"对话规范":"Dialogue norms","先复述":"Restate first","要证据":"Require evidence","一次一问":"One question at a time","词汇扩容":"Vocabulary expansion","润色":"Polish",
+"认准官方下载渠道":"Use official download channels only","知道了":"Got it","跳过":"Skip","下一屏":"Next","上一屏":"Previous",
+"聚智是谁":"What is JuZhi","能干活":"It does real work","多模型渠道":"Multiple model channels","三端协同":"Phone, computer and web","权限与隐私":"Permissions & privacy",
+"聚智是你的个人 AI 智能体:一个账号,能在手机、电脑和网页上接着干活,有记忆、有技能、能装插件,不是只会聊天的窗口。":"JuZhi is your personal AI agent: one account across phone, computer and web, with memory, skills and plugins — not just a chat window.",
+"读文件、写代码、跑终端、查网页、做文档、排日程——交代一句,它自己拆步骤、调用工具、把结果交回来,过程全程可见。":"Read files, write code, run terminal commands, browse the web, make documents and schedule work — give one instruction and it plans, uses tools and reports back, fully visible.",
+"用你自己已登录的模型账号或自备渠道,一条消息多模型一起答、互相核对;没接上的渠道会如实标注,绝不拿假回复凑数。":"Use your own signed-in model accounts or channels. One message, multiple models answering and cross-checking. Unconnected channels are labelled honestly, never faked.",
+"手机、电脑、网页同一个账号:会话、记忆和技能跟着你走。电脑当主机时,重活在电脑上跑,手机上随时看进度、下指令。":"One account on phone, computer and web: chats, memory and skills follow you. Heavy work runs on your computer host while you track and direct it from your phone.",
+"数据默认只存本机;写文件、执行命令、外发内容都有权限档位和确认;密码验证码永远交还你本人。没接上的功能会明说未接入,不装样子。":"Data stays on this device by default. Writing files, running commands and sending content require permission levels and confirmation. Passwords and codes always stay with you. Unconnected features are labelled as such.",
+"会话列表":"Chat list","蜂巢协作":"Hive collaboration","账号与主机":"Account & host","聚智首页":"JuZhi home",
+"签名板":"Signature pad","打开签名板":"Open signature pad","对话规范开关":"Dialogue norms toggle",
+"开工前先复述需求请确认":"Restate the request before starting","交付前给测试/日志/复现证据":"Provide tests, logs or reproduction evidence before delivery",
+"要证据 · 交付前给测试/日志/复现证据":"Require evidence · Provide tests, logs or reproduction evidence",
+"卡住时一次只问一个关键问题":"When stuck, ask one key question at a time","一次一问 · 卡住时一次只问一个关键问题":"One question at a time · Ask one key question when stuck",
+"感受词先译专业术语":"Translate feeling words into professional terms","词汇扩容 · 感受词先译专业术语":"Vocabulary expansion · Translate feeling words into professional terms",
+"按语气改写输入框内容，预览确认后替换":"Rewrite the input in a chosen tone, preview before replacing",
+"润色 · 按语气改写输入框内容，预览确认后替换":"Polish · Rewrite input in a chosen tone, preview before replacing",
+"Back to bottom看新消息":"Back to bottom for new messages","聚智新手引导":"JuZhi onboarding","跳过引导":"Skip onboarding",
+"引导内容，可左右滑动":"Onboarding content, swipe left or right","第1屏:聚智是谁":"Screen 1: What is JuZhi",
+"第2屏:能干活":"Screen 2: It does real work","第3屏:多模型渠道":"Screen 3: Multiple model channels",
+"第4屏:三端协同":"Screen 4: Phone, computer and web","第5屏:权限与隐私":"Screen 5: Permissions & privacy",
+"更多（长按全屏编辑）":"More (long-press for full-screen editing)","… · 会话更多操作":"… · More chat actions",
+"导航抽屉":"Navigation drawer","对话列表更多操作":"More chat list actions",
+/* 账号/登录/注销/语言 */
+"账号与登录":"Account & sign-in","当前未登录.邮箱密码可真实Sign in to JuZhi server,也可以先用本机.":"Not signed in. Email and password sign in to the JuZhi server for real, or continue locally.",
+"当前未登录。邮箱密码可真实登录聚智服务器，也可以先用本机。":"Not signed in. Email and password sign in to the JuZhi server for real, or continue locally.",
+"忘记密码":"Forgot password","记住本机":"Remember this device","指纹解锁":"Fingerprint unlock","未接入·需原生":"Not connected · Native bridge required",
+"两套账号,别弄混":"Two accounts — don't mix them up","两套账号，别弄混":"Two accounts — don't mix them up",
+"云端账号(JuZhi Server邮箱账号):":"Cloud account (JuZhi server email account):",
+"本机主机账号(电脑主机用户名):":"Local host account (computer host username):",
+"绑定后:":"After binding:","未绑定:":"If not bound:","同步分开走:":"Sync runs separately:",
+"邮箱":"Email","手机号":"Phone number","扫码":"QR code","验证码":"Verification code",
+"我已阅读并同意":"I have read and agree to","《用户协议》":"Terms of Service",
+"先用本机(不登录)":"Continue locally (no sign-in)","第三方登录":"Third-party sign-in","未接入·需服务端":"Not connected · Server required",
+"多账号切换":"Switch accounts","添加账号":"Add account","设备管理":"Device management","刷新设备列表":"Refresh device list",
+"昵称与头像(首登设置)":"Nickname & avatar (first sign-in)","昵称":"Nickname","头像字(1 chars)":"Avatar character (1 character)",
+"保存昵称头像":"Save nickname & avatar","账号管理":"Account management","换绑邮箱 / 手机号":"Change bound email / phone",
+"修改密码":"Change password","注销账号":"Delete account","帮助与客服":"Help & support",
+"界面语言 / Language":"Interface language","中文":"Chinese",
+"界面语言只有中文与 English;维语是智能体技能,在学习与维语里使用。":"Interface languages are Chinese and English only. Uyghur is an agent skill under Learning & Uyghur.",
+"记住本机(记住登录状态)":"Remember this device (stay signed in)","指纹 / 面容解锁登录":"Fingerprint / Face unlock",
+"未接入·需原生桥":"Not connected · Native bridge required",
+"本机还没有存过账号,邮箱登录成功后会出现在这里。":"No saved accounts on this device yet. They appear here after email sign-in.",
+"本机只记账号名/昵称/头像字/登录方式/时间,不保存明文密码;切换后需重新输入密码登录验证。":"Only account name, nickname, avatar character, sign-in method and time are stored locally — never plaintext passwords. Switching requires entering the password again.",
+"其他设备列表与远程下线":"Other devices & remote sign-out",
+"登录后在这里设置昵称和头像字,会同步到本机资料。":"Set your nickname and avatar character here after sign-in; they sync to your local profile.",
+"帮助页可问 AI Host;Feedback保存在本机,可在Data management里导出。":"Ask the AI host on the Help page. Feedback is stored locally and can be exported under Data management.",
+"语言":"Language","界面语言":"Interface language","简体中文":"Simplified Chinese","English (beta)":"English",
+"注销:电脑主机账号走现有主机删除接口(Sign in to host后可用);JuZhi server account自助注销未接入·需服务端,删除申请也可在设置→隐私与数据里提交。":"Deletion: computer host accounts use the existing host deletion API (available after host sign-in). Self-service JuZhi server account deletion is not connected yet; submit a deletion request under Settings → Privacy & Data.",
+"电脑主机Account deletion走现有主机删除接口(Sign in to host后可用);JuZhi server account自助注销未接入·需服务端,目前只能Sign out.":"Computer host account deletion uses the existing host deletion API (available after host sign-in). Self-service JuZhi server account deletion is not connected yet; for now you can only sign out.",
+"退出登录":"Sign out","登录":"Sign in","注册":"Register","发送验证码":"Send code","重新发送":"Resend",
+"用户协议":"Terms of Service","隐私政策":"Privacy Policy","删除账号":"Delete account","确认注销":"Confirm deletion",
+"取消":"Cancel","确认":"Confirm","保存":"Save","关闭":"Close","返回":"Back",
+"用邮箱在聚智服务器注册/登录,管门廊、论坛、团队房间等服务器同步;邮箱密码登录走服务器真接口,邮箱验证码/第三方/扫码未接入·需服务端(页内已标注)。":"Register or sign in with email on the JuZhi server for porch, forum and team-room sync. Email/password uses the real server API; email codes, third-party sign-in and QR are not connected yet (labelled on this page).",
+"在你自己电脑主机上建的用户名,数据在自己电脑上;绑定邮箱/手机号、找回重置密码走主机接口,主机未配置邮件/短信通道时验证码显示在电脑主机屏幕上。":"A username created on your own computer host; data stays on that computer. Binding email/phone and password recovery use the host API. If email/SMS is not configured on the host, codes appear on the host screen.",
+"在 设置 → 隐私与安全 → 邮箱/手机号绑定 把邮箱绑到主机账号后,邮箱成为主机账号的找回标识,可用验证码找回并重置主机账号密码;直接用邮箱作为用户名登录主机账号尚未打通·未接入,现在仍用主机用户名+密码登录。":"After binding email under Settings → Privacy & Security → Email/Phone Binding, email becomes the host account recovery identifier for code-based password reset. Signing in to the host directly with email is not connected yet; use host username + password for now.",
+"两套账号互不影响,云端邮箱账号与主机用户名可以不同名、不同密码,改一处不改另一处。":"The two accounts are independent: cloud email and host username may differ, with different passwords. Changing one does not change the other.",
+"主机同步是本机数据与自己电脑主机双向合并;服务器同步是登录云端账号后门廊/论坛/房间状态经聚智服务器。两者不自动互通,未打通处不假装已同步。":"Host sync merges this device with your computer host both ways. Server sync carries porch/forum/room state through the JuZhi server after cloud sign-in. They do not interconnect automatically, and unconnected parts are never presented as synced.",
+"邮箱密码登录/注册走聚智服务器真实接口(邮箱作为账号名);验证码方式见上方标注。":"Email/password sign-in and registration use the real JuZhi server API (email is the account name). See labels above for code sign-in.",
+"先勾选同意《用户协议》与《隐私政策》才能提交。":"Please agree to the Terms of Service and Privacy Policy before submitting.",
+"本机模式数据只存这台设备,随时可回来登录同步。":"Local mode data stays on this device. Sign in later to sync.",
+"关闭登录面板":"Close sign-in panel",
+"两套账号的关系":"How the two accounts relate",
+"登录密码":"Sign-in password",
+"同意《用户协议》与《隐私政策》":"Agree to Terms of Service and Privacy Policy",
+"Apple登录(未接入)":"Apple sign-in (not connected)",
+"Google登录(未接入)":"Google sign-in (not connected)",
+"显示给别人看的名字":"Name shown to others",
+"例如:聚":"e.g. J",
+"头像字(1 个字)":"Avatar character (1 character)",
+"11 位手机号":"11-digit phone number",
+"手机号登录 / 注册":"Phone sign-in / Register",
+"手机号验证码注册/登录":"Phone code registration/sign-in",
+"账号与引导":"Account & onboarding",
+"重看引导":"Replay onboarding",
+"5 屏介绍":"5-screen intro",
+"账号分两套:聚智服务器邮箱账号是云端账号;电脑主机用户名是本机主机账号,数据在自己电脑。绑定后邮箱可找回/重置主机账号密码(邮箱直接登录主机尚未打通·未接入);未绑定互不影响。详情在「账号与登录」全屏页。":"Two accounts: the JuZhi server email account is the cloud account; the computer host username is the local host account with data on your computer. After binding, email can recover/reset the host password (direct email host sign-in is not connected yet). Unbound accounts are independent. See the full Account & Sign-in page.",
+"常规":"General",
+"外观 · 语言 · 通知 · 语音 · 性能":"Appearance · Language · Notifications · Voice · Performance",
+"模型与渠道":"Models & channels",
+"模型 · 渠道 · 主机连接":"Models · Channels · Host connection",
+"协作":"Collaboration",
+"蜂巢 · 拉群分工 · 插件":"Hive · Group teamwork · Plugins",
+"隐私与安全":"Privacy & security",
+"权限 · 账号绑定 · 注销":"Permissions · Account binding · Deletion",
+"关于与开发":"About & development",
+"帮助 · 版本 · 诊断 · 开发工具":"Help · Version · Diagnostics · Dev tools",
+"开发工具":"Dev tools",
+"开发对照工具收在这里,平时不用打开。":"Development comparison tools live here; no need to open normally.",
+"设置分组 常规":"Settings group: General",
+"设置分组 模型与渠道":"Settings group: Models & channels",
+"设置分组 协作":"Settings group: Collaboration",
+"设置分组 隐私与安全":"Settings group: Privacy & security",
+"设置分组 关于与开发":"Settings group: About & development",
+"电脑主机账号注销走现有主机删除接口(登录主机后可用);聚智服务器账号自助注销未接入·需服务端,目前只能退出登录。":"Computer host account deletion uses the existing host deletion API (available after host sign-in). Self-service JuZhi server account deletion is not connected yet; for now you can only sign out.",
+"注销:电脑主机账号走现有主机删除接口(登录主机后可用);聚智服务器账号自助注销未接入·需服务端,删除申请也可在设置→隐私与数据里提交。":"Deletion: computer host accounts use the existing host deletion API (available after host sign-in). Self-service JuZhi server account deletion is not connected yet; submit a deletion request under Settings → Privacy & Data.",
+"帮助页可问 AI 主持人;反馈保存在本机,可在数据管理里导出。":"Ask the AI host on the Help page. Feedback is stored locally and can be exported under Data management.",
+"就绪":"Ready",
+"同意用户协议与隐私政策":"Agree to Terms of Service and Privacy Policy",
+"帮助页可问 AI 主持人;意见反馈保存在本机,可在数据管理里导出。":"Ask the AI host on the Help page. Feedback is stored locally and can be exported under Data management.",
+"协作与渠道":"Collaboration & channels",
+"拉群":"Create group",
+"分工做/各想各的":"Divide work / Think separately",
+"模型渠道":"Model channels",
+"渠道中心":"Channel center",
+"校准与运行时":"Calibration & runtime",
+"校准台":"Calibration console",
+"DSH 0.2.2-rc.5 对照":"DSH 0.2.2-rc.5 comparison",
+"Sandbox 三档":"Sandbox levels",
+"只读/受限写/全放行":"Read-only / Restricted write / Full access",
+};
+function mergeEn(){
+ var base=window.__v390b&&window.__v390b.i18nDict;
+ if(base)Object.keys(EN).forEach(function(k){base[k]=EN[k];});
+ if(window.__I18N_EXTRA)Object.keys(EN).forEach(function(k){window.__I18N_EXTRA[k]=EN[k];});
+ return Object.keys(EN).length;
+}
+function applyEn(){
+ mergeEn();
+ var lang=(window.DB&&DB.settings&&DB.settings.uiLang)||"zh";
+ if(lang==="en"){
+  if(window.__applyI18nExtra)window.__applyI18nExtra();
+  var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;
+  while(n=walker.nextNode()){var t=n.nodeValue;
+   var m=t.match(/本机已有\s*(\d+)\s*个会话\s*·\s*(\d+)\s*轮提问\s*·\s*累计\s*(\d+)\s*字（本地真实记录）/);
+   if(m)n.nodeValue=t.replace(m[0],"On this device: "+m[1]+" chats · "+m[2]+" rounds · "+m[3]+" characters total (local records)");
+   m=n.nodeValue.match(/On this device: (\d+) chats · (\d+) rounds提问 · total (\d+) chars \(本地真实记录\)/);
+   if(m)n.nodeValue=n.nodeValue.replace(m[0],"On this device: "+m[1]+" chats · "+m[2]+" rounds · "+m[3]+" characters total (local records)");
+   m=n.nodeValue.match(/本机设备\(([^)]+)\)\((?:本机|This device)\)/);
+   if(m)n.nodeValue=n.nodeValue.replace(m[0],"This device ("+m[1]+")");
+   m=n.nodeValue.match(/来过\s*(\d+)\s*天/);
+   if(m)n.nodeValue=n.nodeValue.replace(m[0],m[1]+" days visited");
+   m=n.nodeValue.match(/设备标识\s+(\S+)\s*·\s*本机记录/);
+   if(m)n.nodeValue=n.nodeValue.replace(m[0],"Device ID "+m[1]+" · Local record");}
+  document.querySelectorAll("[placeholder],[title],[aria-label]").forEach(function(el){
+   ["placeholder","title","aria-label"].forEach(function(a){
+    var v=el.getAttribute(a);if(!v)return;
+    if(EN[v.trim()])el.setAttribute(a,EN[v.trim()]);
+    else if(v.indexOf("，会话轨迹")>=0)el.setAttribute(a,v.replace("，会话轨迹",", chat trace"));
+    else if(v.indexOf(",查看Days visited")>=0)el.setAttribute(a,v.replace(/[,，]查看Days visited/,", view days visited"));});});
+  document.querySelectorAll("button[aria-label]").forEach(function(b){
+   var vis=(b.textContent||"").replace(/\s+/g," ").trim();
+   var lab=b.getAttribute("aria-label")||"";
+   if(vis&&lab.replace(/\s+/g,"")===vis.replace(/\s+/g,""))b.setAttribute("aria-label",vis);
+   else if(vis&&lab.indexOf(vis.split(" ")[0])===0&&lab.replace(/\s+/g,"").indexOf(vis.replace(/\s+/g,""))>=0)
+    b.setAttribute("aria-label",vis);});
+  document.querySelectorAll(".jz536-avatar").forEach(function(a){
+   if(a.textContent.trim()==="我"||a.textContent.trim()==="机")a.textContent="Me";});}
+ return lang;
+}
+function residual(root){
+ root=root||document.body;var out=[];
+ var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);var n;
+ while(n=walker.nextNode()){var t=n.nodeValue.trim();
+  if(!/[\u4e00-\u9fff]/.test(t))continue;
+  var el=n.parentElement;if(!el||el.closest("script,style,#msgs"))continue;
+  var cs=getComputedStyle(el);if(cs.display==="none"||cs.visibility==="hidden")continue;
+  var r=el.getBoundingClientRect();if(!r.width||!r.height)continue;
+  if(out.indexOf(t)<0)out.push(t);}
+ return out;
+}
+function init(){fix();applyEn();
+ if(window.MutationObserver&&!window.__jz568Obs){
+  var pending=false;
+  window.__jz568Obs=new MutationObserver(function(){
+   if(pending)return;pending=true;
+   setTimeout(function(){pending=false;
+    if((window.DB&&DB.settings&&DB.settings.uiLang)==="en")applyEn();},350);});
+  window.__jz568Obs.observe(document.body,{childList:true,subtree:true,characterData:true});}
+ var inp=$("input");
+ if(inp&&!inp.getAttribute("data-jz568")){inp.setAttribute("data-jz568","1");
+  inp.addEventListener("focus",function(){fix();},{passive:true});}}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+window.__jz568={version:VERSION,audit:audit,fix:fix,enDict:EN,mergeEn:mergeEn,applyEn:applyEn,residual:residual};
+})();
+/* /jz568 */
 </script>
 </body>
 
