@@ -1,6 +1,6 @@
 {
-  "apkSha256": "a44e68a7d5d72f40f8eeeac6a6de8fe1248a10a6463dae05242fbb28fe1cf228",
-  "apkSize": 3130214,
+  "apkSha256": "34f16a2ddcc839f27d62be664ba574338285d1587d7657e562f6e3cf025102d8",
+  "apkSize": 3134311,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.6.2",
   "minPageVersion": "v4.4.0",
-  "notes": "1.50.5 Hive Channel center整页英文(jz572,页面v4.74.5):蜂巢协作/渠道中心整段词典禁单词替换,本地模式/统一渠道中心/文本图片视频渠道/官方登录/已接入未真账号验证/快速切换/加入转移链/自配渠道/生图渠道全英文,旧层污染混杂整段认领;冷启动en遮罩英文Loading盖住中文首帧,翻译稳定才揭6s兜底。test572 29/0回归2093/0棘轮未涨。",
-  "pageSha256": "e2fcc3b64fca468d7f7c8489285d17e2eb4dd6adc1747cb958717f17e2bc05e4",
-  "pageSize": 4942761,
+  "notes": "1.50.6 设置搜索别名+温度英文(jz573,页面v4.74.6):设置搜索加拼音/中文/英文别名组(zhongwen/语言/yuyan→Language,tongzhi→通知,wendu→温度),子页条目可搜(In subpages结果列表点击直达子页并高亮条目,父行同时亮);Engine Params摘要温度改Temperature(源头语言感知+动态整段认领),上下文窗口标签补译,设置分组aria-label与可见文案一致。test573 42/0回归2135/0棘轮未涨axe390+1280零违规。",
+  "pageSha256": "8352afc3ba429e5fc4423172f6f1d9409afa89e51b64e897e6f05a67b8b4adc5",
+  "pageSize": 4953335,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.74.5",
-  "version": "1.50.5",
-  "versionCode": 127,
-  "versionName": "1.50.5"
+  "pageVersion": "v4.74.6",
+  "version": "1.50.6",
+  "versionCode": 128,
+  "versionName": "1.50.6"
 }
