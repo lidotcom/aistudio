@@ -1,6 +1,6 @@
 {
-  "apkSha256": "ba3823c869760811753a38d4d52e73d5850ff4c2b11a7ade02fd983a95c8c813",
-  "apkSize": 3126120,
+  "apkSha256": "6957a90eb0f424909f6308438c62d886866b73c9ea33ad98d3836451bd509409",
+  "apkSize": 3126121,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.6.2",
   "minPageVersion": "v4.4.0",
-  "notes": "1.50.3 English整屏扫补(jz570,页面v4.74.3):工作区/身份/对话规范胶囊短标签防重绘退中文/输入占位/成员接入方式网页自动整页/润色改Refine;没配模型发送严格守卫(未检测登录态不当可用)只弹去设置模型与渠道不甩ChatGPT官网。test570 34/0回归2048/0棘轮未涨axe零违规逐屏残留0。",
-  "pageSha256": "bc0cb20d01a184bd46d975aceee2777dd63f0c8758426e5f17e368bf9a9e6837",
-  "pageSize": 4919741,
+  "notes": "1.50.4 冷启动语言首帧同步(jz571,页面v4.74.4):head早期脚本按镜像/原生/数据集uiLang首帧前定语言,en遮罩至同步翻译完成;镜像juzhi.uiLang.v1防冷恢复重置zh;观察者微任务即时重绘身份/成员接入页,不再先中文后英文21秒。test571 16/0回归2064/0棘轮未涨。",
+  "pageSha256": "3b2ccbde1b06a1869f309704825c34b8f64f21c9c4bc72b3cd84fd572358840b",
+  "pageSize": 4924485,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.74.3",
-  "version": "1.50.3",
-  "versionCode": 125,
-  "versionName": "1.50.3"
+  "pageVersion": "v4.74.4",
+  "version": "1.50.4",
+  "versionCode": 126,
+  "versionName": "1.50.4"
 }
