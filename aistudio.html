@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.75.0 -->
+<!-- aistudio-page v4.75.1 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2295,7 +2295,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.75.0";
+var PAGE_VERSION = "v4.75.1";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -64135,6 +64135,427 @@ window.__jz578Guard={onboardGuard:onboardGuard,
 })();
 /* /jz578-guard */
 </script>
+<!-- jz579: 1.51.1 登录流程重做(用户口述 QQ式) v4.75.1 蓝框入口/头像/登录注册双标签滑动/验证码60s/小眼睛/错5锁定+验证码/忘记找回 -->
+<style id="jz579-css">
+#jz579Entry{display:block;width:100%;min-height:52px;margin:4px 0 14px;border:none;
+ border-radius:var(--r-lg,16px);background:#1B6AC9;color:#fff;font-family:inherit;
+ font-size:var(--jz-fs-head,15px);font-weight:700;cursor:pointer;
+ box-shadow:none;transition:transform .18s,background .18s}
+#jz579Entry:active{transform:scale(.985);background:#155AAD}
+.jz579-panel{padding:6px 2px 2px}
+.jz579-avatar{width:76px;height:76px;margin:2px auto 4px;border-radius:50%;
+ background:#EEF3F8;color:#fff;display:flex;
+ align-items:center;justify-content:center;font-size:var(--jz-fs-title,19px);font-weight:700;
+ box-shadow:0 8px 22px rgba(23,87,58,.25)}
+.jz579-name{text-align:center;color:var(--muted);font-size:var(--jz-fs-caption,12px);
+ min-height:18px;margin-bottom:8px}
+.jz579-tabs{position:relative;display:flex;max-width:300px;margin:0 auto 14px;
+ border-bottom:2px solid var(--line)}
+.jz579-tab{flex:1;min-height:48px;background:none;border:none;font-family:inherit;
+ font-size:var(--jz-fs-head,15px);color:var(--muted);cursor:pointer;
+ transition:color .22s}
+.jz579-tab.on{color:#1B6AC9;font-weight:700}
+.jz579-ink{position:absolute;bottom:-2px;left:0;width:50%;height:3px;
+ border-radius:var(--jz506-r-chip);background:#1B6AC9;transition:transform .28s cubic-bezier(.32,.72,.24,1)}
+.jz579-tabs.reg .jz579-ink{transform:translateX(100%)}
+.jz579-form{display:none;animation:jz579in .28s cubic-bezier(.32,.72,.24,1)}
+.jz579-form.on{display:block}
+@keyframes jz579in{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.jz579-form{animation:none}
+ .jz579-ink,#jz579Entry{transition:none}}
+.jz579-box{display:flex;align-items:center;gap:6px;min-height:54px;margin:0 0 12px;
+ padding:0 8px 0 16px;border:1.5px solid var(--line);border-radius:var(--r-lg,16px);
+ background:var(--card);transition:border-color .18s}
+.jz579-box:focus-within{border-color:#1B6AC9}
+.jz579-box.err{border-color:var(--danger,#C0392B)}
+.jz579-box input{flex:1;min-width:0;border:none;outline:none;background:none;
+ font-family:inherit;font-size:var(--jz-fs-body,14px);color:var(--ink);min-height:48px}
+.jz579-side{flex:none;min-height:44px;padding:6px 10px;border:none;background:none;
+ font-family:inherit;font-size:var(--jz-fs-body,14px);color:#1B6AC9;cursor:pointer}
+.jz579-side[disabled]{color:var(--muted);cursor:not-allowed}
+.jz579-eye{flex:none;min-width:56px;height:44px;border:none;background:none;
+ font-size:var(--jz-fs-head,15px);cursor:pointer;color:var(--muted)}
+.jz579-submit{display:block;width:100%;min-height:52px;border:none;border-radius:var(--r-lg,16px);
+ background:#1B6AC9;color:#fff;font-family:inherit;font-weight:700;
+ font-size:var(--jz-fs-head,15px);cursor:pointer;margin:2px 0 10px;
+ transition:transform .18s,opacity .18s}
+.jz579-submit:active{transform:scale(.985)}
+.jz579-submit[disabled]{opacity:.45;cursor:not-allowed}
+.jz579-err{min-height:20px;color:var(--danger,#C0392B);
+ font-size:var(--jz-fs-caption,12px);margin:0 2px 8px;line-height:1.6}
+.jz579-note{color:var(--muted);font-size:var(--jz-fs-caption,12px);
+ line-height:1.7;margin:0 2px 10px}
+.jz579-row{display:flex;align-items:center;justify-content:space-between;
+ gap:8px;flex-wrap:wrap;margin:0 0 8px}
+.jz579-check{display:flex;align-items:center;gap:7px;min-height:44px;
+ font-size:var(--jz-fs-body,14px);color:var(--ink);cursor:pointer}
+.jz579-check input{width:20px;height:20px}
+.jz579-link{min-height:44px;padding:6px 4px;border:none;background:none;
+ font-family:inherit;font-size:var(--jz-fs-body,14px);color:#1B6AC9;cursor:pointer}
+.jz579-alt{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.jz579-alt button{flex:1;min-width:96px;min-height:48px;border:1px solid var(--line);
+ border-radius:999px;background:none;color:var(--ink);font-family:inherit;
+ font-size:var(--jz-fs-body,14px);cursor:pointer}
+.jz579-captcha{display:none}
+.jz579-captcha.on{display:flex}
+.jz579-q{flex:none;font-weight:700;color:var(--ink);padding-right:4px}
+
+/* jz579 精修:大厂登录页标准 */
+.jz579-avatar{border:3px solid var(--card);outline:2px solid rgba(27,106,201,.35);
+ transition:transform .28s cubic-bezier(.32,.72,.24,1)}
+.jz579-panel:focus-within .jz579-avatar{transform:scale(1.04)}
+.jz579-box{box-shadow:0 1px 2px rgba(32,38,31,.05)}
+.jz579-box:focus-within{box-shadow:none}
+.jz579-tab:focus-visible,.jz579-side:focus-visible,.jz579-link:focus-visible,
+.jz579-eye:focus-visible,#jz579Entry:focus-visible,.jz579-submit:focus-visible{
+ outline:2px solid #1B6AC9;outline-offset:2px}
+.jz579-submit,#jz579Entry{background:#1B6AC9;
+ box-shadow:0 8px 20px rgba(27,106,201,.26)}
+.jz579-submit:hover,#jz579Entry:hover{filter:brightness(1.05)}
+.jz579-submit[disabled]{box-shadow:none;filter:saturate(.4)}
+.jz579-alt button:active{background:rgba(27,106,201,.08)}
+@keyframes jz579shake{10%,90%{transform:translateX(-1px)}
+ 20%,80%{transform:translateX(2px)}30%,50%,70%{transform:translateX(-4px)}
+ 40%,60%{transform:translateX(4px)}}
+.jz579-shake{animation:jz579shake .42s cubic-bezier(.36,.07,.19,.97)}
+@media (prefers-reduced-motion:reduce){.jz579-shake{animation:none}
+ .jz579-avatar{transition:none}}
+
+/* jz579 去塑料感:禁渐变/发光/emoji,1px细边+微明度差,单一强调色,间距8/12/16/24/32 */
+#jz579Entry,.jz579-submit{background:#1B6AC9;box-shadow:none}
+#jz579Entry:hover,.jz579-submit:hover{filter:none;background:#155AAD}
+.jz579-avatar{background:#EEF3F8;color:#1B6AC9;border:1px solid #D8E2EC;
+ outline:none;box-shadow:none}
+.jz579-box{border:1px solid var(--line);box-shadow:none;background:var(--card)}
+.jz579-box:focus-within{border-color:#1B6AC9;box-shadow:none}
+.jz579-panel{padding:8px 0 0}
+.jz579-name{margin-bottom:16px}
+.jz579-tabs{margin-bottom:24px}
+.jz579-box{margin-bottom:12px}
+.jz579-submit{margin:8px 0 12px}
+.jz579-alt button{border:1px solid var(--line)}
+.jz579-eye{color:var(--muted)}
+</style>
+<script id="jz579-js">
+(function(){
+"use strict";
+var VERSION="v4.75.1";
+function $(id){return document.getElementById(id);}
+function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;
+ if(x!=null)n.textContent=x;return n;}
+function en(){try{return localStorage.getItem("juzhi.uiLang.v1")==="en";}
+ catch(e){void e;return false;}}
+function T(zh,enText){return en()?enText:zh;}
+var mode="login",fails=0,capA=0,capB=0,cdLeft=0,cdTimer=null;
+function humanErr(raw){
+ var s=String(raw||"");
+ if(/401|invalid|密码|credential|unauthorized/i.test(s))
+  return T("账号或密码不正确,请核对后再试。还不行就点「忘记密码」。",
+   "Account or password is incorrect. Check and retry, or use Forgot password.");
+ if(/exist|已注册|duplicate|409/i.test(s))
+  return T("这个邮箱已经注册过了,直接切到「登录」。",
+   "This email is already registered. Switch to Sign in.");
+ if(/连不上|network|fetch|HTTP 5/i.test(s))
+  return T("连不上聚智服务器,请检查网络后再试。",
+   "Cannot reach the JuZhi server. Check your network and retry.");
+ return s;}
+function box(input,side){
+ var b=el("div","jz579-box");b.appendChild(input);
+ if(side)b.appendChild(side);return b;}
+function inp(id,type,ph,ac){
+ var i=document.createElement("input");i.id=id;i.type=type;
+ i.placeholder=ph;i.setAttribute("aria-label",ph);
+ if(ac)i.autocomplete=ac;return i;}
+function eyeBtn(input){
+ var b=el("button","jz579-eye",T("显示","Show"));b.type="button";
+ b.setAttribute("aria-label",T("显示或隐藏密码","Show or hide password"));
+ b.setAttribute("aria-pressed","false");
+ b.addEventListener("click",function(){
+  var show=input.type==="password";
+  input.type=show?"text":"password";
+  b.textContent=show?T("隐藏","Hide"):T("显示","Show");
+  b.setAttribute("aria-pressed",show?"true":"false");
+  input.focus();});
+ return b;}
+function setErr(t){var e=$("jz579Err");if(!e)return;e.textContent=t||"";
+ if(t){var p=$("jz579Panel");if(p){p.classList.remove("jz579-shake");
+  void p.offsetWidth;p.classList.add("jz579-shake");}}}
+function paintAvatar(){
+ var a=$("jz579Avatar"),n=$("jz579Name");if(!a)return;
+ var v=(($("jz579Acct")||{}).value||($("jz579RegAcct")||{}).value||"").trim();
+ a.textContent=v?v.slice(0,1).toUpperCase():"聚";
+ if(n)n.textContent=v||T("使用聚智账号","Use your JuZhi account");}
+function switchMode(m){
+ mode=m;
+ var tabs=$("jz579Tabs");if(tabs)tabs.classList.toggle("reg",m==="register");
+ [["jz579TabLogin","login"],["jz579TabReg","register"]].forEach(function(p){
+  var b=$(p[0]);if(!b)return;var on=p[1]===m;
+  b.classList.toggle("on",on);
+  b.setAttribute("aria-selected",on?"true":"false");});
+ var lf=$("jz579LoginForm"),rf=$("jz579RegForm");
+ if(lf)lf.classList.toggle("on",m==="login");
+ if(rf)rf.classList.toggle("on",m==="register");
+ setErr("");paintAvatar();
+ var first=$(m==="login"?"jz579Acct":"jz579RegAcct");
+ if(first)setTimeout(function(){first.focus();},60);
+ return m;}
+function agreeOk(){
+ var c=$("jz579Agree");
+ if(c&&c.checked)return true;
+ setErr(T("先勾选同意《用户协议》与《隐私政策》。",
+  "Please agree to the Terms and Privacy Policy first."));
+ if(c)c.focus();return false;}
+function syncOld(acct,pass,intent){
+ var e=$("jz536Email"),p=$("jz536Pass"),ag=$("jz536Agree");
+ if(e)e.value=acct;if(p)p.value=pass;
+ if(ag&&!ag.checked){ag.checked=true;
+  ag.dispatchEvent(new Event("change",{bubbles:true}));}
+ document.querySelectorAll("[data-jz536-intent]").forEach(function(b){
+  if(b.getAttribute("data-jz536-intent")===intent)b.click();});
+ document.querySelectorAll("[data-jz536-email-method]").forEach(function(b){
+  if(b.getAttribute("data-jz536-email-method")==="pw")b.click();});
+ var rem=$("jz536Remember"),my=$("jz579Remember");
+ if(rem&&my&&rem.checked!==my.checked){rem.checked=my.checked;
+  rem.dispatchEvent(new Event("change",{bubbles:true}));}}
+function watchResult(btn){
+ var msg=$("jz536AuthMsg");if(!msg)return;
+ var tries=0;
+ var iv=setInterval(function(){
+  tries++;var t=msg.textContent||"";
+  if(/成功|welcome/i.test(t)){
+   clearInterval(iv);fails=0;hideCaptcha();
+   setErr("");btn.disabled=false;
+   btn.textContent=T("登录","Sign in");
+   var ov=$("jz536Login");
+   setTimeout(function(){if(ov)ov.classList.remove("open");},650);}
+  else if(/失败|锁定|还可尝试|failed|locked/i.test(t)&&tries>2){
+   clearInterval(iv);btn.disabled=false;
+   btn.textContent=mode==="register"?T("注册并登录","Register and sign in")
+    :T("登录","Sign in");
+   fails++;
+   if(/锁定|locked/i.test(t)||fails>=5){showCaptcha();
+    setErr(T("连续输错 5 次,账号已临时锁定。等锁定结束,填对下面验证码再登录。",
+     "5 wrong attempts: temporarily locked. Wait, then solve the captcha below."));}
+   else setErr(humanErr(t)+T("（已错 "+fails+" 次,错满 5 次将锁定）",
+    " ("+fails+" wrong attempts; 5 will lock)"));}
+  else if(tries>40){clearInterval(iv);btn.disabled=false;}},300);}
+function newCaptcha(){
+ capA=2+Math.floor(Math.random()*7);
+ capB=2+Math.floor(Math.random()*7);
+ var q=$("jz579CapQ");
+ if(q)q.textContent=capA+" + "+capB+" = ?";}
+function showCaptcha(){
+ var c=$("jz579Captcha");if(c)c.classList.add("on");newCaptcha();}
+function hideCaptcha(){
+ var c=$("jz579Captcha");if(c)c.classList.remove("on");}
+function captchaOk(){
+ var c=$("jz579Captcha");
+ if(!c||!c.classList.contains("on"))return true;
+ var v=parseInt(($("jz579CapIn")||{}).value,10);
+ if(v===capA+capB)return true;
+ setErr(T("验证码不对,请重新算一遍。","Captcha is wrong, please retry."));
+ newCaptcha();return false;}
+function submit(isReg){
+ if(!agreeOk())return false;
+ var acct=(($(isReg?"jz579RegAcct":"jz579Acct")||{}).value||"").trim();
+ var pass=($(isReg?"jz579RegPass":"jz579Pass")||{}).value||"";
+ if(!acct){setErr(T("先输入邮箱或手机号。","Enter your email or phone first."));
+  return false;}
+ if(/^1\d{10}$/.test(acct)||/^\+?\d{6,15}$/.test(acct)&&acct.indexOf("@")<0){
+  setErr(T("手机号短信登录未接入·需短信凭据,现在不会真的发码。请先用邮箱登录/注册。",
+   "Phone SMS sign-in is not connected yet (needs SMS credentials). Use email for now."));
+  return false;}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(acct)){
+  setErr(T("邮箱格式不对,请检查后再提交。","Email format looks wrong."));
+  return false;}
+ if(isReg){
+  var code=(($("jz579RegCode")||{}).value||"").trim();
+  if(code&&!/^\d{6}$/.test(code)){
+   setErr(T("验证码是 6 位数字。","The code is 6 digits."));return false;}
+  if(pass.length<6){
+   setErr(T("设置一个至少 6 位的密码。","Set a password of at least 6 characters."));
+   return false;}}
+ else{
+  if(!pass){setErr(T("先输入密码。","Enter your password first."));
+   return false;}
+  if(!captchaOk())return false;}
+ var btn=$(isReg?"jz579RegSubmit":"jz579Submit");
+ syncOld(acct,pass,isReg?"register":"login");
+ var old=document.querySelector('[data-jz536-submit="email"]');
+ if(!old){setErr(T("登录组件没准备好,稍后再试。","Sign-in is not ready yet."));
+  return false;}
+ if(btn){btn.disabled=true;
+  btn.textContent=T("请稍等…","Please wait…");}
+ setErr("");
+ old.click();
+ if(btn)watchResult(btn);
+ return true;}
+function sendCode(){
+ var acct=(($("jz579RegAcct")||{}).value||"").trim();
+ if(!acct){setErr(T("先输入邮箱或手机号,再获取验证码。",
+  "Enter email or phone before requesting a code."));return false;}
+ if(cdLeft>0)return false;
+ cdLeft=60;
+ var b=$("jz579GetCode");
+ var paint=function(){if(!b)return;
+  if(cdLeft>0){b.disabled=true;
+   b.textContent=cdLeft+T(" 秒后重发","s to resend");}
+  else{b.disabled=false;b.textContent=T("获取验证码","Get code");}};
+ paint();
+ if(cdTimer)clearInterval(cdTimer);
+ cdTimer=setInterval(function(){cdLeft--;
+  if(cdLeft<=0){cdLeft=0;clearInterval(cdTimer);cdTimer=null;}
+  paint();},1000);
+ setErr(T("验证码发送未接入·需邮件/短信凭据,不会真的发码;60 秒倒计时是本地防刷。邮箱可直接设密码注册。",
+  "Code delivery is not connected yet (needs mail/SMS credentials); no code was sent. Register with email + password."));
+ return true;}
+function build(){
+ var sheet=document.querySelector(".jz536-sheet");
+ if(!sheet||$("jz579Panel"))return false;
+ var entry=el("button",null,T("使用聚智账号登录","Sign in with JuZhi account"));
+ entry.type="button";entry.id="jz579Entry";
+ var panel=el("section","jz579-panel");panel.id="jz579Panel";
+ panel.setAttribute("aria-label",T("聚智账号登录","JuZhi account sign-in"));
+ var avatar=el("div","jz579-avatar","聚");avatar.id="jz579Avatar";
+ avatar.setAttribute("aria-hidden","true");
+ var name=el("div","jz579-name",T("使用聚智账号","Use your JuZhi account"));
+ name.id="jz579Name";
+ var tabs=el("div","jz579-tabs");tabs.id="jz579Tabs";
+ tabs.setAttribute("role","tablist");
+ var tLogin=el("button","jz579-tab on",T("登录","Sign in"));
+ tLogin.type="button";tLogin.id="jz579TabLogin";
+ tLogin.setAttribute("role","tab");tLogin.setAttribute("aria-selected","true");
+ var tReg=el("button","jz579-tab",T("注册","Register"));
+ tReg.type="button";tReg.id="jz579TabReg";
+ tReg.setAttribute("role","tab");tReg.setAttribute("aria-selected","false");
+ tLogin.addEventListener("click",function(){switchMode("login");});
+ tReg.addEventListener("click",function(){switchMode("register");});
+ tabs.appendChild(tLogin);tabs.appendChild(tReg);
+ tabs.appendChild(el("span","jz579-ink"));
+ /* 登录表单 */
+ var lf=el("div","jz579-form on");lf.id="jz579LoginForm";
+ var acct=inp("jz579Acct","text",
+  T("输入邮箱或手机号","Email or phone"),"username");
+ acct.addEventListener("input",paintAvatar);
+ var pass=inp("jz579Pass","password",
+  T("请输入密码","Password"),"current-password");
+ lf.appendChild(box(acct));lf.appendChild(box(pass,eyeBtn(pass)));
+ var capIn=inp("jz579CapIn","text",T("验证码答案","Captcha answer"),"");
+ capIn.inputMode="numeric";
+ var capQ=el("span","jz579-q","");capQ.id="jz579CapQ";
+ var capBox=box(capIn);capBox.id="jz579Captcha";
+ capBox.classList.add("jz579-captcha");
+ capBox.insertBefore(capQ,capIn);
+ lf.appendChild(capBox);
+ var submitBtn=el("button","jz579-submit",T("登录","Sign in"));
+ submitBtn.type="button";submitBtn.id="jz579Submit";
+ submitBtn.addEventListener("click",function(){submit(false);});
+ lf.appendChild(submitBtn);
+ var row=el("div","jz579-row");
+ var forgot=el("button","jz579-link",T("忘记密码","Forgot password"));
+ forgot.type="button";forgot.id="jz579Forgot";
+ forgot.addEventListener("click",function(){
+  var old=document.querySelector("[data-jz536-forgot-toggle]");
+  var sec=$("jz536Forgot");
+  if(old&&sec&&sec.style.display==="none")old.click();
+  if(sec)sec.scrollIntoView({block:"start"});
+  setErr(T("在下方用重置码找回密码;发码未接入·需邮件/短信凭据时,码只在主机本地显示。",
+   "Reset below with a code; until mail/SMS is connected the code shows on the host only."));});
+ var recover=el("button","jz579-link",T("找回账号","Recover account"));
+ recover.type="button";recover.id="jz579Recover";
+ recover.addEventListener("click",function(){
+  setErr(T("账号就是注册时用的邮箱。本机登录过的账号在「更多账号选项」里能看到;忘了密码点「忘记密码」。",
+   "Your account is the email you registered with. Past accounts are under More account options."));});
+ row.appendChild(forgot);row.appendChild(recover);
+ lf.appendChild(row);
+ /* 注册表单 */
+ var rf=el("div","jz579-form");rf.id="jz579RegForm";
+ var rAcct=inp("jz579RegAcct","text",
+  T("输入邮箱或手机号","Email or phone"),"username");
+ rAcct.addEventListener("input",paintAvatar);
+ rf.appendChild(box(rAcct));
+ var code=inp("jz579RegCode","text",T("6 位验证码","6-digit code"),
+  "one-time-code");
+ code.inputMode="numeric";
+ var getCode=el("button","jz579-side",T("获取验证码","Get code"));
+ getCode.type="button";getCode.id="jz579GetCode";
+ getCode.addEventListener("click",sendCode);
+ rf.appendChild(box(code,getCode));
+ var rPass=inp("jz579RegPass","password",
+  T("设置密码(至少 6 位)","Set password (6+ characters)"),"new-password");
+ rf.appendChild(box(rPass,eyeBtn(rPass)));
+ var regBtn=el("button","jz579-submit",T("注册并登录","Register and sign in"));
+ regBtn.type="button";regBtn.id="jz579RegSubmit";
+ regBtn.addEventListener("click",function(){submit(true);});
+ rf.appendChild(regBtn);
+ rf.appendChild(el("p","jz579-note",
+  T("邮箱注册走聚智服务器真接口,点「注册并登录」直接进账号。验证码发码未接入·需邮件/短信凭据,手机号注册同理标注,不会假装发码。",
+   "Email registration uses the real JuZhi server. Code delivery and phone registration need mail/SMS credentials and are labelled, never faked.")));
+ /* 共用:错误/协议/记住/第三方/扫码/指纹 */
+ var err=el("p","jz579-err","");err.id="jz579Err";
+ err.setAttribute("aria-live","polite");
+ var checks=el("div","jz579-row");
+ var agreeLab=el("label","jz579-check");
+ var agree=document.createElement("input");
+ agree.type="checkbox";agree.id="jz579Agree";
+ agree.setAttribute("aria-label",
+  T("同意用户协议与隐私政策","Agree to Terms and Privacy Policy"));
+ agreeLab.appendChild(agree);
+ agreeLab.appendChild(el("span",null,
+  T("我已阅读并同意《用户协议》与《隐私政策》",
+   "I agree to the Terms and Privacy Policy")));
+ var remLab=el("label","jz579-check");
+ var rem=document.createElement("input");
+ rem.type="checkbox";rem.id="jz579Remember";rem.checked=true;
+ rem.setAttribute("aria-label",T("记住这台设备","Remember this device"));
+ remLab.appendChild(rem);
+ remLab.appendChild(el("span",null,T("记住设备","Remember device")));
+ checks.appendChild(agreeLab);checks.appendChild(remLab);
+ var alt=el("div","jz579-alt");
+ [["Apple",T("Apple 登录未接入·需密钥,请先用邮箱登录。",
+    "Apple sign-in needs keys; use email for now.")],
+  ["Google",T("Google 登录未接入·需密钥,请先用邮箱登录。",
+    "Google sign-in needs keys; use email for now.")],
+  [T("扫码","QR"),T("扫码登录未接入·需服务端,现在扫码不会登录。",
+    "QR sign-in is not connected yet.")],
+  [T("指纹","Fingerprint"),T("指纹登录走原生登录页的生物识别;这里先用密码登录。",
+    "Fingerprint unlock lives on the native sign-in page.")]]
+ .forEach(function(p){
+  var b=el("button",null,p[0]);b.type="button";
+  b.addEventListener("click",function(){setErr(p[1]);});
+  alt.appendChild(b);});
+ panel.appendChild(avatar);panel.appendChild(name);
+ panel.appendChild(tabs);panel.appendChild(lf);panel.appendChild(rf);
+ panel.appendChild(err);panel.appendChild(checks);panel.appendChild(alt);
+ entry.addEventListener("click",function(){
+  panel.scrollIntoView({block:"start"});
+  var f=$(mode==="login"?"jz579Acct":"jz579RegAcct");
+  if(f)f.focus();});
+ var head=sheet.querySelector(".jz536-login-head");
+ if(head&&head.nextSibling){
+  sheet.insertBefore(entry,head.nextSibling);
+  sheet.insertBefore(panel,entry.nextSibling);}
+ else{sheet.insertBefore(panel,sheet.firstChild);
+  sheet.insertBefore(entry,panel);}
+ paintAvatar();
+ return true;}
+function init(){
+ build();
+ if(!window.__jz579Timer)window.__jz579Timer=setInterval(function(){
+  if(!document.hidden)build();},4000);}
+init();
+window.__jz579={version:VERSION,build:build,switchMode:switchMode,
+ submit:submit,sendCode:sendCode,humanErr:humanErr,
+ audit:function(){return{
+  entry:!!$("jz579Entry"),panel:!!$("jz579Panel"),
+  avatar:!!$("jz579Avatar"),tabs:!!$("jz579Tabs"),
+  mode:mode,fails:fails,cdLeft:cdLeft,
+  captchaOn:!!($("jz579Captcha")&&
+   $("jz579Captcha").classList.contains("on"))};}};
+})();
+/* /jz579 */
+</script>
+
 </body>
 
 </html>
