@@ -1,6 +1,6 @@
 {
-  "apkSha256": "529ebe2dbbc0c4e079cfa781c7466ec9f4e3806283eedf5b0302caa4f491b4c7",
-  "apkSize": 3117928,
+  "apkSha256": "745958d0d563e0bbcdcad8cea54a71ca37bd9b4387f1600d1dd3b3f5228fdc9f",
+  "apkSize": 3122024,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.6.2",
   "minPageVersion": "v4.4.0",
-  "notes": "1.50.1 permPill撑满修复+English整屏(jz568,页面v4.74.1):胶囊flex-none内容宽137x36不换行svg15不压状态行/输入框,输入点击不重绘trace+paint幂等治ANR;English整段词典禁单字替换,账号/登录/注销/语言页完整翻译,整屏残留0。test568 20/0回归1991/0棘轮404/390/0/144/6/2/9 axe390+1280零违规。",
-  "pageSha256": "1aa71ebce979b9b9014352bee4d1e3e99847503b33981b2b60a1bf1099dd712e",
-  "pageSize": 4897574,
+  "notes": "1.50.2 English残留补齐(jz569,页面v4.74.2):状态行已聊/累计、还没选模型、身份、新消息单复数、对话规范胶囊短标签单行横滚、未完成已保留/重试/编辑后重发英文;大绿勾12px、胶囊与输入框10px距+40px命中区防误触、composer贴底home可滚动。test569 23/0 axe390+1280零违规逐屏残留0。",
+  "pageSha256": "64c8ce527efc85c20ba2ffe2151a5ac974d1f60a9f11090b1254b92ec49efaef",
+  "pageSize": 4903618,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.74.1",
-  "version": "1.50.1",
-  "versionCode": 123,
-  "versionName": "1.50.1"
+  "pageVersion": "v4.74.2",
+  "version": "1.50.2",
+  "versionCode": 124,
+  "versionName": "1.50.2"
 }
