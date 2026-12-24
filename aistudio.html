@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.74.2 -->
+<!-- aistudio-page v4.74.3 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2278,7 +2278,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.74.2";
+var PAGE_VERSION = "v4.74.3";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -62725,6 +62725,231 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 window.__jz569={version:VERSION,enDict:EN,translate:tr,applyEn:applyEn,residual:residual};
 })();
 /* /jz569 */
+</script>
+
+<!-- jz570: English整屏扫补 v4.74.3 -->
+<script id="jz570-js">
+(function(){"use strict";
+var VERSION="v4.74.3";
+var EN={
+"成员接入方式 · 网页自动":"How members connect · Web automation",
+"网页自动（无 API，用你已登录的官方账号）":"Web automation (no API — uses your signed-in official accounts)",
+"用你已登录的官方账号，在电脑主机专用浏览器里自动发送问题并抓取回复回填群聊。 十家适配器已接入，但群聊自动派单回填全部未真账号验证（单聊登录/回复实测不等于群聊回填），首次开启需登录实测；Claude 封号风险最高，默认半自动预填，自动需显式开启并确认风险。出现人机验证时需要你本人点一下。":"Uses your signed-in official accounts: questions are sent automatically in the dedicated browser on your computer host and replies are captured back into the group chat. All ten adapters are connected, but group-chat backfill has not yet been verified with real accounts (single-chat sign-in/reply tests do not prove group backfill), so a sign-in test is needed on first use. Claude carries the highest account-ban risk and defaults to semi-auto prefill; full automation must be explicitly enabled after confirming the risk. If a human verification appears, you tap it yourself.",
+"电脑主机 / 手机（P1）":"Computer host / Phone (P1)",
+"仅电脑主机（需电脑在线）":"Computer host only (computer must be online)",
+"电脑主机 / 手机":"Computer host / Phone",
+"默认半自动预填，自动需显式开启":"Semi-auto prefill by default; automation must be explicitly enabled",
+"通义千问":"Qwen","豆包":"Doubao","智谱清言":"Zhipu Qingyan",
+"重置会话":"Reset session","网页自动派发设置":"Web automation dispatch settings",
+"排队中":"Queued","打开官方站中":"Opening official site","等待登录":"Waiting for sign-in",
+"需人工处理":"Needs your input","输入中":"Typing","生成中":"Generating",
+"抓取中":"Capturing reply","限流冷却中":"Rate-limit cooldown","完成":"Done",
+"失败":"Failed","失败已降级":"Failed, downgraded","已取消":"Cancelled",
+"真实网页自动":"Real web automation",
+"半自动·已预填待你发送":"Semi-auto · prefilled, waiting for you to send",
+"官方直达":"Official direct","手机网页自动":"Phone web automation","模拟成员":"Simulated member",
+"检测主机派发":"Check host dispatch","把 DeepSeek 加入成员":"Add DeepSeek as a member",
+"DeepSeek 已加入成员，可在群聊 @DeepSeek；开启上方开关后走网页自动。":"DeepSeek added as a member. Mention @DeepSeek in group chat; turn on the switch above for web automation.",
+"未连接远程主机：网页自动需电脑主机在线并登录后才能派发。":"No remote host connected: web automation needs your computer host online and signed in before dispatching.",
+"正在检测主机派发引擎…":"Checking the host dispatch engine…",
+"已配置远程主机，点「检测主机派发」确认引擎是否在线。":"Remote host configured. Tap Check host dispatch to confirm the engine is online.",
+"无模型信息":"No model info","可用":"available",
+"润色":"Refine","润色这句话":"Refine this message",
+"先在输入框写点什么，再润色":"Write something in the input box first, then refine it",
+"润色需要已配置的 API 模型（或成员人设通道），当前未配置":"Refine needs a configured API model (or member persona channel); none is configured yet",
+"输入消息… / 模板 · @ 成员":"Type a message… / templates · @ members",
+"输入消息… / 模板 · @ Member":"Type a message… / templates · @ members",
+"生成中，输入可直接插话…":"Generating — type to interject…",
+"管理员 · 已登录主机":"Admin · Signed in to host","已登录主机":"Signed in to host",
+"管理员 · 已登录":"Admin · Signed in","已登录":"Signed in",
+"本机访客":"Local guest","未登录 · 本机模式":"Not signed in · Local mode","身份:本机访客":"Identity: Local guest","默认工作区":"Default workspace",
+"对话规范":"Norms","先复述":"Restate","要证据":"Evidence",
+"一次一问":"One question","词汇扩容":"Vocabulary",
+"打开词汇扩容术语对照":"Open the vocabulary term reference",
+"命令：就绪":"Command: Ready","新对话":"New chat"};
+function lang(){return (window.DB&&DB.settings&&DB.settings.uiLang)||"zh";}
+function norm(t){return t.replace(/\s+/g," ").trim();}
+function tr(t){
+ if(/^Workspace:(?=\S)/.test(t.trim()))return t.replace("Workspace:","Workspace: ");
+ if(/^Identity:(?=\S)/.test(t.trim()))return t.replace("Identity:","Identity: ");
+ if(!t||!/[一-鿿]/.test(t))return t;
+ var k=norm(t);if(EN[k])return t.replace(t.trim(),EN[k]);
+ var m;
+ m=t.match(/工作区\s*[:：]\s*([^·›]+?)\s*(·\s*[^›]+?)?\s*(›)?\s*$/);
+ if(m&&t.trim().indexOf("工作区")===0){var name=m[1].trim()==="默认工作区"?"Default workspace":m[1].trim();
+  return "Workspace: "+name+(m[2]?" "+m[2].trim():"")+(m[3]?" ›":"");}
+ m=t.match(/默认工作区\s*·\s*(.+?)（当前）\s*$/);
+ if(m)return "Default workspace · "+m[1].trim()+" (current)";
+ m=t.match(/身份\s*[:：]\s*(.*)$/);
+ if(m&&t.trim().indexOf("身份")===0)return "Identity: "+(m[1].trim()==="本机访客"?"Local guest":m[1].trim());
+ m=t.match(/自检[:：]当前是管理员账号\(([^)]+)\),新建账号入口可见,在 设置 → 隐私与安全 →「新建账号 \/ 管理员」。/);
+ if(m)return "Check: signed in as admin ("+m[1]+"). Create-account entry is visible under Settings → Privacy & security → Create account / Admin.";
+ m=t.match(/自检[:：]当前是普通账号\(([^)]+)\)。新建账号入口在 设置 → 隐私与安全,但提交需要管理员账号或主机本地授权,普通账号提交会被主机拒绝。/);
+ if(m)return "Check: signed in as a regular account ("+m[1]+"). The create-account entry is under Settings → Privacy & security, but submitting needs an admin account or host-local authorization; regular accounts are rejected by the host.";
+ m=t.match(/已登录\s+(.+)$/);
+ if(m&&t.trim().indexOf("已登录")===0)return "Signed in "+m[1].trim();
+ var out=t;
+ out=out.replace(/[，,]会话轨迹/g,", chat trace");
+ out=out.replace(/指纹解锁/g,"Fingerprint unlock");
+ out=out.replace(/未接入·需原生桥?/g,"Not connected · Native bridge required");
+ out=out.replace(/来过\s*(\d+)\s*天/g,function(a,b){return b+(b==="1"?" day visited":" days visited");});
+ out=out.replace(/^电脑主机 \/ 手机（P1）/,"Computer host / Phone (P1)");
+ out=out.replace(/^仅电脑主机（需电脑在线）/,"Computer host only (computer must be online)");
+ out=out.replace(/^电脑主机 \/ 手机/,"Computer host / Phone");
+ out=out.replace(/^默认半自动预填，自动需显式开启/,"Semi-auto prefill by default; automation must be explicitly enabled");
+ out=out.replace(/·\s*群聊回填未真账号验证·首次需登录实测/g,"· Group backfill not yet verified with a real account · sign-in test needed on first use");
+ out=out.replace(/·\s*最高风险·默认半自动/g,"· Highest risk · semi-auto by default");
+ out=out.replace(/·\s*待接入（(P\d)）/g,"· Not connected yet ($1)");
+ out=out.replace(/·\s*冷却中，约\s*(\d+)\s*小时\s*(\d+)\s*分钟后恢复/g,"· Cooling down, back in about $1 h $2 min");
+ out=out.replace(/·\s*冷却中，约\s*(\d+)\s*分钟后恢复/g,"· Cooling down, back in about $1 min");
+ out=out.replace(/（冷却中，约\s*(\d+)\s*分钟后恢复）/g,"(cooling down, back in about $1 min)");
+ out=out.replace(/（可用）/g,"(available)");
+ out=out.replace(/·未生成完/g,"· unfinished");
+ out=out.replace(/（点开官方站处理，完成后自动续跑）/g,"(open the official site to handle it; it resumes automatically when done)");
+ out=out.replace(/^(.+?)\s*网页自动$/,"$1 web automation");
+ out=out.replace(/主机派发引擎已连接：/g,"Host dispatch engine connected: ");
+ out=out.replace(/主机派发不可用：(.+?)（主机需升级到 1\.4\.0 且专用浏览器已启动）/g,"Host dispatch unavailable: $1 (host must be on 1.4.0 with the dedicated browser running)");
+ out=out.replace(/润色失败：/g,"Refine failed: ");
+ out=out.replace(/轨迹\s*(\d+)\s*条/g,"Trace: $1 items");
+ out=out.replace(/目标：新对话/g,"Goal: New chat");
+ out=out.replace(/命令：生成中，可直接插话（回车发送排队）或点停止/g,"Command: Generating — type to interject (Enter queues it) or tap Stop");
+ out=out.replace(/P2P 已连主机/g,"P2P host connected");
+ out=out.replace(/P2P 本机直连/g,"P2P direct on this device");
+ out=out.replace(/对话规范「(先复述|要证据|一次一问|词汇扩容)」已(开启|关闭)/g,function(a,b,c){
+  return "Dialogue norm \""+EN[b]+"\" "+(c==="开启"?"on":"off");});
+ if(out!==t&&!/[一-鿿]/.test(out))return out;
+ if(out!==t){var k2=norm(out);if(EN[k2])return EN[k2];return out;}
+ return t;}
+var applying=false;
+function paintChips(){
+ var bar=document.getElementById("jz552Bar");if(!bar)return;
+ bar.setAttribute("aria-label","Dialogue norms toggle");
+ var lab=bar.querySelector(".jz552-lab");if(lab&&lab.textContent!=="Norms")lab.textContent="Norms";
+ var names={restate:["Restate","Restate the request before starting"],
+  evidence:["Evidence","Provide tests, logs or reproduction evidence before delivery"],
+  socratic:["One question","When stuck, ask one key question at a time"],
+  reframe:["Vocabulary","Translate feeling words into professional terms"]};
+ bar.querySelectorAll(".jz552-chip[data-norm]").forEach(function(b){
+  var x=names[b.dataset.norm];if(x){if(b.textContent!==x[0])b.textContent=x[0];b.title=x[1];}});
+ var rf=document.getElementById("jz552Reframe");
+ if(rf)rf.title="Open the vocabulary term reference";}
+function applyEn(){
+ if(lang()!=="en"||applying)return lang();
+ applying=true;
+ try{
+  if(window.__jz568){Object.keys(EN).forEach(function(k){__jz568.enDict[k]=EN[k];});
+   __jz568.enDict["润色"]="Refine";__jz568.mergeEn();}
+  if(window.__jz569)Object.keys(EN).forEach(function(k){__jz569.enDict[k]=EN[k];});
+  var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);var n;
+  while(n=walker.nextNode()){
+   var el=n.parentElement;
+   if(!el||el.closest("script,style"))continue;
+   if(el.closest("#msgs")&&!el.closest(".failstate,#jz-autodispatch-settings"))continue;
+   var v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v;}
+  document.querySelectorAll("[placeholder],[title],[aria-label]").forEach(function(el){
+   ["placeholder","title","aria-label"].forEach(function(a){
+    var v=el.getAttribute(a);if(!v)return;var nv=tr(v);
+    if(nv!==v)el.setAttribute(a,nv);});});
+  var inp=document.getElementById("input");
+  if(inp&&/[一-鿿]/.test(inp.placeholder||""))inp.placeholder=tr(inp.placeholder);
+  var pb=document.getElementById("pc2PolishBtn");
+  if(pb&&pb.textContent.trim()!=="Refine")pb.textContent="Refine";
+  document.querySelectorAll(".jz536-avatar,.jz539-ava").forEach(function(a){var t=a.textContent.trim();if(t==="本"||t==="我")a.textContent="Me";});
+  paintChips();
+ }finally{applying=false;}
+ return lang();}
+function residual(root){
+ root=root||document.body;var out=[];
+ var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);var n;
+ while(n=walker.nextNode()){var t=n.nodeValue.trim();
+  if(!/[一-鿿]/.test(t))continue;
+  var el=n.parentElement;if(!el||el.closest("script,style"))continue;
+  if(el.closest("#msgs")&&!el.closest(".failstate,#jz-autodispatch-settings"))continue;
+  var cs=getComputedStyle(el);if(cs.display==="none"||cs.visibility==="hidden")continue;
+  var r=el.getBoundingClientRect();if(!r.width||!r.height)continue;
+  if(out.indexOf(t)<0)out.push(t);}
+ return out;}
+
+/* 没配模型根因修:jz522 channelState 把"官方登录态未检测"当可用,
+   新用户发送直达 ChatGPT 官网。严格口径:API/主机派单/官方已知已登录
+   三者有一才放行,否则只弹去设置,不打开任何官网。 */
+function channelState570(){
+ var st={api:false,hostDispatch:false,officialKnown:false,usable:false};
+ try{st.api=(typeof window.apiConfigured==="function")&&!!window.apiConfigured();}
+ catch(e){if(window.jzCatch)window.jzCatch(e);}
+ try{
+  var r=window.DB&&DB.settings&&DB.settings.remote;
+  var host=!!(r&&r.address&&r.token);
+  var ad=JSON.parse(localStorage.getItem("juzhi.autodispatch.settings.v1")||"{}")||{};
+  st.hostDispatch=host&&Object.keys(ad).some(function(k){
+   return ad[k]&&ad[k].enabled&&ad[k].confirmedAt;});
+ }catch(e){if(window.jzCatch)window.jzCatch(e);}
+ try{
+  var bridge=window.AiStudioNative;
+  if(bridge&&typeof bridge.dispatchOfficial==="function"){
+   var conv=(typeof window.currentConv==="function")?window.currentConv():null;
+   var members=(conv&&conv.members)||["chatgpt","claude","gemini","grok","copilot"];
+   var official=JSON.parse(localStorage.getItem("juzhi.official.state.v1")||"{}")||{};
+   st.officialKnown=members.some(function(id){
+    var o=official[id];
+    return o&&(o.status==="done"||(o.status==="probed"&&o.loggedIn===true));});
+  }
+ }catch(e){if(window.jzCatch)window.jzCatch(e);}
+ st.usable=st.api||st.hostDispatch||st.officialKnown;
+ return st;}
+function openNoModelGuide(){
+ var en=lang()==="en";
+ if(typeof window.openModal==="function")window.openModal("");
+ var box=document.getElementById("modalBox");if(!box)return false;
+ box.replaceChildren();
+ var wrap=document.createElement("div");wrap.id="jz570Guide";
+ var h=document.createElement("h2");
+ h.textContent=en?"No model configured yet":"还没配模型";wrap.appendChild(h);
+ var p=document.createElement("p");p.className="hint";
+ p.textContent=en?"No model is configured yet, so this message was not sent. It stays in the input box — set up a model in Settings, then come back and send it."
+  :"还没配模型，所以这条没发出去。原文保留在输入框，去设置里选好模型就能回来发。";
+ wrap.appendChild(p);
+ var b=document.createElement("button");b.type="button";b.className="primarybtn";
+ b.id="jz570GoSettings";
+ b.textContent=en?"Go to Models & channels in Settings":"去设置模型与渠道";
+ b.addEventListener("click",function(){
+  if(typeof window.closeModal==="function")window.closeModal();
+  if(typeof window.openSheet==="function")window.openSheet();
+  if(typeof window.showSetView==="function")window.showSetView("model");});
+ wrap.appendChild(b);
+ var c=document.createElement("button");c.type="button";c.className="ghostbtn";
+ c.textContent=en?"Keep editing":"继续编辑";
+ c.addEventListener("click",function(){
+  if(typeof window.closeModal==="function")window.closeModal();
+  var inp=document.getElementById("input");if(inp)inp.focus();});
+ wrap.appendChild(c);
+ box.appendChild(wrap);
+ return true;}
+function guardSend570(){
+ if(typeof window.sendMessage!=="function"||window.sendMessage.__jz570)return false;
+ var prev=window.sendMessage;
+ var wrapped=async function(){
+  var inp=document.getElementById("input");
+  var text=inp?inp.value.trim():"";
+  if(!text||window.generating)return prev.apply(this,arguments);
+  if(!channelState570().usable){openNoModelGuide();return;}
+  return prev.apply(this,arguments);};
+ wrapped.__jz570=true;
+ window.sendMessage=wrapped;
+ return true;}
+function init(){applyEn();guardSend570();
+ if(window.MutationObserver&&!window.__jz570Obs){
+  var pending=false;
+  window.__jz570Obs=new MutationObserver(function(){
+   if(pending||lang()!=="en")return;pending=true;
+   setTimeout(function(){pending=false;applyEn();},80);});
+  window.__jz570Obs.observe(document.body,{childList:true,subtree:true,characterData:true});}
+ if(!window.__jz570Timer)window.__jz570Timer=setInterval(function(){
+  if(lang()==="en")applyEn();},1200);}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+window.__jz570={version:VERSION,enDict:EN,translate:tr,applyEn:applyEn,residual:residual,paintChips:paintChips,channelState:channelState570,openNoModelGuide:openNoModelGuide,guardSend:guardSend570};
+})();
+/* /jz570 */
 </script>
 </body>
 
