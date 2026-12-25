@@ -1,6 +1,6 @@
 {
-  "apkSha256": "7dae9f478fadedd26cd39a7a2527c9f1facf2a06e765ea2ffe3dcf555c35cc29",
-  "apkSize": 3162982,
+  "apkSha256": "80ec94bfb4d07a250dbd8d3fd33b5c043f3668d97fa8d07a216947d2e9797997",
+  "apkSize": 3167079,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.6.2",
   "minPageVersion": "v4.4.0",
-  "notes": "1.51.4真机录屏修+账号页推倒重设计(jz582,页面v4.75.4):首页卡等高行minmax(0,1fr)切换不重叠;登录/注册标签去横移入场两表单互斥不叠影闪烁,切换不自动弹键盘;协议/记住两行左对齐;其他登录方式分隔标题+Apple/Google/扫码/指纹四等分;更多账号选项旧整页堆叠删除,改大厂式账号中心列表8行(第三方/多账号/设备/昵称头像/账号管理/语言解锁/忘记密码/两套账号说明)点进干净子页一屏一节返回列表,竖排文字根因(jz577 fold flex挤压)随旧展开一并去掉。截图逐子页目检+滚动到底,verticalBlocks=0。test582 26/0回归2331/0棘轮404/390/0/144/6/2/9 axe390+1280零违规。模拟器host GPU装机vc136欢迎→引导跳过→原生登录滚动到底无重叠,gfxinfo p50 17ms。",
-  "pageSha256": "0e95aa88c3196ac4240ac1fcc0b163e03b9f6aea9e7a51faa578b8828ec763f8",
-  "pageSize": 5045518,
+  "notes": "1.51.5真机录屏重影修(jz583,页面v4.75.5):左上抽屉把手黑块/登录注册切换重影/账号中心子页转场重影/语言切English中英重叠/忘记密码与注册表单堆叠长页/协议行,根因转场动画+双表单同显,相关面全部关动画互斥显示,抽屉关闭display:none不留合成层残影;忘记密码改独立子页带返回;语言切English标题正文整页英文残段补译;协议/记住两行左对齐。test583 25/0回归2356/0棘轮404/390/0/144/6/2/9 axe390+1280零违规。模拟器host GPU逐项点测:抽屉关即时帧左上无黑块,登录注册切换即时帧无重影,账号子页互斥,English整页,忘记密码独立页。",
+  "pageSha256": "b519e2d62218159f8c1f0b2a1c99d9c5b31b3af8dfc4c65230a8a96a5c4654a8",
+  "pageSize": 5055789,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.75.4",
-  "version": "1.51.4",
-  "versionCode": 136,
-  "versionName": "1.51.4"
+  "pageVersion": "v4.75.5",
+  "version": "1.51.5",
+  "versionCode": 137,
+  "versionName": "1.51.5"
 }
