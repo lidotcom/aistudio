@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.75.4 -->
+<!-- aistudio-page v4.75.5 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2295,7 +2295,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.75.4";
+var PAGE_VERSION = "v4.75.5";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -65188,6 +65188,214 @@ window.__jz582={version:VERSION,tidyPanel:tidyPanel,
  closeAccount:closeAccount,showSub:showSub,showList:showList,audit:audit};
 })();
 /* /jz582 */
+</script>
+
+
+<!-- jz583: 1.51.5 真机录屏重影修 v4.75.5 抽屉黑块/登录注册切换/账号子页转场/语言中英重叠/忘记密码独立子页/协议行 -->
+<style id="jz583-css">
+/* 根因:转场动画+双表单同显。相关面全部关动画,互斥显示,不留重影帧 */
+#drawer,#drawerScrim,header,.jz536-sheet,.jz536-login,.jz579-ink,.jz579-tab,
+.jz579-form,.jz579-avatar,.jz582-sub,.jz582-list,#jz582Account,
+.jz582-row,.jz583-forgot-page,#jz536Forgot{
+ animation:none!important;transition:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@media (max-width:760px){
+ #drawer:not(.open){display:none!important;visibility:hidden!important;
+  pointer-events:none!important;transform:translateX(-120%)!important;
+  box-shadow:none!important}
+ #drawer.open{display:flex!important;visibility:visible!important}}
+#drawerScrim:not(.on){display:none!important;opacity:0!important;
+ pointer-events:none!important}
+.jz579-form:not(.on){display:none!important;visibility:hidden!important}
+.jz579-form.on{display:block!important;visibility:visible!important}
+.jz582-sub:not(.on){display:none!important;visibility:hidden!important}
+.jz582-sub.on{display:block!important;visibility:visible!important}
+#jz582Account:has(.jz582-sub.on) #jz582List{display:none!important}
+/* 忘记密码独立子页:打开时登录面板只剩它+返回,不与注册表单堆叠长页 */
+.jz583-forgot-page{display:none;text-align:left}
+.jz583-forgot-open .jz579-panel>*:not(#jz583ForgotPage){display:none!important}
+.jz583-forgot-open #jz580Foot{display:none!important}
+.jz583-forgot-open #jz583ForgotPage{display:block!important}
+#jz583ForgotPage #jz536Forgot{display:block!important;border:1px solid var(--line);
+ border-radius:var(--r-lg,16px);padding:16px;margin:0;background:var(--card)}
+#jz583ForgotPage #jz536Forgot h3{margin:2px 0 10px}
+.jz583-fhead{display:flex;align-items:center;gap:8px;min-height:52px;margin:2px 0 14px}
+.jz583-back{flex:none;width:44px;height:44px;border:1px solid var(--line);
+ border-radius:50%;background:none;color:var(--ink);
+ font-size:var(--jz-fs-title,19px);cursor:pointer;font-family:inherit}
+.jz583-back:active{background:rgba(23,87,58,.07)}
+.jz583-ftitle{font-size:var(--jz-fs-title,19px);font-weight:700;color:var(--ink)}
+.jz583-fsub{color:var(--muted);font-size:var(--jz-fs-caption,12px);
+ line-height:1.6;margin:-6px 0 14px 52px}
+/* 协议行:两行左对齐,勾选框不互相串点,文字完整不挤 */
+.jz582-checks{display:flex!important;flex-direction:column!important;
+ align-items:stretch!important;gap:2px!important;flex-wrap:nowrap!important;
+ margin:4px 0 8px!important}
+.jz582-checks .jz579-check{position:relative;display:flex!important;
+ align-items:center!important;justify-content:flex-start!important;
+ width:100%!important;min-height:44px!important;white-space:normal!important;
+ font-size:var(--jz-fs-caption,12px)!important;line-height:1.5!important;
+ padding:2px 0!important;cursor:pointer}
+.jz582-checks .jz579-check input{flex:none!important;width:20px!important;
+ height:20px!important;margin:0 8px 0 0!important;accent-color:#17573A}
+.jz582-checks .jz579-check span{overflow-wrap:anywhere}
+.jz582-checks .jz582-remember{align-self:stretch!important}
+</style>
+<script id="jz583-js">
+(function(){
+"use strict";
+var VERSION="v4.75.5";
+function $(id){return document.getElementById(id);}
+function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;
+ if(x!=null)n.textContent=x;return n;}
+function en(){try{return localStorage.getItem("juzhi.uiLang.v1")==="en";}
+ catch(e){void e;return false;}}
+function T(zh,enText){return en()?enText:zh;}
+/* 忘记密码独立子页:整节搬入,打开时面板只显它 */
+function buildForgot(){
+ var panel=$("jz579Panel"),sec=$("jz536Forgot");
+ if(!panel||!sec)return false;
+ var page=$("jz583ForgotPage");
+ if(!page){
+  page=el("section","jz583-forgot-page");page.id="jz583ForgotPage";
+  page.setAttribute("aria-label",T("忘记密码","Forgot password"));
+  var head=el("div","jz583-fhead");
+  var back=el("button","jz583-back","‹");back.type="button";
+  back.id="jz583ForgotBack";
+  back.setAttribute("aria-label",T("返回","Back"));
+  back.addEventListener("click",function(){closeForgot();});
+  var title=el("div","jz583-ftitle",T("忘记密码","Forgot password"));
+  title.id="jz583ForgotTitle";
+  head.appendChild(back);head.appendChild(title);
+  var sub=el("p","jz583-fsub",
+   T("用重置码设置新密码,不再和注册表单堆在一起。",
+     "Reset with a code, on its own page."));
+  sub.id="jz583ForgotSub";
+  page.appendChild(head);page.appendChild(sub);
+  panel.appendChild(page);}
+ if(sec.parentNode!==page)page.appendChild(sec);
+ sec.classList.add("jz580-reset");
+ return true;}
+function openForgot(){
+ if(!buildForgot())return false;
+ var sheet=document.querySelector(".jz536-sheet");
+ if(sheet){sheet.classList.add("jz583-forgot-open");sheet.scrollTop=0;}
+ var sec=$("jz536Forgot");if(sec)sec.style.display="block";
+ relabel();
+ return true;}
+function closeForgot(){
+ var sheet=document.querySelector(".jz536-sheet");
+ if(sheet)sheet.classList.remove("jz583-forgot-open");
+ return true;}
+function forgotOpen(){
+ var sheet=document.querySelector(".jz536-sheet");
+ return !!(sheet&&sheet.classList.contains("jz583-forgot-open"));}
+/* 语言切换中英重叠:账号中心/登录面板文案随当前语言整表重贴,不留旧语 */
+var PAIRS=[
+ ["登录","Sign in"],["注册","Register"],["忘记密码","Forgot password"],
+ ["找回账号","Recover account"],["记住设备","Remember device"],
+ ["我已阅读并同意《用户协议》与《隐私政策》",
+  "I agree to the Terms and Privacy Policy"],
+ ["其他登录方式","Other sign-in options"],["扫码","QR"],
+ ["指纹","Fingerprint"],["先用本机","Use this device"],
+ ["更多账号选项","More account options"],
+ ["收起账号选项","Hide account options"],
+ ["账号","Account"],["返回","Back"],["关闭","Close"],
+ ["选一节进去看,不再整页堆在一起。",
+  "Pick a section; nothing is stacked on one page."],
+ ["第三方登录","Third-party sign-in"],
+ ["Apple / Google · 未接入·需密钥","Apple / Google · not connected"],
+ ["多账号切换","Switch account"],
+ ["本机存过的账号","Accounts saved on this device"],
+ ["设备管理","Devices"],
+ ["当前设备与远程下线","This device and remote sign-out"],
+ ["昵称与头像","Nickname and avatar"],
+ ["首登设置,同步到本机资料","Shown to others, synced locally"],
+ ["账号管理","Account management"],
+ ["换绑 / 改密 / 注销 / 帮助","Rebind, password, delete, help"],
+ ["语言与解锁","Language and unlock"],
+ ["界面语言 / 记住本机 / 指纹","UI language, remember, fingerprint"],
+ ["用重置码设置新密码","Reset with a code"],
+ ["两套账号说明","Two accounts explained"],
+ ["云端账号与电脑主机账号别弄混","Cloud account vs host account"],
+ ["用重置码设置新密码,不再和注册表单堆在一起。",
+  "Reset with a code, on its own page."],
+ ["这一节暂时没有内容。","Nothing here yet."]];
+var PLACEHOLDERS=[
+ ["输入邮箱或手机号","Email or phone"],["请输入密码","Password"],
+ ["6 位验证码","6-digit code"],["获取验证码","Get code"],
+ ["设置密码(至少 6 位)","Set password (6+ characters)"],
+ ["注册并登录","Register and sign in"],["验证码答案","Captcha answer"]];
+function relabel(){
+ var sheet=document.querySelector(".jz536-sheet");
+ if(!sheet)return false;
+ var wantEn=en();
+ var map={};
+ PAIRS.concat(PLACEHOLDERS).forEach(function(p){
+  map[wantEn?p[0]:p[1]]=wantEn?p[1]:p[0];});
+ var walker=document.createTreeWalker(sheet,NodeFilter.SHOW_TEXT);
+ var nodes=[];var n;
+ while((n=walker.nextNode()))nodes.push(n);
+ nodes.forEach(function(node){
+  var t=(node.textContent||"").trim();
+  if(map[t]){node.textContent=map[t];return;}
+  if(wantEn&&/[\u4e00-\u9fff]/.test(t)){
+   var r=t.replace(/界面语言/g,"Interface language")
+    .replace(/记住本机/g,"Remember this device")
+    .replace(/指纹/g,"Fingerprint");
+   if(r!==t)node.textContent=r;}});
+ sheet.querySelectorAll("input[placeholder]").forEach(function(inp){
+  var ph=inp.getAttribute("placeholder");
+  if(map[ph])inp.setAttribute("placeholder",map[ph]);});
+ var title=sheet.querySelector(".jz536-login-head h2");
+ if(title)title.textContent=wantEn?"Sign in to JuZhi":"登录聚智";
+ return true;}
+var lastLang=null;
+function watchLang(){
+ var cur=en()?"en":"zh";
+ if(lastLang!==null&&cur!==lastLang)relabel();
+ lastLang=cur;}
+/* 点击拦截:忘记/找回进独立子页;切标签先关忘记页,不堆叠 */
+function bind(){
+ if(document.documentElement.dataset.jz583)return false;
+ document.documentElement.dataset.jz583="1";
+ document.addEventListener("click",function(e){
+  var t=e.target;
+  if(!t||!t.id)return;
+  if(t.id==="jz579Forgot"||t.id==="jz579Recover"){
+   e.preventDefault();e.stopPropagation();openForgot();}
+  if(t.id==="jz579TabLogin"||t.id==="jz579TabReg")closeForgot();
+ },true);
+ return true;}
+function audit(){
+ var lf=$("jz579LoginForm"),rf=$("jz579RegForm");
+ var drawer=$("drawer");
+ var drawerHidden=true;
+ if(drawer&&window.innerWidth<=760&&!drawer.classList.contains("open")){
+  var cs=getComputedStyle(drawer);
+  drawerHidden=cs.visibility==="hidden"&&cs.pointerEvents==="none";}
+ var subsOn=document.querySelectorAll(".jz582-sub.on").length;
+ var list=$("jz582List");
+ var listVisible=!!(list&&list.offsetParent!==null);
+ return{version:VERSION,drawerHidden:drawerHidden,
+  bothFormsOn:!!(lf&&rf&&lf.classList.contains("on")&&
+   rf.classList.contains("on")),
+  subsOn:subsOn,listVisibleWithSub:subsOn>0&&listVisible,
+  forgotOpen:forgotOpen(),
+  forgotPage:!!$("jz583ForgotPage"),
+  forgotInPage:!!($("jz536Forgot")&&
+   $("jz536Forgot").parentNode===$("jz583ForgotPage")),
+  checks:!!document.querySelector(".jz582-checks"),
+  lang:en()?"en":"zh"};}
+function init(){buildForgot();bind();watchLang();
+ if(!window.__jz583Timer)window.__jz583Timer=setInterval(function(){
+  if(!document.hidden){buildForgot();bind();watchLang();}},700);}
+init();
+window.__jz583={version:VERSION,buildForgot:buildForgot,
+ openForgot:openForgot,closeForgot:closeForgot,
+ forgotOpen:forgotOpen,relabel:relabel,audit:audit};
+})();
+/* /jz583 */
 </script>
 
 </body>
