@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.75.3 -->
+<!-- aistudio-page v4.75.4 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2295,7 +2295,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.75.3";
+var PAGE_VERSION = "v4.75.4";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -64940,6 +64940,254 @@ window.__jz581={version:VERSION,addResult:addResult,
  persistOrigin:persistOrigin,originOf:originOf,open:open};
 })();
 /* /jz581 */
+</script>
+
+
+<!-- jz582: 1.51.4 真机录屏重叠修+账号页推倒重设计 v4.75.4 首页卡/登录标签/协议第三方行/更多账号选项拆干净子页 -->
+<style id="jz582-css">
+/* 首页卡:等高行+minmax(0,1fr),切换/按压不再重叠闪烁 */
+.jz538-cards{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-auto-rows:1fr;gap:10px;align-items:stretch}
+.jz538-cards>*{height:auto!important;min-height:88px;min-width:0;position:static;transform:none!important}
+.jz538-card{overflow:hidden;text-align:left;overflow-wrap:anywhere}
+.jz538-card b,.jz538-card span{overflow-wrap:anywhere;word-break:normal}
+.jz538-card:active{transform:none!important;background:rgba(23,87,58,.07)}
+/* 登录/注册标签切换:去横移入场动画,两表单互斥显示,不再叠影闪烁 */
+.jz579-form{animation:none!important;transform:none!important}
+.jz579-form:not(.on){display:none!important}
+.jz579-form.on{display:block!important}
+.jz579-tabs{max-width:100%;margin:0 0 14px}
+.jz579-tab{min-width:0;white-space:nowrap}
+.jz579-panel{overflow:hidden}
+/* 协议行:两行干净排,文字正常换行不挤压 */
+.jz582-checks{display:flex!important;flex-direction:column;align-items:stretch;gap:2px;flex-wrap:nowrap;margin:4px 0 8px}
+.jz582-checks .jz579-check{justify-content:flex-start;width:100%;white-space:normal;min-height:44px;font-size:var(--jz-fs-caption,12px);line-height:1.5}
+.jz582-checks .jz579-check span{overflow-wrap:anywhere}
+.jz582-checks .jz579-check{align-self:flex-start}
+.jz582-checks input{margin:0 8px 0 0!important;flex:none}
+.jz582-checks .jz582-remember{align-self:flex-end}
+/* 第三方行:分隔标题+四等分网格 */
+.jz582-alt-title{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:var(--jz-fs-caption,12px);margin:12px 0 8px}
+.jz582-alt-title::before,.jz582-alt-title::after{content:"";flex:1;border-top:1px solid var(--line)}
+.jz579-alt{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 4px}
+.jz579-alt button{min-width:0;min-height:48px;padding:6px 2px;border-radius:var(--r-md,12px);font-size:var(--jz-fs-caption,12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 账号中心:推倒旧展开堆叠,大厂式列表+干净子页,一屏只看一节 */
+#jz580More{display:none!important}
+.jz582-account-open #jz580Foot{display:none!important}
+.jz582-account-open .jz579-panel>*:not(#jz582Account){display:none!important}
+#jz582Account{display:none;text-align:left}
+.jz582-account-open #jz582Account{display:block}
+.jz582-acct-head{display:flex;align-items:center;gap:8px;min-height:52px;margin:2px 0 14px}
+.jz582-back{flex:none;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:none;color:var(--ink);font-size:var(--jz-fs-title,19px);cursor:pointer;font-family:inherit}
+.jz582-back:active{background:rgba(23,87,58,.07)}
+.jz582-acct-title{font-size:var(--jz-fs-title,19px);font-weight:700;color:var(--ink)}
+.jz582-acct-sub{color:var(--muted);font-size:var(--jz-fs-caption,12px);line-height:1.6;margin:-6px 0 14px 52px}
+.jz582-list{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg,16px);overflow:hidden}
+.jz582-row{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;border:none;border-bottom:1px solid var(--line);background:none;color:var(--ink);font-family:inherit;text-align:left;cursor:pointer;box-sizing:border-box}
+.jz582-row:last-child{border-bottom:none}
+.jz582-row:active{background:rgba(23,87,58,.06)}
+.jz582-row-main{flex:1;min-width:0}
+.jz582-row-t{display:block;font-size:var(--jz-fs-body,14px);font-weight:600;line-height:1.4}
+.jz582-row-s{display:block;color:var(--muted);font-size:var(--jz-fs-caption,12px);line-height:1.5;margin-top:2px;overflow-wrap:anywhere}
+.jz582-chev{flex:none;color:var(--muted);font-size:var(--jz-fs-head,15px)}
+.jz582-sub{display:none}
+.jz582-sub.on{display:block}
+.jz582-sub-body{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg,16px);padding:16px;overflow:hidden}
+.jz582-sub-body *, .jz582-sub-body *::before{box-sizing:border-box;min-width:0;max-width:100%}
+.jz536-sheet #jz582Account .jz577-fold{display:block!important}
+.jz536-sheet #jz582Account div.jz577-fold{display:block!important}
+.jz582-sub-body h3{display:none!important}
+.jz582-sub-body p{line-height:1.75;margin:8px 0;overflow-wrap:anywhere;color:var(--ink)}
+.jz582-sub-body div{flex-wrap:wrap;overflow-wrap:anywhere}
+.jz582-sub-body button{width:100%;min-height:50px;height:auto;margin:8px 0;padding:10px 14px;border-radius:var(--r-md,12px);white-space:normal;line-height:1.45;font-family:inherit;cursor:pointer}
+.jz582-sub-body input,.jz582-sub-body select,.jz582-sub-body textarea{width:100%;min-height:50px;border-radius:var(--r-md,12px);padding:10px 14px;font-family:inherit}
+.jz582-sub-body label{display:block;line-height:1.6;margin:12px 0 6px;color:var(--muted);font-size:var(--jz-fs-caption,12px)}
+.jz582-sub-body [class*=row],.jz582-sub-body [class*=item]{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.jz582-sub-body [class*=row]>*,.jz582-sub-body [class*=item]>*{flex:1 1 140px;min-width:0}
+.jz582-sub-body>section,.jz582-sub-body>div{border:none;box-shadow:none;background:none}
+.jz582-sub-body [class*=row]>input{flex:1 1 120px}
+.jz582-bin{display:none!important}
+@media (prefers-reduced-motion:reduce){.jz579-form{animation:none!important}}
+</style>
+<script id="jz582-js">
+(function(){
+"use strict";
+var VERSION="v4.75.4";
+function $(id){return document.getElementById(id);}
+function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;
+ if(x!=null)n.textContent=x;return n;}
+function en(){try{return localStorage.getItem("juzhi.uiLang.v1")==="en";}
+ catch(e){void e;return false;}}
+function T(zh,enText){return en()?enText:zh;}
+function tidyPanel(){
+ var panel=$("jz579Panel");if(!panel)return false;
+ var agree=$("jz579Agree"),rem=$("jz579Remember");
+ if(agree&&rem){
+  var checks=agree.closest(".jz579-row");
+  if(checks){checks.classList.add("jz582-checks");
+   var remLab=rem.closest("label");
+   if(remLab)remLab.classList.add("jz582-remember");}}
+ var alt=panel.querySelector(".jz579-alt");
+ if(alt&&!$("jz582AltTitle")){
+  var t=el("div","jz582-alt-title",T("其他登录方式","Other sign-in options"));
+  t.id="jz582AltTitle";panel.insertBefore(t,alt);}
+ return true;}
+function bindTabs(){
+ var tabs=$("jz579Tabs");
+ if(!tabs||tabs.dataset.jz582)return false;
+ tabs.dataset.jz582="1";
+ tabs.addEventListener("click",function(){
+  setTimeout(function(){
+   var a=document.activeElement;
+   if(a&&(a.id==="jz579Acct"||a.id==="jz579RegAcct"))a.blur();},90);});
+ return true;}
+/* 账号中心子页定义:旧节点整节搬入,一节一页,不再整页堆叠 */
+var SECTIONS=[
+ {key:"third",match:"第三方",title:["第三方登录","Third-party sign-in"],
+  sub:["Apple / Google · 未接入·需密钥","Apple / Google · not connected"]},
+ {key:"multi",match:"多账号",title:["多账号切换","Switch account"],
+  sub:["本机存过的账号","Accounts saved on this device"]},
+ {key:"devices",match:"设备管理",title:["设备管理","Devices"],
+  sub:["当前设备与远程下线","This device and remote sign-out"]},
+ {key:"nickname",match:"昵称",title:["昵称与头像","Nickname and avatar"],
+  sub:["首登设置,同步到本机资料","Shown to others, synced locally"]},
+ {key:"manage",match:"账号管理",title:["账号管理","Account management"],
+  sub:["换绑 / 改密 / 注销 / 帮助","Rebind, password, delete, help"]},
+ {key:"language",id:"jz543LoginExtras",title:["语言与解锁","Language and unlock"],
+  sub:["界面语言 / 记住本机 / 指纹","UI language, remember, fingerprint"]},
+ {key:"forgot",id:"jz547Forgot",title:["忘记密码","Forgot password"],
+  sub:["用重置码设置新密码","Reset with a code"]},
+ {key:"relation",id:"jz547Relation",title:["两套账号说明","Two accounts explained"],
+  sub:["云端账号与电脑主机账号别弄混","Cloud account vs host account"]}];
+var built=false,currentSub="";
+function collect(){
+ var more=$("jz580More");if(!more)return{};
+ var buckets={};SECTIONS.forEach(function(s){buckets[s.key]=[];});
+ var bin=[];
+ var cur=null;
+ Array.prototype.slice.call(more.children).forEach(function(n){
+  if(n.id==="jz547FirstRow"){bin.push(n);cur=null;return;}
+  var byId=SECTIONS.filter(function(s){return s.id&&s.id===n.id;})[0];
+  if(byId){buckets[byId.key].push(n);cur=null;return;}
+  if(n.tagName==="H3"){
+   var t=n.textContent||"";
+   var hit=SECTIONS.filter(function(s){return s.match&&t.indexOf(s.match)>=0;})[0];
+   cur=hit?hit.key:null;
+   if(cur)buckets[cur].push(n);
+   return;}
+  if(cur)buckets[cur].push(n);});
+ return{buckets:buckets,bin:bin};}
+function showList(){
+ currentSub="";
+ var list=$("jz582List"),head=$("jz582AcctTitle"),sub=$("jz582AcctSub");
+ if(list)list.style.display="block";
+ document.querySelectorAll(".jz582-sub").forEach(function(s){
+  s.classList.remove("on");});
+ if(head)head.textContent=T("账号","Account");
+ if(sub)sub.textContent=T("选一节进去看,不再整页堆在一起。",
+  "Pick a section; nothing is stacked on one page.");}
+function showSub(key){
+ currentSub=key;
+ var list=$("jz582List");if(list)list.style.display="none";
+ document.querySelectorAll(".jz582-sub").forEach(function(s){
+  s.classList.toggle("on",s.getAttribute("data-jz582-sub")===key);});
+ var sec=SECTIONS.filter(function(s){return s.key===key;})[0];
+ var head=$("jz582AcctTitle"),sub=$("jz582AcctSub");
+ if(sec&&head)head.textContent=en()?sec.title[1]:sec.title[0];
+ if(sec&&sub)sub.textContent=en()?sec.sub[1]:sec.sub[0];
+ var sheet=document.querySelector(".jz536-sheet");
+ if(sheet)sheet.scrollTop=0;}
+function openAccount(){
+ buildAccount();
+ var sheet=document.querySelector(".jz536-sheet");
+ if(sheet)sheet.classList.add("jz582-account-open");
+ showList();
+ if(sheet)sheet.scrollTop=0;
+ return true;}
+function closeAccount(){
+ var sheet=document.querySelector(".jz536-sheet");
+ if(sheet)sheet.classList.remove("jz582-account-open");
+ return true;}
+function buildAccount(){
+ if(built&&$("jz582Account"))return true;
+ var panel=$("jz579Panel"),more=$("jz580More");
+ if(!panel||!more||!more.children.length)return false;
+ var got=collect();
+ var acct=el("section");acct.id="jz582Account";
+ acct.setAttribute("aria-label",T("账号中心","Account center"));
+ var head=el("div","jz582-acct-head");
+ var back=el("button","jz582-back","‹");back.type="button";
+ back.id="jz582Back";
+ back.setAttribute("aria-label",T("返回","Back"));
+ back.addEventListener("click",function(){
+  if(currentSub)showList();else closeAccount();});
+ var title=el("div","jz582-acct-title",T("账号","Account"));
+ title.id="jz582AcctTitle";
+ head.appendChild(back);head.appendChild(title);
+ var sub=el("p","jz582-acct-sub","");sub.id="jz582AcctSub";
+ var list=el("div","jz582-list");list.id="jz582List";
+ acct.appendChild(head);acct.appendChild(sub);acct.appendChild(list);
+ SECTIONS.forEach(function(sec){
+  var nodes=got.buckets[sec.key]||[];
+  var row=el("button","jz582-row");row.type="button";
+  row.setAttribute("data-jz582-row",sec.key);
+  var main=el("span","jz582-row-main");
+  main.appendChild(el("span","jz582-row-t",en()?sec.title[1]:sec.title[0]));
+  main.appendChild(el("span","jz582-row-s",en()?sec.sub[1]:sec.sub[0]));
+  row.appendChild(main);row.appendChild(el("span","jz582-chev","›"));
+  row.addEventListener("click",function(){showSub(sec.key);});
+  list.appendChild(row);
+  var page=el("div","jz582-sub");
+  page.setAttribute("data-jz582-sub",sec.key);
+  var body=el("div","jz582-sub-body");
+  if(!nodes.length)
+   body.appendChild(el("p",null,T("这一节暂时没有内容。",
+    "Nothing here yet.")));
+  nodes.forEach(function(n){
+   n.classList&&n.classList.remove("jz577-fold");
+   body.appendChild(n);});
+  page.appendChild(body);acct.appendChild(page);});
+ var bin=el("div","jz582-bin");bin.id="jz582Bin";
+ (got.bin||[]).forEach(function(n){bin.appendChild(n);});
+ acct.appendChild(bin);
+ panel.appendChild(acct);
+ built=true;showList();
+ return true;}
+function bindMore(){
+ var btn=$("jz577MoreBtn");
+ if(!btn||btn.dataset.jz582)return false;
+ btn.dataset.jz582="1";
+ btn.addEventListener("click",function(e){
+  e.preventDefault();e.stopPropagation();openAccount();},true);
+ return true;}
+function audit(){
+ var vertical=0;
+ document.querySelectorAll(".jz582-sub.on p,.jz582-sub.on div").forEach(function(e){
+  var r=e.getBoundingClientRect();
+  if(r.width>0&&r.width<44&&(e.textContent||"").trim().length>8)vertical++;});
+ var lf=$("jz579LoginForm"),rf=$("jz579RegForm");
+ return{version:VERSION,panel:!!$("jz579Panel"),
+  checks:!!document.querySelector(".jz582-checks"),
+  altTitle:!!$("jz582AltTitle"),
+  account:!!$("jz582Account"),
+  rows:document.querySelectorAll("[data-jz582-row]").length,
+  subs:document.querySelectorAll(".jz582-sub").length,
+  currentSub:currentSub,verticalBlocks:vertical,
+  bothFormsOn:!!(lf&&rf&&lf.classList.contains("on")&&
+   rf.classList.contains("on"))};}
+function init(){tidyPanel();bindTabs();buildAccount();bindMore();
+ try{var mo=new MutationObserver(function(){
+   if($("jz579Panel")&&!document.querySelector(".jz582-checks")){
+    tidyPanel();bindTabs();buildAccount();bindMore();}});
+  mo.observe(document.body,{childList:true,subtree:true});}
+ catch(e){void e;}
+ if(!window.__jz582Timer)window.__jz582Timer=setInterval(function(){
+  if(!document.hidden){tidyPanel();bindTabs();buildAccount();bindMore();}},2500);}
+init();
+window.__jz582={version:VERSION,tidyPanel:tidyPanel,
+ buildAccount:buildAccount,openAccount:openAccount,
+ closeAccount:closeAccount,showSub:showSub,showList:showList,audit:audit};
+})();
+/* /jz582 */
 </script>
 
 </body>
