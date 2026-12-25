@@ -1,6 +1,6 @@
 {
-  "apkSha256": "01f8156d7bca21f07b8c2ae401cb8726ede56f92f9a4657e5629aca262e90fb0",
-  "apkSize": 3154793,
+  "apkSha256": "018eaba7f25ff2a94cba9ea1b318faa49b3ad73e5265cc1f02f5fd577ad4ec8d",
+  "apkSize": 3158886,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.6.2",
   "minPageVersion": "v4.4.0",
-  "notes": "1.51.2登录只留一套(jz580,页面v4.75.2):旧表单可见段(邮箱/手机号/扫码tabs+三pane/旧协议记住/说明墙)整段删除,引擎节点隐藏供新登录提交,账号管理进更多账号选项;蓝框入口与头像下冗余删;协议/记住一行,先用本机/更多账号选项一行收纳;密码显示改小眼睛SVG线条图标;紧凑一屏放完不滚动;忘记密码紧凑展开。原生LoginActivity同步紧凑。test580 23/0回归2276/0棘轮未涨axe零违规模拟器装机滑到底无旧表单。",
-  "pageSha256": "6b4c1cc1389fa19835873256733cfab6b868b660b0d8d295b64d4d8efeb61ca7",
-  "pageSize": 5021360,
+  "notes": "1.51.3上游第十七轮(jz581,页面v4.75.3):crewbase今日成果汇总链接回复/文件/评审/发布+可行动与跟进分离+私有记忆健康+提交核验投递追踪到最终回复;cccc终端命令不串群+首启前更新检查;DSH工坊预览已校验缓存复用+跨客户端下架复核+旧安装包按渠道清理;OpenMausBot常驻规则保留与自动恢复覆盖说明+Unread过滤先bot后房间+Inbox记住Waiting过滤+忙碌时/swarm等指令真执行+消息origin持久化;avibe/agent-network仅观察。额度接力/Hub secrets下发不借,零上游代码,/upstream17面板。模拟器换host GPU(RTX2060)+4核+3072MB+关动画:冷启动3.09s(vs swiftshader 4.01s且SystemUI ANR),滑动471帧p50 17ms janky4.88%。test581 29/0回归2305/0棘轮未涨axe零违规。",
+  "pageSha256": "f222cfbffccc3be1e74f0a4911db66559252e884e51f8439fdaadf3c06f999ac",
+  "pageSize": 5031805,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.75.2",
-  "version": "1.51.2",
-  "versionCode": 134,
-  "versionName": "1.51.2"
+  "pageVersion": "v4.75.3",
+  "version": "1.51.3",
+  "versionCode": 135,
+  "versionName": "1.51.3"
 }
