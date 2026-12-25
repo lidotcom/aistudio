@@ -1,6 +1,6 @@
 {
-  "apkSha256": "018eaba7f25ff2a94cba9ea1b318faa49b3ad73e5265cc1f02f5fd577ad4ec8d",
-  "apkSize": 3158886,
+  "apkSha256": "7dae9f478fadedd26cd39a7a2527c9f1facf2a06e765ea2ffe3dcf555c35cc29",
+  "apkSize": 3162982,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.6.2",
   "minPageVersion": "v4.4.0",
-  "notes": "1.51.3上游第十七轮(jz581,页面v4.75.3):crewbase今日成果汇总链接回复/文件/评审/发布+可行动与跟进分离+私有记忆健康+提交核验投递追踪到最终回复;cccc终端命令不串群+首启前更新检查;DSH工坊预览已校验缓存复用+跨客户端下架复核+旧安装包按渠道清理;OpenMausBot常驻规则保留与自动恢复覆盖说明+Unread过滤先bot后房间+Inbox记住Waiting过滤+忙碌时/swarm等指令真执行+消息origin持久化;avibe/agent-network仅观察。额度接力/Hub secrets下发不借,零上游代码,/upstream17面板。模拟器换host GPU(RTX2060)+4核+3072MB+关动画:冷启动3.09s(vs swiftshader 4.01s且SystemUI ANR),滑动471帧p50 17ms janky4.88%。test581 29/0回归2305/0棘轮未涨axe零违规。",
-  "pageSha256": "f222cfbffccc3be1e74f0a4911db66559252e884e51f8439fdaadf3c06f999ac",
-  "pageSize": 5031805,
+  "notes": "1.51.4真机录屏修+账号页推倒重设计(jz582,页面v4.75.4):首页卡等高行minmax(0,1fr)切换不重叠;登录/注册标签去横移入场两表单互斥不叠影闪烁,切换不自动弹键盘;协议/记住两行左对齐;其他登录方式分隔标题+Apple/Google/扫码/指纹四等分;更多账号选项旧整页堆叠删除,改大厂式账号中心列表8行(第三方/多账号/设备/昵称头像/账号管理/语言解锁/忘记密码/两套账号说明)点进干净子页一屏一节返回列表,竖排文字根因(jz577 fold flex挤压)随旧展开一并去掉。截图逐子页目检+滚动到底,verticalBlocks=0。test582 26/0回归2331/0棘轮404/390/0/144/6/2/9 axe390+1280零违规。模拟器host GPU装机vc136欢迎→引导跳过→原生登录滚动到底无重叠,gfxinfo p50 17ms。",
+  "pageSha256": "0e95aa88c3196ac4240ac1fcc0b163e03b9f6aea9e7a51faa578b8828ec763f8",
+  "pageSize": 5045518,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.75.3",
-  "version": "1.51.3",
-  "versionCode": 135,
-  "versionName": "1.51.3"
+  "pageVersion": "v4.75.4",
+  "version": "1.51.4",
+  "versionCode": 136,
+  "versionName": "1.51.4"
 }
