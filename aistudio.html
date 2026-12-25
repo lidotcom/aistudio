@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.75.2 -->
+<!-- aistudio-page v4.75.3 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2295,7 +2295,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.75.2";
+var PAGE_VERSION = "v4.75.3";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -64751,6 +64751,195 @@ init();
 window.__jz580={version:VERSION,cleanup:cleanup,audit:audit};
 })();
 /* /jz580 */
+</script>
+
+<!-- jz581: 上游第十七轮整合 v4.75.3 -->
+<style id="jz581-css">
+.jz581-page{color:var(--ink)}
+.jz581-page h2{margin:4px 0}
+.jz581-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+.jz581-note{font-size:var(--jz-fs-caption);color:var(--muted);line-height:1.6}
+.jz581-in{min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink)}
+.jz581-btn{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.jz581-btn:active{transform:scale(.97)}
+.jz581-out{white-space:pre-wrap;font-size:var(--jz-fs-caption);line-height:1.7;margin:8px 0}
+</style>
+<script id="jz581-js">
+(function(){"use strict";
+var VERSION="v4.75.3";
+var KEY="juzhi.upstream17.v1";
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")||{};}
+ catch(e){void e;return{};}}
+function save(s){try{localStorage.setItem(KEY,JSON.stringify(s));}catch(e){void e;}}
+function today(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();}
+/* crewbase: 今日成果汇总,链接回复/文件/评审/发布 */
+var RESULT_KINDS=["回复","文件","评审","发布"];
+function addResult(kind,title,link){var s=load();s.results=s.results||[];
+ var r={day:today(),kind:RESULT_KINDS.indexOf(kind)>=0?kind:"回复",
+  title:String(title||"").slice(0,120),link:String(link||""),at:Date.now()};
+ s.results.push(r);save(s);return r;}
+function todayResults(){var s=load();var t=today();
+ var list=(s.results||[]).filter(function(r){return r.day===t;});
+ var by={};RESULT_KINDS.forEach(function(k){by[k]=0;});
+ list.forEach(function(r){by[r.kind]=(by[r.kind]||0)+1;});
+ return{day:t,list:list,byKind:by,total:list.length};}
+/* crewbase: 可行动请求与跟进分离,私有记忆健康露出 */
+function splitActionable(items){var act=[],fol=[];
+ (items||[]).forEach(function(it){
+  if(it&&(it.needsUser||it.status==="waiting"))act.push(it);else fol.push(it);});
+ return{actionable:act,followup:fol};}
+function memoryHealth(){var s=load();var n=(s.results||[]).length;
+ var rules=(s.rules||[]).length;
+ return{results:n,rules:rules,ok:true,
+  note:"本机记录 "+n+" 条成果、"+rules+" 条常驻规则，未上传"};}
+/* crewbase: 提交核验+投递追踪到最终回复 */
+var STAGES=["已提交","已核验","已投递","最终回复"];
+function trackStart(id){var s=load();s.tracks=s.tracks||{};
+ if(!s.tracks[id])s.tracks[id]={stage:0,at:Date.now()};
+ save(s);return trackState(id);}
+function trackAdvance(id){var s=load();s.tracks=s.tracks||{};
+ var t=s.tracks[id]||{stage:0,at:Date.now()};
+ t.stage=Math.min(STAGES.length-1,t.stage+1);t.at=Date.now();
+ s.tracks[id]=t;save(s);return trackState(id);}
+function trackState(id){var s=load();var t=(s.tracks||{})[id];
+ if(!t)return{id:id,stage:-1,label:"未开始",done:false};
+ return{id:id,stage:t.stage,label:STAGES[t.stage],
+  done:t.stage===STAGES.length-1};}
+function verifyCommit(actual,expected){
+ var a=String(actual||"").trim().toLowerCase();
+ var e=String(expected||"").trim().toLowerCase();
+ if(!a||!e)return{ok:false,reason:"提交号为空，不能核验"};
+ return{ok:a.indexOf(e)===0||e.indexOf(a)===0,
+  reason:a.indexOf(e)===0?"提交号一致":"提交号不一致："+a+" ≠ "+e};}
+/* cccc: 终端命令留在其 Group,不串群;首启前更新检查 */
+function cmdGroupGuard(cmd,currentGroup,targetGroup){
+ if(targetGroup&&currentGroup&&targetGroup!==currentGroup)
+  return{ok:false,reason:"命令「"+cmd+"」属于群 "+currentGroup+
+   "，不串到群 "+targetGroup};
+ return{ok:true,group:currentGroup||targetGroup||""};}
+function preLaunchUpdate(current,latest,firstLaunch){
+ var newer=String(latest||"")>String(current||"");
+ return{check:!!firstLaunch,newer:newer,
+  note:firstLaunch?(newer?"首次启动前有新版 "+latest+"，先更新再进":"已是最新，正常进入")
+   :"非首启，更新走应用内通道"};}
+/* DSH: 工坊预览缓存复用已校验+跨客户端下架复核;旧包按渠道清理 */
+function cachePreview(id,data){var s=load();s.previews=s.previews||{};
+ s.previews[id]={data:data,verifiedAt:Date.now()};save(s);
+ return s.previews[id];}
+function reusePreview(id,maxAgeMs){var s=load();var p=(s.previews||{})[id];
+ if(!p)return{hit:false,reason:"无已校验缓存，重新拉取"};
+ if(maxAgeMs&&Date.now()-p.verifiedAt>maxAgeMs)
+  return{hit:false,reason:"缓存过期，重新校验"};
+ return{hit:true,data:p.data,verifiedAt:p.verifiedAt};}
+function delistRecheck(localIds,remoteIds){var remote={};
+ (remoteIds||[]).forEach(function(id){remote[id]=true;});
+ var keep=[],removed=[];
+ (localIds||[]).forEach(function(id){
+  if(remote[id])keep.push(id);else removed.push(id);});
+ return{keep:keep,removed:removed};}
+function oldPackageCleanup(packages){var latest={},remove=[];
+ (packages||[]).forEach(function(p){
+  var cur=latest[p.channel];
+  if(!cur||String(p.version)>String(cur.version)){
+   if(cur)remove.push(cur);latest[p.channel]=p;
+  }else remove.push(p);});
+ return{keep:Object.keys(latest).map(function(k){return latest[k];}),
+  remove:remove};}
+/* OpenMausBot: 常驻规则保留+自动恢复覆盖说明 */
+function addRule(text){var s=load();s.rules=s.rules||[];
+ var r={text:String(text||"").slice(0,200),at:Date.now()};
+ if(r.text)s.rules.push(r);save(s);return r;}
+function standingRules(){var s=load();return(s.rules||[]).slice();}
+function recoveryScope(){return"自动恢复只覆盖常驻规则与未完成投递追踪，"+
+ "不恢复已删除会话、不代替你批准高风险动作。";}
+/* OpenMausBot: Unread 过滤(先 bot 后房间)+Inbox 记住 Waiting 过滤 */
+function unreadFilter(items){var bots=[],rooms=[];
+ (items||[]).forEach(function(it){
+  if(!it||!it.unread)return;
+  if(it.kind==="room")rooms.push(it);else bots.push(it);});
+ return bots.concat(rooms);}
+function setInboxFilter(f){var s=load();s.inboxFilter=String(f||"all");
+ save(s);return s.inboxFilter;}
+function inboxFilter(){var s=load();return s.inboxFilter||"all";}
+/* OpenMausBot: bot 忙碌时斜杠指令真执行不作普通文本 */
+var BUSY_CMDS=["swarm","burst","setup"];
+function busySlash(text,busy){var m=String(text||"").trim().match(/^\/(\w+)/);
+ if(m&&BUSY_CMDS.indexOf(m[1])>=0)
+  return{execute:true,cmd:m[1],busy:!!busy,
+   note:busy?"忙碌中指令真执行，不当普通文本":"执行指令 /"+m[1]};
+ return{execute:false,cmd:m?m[1]:null};}
+/* OpenMausBot: 消息 origin 持久化 */
+function persistOrigin(msgId,origin){var s=load();s.origins=s.origins||{};
+ if(!s.origins[msgId])s.origins[msgId]=String(origin||"local");
+ save(s);return s.origins[msgId];}
+function originOf(msgId){var s=load();return(s.origins||{})[msgId]||"";}
+function el(tag,cls,text){var e=document.createElement(tag);
+ if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+function open(){
+ if(typeof window.openModal!=="function")return false;
+ window.openModal("");
+ var box=document.getElementById("modalBox");if(!box)return false;
+ box.replaceChildren();
+ var page=el("div","jz581-page");page.id="jz581Page";
+ page.appendChild(el("h2",null,"上游第十七轮"));
+ page.appendChild(el("p","jz581-note",
+  "crewbase 0.9.71 / cccc 0.4.89 / DSH main / OpenMausBot main 思路自有实现，零上游代码；额度接力、Hub secrets 下发不借。avibe 与 agent-network 仅观察：内置伙伴+外部 CLI 并行、多机节点委派，待核许可证链再议。"));
+ var out=el("div","jz581-out");out.id="jz581Out";
+ var row=el("div","jz581-row");
+ var titleIn=el("input","jz581-in");titleIn.placeholder="今日成果标题";
+ titleIn.setAttribute("aria-label","今日成果标题");
+ var addBtn=el("button","jz581-btn","记一条成果");addBtn.type="button";
+ addBtn.addEventListener("click",function(){
+  if(!titleIn.value.trim()){out.textContent="先填标题";return;}
+  addResult("回复",titleIn.value,"");titleIn.value="";
+  var t=todayResults();
+  out.textContent="今日成果 "+t.total+" 条（回复 "+t.byKind["回复"]+
+   " / 文件 "+t.byKind["文件"]+" / 评审 "+t.byKind["评审"]+
+   " / 发布 "+t.byKind["发布"]+"）";});
+ var todayBtn=el("button","jz581-btn","看今日成果");todayBtn.type="button";
+ todayBtn.addEventListener("click",function(){var t=todayResults();
+  out.textContent=t.total?("今日 "+t.total+" 条：\n"+t.list.map(function(r){
+   return "· ["+r.kind+"] "+r.title;}).join("\n")):"今日还没有成果记录";});
+ row.appendChild(titleIn);row.appendChild(addBtn);row.appendChild(todayBtn);
+ page.appendChild(row);
+ var row2=el("div","jz581-row");
+ var ruleIn=el("input","jz581-in");ruleIn.placeholder="常驻规则，如：回复先给结论";
+ ruleIn.setAttribute("aria-label","常驻规则");
+ var ruleBtn=el("button","jz581-btn","保存常驻规则");ruleBtn.type="button";
+ ruleBtn.addEventListener("click",function(){
+  if(!ruleIn.value.trim()){out.textContent="先填规则";return;}
+  addRule(ruleIn.value);ruleIn.value="";
+  out.textContent="已保存，共 "+standingRules().length+" 条。"+recoveryScope();});
+ var healthBtn=el("button","jz581-btn","记忆健康");healthBtn.type="button";
+ healthBtn.addEventListener("click",function(){
+  out.textContent=memoryHealth().note;});
+ row2.appendChild(ruleIn);row2.appendChild(ruleBtn);row2.appendChild(healthBtn);
+ page.appendChild(row2);
+ page.appendChild(out);
+ box.appendChild(page);
+ return true;}
+function registerSlash(){
+ if(!Array.isArray(window.SLASH_COMMANDS))return false;
+ if(window.SLASH_COMMANDS.some(function(c){return c.cmd==="upstream17";}))
+  return true;
+ window.SLASH_COMMANDS.push({cmd:"upstream17",name:"上游第十七轮",
+  desc:"今日成果/投递追踪/常驻规则",run:function(){open();}});
+ return true;}
+registerSlash();
+window.__jz581={version:VERSION,addResult:addResult,
+ todayResults:todayResults,splitActionable:splitActionable,
+ memoryHealth:memoryHealth,trackStart:trackStart,
+ trackAdvance:trackAdvance,trackState:trackState,
+ verifyCommit:verifyCommit,cmdGroupGuard:cmdGroupGuard,
+ preLaunchUpdate:preLaunchUpdate,cachePreview:cachePreview,
+ reusePreview:reusePreview,delistRecheck:delistRecheck,
+ oldPackageCleanup:oldPackageCleanup,addRule:addRule,
+ standingRules:standingRules,recoveryScope:recoveryScope,
+ unreadFilter:unreadFilter,setInboxFilter:setInboxFilter,
+ inboxFilter:inboxFilter,busySlash:busySlash,
+ persistOrigin:persistOrigin,originOf:originOf,open:open};
+})();
+/* /jz581 */
 </script>
 
 </body>
