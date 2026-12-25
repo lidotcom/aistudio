@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.75.1 -->
+<!-- aistudio-page v4.75.2 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2295,7 +2295,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.75.1";
+var PAGE_VERSION = "v4.75.2";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -64554,6 +64554,203 @@ window.__jz579={version:VERSION,build:build,switchMode:switchMode,
    $("jz579Captcha").classList.contains("on"))};}};
 })();
 /* /jz579 */
+</script>
+
+<!-- jz580: 1.51.2 登录只留一套 v4.75.2 删旧表单可见段/一屏不滚动/眼睛SVG/去塑料精修 -->
+<style id="jz580-css">
+/* 一屏放完:紧凑布局,登录页不再占满还要往下滚 */
+.jz536-login.jz547-full .jz536-sheet{padding:calc(10px + env(safe-area-inset-top,0px)) 20px calc(12px + env(safe-area-inset-bottom,0px))!important}
+.jz536-sheet{max-width:480px;margin:0 auto}
+.jz536-login-head h2{font-size:var(--jz-fs-head)!important}
+.jz536-login-head .jz536-btn{min-height:44px;padding:6px 14px}
+#jz536LoginStatus{display:none!important}
+.jz579-panel .jz579-row{flex-wrap:nowrap}
+.jz579-check{font-size:var(--jz-fs-caption);gap:6px;white-space:nowrap}
+.jz579-check input{width:18px;height:18px;flex:none}
+#jz579Entry,#jz579Name{display:none!important}
+.jz579-panel{padding:2px 0 0}
+.jz579-avatar{width:56px;height:56px;margin:4px auto 10px}
+.jz579-tabs{margin:0 auto 12px;max-width:280px}
+.jz579-tab{min-height:44px}
+.jz579-box{min-height:50px;margin:0 0 10px;padding:0 6px 0 14px;
+ border:1px solid var(--line);background:var(--card)}
+.jz579-box input{min-height:44px}
+.jz579-submit{min-height:50px;margin:4px 0 6px}
+.jz579-row{margin:0;min-height:44px}
+.jz579-link{min-height:44px;padding:4px 2px}
+.jz579-err{min-height:0;margin:0 2px}
+.jz579-err:not(:empty){margin:2px 2px 6px}
+.jz579-note{display:none}
+.jz579-check{min-height:44px}
+.jz579-alt{margin:2px 0 0;gap:6px}
+.jz579-alt button{flex:1;min-width:0;min-height:44px;padding:4px 2px}
+.jz579-eye{min-width:44px;width:44px;height:44px;display:flex;
+ align-items:center;justify-content:center;color:var(--muted);
+ border-radius:999px}
+.jz579-eye:active{background:rgba(27,106,201,.08)}
+.jz579-eye svg{width:22px;height:22px;flex:none;pointer-events:none}
+.jz579-eye .jz580-slash{display:none}
+.jz579-eye[aria-pressed="true"] .jz580-slash{display:block}
+.jz579-eye[aria-pressed="true"]{color:#1B6AC9}
+#jz580Engine{display:none!important}
+#jz580More{display:none}
+#jz580More.on{display:block}
+#jz580More.on .jz577-fold{display:block!important}
+#jz580More.on div.jz577-fold{display:flex!important}
+#jz580Foot{display:flex;gap:8px;margin-top:8px}
+#jz580Foot button{flex:1;min-height:44px;margin:0!important;width:auto!important;
+ border:1px solid var(--line);border-radius:999px;background:none;
+ color:var(--muted);font-family:inherit;font-size:var(--jz-fs-body);cursor:pointer}
+#jz580Foot button:active{background:rgba(27,106,201,.08)}
+#jz536Forgot.jz580-reset{border:1px solid var(--line);border-radius:var(--r-lg,16px);
+ padding:10px 12px;margin:6px 0 8px}
+#jz536Forgot.jz580-reset h3{margin:2px 0 6px}
+</style>
+<script id="jz580-js">
+(function(){
+"use strict";
+var VERSION="v4.75.2";
+function $(id){return document.getElementById(id);}
+function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;
+ if(x!=null)n.textContent=x;return n;}
+function en(){try{return localStorage.getItem("juzhi.uiLang.v1")==="en";}
+ catch(e){void e;return false;}}
+/* 小眼睛 SVG(线条图标,非 emoji/非文字) */
+function eyeSvg(){
+ var ns="http://www.w3.org/2000/svg";
+ var s=document.createElementNS(ns,"svg");
+ s.setAttribute("viewBox","0 0 24 24");s.setAttribute("fill","none");
+ s.setAttribute("stroke","currentColor");s.setAttribute("stroke-width","1.8");
+ s.setAttribute("stroke-linecap","round");s.setAttribute("stroke-linejoin","round");
+ s.setAttribute("aria-hidden","true");
+ var p=document.createElementNS(ns,"path");
+ p.setAttribute("d","M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z");
+ var c=document.createElementNS(ns,"circle");
+ c.setAttribute("cx","12");c.setAttribute("cy","12");c.setAttribute("r","3.2");
+ var slash=document.createElementNS(ns,"line");
+ slash.setAttribute("x1","4");slash.setAttribute("y1","20");
+ slash.setAttribute("x2","20");slash.setAttribute("y2","4");
+ slash.setAttribute("class","jz580-slash");
+ s.appendChild(p);s.appendChild(c);s.appendChild(slash);
+ return s;}
+function paintEyes(){
+ document.querySelectorAll(".jz579-eye").forEach(function(b){
+  if(!b.dataset.jz580Eye){b.dataset.jz580Eye="1";
+   b.addEventListener("click",function(){
+    b.textContent="";b.appendChild(eyeSvg());});}
+  if(b.querySelector("svg"))return;
+  b.textContent="";b.appendChild(eyeSvg());});}
+/* 旧表单可见段整段摘除:引擎节点藏起供新登录提交,账号管理进更多选项 */
+function cleanup(){
+ var sheet=document.querySelector(".jz536-sheet");
+ var panel=$("jz579Panel");
+ if(!sheet||!panel)return false;
+ var engine=$("jz580Engine");
+ if(!engine){engine=el("div");engine.id="jz580Engine";
+  engine.setAttribute("aria-hidden","true");sheet.appendChild(engine);}
+ var more=$("jz580More");
+ if(!more){more=el("div");more.id="jz580More";sheet.appendChild(more);}
+ var title=sheet.querySelector(".jz536-login-head h2");
+ if(title)title.textContent=en()?"Sign in to JuZhi":"登录聚智";
+ var entry=$("jz579Entry");if(entry)entry.remove();
+ var name=$("jz579Name");if(name)name.remove();
+ /* 旧登录表单:邮箱/手机号/扫码 tabs+三 pane+忘记切换+旧协议记住+旧消息 */
+ sheet.querySelectorAll(".jz536-tabs,[data-jz536-pane]").forEach(function(n){
+  engine.appendChild(n);});
+ var forgotBtn=sheet.querySelector("[data-jz536-forgot-toggle]");
+ if(forgotBtn&&forgotBtn.parentNode!==engine)engine.appendChild(forgotBtn);
+ var forgot=$("jz536Forgot");
+ if(forgot&&!forgot.classList.contains("jz580-reset")&&
+    forgot.parentNode!==engine)engine.appendChild(forgot);
+ sheet.querySelectorAll(":scope > label.jz536-checkrow").forEach(function(n){
+  engine.appendChild(n);});
+ var msg=$("jz536AuthMsg");
+ if(msg&&msg.parentNode!==engine)engine.appendChild(msg);
+ /* 其余旧段(说明墙/第三方/多账号/设备/昵称/账号管理/帮助)收进更多选项 */
+ var keep=function(n){
+  return n===engine||n===more||n===panel||
+   n.classList.contains("jz536-login-head")||
+   n.id==="jz536LoginStatus"||n.id==="jz580Foot"||
+   n.id==="jz577MoreBtn"||
+   n.getAttribute&&n.getAttribute("data-jz536-local")==="1";};
+ Array.prototype.slice.call(sheet.children).forEach(function(n){
+  if(keep(n))return;
+  if(n.classList.contains("jz536-hint")){n.remove();return;}
+  more.appendChild(n);});
+ /* 先用本机 + 更多账号选项一行收纳,不重复 */
+ var local=sheet.querySelector('[data-jz536-local="1"]');
+ var moreBtn=$("jz577MoreBtn");
+ if(!moreBtn){moreBtn=el("button",null,
+   en()?"More account options":"更多账号选项");
+  moreBtn.type="button";moreBtn.id="jz577MoreBtn";
+  moreBtn.setAttribute("aria-expanded","false");
+  sheet.appendChild(moreBtn);}
+ var foot=$("jz580Foot");
+ if(!foot){foot=el("div");foot.id="jz580Foot";sheet.appendChild(foot);}
+ if(local&&local.parentNode!==foot){
+  local.textContent=en()?"Use this device":"先用本机";foot.appendChild(local);}
+ if(moreBtn&&moreBtn.parentNode!==foot)foot.appendChild(moreBtn);
+ if(foot.nextSibling!==more)sheet.insertBefore(foot,more);
+ if(!foot.dataset.jz580Bound){foot.dataset.jz580Bound="1";
+  foot.addEventListener("click",function(e){
+   if(e.target&&e.target.id==="jz577MoreBtn"){
+    var on=more.classList.toggle("on");
+    sheet.classList.toggle("jz577-more-open",on);
+    e.target.setAttribute("aria-expanded",on?"true":"false");
+    e.target.textContent=on?(en()?"Hide account options":"收起账号选项"):
+     (en()?"More account options":"更多账号选项");}});}
+ paintEyes();
+ return true;}
+/* 忘记密码:重置段紧凑展开在新登录内,不再滚到旧表单 */
+function bindForgot(){
+ var panel=$("jz579Panel");
+ if(!panel||panel.dataset.jz580Forgot)return;
+ panel.dataset.jz580Forgot="1";
+ panel.addEventListener("click",function(e){
+  if(!e.target||e.target.id!=="jz579Forgot")return;
+  e.preventDefault();e.stopPropagation();
+  var sec=$("jz536Forgot");if(!sec)return;
+  sec.classList.add("jz580-reset");
+  var form=$("jz579LoginForm");
+  if(form&&sec.parentNode!==panel)panel.insertBefore(sec,form.nextSibling);
+  var open=sec.style.display==="none"||!sec.style.display;
+  sec.style.display=open?"block":"none";
+  var err=$("jz579Err");
+  if(err&&open)err.textContent=en()?
+   "Reset with a code below; until mail/SMS is connected the code shows on the host only.":
+   "在下方用重置码找回;发码未接入·需邮件/短信凭据时,码只在主机本地显示。";
+ },true);}
+function audit(){
+ var sheet=document.querySelector(".jz536-sheet");
+ var visibleOld=0;
+ if(sheet)sheet.querySelectorAll(
+  ".jz536-tabs,[data-jz536-pane]").forEach(function(n){
+   if(n.offsetParent!==null)visibleOld++;});
+ var eyes=document.querySelectorAll(".jz579-eye svg").length;
+ return{version:VERSION,entry:!!$("jz579Entry"),name:!!$("jz579Name"),
+  visibleOldPanes:visibleOld,eyeSvg:eyes,
+  engine:!!$("jz580Engine"),more:!!$("jz580More"),
+  foot:!!$("jz580Foot"),
+  sheetScrollH:sheet?sheet.scrollHeight:0,
+  sheetClientH:sheet?sheet.clientHeight:0};}
+function hookOpen(){
+ var api=window.__jz536;
+ if(!api||!api.openLogin||api.__jz580Hooked)return;
+ var orig=api.openLogin;
+ api.openLogin=function(){var r=orig.apply(this,arguments);
+  if(window.__jz579&&window.__jz579.build)window.__jz579.build();
+  cleanup();bindForgot();
+  setTimeout(function(){cleanup();bindForgot();},120);
+  return r;};
+ api.__jz580Hooked=true;}
+function init(){
+ cleanup();bindForgot();hookOpen();
+ if(!window.__jz580Timer)window.__jz580Timer=setInterval(function(){
+  if(!document.hidden){hookOpen();cleanup();bindForgot();}},1500);}
+init();
+window.__jz580={version:VERSION,cleanup:cleanup,audit:audit};
+})();
+/* /jz580 */
 </script>
 
 </body>
