@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.75.8 -->
+<!-- aistudio-page v4.75.9 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2295,7 +2295,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.75.8";
+var PAGE_VERSION = "v4.75.9";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -66087,6 +66087,131 @@ window.__jz591={version:VERSION,clean:clean,
   capsuleRow:!!document.getElementById("jz539ComposerRow")};}};
 })();
 /* /jz591 */
+</script>
+
+<!-- jz592: 1.51.9 录屏修 v4.75.9 首页去重/输入框/项目弹层/登录/来过日子 -->
+<style id="jz592-css">
+body.jz592-single #homeView{display:none!important}
+.jz538-cards{grid-auto-rows:1fr}
+.jz538-card{height:100%;min-height:76px}
+#composer #jzFootRow{gap:8px}
+#composer .jz-spacer{display:none}
+#composer #jzModelPill{flex:none!important;min-width:64px!important;width:auto!important;max-width:96px!important;padding:0 12px!important;text-align:center}
+#composer #pc2PolishBtn{margin-left:auto;flex:none}
+#composer #micBtn,#composer #sendBtn{flex:none}
+body.jz592-empty #pc2PolishBtn{display:none!important}
+#modalBox:has([data-proj-val]){height:auto!important;max-height:72dvh!important;align-self:flex-end}
+#modalBox:has([data-proj-val]) .skillcard{min-height:56px;display:flex;align-items:center;margin:8px 0}
+#modalBox:has([data-proj-val]) .btnrow{position:sticky;bottom:0;background:var(--card,#FBF7EA);padding:10px 0 2px}
+#modalBox:has([data-proj-val]) .jz-modal-close{display:none}
+.jz579-alt{display:flex;width:100%;gap:8px}.jz579-alt button{flex:1}
+.jz592-agree{display:flex;align-items:center;gap:8px;min-height:48px;flex:1;cursor:pointer}
+.jz592-agree input{width:22px;height:22px;flex:none;accent-color:#17573A}
+.jz592-link{background:none;border:none;padding:4px 0;font:inherit;color:#1B6AC9;cursor:pointer;text-decoration:underline}
+.jz551-day.jz587-sel{outline:none;background:#17573A!important;color:#FBF7EA!important;transform:none}
+.jz551-day.today{outline:none;box-shadow:inset 0 0 0 2px #9A7414}
+.jz551-day.today.jz587-sel{box-shadow:inset 0 0 0 2px #E8C766}
+.jz551-calhead h3{white-space:nowrap}
+</style>
+<script id="jz592-js">
+(function(){
+"use strict";
+var VERSION="v4.75.9";
+function $(id){return document.getElementById(id);}
+function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;
+ if(x!=null)n.textContent=x;return n;}
+function cleanHome(){
+ var home=$("jz538Home"),old=$("homeView");
+ document.body.classList.toggle("jz592-single",!!home);
+ if(home&&old){old.setAttribute("aria-hidden","true");}
+ var seen={},dup=0;
+ document.querySelectorAll(".jz538-card").forEach(function(c){
+  var k=c.getAttribute("data-jz538-card")||c.textContent.trim();
+  if(seen[k]){c.remove();dup++;}else seen[k]=1;});
+ return{dup:dup,single:!!home,
+  oldHidden:!old||getComputedStyle(old).display==="none"};}
+function fixComposer(){
+ var pill=$("jzModelPill"),inp=$("input");
+ if(pill){
+  var t=pill.textContent.trim();
+  var short=t.indexOf("本机数据")>=0?"本机":
+   t.indexOf("已登录主机")>=0?"主机":
+   t.indexOf("风格人设")>=0?"群聊成员":t;
+  if(short&&short!==t)pill.textContent=short;
+  pill.title=t||"成员与模式";}
+ var foot=$("jzFootRow"),pol=$("pc2PolishBtn"),snd=$("sendBtn");
+ if(foot&&pol&&snd&&pol.nextElementSibling!==snd)foot.insertBefore(pol,snd);
+ var has=!!(inp&&inp.value&&inp.value.trim());
+ document.body.classList.toggle("jz592-empty",!has);
+ var mic=$("micBtn"),send=$("sendBtn");
+ if(mic&&send&&!window.generating){
+  mic.style.display=has?"none":"";
+  send.style.display=has?"":"none";}
+ return{has:has,pill:pill?pill.textContent:"",
+  polish:!!$("pc2PolishBtn")};}
+function fixLogin(){
+ var removed=0;
+ document.querySelectorAll(".jz579-alt button").forEach(function(b){
+  var t=b.textContent.trim();
+  if(t==="扫码"||t==="指纹"||t==="QR"||t==="Fingerprint"){
+   b.remove();removed++;}});
+ var agree=$("jz579Agree");
+ if(agree){
+  var lab=agree.closest("label");
+  if(lab&&!lab.dataset.jz592){
+   lab.dataset.jz592="1";lab.classList.add("jz592-agree");
+   var span=lab.querySelector("span");
+   if(span){
+    span.replaceChildren();
+    span.appendChild(document.createTextNode("我已阅读并同意"));
+    [["《用户协议》","[data-jz536-agreement]"],
+     ["《隐私政策》","[data-jz536-privacy]"]].forEach(function(p,i){
+     if(i)span.appendChild(document.createTextNode("与"));
+     var b=el("button","jz592-link",p[0]);b.type="button";
+     b.addEventListener("click",function(ev){
+      ev.preventDefault();ev.stopPropagation();
+      var old=document.querySelector(p[1]);
+      if(old)old.click();});
+     span.appendChild(b);});}}}
+ return{removed:removed,
+  alt:Array.prototype.map.call(
+   document.querySelectorAll(".jz579-alt button"),
+   function(b){return b.textContent.trim();}),
+  agree:!!agree};}
+var navAt=0,dragging=false;
+function guardDays(){
+ var cal=$("jz551Cal"),heat=$("jz551Heat");
+ [cal,heat].forEach(function(box){
+  if(!box||box.dataset.jz592)return;
+  box.dataset.jz592="1";
+  box.addEventListener("pointerdown",function(){dragging=true;},true);
+  ["pointerup","pointercancel"].forEach(function(t){
+   box.addEventListener(t,function(){
+    setTimeout(function(){dragging=false;},250);},true);});});
+ document.querySelectorAll(".jz551-nav").forEach(function(b){
+  if(b.dataset.jz592)return;b.dataset.jz592="1";
+  b.addEventListener("click",function(ev){
+   var now=Date.now();
+   if(dragging||now-navAt<400){
+    ev.preventDefault();ev.stopImmediatePropagation();return;}
+   navAt=now;},true);});
+ var head=document.querySelector(".jz551-calhead h3");
+ return{month:head?head.textContent.trim():"",
+  cal:!!cal,heat:!!heat};}
+function ensure(){cleanHome();fixComposer();fixLogin();return guardDays();}
+ensure();
+var queued=false;
+var mo=new MutationObserver(function(){
+ if(queued)return;queued=true;
+ Promise.resolve().then(function(){queued=false;ensure();});});
+mo.observe(document.body,{childList:true,subtree:true});
+var inp=$("input");
+if(inp)inp.addEventListener("input",fixComposer);
+window.__jz592={version:VERSION,ensure:ensure,cleanHome:cleanHome,
+ fixComposer:fixComposer,fixLogin:fixLogin,guardDays:guardDays,
+ state:function(){return{version:VERSION,home:cleanHome(),
+  composer:fixComposer(),login:fixLogin(),days:guardDays()};}};
+})();
 </script>
 
 </body>
