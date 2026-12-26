@@ -1,6 +1,6 @@
 {
-  "apkSha256": "d0a18c64b52de8d125c36f5779513cda9511ce9147d4d69d4acb55489b8bfdb4",
-  "apkSize": 3171177,
+  "apkSha256": "7b6b6f611e7fa288a9e3d6bb1260c3d77644ac4b9683c78af9c2558859571950",
+  "apkSize": 3175273,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.6.2",
   "minPageVersion": "v4.4.0",
-  "notes": "1.51.6上游第十八轮(jz584,页面v4.75.6):OpenMausBot v0.1.217性能(非屏房间首快照只送短尾/长群聊先开最新线程滚动补旧/流式只改最后一泡不重排整聊/长工具分片让出主线程/重连保回复快照)+常驻规则保留/Unread等待过滤,cccc v0.4.90等待成员报错标记+投递前注册会话与首条检查,crewbase v0.9.72富回复Markdown表格安全渲染+媒体预览卡。思路自有实现零上游代码,额度接力不借,/upstream18面板。test584 26/0回归2382/0棘轮404/390/0/144/6/2/9 axe390+1280零违规。模拟器host GPU装机vc138欢迎引导登录本机首页逐项点测。",
-  "pageSha256": "0e7fd8f69e32c3751d1861ac32d70d9f47528a46556cc84b91623dbb9ce0052f",
-  "pageSize": 5067063,
+  "notes": "1.51.7上游第十九轮+底层治理(jz585/586,页面v4.75.7):OpenMausBot团队一屏/谁可读/到限停机续跑/暂停自动化不丢/断答标失败,crewbase缓存感知压缩,agent-network容量槽位,seira访客写入治理;底层清12个高频定时器合并单tick+MutationObserver,冷启动/点击延迟测量,工具错误契约,上下文三区,交付校验,host路由POST /api/agent/tool(主机源码1.6.3,EXE未重打包)。零上游代码,凭证迁移/额度接力不借。test585 18/0 test586 14/0 axe零违规。",
+  "pageSha256": "1d52f2d8fe5ad26c04fa60801cfb31033a15d0a89ad6c0822af8745377e00811",
+  "pageSize": 5078015,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.75.6",
-  "version": "1.51.6",
-  "versionCode": 138,
-  "versionName": "1.51.6"
+  "pageVersion": "v4.75.7",
+  "version": "1.51.7",
+  "versionCode": 139,
+  "versionName": "1.51.7"
 }
