@@ -1,22 +1,15 @@
 {
-  "apkSha256": "b20e9db20927f1999b1a38194029d5be63fba76d2197fca2c93c42bad30bd4f5",
-  "apkSize": 3179369,
-  "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
-  "config": {
-    "emergencyStop": true,
-    "feedbackLab": true
-  },
+  "versionName": "1.51.11",
+  "versionCode": 143,
+  "pageVersion": "v4.75.11",
+  "apkUrl": "https://github.com/lidotcom/aistudio/releases/download/v1.51.11/AiStudio.apk",
+  "apkSha256": "aa20385b9da58037f7e414e3cf772d22d5a54ef6d48a4fedd749f84408c71c9b",
+  "apkSize": 3183462,
+  "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
+  "pageSha256": "4477947ed318fbcb6dfdfb1892723910c1698c02bec69589ba7c387df1b66ef8",
+  "pageSize": 5115188,
+  "hostUrl": "https://github.com/lidotcom/aistudio/releases/download/v1.51.11/AiStudioHost.exe",
   "hostSha256": "476000eadcdec3ba271c9f7bc098ba5af0faa40156bb387fa39bbccfc5842eee",
   "hostSize": 99216870,
-  "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
-  "hostVersion": "1.6.2",
-  "minPageVersion": "v4.4.0",
-  "notes": "1.51.10(页面v4.75.10):来过的日子点2026年弹年份选择(近10年+有记录年份),选年自动进月份选择,点12月直接弹月份,未来月禁用,跳转后翻月正常;输入框删轨迹/目标/命令就绪行,发送蓝改墨绿,本机/润色胶囊缩小28px,输入框高度收紧。test593 17/0 test587 16/0 棘轮404/390/0/141/3/2/9。模拟器jz-sim-02 host GPU装机vc142欢迎-引导-登录-本机首页(无轨迹行)-抽屉-来过0天-点2026弹年份-选2025进月份-选1月跳2025年1月-点1月弹月份,截图evidence-20261225-v15110,测完关模拟器删任务。未验:真机手感/真模型回填0/33。",
-  "pageSha256": "ef84b6b0a8718961cbb4d0a77b11e43550949f8a4fb16348550add40bd56b84a",
-  "pageSize": 5102118,
-  "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.75.10",
-  "version": "1.51.10",
-  "versionCode": 142,
-  "versionName": "1.51.10"
+  "notes": "输入框按 Grok/Claude/Gemini 录屏重做:+ 变浮层菜单(拍照/照片与文件/提示词库/技能货架/模型与推理/语音通话/更多设置),点开变×;模型胶囊 本机⌄ 点开底部选择(发言模式四档+成员点一下@他+成员与阵容/模型与推理);空输入显示麦克风+黑色开始说话,有字变润色+发送。模拟器 jz-sim-02 全新安装验证:+浮层七项、底部选择四档六成员、开始说话与有字发送均实测。"
 }
