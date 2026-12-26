@@ -1,5 +1,5 @@
 {
-  "apkSha256": "bd0dfd28cafb3a60073d5b17d71d8a966081340541d38ff24ddd3efa2b655f82",
+  "apkSha256": "b20e9db20927f1999b1a38194029d5be63fba76d2197fca2c93c42bad30bd4f5",
   "apkSize": 3179369,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.6.2",
   "minPageVersion": "v4.4.0",
-  "notes": "1.51.9录屏逐项修(jz592,页面v4.75.9):首页只留一套问候+工作区+四卡,旧homeView/为你推荐重复卡隐藏去重;输入框模型胶囊本机数据改本机不截断,空输入只显语音,有字显润色+发送语音隐藏发送在最右;切换项目弹层按内容高度贴底行高56操作行吸底去多余关闭叉;登录其他方式只留Apple/Google,原生登录删扫码/指纹入口,协议勾选48px热区用户协议/隐私政策可点;来过的日子拖动不跳月(拖动中及400ms内拦翻月),选中填绿今天金圈不重影。test592 21/0 test587 16/0 test588 12/0 test589 6/0 axe零违规。模拟器jz-sim-02 host GPU装机vc141欢迎-引导-登录(无扫码指纹)-本机首页单套卡片胶囊本机语音单显截图evidence-20261225-v1519,测完关模拟器删任务。未验:真机手感/真模型回填0/33。",
-  "pageSha256": "94e64851ee5bd791f3afb579bc356f8e4c4ed90a719fb9dec0fa4ff8829b4658",
-  "pageSize": 5096996,
+  "notes": "1.51.10(页面v4.75.10):来过的日子点2026年弹年份选择(近10年+有记录年份),选年自动进月份选择,点12月直接弹月份,未来月禁用,跳转后翻月正常;输入框删轨迹/目标/命令就绪行,发送蓝改墨绿,本机/润色胶囊缩小28px,输入框高度收紧。test593 17/0 test587 16/0 棘轮404/390/0/141/3/2/9。模拟器jz-sim-02 host GPU装机vc142欢迎-引导-登录-本机首页(无轨迹行)-抽屉-来过0天-点2026弹年份-选2025进月份-选1月跳2025年1月-点1月弹月份,截图evidence-20261225-v15110,测完关模拟器删任务。未验:真机手感/真模型回填0/33。",
+  "pageSha256": "ef84b6b0a8718961cbb4d0a77b11e43550949f8a4fb16348550add40bd56b84a",
+  "pageSize": 5102118,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.75.9",
-  "version": "1.51.9",
-  "versionCode": 141,
-  "versionName": "1.51.9"
+  "pageVersion": "v4.75.10",
+  "version": "1.51.10",
+  "versionCode": 142,
+  "versionName": "1.51.10"
 }
