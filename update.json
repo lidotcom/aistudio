@@ -1,15 +1,15 @@
 {
-  "versionName": "1.51.11",
-  "versionCode": 143,
-  "pageVersion": "v4.75.11",
-  "apkUrl": "https://github.com/lidotcom/aistudio/releases/download/v1.51.11/AiStudio.apk",
-  "apkSha256": "aa20385b9da58037f7e414e3cf772d22d5a54ef6d48a4fedd749f84408c71c9b",
-  "apkSize": 3183462,
+  "versionName": "1.51.12",
+  "versionCode": 144,
+  "pageVersion": "v4.75.12",
+  "apkUrl": "https://github.com/lidotcom/aistudio/releases/download/v1.51.12/AiStudio.apk",
+  "apkSha256": "dbc6770c12e073e59743e76fd5e7da41fb4dd612ee85385900fde170fde871a6",
+  "apkSize": 3183465,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageSha256": "4477947ed318fbcb6dfdfb1892723910c1698c02bec69589ba7c387df1b66ef8",
-  "pageSize": 5115188,
-  "hostUrl": "https://github.com/lidotcom/aistudio/releases/download/v1.51.11/AiStudioHost.exe",
+  "pageSha256": "d55f3da13f5cd0c89d32336b95ea94f7c188c3b2ff7b4a68e119d9324b3b2c0c",
+  "pageSize": 5117797,
+  "hostUrl": "https://github.com/lidotcom/aistudio/releases/download/v1.51.12/AiStudioHost.exe",
   "hostSha256": "476000eadcdec3ba271c9f7bc098ba5af0faa40156bb387fa39bbccfc5842eee",
   "hostSize": 99216870,
-  "notes": "输入框按 Grok/Claude/Gemini 录屏重做:+ 变浮层菜单(拍照/照片与文件/提示词库/技能货架/模型与推理/语音通话/更多设置),点开变×;模型胶囊 本机⌄ 点开底部选择(发言模式四档+成员点一下@他+成员与阵容/模型与推理);空输入显示麦克风+黑色开始说话,有字变润色+发送。模拟器 jz-sim-02 全新安装验证:+浮层七项、底部选择四档六成员、开始说话与有字发送均实测。"
+  "notes": "录屏修:旧首页首帧前隐藏不再闪现;润色胶囊定宽不截断;双引导根治(原生桥getOnboardingDone,App内页面引导不再弹)。模拟器jz-sim-02全新安装:欢迎-原生引导-登录-本机首页单套卡,无第二引导,输入hello润色在位。"
 }
