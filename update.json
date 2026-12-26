@@ -1,5 +1,5 @@
 {
-  "apkSha256": "7b6b6f611e7fa288a9e3d6bb1260c3d77644ac4b9683c78af9c2558859571950",
+  "apkSha256": "acf36c6a6609c831d5cd8e0d679cb01f459e4def7f89e0410b713117b6c83f30",
   "apkSize": 3175273,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.6.2",
   "minPageVersion": "v4.4.0",
-  "notes": "1.51.7上游第十九轮+底层治理(jz585/586,页面v4.75.7):OpenMausBot团队一屏/谁可读/到限停机续跑/暂停自动化不丢/断答标失败,crewbase缓存感知压缩,agent-network容量槽位,seira访客写入治理;底层清12个高频定时器合并单tick+MutationObserver,冷启动/点击延迟测量,工具错误契约,上下文三区,交付校验,host路由POST /api/agent/tool(主机源码1.6.3,EXE未重打包)。零上游代码,凭证迁移/额度接力不借。test585 18/0 test586 14/0 axe零违规。",
-  "pageSha256": "1d52f2d8fe5ad26c04fa60801cfb31033a15d0a89ad6c0822af8745377e00811",
-  "pageSize": 5078015,
+  "notes": "1.51.8底层控件治理(jz587-591,页面v4.75.8):来过的日子日历格+热力格手指拖动scrub实时读数;全app原生select换自定义底部选择器,字号滑杆数值不重叠;全局滑杆轨道填充+拖动,键盘visualViewport避让;删输入框下模型/语音/权限胶囊行与左侧dock箭头,输入框布局重做;全局点按反馈;清旧名文案,棘轮降至404/390/0/141/3/2/9。test587 16/0 test588 12/0 test589 6/0,Playwright拖动/12设置页零溢出,模拟器jz-sim-02装机欢迎-引导-登录-本机首页。",
+  "pageSha256": "25caacb61cad69f6d428bf94b68aae19da828d0c68b6b3b0fa31291f58266894",
+  "pageSize": 5091199,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.75.7",
-  "version": "1.51.7",
-  "versionCode": 139,
-  "versionName": "1.51.7"
+  "pageVersion": "v4.75.8",
+  "version": "1.51.8",
+  "versionCode": 140,
+  "versionName": "1.51.8"
 }
