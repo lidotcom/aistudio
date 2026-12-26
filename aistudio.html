@@ -2295,7 +2295,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.75.10";
+var PAGE_VERSION = "v4.75.11";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -66304,6 +66304,264 @@ window.__jz593={version:"v4.75.10",clean:clean,
  state:function(){var s=document.getElementById("sendBtn");
   return{version:"v4.75.10",trace:!!document.getElementById("jz567Trace"),
    sendBg:s?getComputedStyle(s).backgroundColor:""};}};
+})();
+</script>
+
+<!-- jz594: 1.51.11 输入框按 Grok/Claude/Gemini 录屏重做 v4.75.11
+     + 浮层菜单(非全屏) / 模型胶囊底部选择 / 空输入 mic+开始说话 / 有字 mic+发送 -->
+<style id="jz594-css">
+#composer #moreBtn{transition:transform .18s ease}
+#composer #moreBtn.jz594-open{transform:rotate(45deg)}
+#composer #jzModelPill{display:inline-flex!important;align-items:center;gap:4px;align-self:center}
+#composer #moreBtn,#composer #micBtn,#jz594Talk{align-self:center;flex:none}
+#composer #jzModelPill .jz594-chev{width:12px;height:12px;flex:none;opacity:.65}
+#jz594Talk{height:34px;flex:none;display:inline-flex;align-items:center;gap:6px;
+ padding:0 14px 0 11px;border:none;border-radius:999px;background:#20261F;color:#FBF7EA;
+ font:inherit;font-size:var(--jz-fs-caption);font-weight:600;cursor:pointer}
+#jz594Talk:active{transform:scale(.96)}
+#jz594Talk svg{width:15px;height:15px;flex:none}
+body[data-theme="night"] #jz594Talk{background:#ECE7D6;color:#20261F}
+.jz594-pop{position:fixed;z-index:1200;min-width:216px;max-width:min(78vw,280px);
+ background:var(--card,#FFFDF4);color:var(--ink,#20261F);border:1px solid var(--line,#D9D2BC);
+ border-radius:18px;box-shadow:0 12px 32px rgba(32,38,31,.18);padding:6px;
+ transform-origin:bottom left;animation:jz594in .16s ease}
+@keyframes jz594in{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.jz594-item{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;
+ padding:0 12px;border:none;border-radius:14px;background:none;color:inherit;
+ font:inherit;font-size:var(--jz-fs-body);text-align:left;cursor:pointer}
+.jz594-item:active{background:rgba(23,87,58,.10)}
+.jz594-item svg{width:20px;height:20px;flex:none;color:#17573A}
+.jz594-item .jz594-sub{display:block;font-size:var(--jz-fs-caption);color:var(--muted,#4C554B)}
+.jz594-mask{position:fixed;inset:0;z-index:1199;background:rgba(32,38,31,.28)}
+.jz594-sheet{position:fixed;left:0;right:0;bottom:0;z-index:1200;max-height:76dvh;overflow:auto;
+ background:var(--card,#FFFDF4);color:var(--ink,#20261F);
+ border-radius:var(--jz-r-sheet2,28px) var(--jz-r-sheet2,28px) 0 0;
+ box-shadow:0 -12px 32px rgba(32,38,31,.20);
+ padding:8px 16px calc(16px + env(safe-area-inset-bottom));
+ animation:jz594up .22s ease}
+@keyframes jz594up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+.jz594-grab{width:40px;height:4px;border-radius:999px;background:var(--line,#D9D2BC);margin:4px auto 10px}
+.jz594-sheet h3{margin:8px 2px 6px;font-size:var(--jz-fs-body)}
+.jz594-row{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;
+ padding:6px 10px;border:none;border-radius:14px;background:none;color:inherit;
+ font:inherit;font-size:var(--jz-fs-body);text-align:left;cursor:pointer}
+.jz594-row:active{background:rgba(23,87,58,.10)}
+.jz594-row .jz594-ava{width:34px;height:34px;flex:none;border-radius:50%;color:#fff;
+ display:inline-flex;align-items:center;justify-content:center;font-weight:600}
+.jz594-row .jz594-info{flex:1;min-width:0}
+.jz594-row .jz594-sub{display:block;font-size:var(--jz-fs-caption);color:var(--muted,#4C554B);
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jz594-row .jz594-check{width:18px;height:18px;flex:none;color:#17573A;visibility:hidden}
+.jz594-row.on .jz594-check{visibility:visible}
+.jz594-row.on{font-weight:600}
+.jz594-foot{display:flex;gap:8px;margin-top:12px;position:sticky;bottom:0;background:var(--card,#FFFDF4);padding:8px 0 2px}
+.jz594-foot button{flex:1;min-height:44px;border-radius:999px;font:inherit;
+ font-size:var(--jz-fs-body);cursor:pointer;border:1px solid var(--line,#D9D2BC);
+ background:none;color:inherit}
+.jz594-foot button:active{transform:scale(.98)}
+@media (prefers-reduced-motion:reduce){.jz594-pop,.jz594-sheet{animation:none}
+ #composer #moreBtn{transition:none}}
+</style>
+<script id="jz594-js">
+(function(){"use strict";
+var VERSION="v4.75.11";
+function $(id){return document.getElementById(id);}
+function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;
+ if(x!=null)n.textContent=x;return n;}
+function icon(name,cls){
+ var s=document.createElementNS("http://www.w3.org/2000/svg","svg");
+ s.setAttribute("viewBox","0 0 24 24");s.setAttribute("fill","none");
+ s.setAttribute("stroke","currentColor");s.setAttribute("stroke-width","1.8");
+ s.setAttribute("stroke-linecap","round");s.setAttribute("stroke-linejoin","round");
+ if(cls)s.setAttribute("class",cls);
+ var u=document.createElementNS("http://www.w3.org/2000/svg","use");
+ u.setAttribute("href","#i-"+name);s.appendChild(u);return s;}
+function call(name){var f=window[name];
+ if(typeof f==="function"){f();return true;}return false;}
+
+/* ---------- + 浮层菜单 ---------- */
+var pop=null;
+function closePop(){
+ if(pop){pop.remove();pop=null;}
+ var b=$("moreBtn");if(b)b.classList.remove("jz594-open");}
+function pickFile(camera){
+ var p=$("attPick");if(!p)return;
+ if(camera){p.setAttribute("accept","image/*");
+  p.setAttribute("capture","environment");}
+ else{p.removeAttribute("accept");p.removeAttribute("capture");}
+ p.click();
+ setTimeout(function(){p.removeAttribute("accept");
+  p.removeAttribute("capture");},600);}
+var MENU=[
+ ["camera","image","拍照","用相机拍一张发进来",function(){pickFile(true);}],
+ ["attach","paperclip","照片与文件","从相册或文件里选",function(){pickFile(false);}],
+ ["tpl","book","提示词库","",function(){call("openTemplates");}],
+ ["skills","zap","技能货架","",function(){call("openSkills");}],
+ ["modelctl","sliders","模型与推理","",function(){call("openModelCtl");}],
+ ["voice","phone","语音通话","",function(){call("openVoice");}],
+ ["more","grid","更多设置","模式、导出、会话操作",function(){call("openMore");}]];
+function openPop(){
+ closePop();closeSheet();
+ var btn=$("moreBtn"),card=document.querySelector("#composer .inputcard");
+ if(!btn||!card)return false;
+ pop=el("div","jz594-pop");pop.id="jz594Pop";pop.setAttribute("role","menu");
+ MENU.forEach(function(m){
+  var b=el("button","jz594-item");b.type="button";
+  b.setAttribute("data-jz594-act",m[0]);
+  b.appendChild(icon(m[1]));
+  var tx=el("span",null,m[2]);
+  if(m[3])tx.appendChild(el("span","jz594-sub",m[3]));
+  b.appendChild(tx);
+  b.addEventListener("click",function(){closePop();m[4]();});
+  pop.appendChild(b);});
+ document.body.appendChild(pop);
+ var r=card.getBoundingClientRect();
+ pop.style.left=Math.max(8,r.left)+"px";
+ pop.style.bottom=(window.innerHeight-r.top+8)+"px";
+ btn.classList.add("jz594-open");
+ return true;}
+
+/* ---------- 模型胶囊底部选择 ---------- */
+var mask=null,sheet=null;
+function closeSheet(){
+ if(sheet){sheet.remove();sheet=null;}
+ if(mask){mask.remove();mask=null;}}
+function rowBtn(on){
+ var b=el("button","jz594-row"+(on?" on":""));b.type="button";return b;}
+function openSheet(){
+ closePop();closeSheet();
+ mask=el("div","jz594-mask");mask.id="jz594Mask";
+ mask.addEventListener("click",closeSheet);
+ sheet=el("div","jz594-sheet");sheet.id="jz594Sheet";
+ sheet.setAttribute("role","dialog");sheet.setAttribute("aria-label","选择模型与模式");
+ sheet.appendChild(el("div","jz594-grab"));
+ sheet.appendChild(el("h3",null,"发言模式"));
+ var conv=(typeof currentConv==="function")?currentConv():null;
+ var modes=[["independent","每人各答一份"],["relay","轮流接话"],
+  ["debate","正反辩论"],["commander","分工干活"]];
+ modes.forEach(function(m){
+  var cur=conv?conv.mode:(($("modeSel")||{}).value||"independent");
+  var b=rowBtn(cur===m[0]);
+  b.setAttribute("data-jz594-mode",m[0]);
+  var info=el("span","jz594-info",m[1]);b.appendChild(info);
+  b.appendChild(icon("check","jz594-check"));
+  b.addEventListener("click",function(){
+   var ms=$("modeSel");
+   if(ms){ms.value=m[0];ms.dispatchEvent(new Event("change"));}
+   closeSheet();sync();});
+  sheet.appendChild(b);});
+ sheet.appendChild(el("h3",null,"成员（点一下 @ 他）"));
+ var ids=[];
+ try{if(conv&&typeof lineupIds==="function")ids=lineupIds(conv);}catch(e){jzCatch(e);}
+ if(!ids.length&&typeof allMembers==="function"){
+  try{ids=allMembers().map(function(m){return m.id;});}catch(e){jzCatch(e);}}
+ ids.slice(0,12).forEach(function(id){
+  var m=(typeof memberById==="function")?memberById(id):null;
+  if(!m)return;
+  var b=rowBtn(false);b.setAttribute("data-jz594-member",id);
+  var ava=el("span","jz594-ava",m.initial||"?");
+  if(/^#[0-9a-fA-F]{3,8}$/.test(m.color||""))ava.style.background=m.color;
+  else ava.style.background="#7c8aa5";
+  b.appendChild(ava);
+  var info=el("span","jz594-info",m.name||id);
+  if(m.caps)info.appendChild(el("span","jz594-sub",String(m.caps)));
+  b.appendChild(info);
+  b.appendChild(icon("check","jz594-check"));
+  b.addEventListener("click",function(){
+   var inp=$("input");
+   if(inp){var at="@"+(m.name||id)+" ";
+    inp.value=inp.value&&!/\s$/.test(inp.value)?inp.value+" "+at:inp.value+at;
+    inp.dispatchEvent(new Event("input",{bubbles:true}));inp.focus();}
+   closeSheet();sync();});
+  sheet.appendChild(b);});
+ var foot=el("div","jz594-foot");
+ [["成员与阵容",function(){var t=$("teamBtn");if(t)t.click();}],
+  ["模型与推理",function(){call("openModelCtl");}]].forEach(function(p){
+  var b=el("button",null,p[0]);b.type="button";
+  b.addEventListener("click",function(){closeSheet();p[1]();});
+  foot.appendChild(b);});
+ sheet.appendChild(foot);
+ document.body.appendChild(mask);
+ document.body.appendChild(sheet);
+ return true;}
+
+/* ---------- 开始说话 / 有字发送 ---------- */
+function ensureTalk(){
+ var foot=$("jzFootRow"),send=$("sendBtn");
+ if(!foot||!send)return null;
+ var talk=$("jz594Talk");
+ if(!talk){
+  talk=el("button",null);talk.id="jz594Talk";talk.type="button";
+  talk.title="语音通话，开始说话";
+  /* 波形：五根竖条，Grok/Claude 同款语义，自有绘制 */
+  var s=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  s.setAttribute("viewBox","0 0 24 24");s.setAttribute("fill","currentColor");
+  [[3,9,6],[7.5,5,14],[12,3,18],[16.5,6,12],[21,10,4]].forEach(function(p){
+   var r=document.createElementNS("http://www.w3.org/2000/svg","rect");
+   r.setAttribute("x",p[0]-1);r.setAttribute("y",p[1]);
+   r.setAttribute("width",2);r.setAttribute("height",p[2]);
+   r.setAttribute("rx",1);s.appendChild(r);});
+  talk.appendChild(s);
+  talk.appendChild(el("span",null,"开始说话"));
+  talk.addEventListener("click",function(){call("openVoice");});
+  /* 只在创建时定位一次:每轮强排会与 jz592 润色定位互相搬动成死循环 */
+  if(send.parentNode===foot)foot.insertBefore(talk,send);
+  else foot.appendChild(talk);}
+ return talk;}
+function sync(){
+ var inp=$("input"),mic=$("micBtn"),send=$("sendBtn"),talk=ensureTalk();
+ var has=!!(inp&&inp.value&&inp.value.trim());
+ var gen=!!window.generating;
+ document.body.classList.toggle("jz592-empty",!has);
+ if(mic){mic.style.display="";mic.style.marginLeft=has?"":"auto";}
+ if(talk)talk.style.display=(!has&&!gen)?"":"none";
+ if(send)send.style.display=(has||gen)?"":"none";
+ var pill=$("jzModelPill"),foot=$("jzFootRow"),more=$("moreBtn");
+ if(!pill&&foot){pill=el("button",null,"本机");pill.id="jzModelPill";
+  pill.type="button";}
+ if(pill&&foot&&pill.parentNode!==foot)
+  foot.insertBefore(pill,more?more.nextSibling:foot.firstChild);
+ if(pill){pill.style.removeProperty("display");
+  if(!pill.textContent.trim())pill.textContent="本机";
+  if(!pill.querySelector(".jz594-chev"))
+   pill.appendChild(icon("chevron-down","jz594-chev"));}
+ return{has:has,talk:!!talk&&talk.style.display!=="none",
+  send:!!send&&send.style.display!=="none",
+  mic:!!mic&&mic.style.display!=="none"};}
+
+/* ---------- 接线：捕获阶段接管 + 与模型胶囊 ---------- */
+function wire(){
+ var more=$("moreBtn");
+ if(more&&!more.dataset.jz594){more.dataset.jz594="1";
+  more.title="添加与更多";
+  more.addEventListener("click",function(ev){
+   ev.preventDefault();ev.stopImmediatePropagation();
+   if(pop)closePop();else openPop();},true);}
+ var pill=$("jzModelPill");
+ if(pill&&!pill.dataset.jz594){pill.dataset.jz594="1";
+  pill.title="选择模型与模式";
+  pill.addEventListener("click",function(ev){
+   ev.preventDefault();ev.stopImmediatePropagation();
+   if(sheet)closeSheet();else openSheet();},true);}
+ var inp=$("input");
+ if(inp&&!inp.dataset.jz594){inp.dataset.jz594="1";
+  inp.addEventListener("input",sync);}
+ sync();}
+document.addEventListener("click",function(ev){
+ if(pop&&!pop.contains(ev.target)&&ev.target!==$("moreBtn")&&
+    !($("moreBtn")&&$("moreBtn").contains(ev.target)))closePop();},true);
+document.addEventListener("keydown",function(ev){
+ if(ev.key==="Escape"){closePop();closeSheet();}});
+wire();
+var queued=false;
+var mo=new MutationObserver(function(){
+ if(queued)return;queued=true;
+ Promise.resolve().then(function(){queued=false;wire();});});
+mo.observe(document.body,{childList:true,subtree:true});
+window.__jz594={version:VERSION,openPop:openPop,closePop:closePop,
+ openSheet:openSheet,closeSheet:closeSheet,sync:sync,
+ state:function(){return{version:VERSION,pop:!!pop,sheet:!!sheet,
+  composer:sync()};}};
 })();
 </script>
 
