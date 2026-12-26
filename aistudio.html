@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.75.10 -->
+<!-- aistudio-page v4.75.12 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -6,6 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>聚智 · AI 群聊室</title>
+<style id="jz595-early">#homeView{display:none!important}</style>
 <script id="jz571-early">
 /* jz571 cold-start language: decide before first paint from mirror/native/dataset */
 (function(){try{
@@ -2295,7 +2296,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.75.11";
+var PAGE_VERSION = "v4.75.12";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -66562,6 +66563,58 @@ window.__jz594={version:VERSION,openPop:openPop,closePop:closePop,
  openSheet:openSheet,closeSheet:closeSheet,sync:sync,
  state:function(){return{version:VERSION,pop:!!pop,sheet:!!sheet,
   composer:sync()};}};
+})();
+</script>
+
+
+<!-- jz595: 1.51.12 录屏修 v4.75.12 旧首页闪现/润色截断/双引导 -->
+<style id="jz595-css">
+#homeView{display:none!important}
+#composer #pc2PolishBtn{flex:none!important;white-space:nowrap!important;min-width:52px!important;width:auto!important;overflow:visible!important;text-overflow:clip!important;padding:0 12px!important}
+#composer #jzFootRow{flex-wrap:nowrap!important}
+#composer #jzModelPill{flex:0 1 auto!important;min-width:0!important}
+</style>
+<script id="jz595-js">
+(function(){"use strict";
+var VERSION="v4.75.12";
+function nativeApp(){return !!window.AiStudioNative;}
+function nativeDone(){
+ if(window.__jzNativeOnboarded===true)return true;
+ var b=window.AiStudioNative;if(!b)return false;
+ /* App 内原生引导已在 MainActivity 前门控,页面引导永不再弹 */
+ if(typeof b.getOnboardingDone==="function"){
+  try{return b.getOnboardingDone()===true;}catch(e){void e;}}
+ return true;}
+function killPageOnboard(){
+ if(!nativeApp())return false;
+ var ov=document.getElementById("jz536Onboard");
+ if(ov){if(ov.classList.contains("open"))ov.classList.remove("open");if(ov.style.display!=="none")ov.style.display="none";}
+ try{localStorage.setItem("jz543.onboarded.v1",JSON.stringify({done:true,reason:"native-app",at:Date.now()}));
+  localStorage.setItem("juzhi.onboarded.v1","1");}catch(e){void e;}
+ return true;}
+function polishOk(){
+ var b=document.getElementById("pc2PolishBtn");
+ if(!b)return{present:false};
+ var r=b.getBoundingClientRect();
+ return{present:true,width:Math.round(r.width),scrollW:b.scrollWidth,
+  truncated:b.scrollWidth>Math.ceil(r.width)+1,
+  text:b.textContent.trim()};}
+function ensure(){
+ var old=document.getElementById("homeView");
+ if(old){if(old.getAttribute("aria-hidden")!=="true")old.setAttribute("aria-hidden","true");if(old.style.display!=="none")old.style.display="none";}
+ killPageOnboard();
+ return{oldHidden:!old||getComputedStyle(old).display==="none",
+  nativeApp:nativeApp(),nativeDone:nativeDone(),polish:polishOk()};}
+ensure();
+var queued=false;
+var mo=new MutationObserver(function(){
+ if(queued)return;queued=true;
+ Promise.resolve().then(function(){queued=false;ensure();});});
+mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+window.__jz595={version:VERSION,ensure:ensure,nativeDone:nativeDone,
+ state:function(){return{version:VERSION,ensure:ensure(),
+  pageOnboardOpen:!!(document.getElementById("jz536Onboard")&&
+   document.getElementById("jz536Onboard").classList.contains("open"))};}};
 })();
 </script>
 
