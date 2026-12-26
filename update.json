@@ -1,6 +1,6 @@
 {
-  "apkSha256": "acf36c6a6609c831d5cd8e0d679cb01f459e4def7f89e0410b713117b6c83f30",
-  "apkSize": 3175273,
+  "apkSha256": "bd0dfd28cafb3a60073d5b17d71d8a966081340541d38ff24ddd3efa2b655f82",
+  "apkSize": 3179369,
   "apkUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudio.apk",
   "config": {
     "emergencyStop": true,
@@ -11,12 +11,12 @@
   "hostUrl": "https://github.com/lidotcom/aistudio/releases/latest/download/AiStudioHost.exe",
   "hostVersion": "1.6.2",
   "minPageVersion": "v4.4.0",
-  "notes": "1.51.8底层控件治理(jz587-591,页面v4.75.8):来过的日子日历格+热力格手指拖动scrub实时读数;全app原生select换自定义底部选择器,字号滑杆数值不重叠;全局滑杆轨道填充+拖动,键盘visualViewport避让;删输入框下模型/语音/权限胶囊行与左侧dock箭头,输入框布局重做;全局点按反馈;清旧名文案,棘轮降至404/390/0/141/3/2/9。test587 16/0 test588 12/0 test589 6/0,Playwright拖动/12设置页零溢出,模拟器jz-sim-02装机欢迎-引导-登录-本机首页。",
-  "pageSha256": "25caacb61cad69f6d428bf94b68aae19da828d0c68b6b3b0fa31291f58266894",
-  "pageSize": 5091199,
+  "notes": "1.51.9录屏逐项修(jz592,页面v4.75.9):首页只留一套问候+工作区+四卡,旧homeView/为你推荐重复卡隐藏去重;输入框模型胶囊本机数据改本机不截断,空输入只显语音,有字显润色+发送语音隐藏发送在最右;切换项目弹层按内容高度贴底行高56操作行吸底去多余关闭叉;登录其他方式只留Apple/Google,原生登录删扫码/指纹入口,协议勾选48px热区用户协议/隐私政策可点;来过的日子拖动不跳月(拖动中及400ms内拦翻月),选中填绿今天金圈不重影。test592 21/0 test587 16/0 test588 12/0 test589 6/0 axe零违规。模拟器jz-sim-02 host GPU装机vc141欢迎-引导-登录(无扫码指纹)-本机首页单套卡片胶囊本机语音单显截图evidence-20261225-v1519,测完关模拟器删任务。未验:真机手感/真模型回填0/33。",
+  "pageSha256": "94e64851ee5bd791f3afb579bc356f8e4c4ed90a719fb9dec0fa4ff8829b4658",
+  "pageSize": 5096996,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageVersion": "v4.75.8",
-  "version": "1.51.8",
-  "versionCode": 140,
-  "versionName": "1.51.8"
+  "pageVersion": "v4.75.9",
+  "version": "1.51.9",
+  "versionCode": 141,
+  "versionName": "1.51.9"
 }
