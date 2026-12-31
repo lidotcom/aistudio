@@ -1,15 +1,15 @@
 {
-  "versionName": "1.51.17",
-  "versionCode": 149,
-  "pageVersion": "v4.75.17",
-  "apkUrl": "https://github.com/lidotcom/aistudio/releases/download/v1.51.17/AiStudio.apk",
-  "apkSha256": "20f556b7175a2c768cadd8dac3afa700e79a84ffd5cc8a8609ccde392b8bd78c",
-  "apkSize": 3212137,
+  "versionName": "1.51.18",
+  "versionCode": 150,
+  "pageVersion": "v4.75.18",
+  "apkUrl": "https://github.com/lidotcom/aistudio/releases/download/v1.51.18/AiStudio.apk",
+  "apkSha256": "c63e7c139b986372071f983397e773f2fa2ccafe6b91b8c88af4e4750f633fc9",
+  "apkSize": 3216230,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageSha256": "0fa5ec257033956c6de995f55f7c0230ffeaf03e841b28c3fb0788637ecd5d00",
-  "pageSize": 5216331,
-  "hostUrl": "https://github.com/lidotcom/aistudio/releases/download/v1.51.17/AiStudioHost.exe",
+  "pageSha256": "3524a92a75049a71ab3b8ecc56e1ecba4b55495b1895438d65c885c992ec3539",
+  "pageSize": 5226687,
+  "hostUrl": "https://github.com/lidotcom/aistudio/releases/download/v1.51.18/AiStudioHost.exe",
   "hostSha256": "476000eadcdec3ba271c9f7bc098ba5af0faa40156bb387fa39bbccfc5842eee",
   "hostSize": 99216870,
-  "notes": "上游第二十八、二十九轮合并按建议顺序整合(jz604+jz605,页面v4.75.17):DSH切换跟随/重连不漏不重/同设备合并,SYNERA额度感知成员卡/composer校验,cccc不确定请求/默认收件人,4C克隆分支/草稿作用域/账本对账,OpenMausBot启动文件削减/诊断遮蔽/首测判定/展开才挂载,CircleChat无提及路由/互交活上限,AnelfAgent来源核验,AgentsChat环境隔离。思路自有实现零上游代码,额度接力不借,/upstream28 /upstream29面板,概念级未接主机真跑已明说。test604 25/0 test605 25/0 test603 31/0 test587 16/0棘轮不变axe零违规。模拟器jz-sim-02全新安装vc149欢迎引导登录首页单套卡/upstream28/29面板点测。"
+  "notes": "上游第三十轮按建议顺序整合(jz606,页面v4.75.18):Clab补未收消息/验收不重复/只读不降权/权限生效明示/按需连接,crewbase原话题续原助手/删会话停排队/更新自动回滚/长回复分段,DS-Bot主动跟进决策提醒/版本回滚,agent-network密钥保险库,AnelfAgent回执隔离/接力直达。思路自有实现零上游代码,AGPL/LGPL只借思路,额度接力不借,/upstream30面板,概念级未接主机真跑已明说。test606 23/0 test605 25/0 test587 16/0棘轮不变axe零违规。模拟器jz-sim-02全新安装vc150欢迎引导登录首页单套卡/upstream30面板点测。"
 }
