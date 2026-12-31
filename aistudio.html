@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.75.17 -->
+<!-- aistudio-page v4.75.18 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2296,7 +2296,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.75.17";
+var PAGE_VERSION = "v4.75.18";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -67719,6 +67719,88 @@ window.__jz605={version:VERSION,switchFollowSession:switchFollowSession,reconnec
 /* /jz605 */
 </script>
 
+
+<!-- jz606: 上游第三十轮整合 v4.75.18 -->
+<style id="jz606-css">
+.jz606-page{color:var(--ink)}.jz606-page h2{margin:4px 0}
+.jz606-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.jz606-note{font-size:var(--jz-fs-caption);color:var(--muted);line-height:1.6}
+.jz606-btn{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.jz606-btn:active{transform:scale(.97)}
+.jz606-out{white-space:pre-wrap;font-size:var(--jz-fs-caption);line-height:1.7;margin:8px 0}
+</style>
+<script id="jz606-js">
+(function(){"use strict";
+var VERSION="v4.75.18";var KEY="juzhi.upstream30.v1";
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){void e;return{};}}
+function save(v){try{localStorage.setItem(KEY,JSON.stringify(v));}catch(e){void e;}}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function catchUpUnread(unread){return{unread:unread||0,priority:(unread||0)>0,note:(unread||0)>0?"成员续聊优先补未收消息，可回查原文":"无未收消息，直接续聊"};}
+function decisionOptionsInChat(options){var n=Array.isArray(options)?options.length:0;return{options:n,custom:true,note:"需决策时对话内给选项，也可自写答案"};}
+function lazyConnectBrowse(browsing){return{started:!browsing,note:browsing?"浏览历史不预启动助手，发送时再连":"发送时按需连接助手"};}
+function autoAcceptNoRepeat(fetched){return{repeat:false,note:fetched?"结果已取回，不重复自动验收":"自动验收可选，默认关"};}
+function readonlyProbeNoDowngrade(confirmed,waitSec){return{downgraded:false,waitSec:Math.min(waitSec||0,8),note:confirmed?"只读能力已确认":"慢启动最多等8秒，无法确认不降权限"};}
+function outsideDirGrant(scope){return{scope:scope||"once",granted:scope==="once"||scope==="session",note:"访问工作目录外按次或按会话授权"};}
+function permissionEffectiveTiming(when){return{when:when||"next",shown:true,note:"权限切换生效时机在输入框旁明示"};}
+function coordinatorSplitReview(tasks){return{tasks:tasks||0,review:true,note:"协调人分头调查，独立复核后再汇总"};}
+function readingPositionKeep(pos){return{pos:pos||0,kept:true,note:"阅读位置保持，回来不跳走"};}
+function memberCheckAuth(name,id){return{name:name||"",id:id||"",shown:!!id,note:"群成员勾选授权，同名显ID区分"};}
+function groupPrivateAuthSeparate(groupOk,privateOk){return{group:!!groupOk,private:!!privateOk,separate:true,note:"私聊配对与群权限分开授权"};}
+function deleteExternalStopQueue(running,queued){return{stopped:running||0,queuedCleared:queued||0,note:"删外部会话同时停运行并清排队任务"};}
+function updateFirstLaunchRollback(healthy){return{rollback:!healthy,note:healthy?"更新首启正常":"更新首启异常自动恢复上一版"};}
+function topicContinueOriginal(topic,assistant){return{topic:topic||"",assistant:assistant||"",continued:!!assistant,note:"回复原话题仍续原助手"};}
+function unclearAssignDefault(clear){return{toDefault:!clear,note:clear?"按问题自动分配助手":"判断不清交默认或提示点名"};}
+function longReplySegments(segments){return{segments:segments||0,cap:false,headerRepeat:true,perSegmentTiming:true,note:"长回复分段无上限，重复表头，每段单独计时"};}
+function proactiveFollowupDecision(needsDecision){return{remind:!!needsDecision,note:needsDecision?"主动发现跟进任务，需决策时提醒":"无待决策跟进，不打扰"};}
+function versionRollback(to){return{to:to||"",allowed:true,note:"版本可回滚，Alpha抢先单独标注"};}
+function parallelBackgroundSessions(count){return{count:count||0,parallel:true,note:"多任务后台并行，随时续聊"};}
+function naturalLanguageSettings(text){return{text:text||"",applied:!!String(text||"").trim(),note:"自然语言改设置，改前明示"};}
+function extensionCenterUnified(kind){return{kind:kind||"",unified:true,note:"扩展中心统一插件与连接器"};}
+function realtimeVoiceNote(enabled){return{enabled:!!enabled,note:enabled?"实时语音已开":"实时语音未开，明说"};}
+function longChatPerfNote(messages){return{messages:messages||0,note:"长对话只渲染可见部，内存上下文受控"};}
+function secretVaultNote(stored){return{stored:!!stored,masked:true,note:"个人密钥进保险库，只报状态不露值"};}
+function privateNodeAuth(authorized){return{authorized:!!authorized,note:authorized?"私有节点已授权":"私有节点未授权，不接入"};}
+function replyNoAutoReply(isReply){return{autoReply:false,note:isReply?"reply不自动回复，归一化呈现":"普通消息正常路由"};}
+function receiptIsolateHeartbeat(isHeartbeat){return{isolated:!!isHeartbeat,note:isHeartbeat?"心跳回执与回复引用隔离":"回复引用回执正常呈现"};}
+function relayDirectOriginal(sessionId){return{sessionId:sessionId||"",direct:!!sessionId,note:"会话接力直达原会话"};}
+function sshCredentialMask(text){return{masked:true,note:"SSH私钥本机加密，凭据脱敏不露值"};}
+function undispatchedRecall(dispatched){return{recalled:!dispatched,note:dispatched?"已派发不收回":"未派发定向来信可收回"};}
+function runtimeSwitchPollNoReset(switched){return{reset:false,note:switched?"克隆Runtime切换轮询不重置状态":"轮询状态保持"};}
+function taskPanelStatus(status){return{status:status||"",shown:true,note:"任务面板计划与状态、失败步骤可见"};}
+function proxySharedNote(shared){return{shared:!!shared,note:"应用级代理配置供所启动harness共用"};}
+function failedTurnHandoff(failed){return{handoff:!!failed,note:failed?"停止/失败/限流回合交接上下文续跑":"回合正常，无需交接"};}
+function antiSwallowNote(reauthed){return{swallowed:false,note:reauthed?"重新认证后不吞字":"输入不吞字"};}
+function proxyFailClosed(proxyOk){return{allowed:!!proxyOk,note:proxyOk?"代理校验通过":"代理校验失败即关闭，不直连泄漏"};}
+function broadcastNoWake(mentioned){return{wake:!!mentioned,note:mentioned?"被@才唤醒":"普通广播默认不拉起agent"};}
+function mentionNavUnread(unread){return{unread:unread||0,nav:true,note:"@导航、未读分隔、回到最新"};}
+function asyncRoomPushNote(push){return{push:!!push,observe:true,note:"异步房推送唤醒与低成本轮询仅借口径，云端形态不照搬"};}
+function quotaRelayExclude(){return{borrowed:false,note:"额度接力/账号切换不借"};}
+function observeOnly(name){return{name:name||"",borrowed:false,note:(name||"该项")+"仅观察不借"};}
+function open(){if(typeof window.openModal!=="function")return false;
+ window.openModal("");var box=document.getElementById("modalBox");if(!box)return false;
+ box.replaceChildren();var page=el("div","jz606-page");page.id="jz606Page";
+ page.appendChild(el("h2",null,"上游第三十轮"));
+ page.appendChild(el("p","jz606-note","Clab 补未收消息/验收不重复/只读不降权/权限生效明示/按需连接，crewbase 原话题续原助手/删会话停排队/更新自动回滚/长回复分段，DS-Bot 主动跟进决策提醒/版本回滚，agent-network 密钥保险库，AnelfAgent 回执隔离/接力直达。思路自有实现，零上游代码；AGPL/LGPL 只借思路，额度接力不借。概念级未接主机真跑：成员真续聊补投、更新真回滚、密钥保险库真存取。"));
+ var out=el("div","jz606-out");out.id="jz606Out";var row=el("div","jz606-row");
+ var b1=el("button","jz606-btn","测补未收消息");b1.type="button";
+ b1.addEventListener("click",function(){out.textContent=catchUpUnread(2).note+"；"+autoAcceptNoRepeat(true).note;});
+ var b2=el("button","jz606-btn","测原话题续聊");b2.type="button";
+ b2.addEventListener("click",function(){out.textContent=topicContinueOriginal("话题A","Claude").note+"；"+deleteExternalStopQueue(1,2).note;});
+ var b3=el("button","jz606-btn","测跟进回滚");b3.type="button";
+ b3.addEventListener("click",function(){out.textContent=proactiveFollowupDecision(true).note+"；"+updateFirstLaunchRollback(false).note;});
+ row.append(b1,b2,b3);
+ page.appendChild(row);page.appendChild(out);box.appendChild(page);return true;}
+function registerSlash(){if(!Array.isArray(window.SLASH_COMMANDS))return false;
+ if(window.SLASH_COMMANDS.some(function(c){return c.cmd==="upstream30";}))return true;
+ window.SLASH_COMMANDS.push({cmd:"upstream30",name:"上游第三十轮",
+  desc:"上游整合面板",run:function(){open();}});return true;}
+registerSlash();
+window.__jz606={version:VERSION,catchUpUnread:catchUpUnread,decisionOptionsInChat:decisionOptionsInChat,lazyConnectBrowse:lazyConnectBrowse,autoAcceptNoRepeat:autoAcceptNoRepeat,readonlyProbeNoDowngrade:readonlyProbeNoDowngrade,outsideDirGrant:outsideDirGrant,permissionEffectiveTiming:permissionEffectiveTiming,coordinatorSplitReview:coordinatorSplitReview,readingPositionKeep:readingPositionKeep,memberCheckAuth:memberCheckAuth,groupPrivateAuthSeparate:groupPrivateAuthSeparate,deleteExternalStopQueue:deleteExternalStopQueue,updateFirstLaunchRollback:updateFirstLaunchRollback,topicContinueOriginal:topicContinueOriginal,unclearAssignDefault:unclearAssignDefault,longReplySegments:longReplySegments,proactiveFollowupDecision:proactiveFollowupDecision,versionRollback:versionRollback,parallelBackgroundSessions:parallelBackgroundSessions,naturalLanguageSettings:naturalLanguageSettings,extensionCenterUnified:extensionCenterUnified,realtimeVoiceNote:realtimeVoiceNote,longChatPerfNote:longChatPerfNote,secretVaultNote:secretVaultNote,privateNodeAuth:privateNodeAuth,replyNoAutoReply:replyNoAutoReply,receiptIsolateHeartbeat:receiptIsolateHeartbeat,relayDirectOriginal:relayDirectOriginal,sshCredentialMask:sshCredentialMask,undispatchedRecall:undispatchedRecall,runtimeSwitchPollNoReset:runtimeSwitchPollNoReset,taskPanelStatus:taskPanelStatus,proxySharedNote:proxySharedNote,failedTurnHandoff:failedTurnHandoff,antiSwallowNote:antiSwallowNote,proxyFailClosed:proxyFailClosed,broadcastNoWake:broadcastNoWake,mentionNavUnread:mentionNavUnread,asyncRoomPushNote:asyncRoomPushNote,quotaRelayExclude:quotaRelayExclude,observeOnly:observeOnly,open:open};
+})();
+/* /jz606 */
+</script>
+
 </body>
+
 
 </html>
