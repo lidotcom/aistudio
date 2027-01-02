@@ -1,4 +1,4 @@
-<!-- aistudio-page v4.75.18 -->
+<!-- aistudio-page v4.75.19 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -2296,7 +2296,7 @@ return vars;
 
 /* ================= 数据集 v2（v1 自动迁移） ================= */
 var LS_KEY = "aistudio_dataset_v1";
-var PAGE_VERSION = "v4.75.18";
+var PAGE_VERSION = "v4.75.19";
 /* v3.7.0 门廊/连接器数据基础（纯函数） */
 function defaultPorch(){
   return { card: null, neighbors: [], postcards: [],
@@ -67798,6 +67798,192 @@ registerSlash();
 window.__jz606={version:VERSION,catchUpUnread:catchUpUnread,decisionOptionsInChat:decisionOptionsInChat,lazyConnectBrowse:lazyConnectBrowse,autoAcceptNoRepeat:autoAcceptNoRepeat,readonlyProbeNoDowngrade:readonlyProbeNoDowngrade,outsideDirGrant:outsideDirGrant,permissionEffectiveTiming:permissionEffectiveTiming,coordinatorSplitReview:coordinatorSplitReview,readingPositionKeep:readingPositionKeep,memberCheckAuth:memberCheckAuth,groupPrivateAuthSeparate:groupPrivateAuthSeparate,deleteExternalStopQueue:deleteExternalStopQueue,updateFirstLaunchRollback:updateFirstLaunchRollback,topicContinueOriginal:topicContinueOriginal,unclearAssignDefault:unclearAssignDefault,longReplySegments:longReplySegments,proactiveFollowupDecision:proactiveFollowupDecision,versionRollback:versionRollback,parallelBackgroundSessions:parallelBackgroundSessions,naturalLanguageSettings:naturalLanguageSettings,extensionCenterUnified:extensionCenterUnified,realtimeVoiceNote:realtimeVoiceNote,longChatPerfNote:longChatPerfNote,secretVaultNote:secretVaultNote,privateNodeAuth:privateNodeAuth,replyNoAutoReply:replyNoAutoReply,receiptIsolateHeartbeat:receiptIsolateHeartbeat,relayDirectOriginal:relayDirectOriginal,sshCredentialMask:sshCredentialMask,undispatchedRecall:undispatchedRecall,runtimeSwitchPollNoReset:runtimeSwitchPollNoReset,taskPanelStatus:taskPanelStatus,proxySharedNote:proxySharedNote,failedTurnHandoff:failedTurnHandoff,antiSwallowNote:antiSwallowNote,proxyFailClosed:proxyFailClosed,broadcastNoWake:broadcastNoWake,mentionNavUnread:mentionNavUnread,asyncRoomPushNote:asyncRoomPushNote,quotaRelayExclude:quotaRelayExclude,observeOnly:observeOnly,open:open};
 })();
 /* /jz606 */
+</script>
+
+
+<!-- jz607: 上游第三十一轮整合 v4.75.19 -->
+<style id="jz607-css">
+.jz607-page{color:var(--ink)}.jz607-page h2{margin:4px 0}
+.jz607-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.jz607-note{font-size:var(--jz-fs-caption);color:var(--muted);line-height:1.6}
+.jz607-btn{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.jz607-btn:active{transform:scale(.97)}
+.jz607-out{white-space:pre-wrap;font-size:var(--jz-fs-caption);line-height:1.7;margin:8px 0}
+</style>
+<script id="jz607-js">
+(function(){"use strict";
+var VERSION="v4.75.19";var KEY="juzhi.upstream31.v1";
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){void e;return{};}}
+function save(v){try{localStorage.setItem(KEY,JSON.stringify(v));}catch(e){void e;}}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function questionFirst(hasQ){return{first:!!hasQ,note:hasQ?"问题排在背景之前，先看问题":"无问题，正常呈现"};}
+function recipientDistinguish(kind){return{kind:kind||"chat",shown:true,note:"聊天与转发收件人区分明示"};}
+function taskEditOverflow(n){return{overflow:n||0,shown:true,note:"任务编辑溢出标签与筛选露出"};}
+function rejectReasonExplain(reason){return{explained:!!reason,note:reason?"拒绝原因明说："+reason:"拒绝文件夹/缺麦克风必须说明原因"};}
+function standingRulesReview(n){return{rules:n||0,note:"常设规则逐条记入团队复盘"};}
+function mailboxWatchImportant(enabled){return{enabled:!!enabled,defaultOff:true,note:enabled?"盯守邮箱只报重要事项":"邮箱盯守默认关"};}
+function desktopWorkflowOutcome(done){return{done:!!done,shown:true,note:"桌面工作流结果可见"};}
+function steerChargeCheckOnce(settled){return{checks:settled?1:0,noClassify:true,note:"steer中途不做后台分类，结算后扣费只核一次"};}
+function sseEofFlush(eof){return{flushed:!!eof,note:eof?"流结束刷出尾部不丢字":"流式进行中"};}
+function floatingNoticeNoSteal(popupOpen){return{steal:false,note:popupOpen?"弹窗开着，浮动通知不抢":"浮动通知限于折叠栏"};}
+function selfVerifyDelivery(checked){return{verified:!!checked,note:checked?"对照工具结果与本地文件自核后交付":"交付前先自核"};}
+function failureRecoverPlan(failed){return{recover:!!failed,note:failed?"失败后调整计划自主恢复":"正常推进"};}
+function routineImReport(segments){return{segments:segments||0,perSegmentRecheck:true,progressLogged:true,note:"routines报告投IM每段复检权限，进度与错误码留痕"};}
+function imageTouchView(mobile){return{touch:!!mobile,note:"移动端图片图表触摸查看"};}
+function foldKeepReadingPos(pos){return{pos:pos||0,kept:true,note:"折叠保持阅读位置"};}
+function isolatedDesktopNote(){return{concept:true,borrowed:false,note:"隔离虚拟桌面借概念，整机形态不照搬"};}
+function loginPayHandover(){return{handover:true,note:"登录与支付交还人操作"};}
+function cleanupAfterUse(){return{cleanup:true,note:"隔离桌面用完清理，不留进程"};}
+function quotaRelayExclude(){return{borrowed:false,note:"额度接力/账号切换不借"};}
+function observeOnly(name){return{name:name||"",borrowed:false,note:(name||"该项")+"仅观察不借"};}
+function open(){if(typeof window.openModal!=="function")return false;
+ window.openModal("");var box=document.getElementById("modalBox");if(!box)return false;
+ box.replaceChildren();var page=el("div","jz607-page");page.id="jz607Page";
+ page.appendChild(el("h2",null,"上游第三十一轮"));
+ page.appendChild(el("p","jz607-note","cccc 问题先行/收件人区分/拒绝明说原因/常设规则入复盘，crewbase 自核交付/失败恢复/routines 投 IM 逐段复检，muse-switcher 流式收尾/通知不抢弹窗，OpenMausBot 邮箱盯守默认关/steer 扣费只核一次，agent-desktop-fleet 虚拟屏隔离借概念。思路自有实现，零上游代码；AGPL/LGPL 只借思路，额度接力不借。概念级未接主机真跑：邮箱真盯守、虚拟桌面真运行、IM 真投递。"));
+ var out=el("div","jz607-out");out.id="jz607Out";var row=el("div","jz607-row");
+ var b1=el("button","jz607-btn","测问题先行");b1.type="button";
+ b1.addEventListener("click",function(){out.textContent=questionFirst(true).note+"；"+recipientDistinguish("forward").note;});
+ var b2=el("button","jz607-btn","测自核投递");b2.type="button";
+ b2.addEventListener("click",function(){out.textContent=selfVerifyDelivery(true).note+"；"+routineImReport(3).note;});
+ var b3=el("button","jz607-btn","测盯守扣费");b3.type="button";
+ b3.addEventListener("click",function(){out.textContent=mailboxWatchImportant(false).note+"；"+steerChargeCheckOnce(true).note;});
+ row.append(b1,b2,b3);
+ page.appendChild(row);page.appendChild(out);box.appendChild(page);return true;}
+function registerSlash(){if(!Array.isArray(window.SLASH_COMMANDS))return false;
+ if(window.SLASH_COMMANDS.some(function(c){return c.cmd==="upstream31";}))return true;
+ window.SLASH_COMMANDS.push({cmd:"upstream31",name:"上游第三十一轮",
+  desc:"上游整合面板",run:function(){open();}});return true;}
+registerSlash();
+window.__jz607={version:VERSION,questionFirst:questionFirst,recipientDistinguish:recipientDistinguish,taskEditOverflow:taskEditOverflow,rejectReasonExplain:rejectReasonExplain,standingRulesReview:standingRulesReview,mailboxWatchImportant:mailboxWatchImportant,desktopWorkflowOutcome:desktopWorkflowOutcome,steerChargeCheckOnce:steerChargeCheckOnce,sseEofFlush:sseEofFlush,floatingNoticeNoSteal:floatingNoticeNoSteal,selfVerifyDelivery:selfVerifyDelivery,failureRecoverPlan:failureRecoverPlan,routineImReport:routineImReport,imageTouchView:imageTouchView,foldKeepReadingPos:foldKeepReadingPos,isolatedDesktopNote:isolatedDesktopNote,loginPayHandover:loginPayHandover,cleanupAfterUse:cleanupAfterUse,quotaRelayExclude:quotaRelayExclude,observeOnly:observeOnly,open:open};
+})();
+/* /jz607 */
+</script>
+
+<!-- jz608: 上游第三十二轮整合 v4.75.19 -->
+<style id="jz608-css">
+.jz608-page{color:var(--ink)}.jz608-page h2{margin:4px 0}
+.jz608-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.jz608-note{font-size:var(--jz-fs-caption);color:var(--muted);line-height:1.6}
+.jz608-btn{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.jz608-btn:active{transform:scale(.97)}
+.jz608-out{white-space:pre-wrap;font-size:var(--jz-fs-caption);line-height:1.7;margin:8px 0}
+</style>
+<script id="jz608-js">
+(function(){"use strict";
+var VERSION="v4.75.19";var KEY="juzhi.upstream32.v1";
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){void e;return{};}}
+function save(v){try{localStorage.setItem(KEY,JSON.stringify(v));}catch(e){void e;}}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function unifiedConfirm(){return{unified:true,note:"全App统一确认框口径"};}
+function frostedToastAvoidComposer(){return{avoid:true,note:"毛玻璃提示条避开输入框"};}
+function backdropClose(importing){return{close:!importing,note:importing?"导入中点旁边不误关":"弹层点旁边关闭"};}
+function escLayerBack(depth){return{depth:depth||0,back:(depth||0)>0,note:"Esc逐层返回，不一关到底"};}
+function liquidPopNote(){return{note:"液态弹出缩小淡出，动效克制"};}
+function hscrollNoSidebar(){return{sidebar:false,note:"横滑表格代码块不带出侧栏"};}
+function wideTableNarrowFirst(){return{narrow:true,note:"宽表格收窄首列，右侧渐隐"};}
+function unsavedCloseAsk(dirty){return{ask:!!dirty,note:dirty?"未保存内容关闭前先问":"无未保存内容，直接关"};}
+function updateSheetRedo(){return{note:"更新弹层口径统一，版本与变化可见"};}
+function hiveOutputPreview(kind){return{kind:kind||"",preview:true,note:"任务产出整页预览，分段读取不限大小"};}
+function fileCardPreview(){return{preview:true,note:"文件卡片点开预览正文"};}
+function runningAutoReconnect(running){return{reconnect:!!running,note:running?"运行中自动补连不丢进度":"未运行，无需补连"};}
+function routineFailStreakDisable(streak){return{streak:streak||0,disabled:(streak||0)>=10,note:(streak||0)>=10?"连败10次自动关":"连败未满10次，继续观察"};}
+function streakClearOnlyRealCheck(realCheck){return{cleared:!!realCheck,note:realCheck?"真查无新事才清零失败记录":"没真查不清零"};}
+function editorBackdropKeepDraft(text){return{kept:!!String(text||"").trim(),note:"编辑器误点旁边保留已写内容"};}
+function wsDosUpgradeNote(){return{note:"依赖DoS公告及时升级跟进"};}
+function perEngineHardDisable(engine){return{engine:engine||"",hardDisabled:true,note:"单引擎可硬禁用，不被自动拉起"};}
+function composerSlashCmd(cmd){return{cmd:cmd||"",inComposer:true,note:"输入框内slash命令"};}
+function ssrfBlockMetadata(host){var bad=/metadata|169\.254|fd00/i.test(host||"");return{blocked:bad,note:bad?"元数据地址拦截":"地址正常"};}
+function accountShowEmail(email){return{shown:email||"",note:"连接账号显示邮箱登录名不显id"};}
+function urgentWatchTag(session){return{tag:session||"",note:"紧急盯守通知按会话分tag"};}
+function quotaRelayExclude(){return{borrowed:false,note:"额度接力/账号切换不借"};}
+function observeOnly(name){return{name:name||"",borrowed:false,note:(name||"该项")+"仅观察不借"};}
+function open(){if(typeof window.openModal!=="function")return false;
+ window.openModal("");var box=document.getElementById("modalBox");if(!box)return false;
+ box.replaceChildren();var page=el("div","jz608-page");page.id="jz608Page";
+ page.appendChild(el("h2",null,"上游第三十二轮"));
+ page.appendChild(el("p","jz608-note","DSH 2.4.0 弹窗/提示条统一口径、蜂巢产出整页预览、文件卡片预览自动补连；OpenMausBot 0.1.228 routines 连败自动关、编辑器误点保草稿、单引擎硬禁用、composer slash、SSRF 拦截。思路自有实现，零上游代码；DSH 为 AGPL 只借概念口径，额度接力不借。概念级未接主机真跑：蜂巢真预览、routines 真停用。"));
+ var out=el("div","jz608-out");out.id="jz608Out";var row=el("div","jz608-row");
+ var b1=el("button","jz608-btn","测弹窗口径");b1.type="button";
+ b1.addEventListener("click",function(){out.textContent=unifiedConfirm().note+"；"+backdropClose(true).note;});
+ var b2=el("button","jz608-btn","测产出预览");b2.type="button";
+ b2.addEventListener("click",function(){out.textContent=hiveOutputPreview("word").note+"；"+runningAutoReconnect(true).note;});
+ var b3=el("button","jz608-btn","测连败自动关");b3.type="button";
+ b3.addEventListener("click",function(){out.textContent=routineFailStreakDisable(10).note+"；"+editorBackdropKeepDraft("草稿").note;});
+ row.append(b1,b2,b3);
+ page.appendChild(row);page.appendChild(out);box.appendChild(page);return true;}
+function registerSlash(){if(!Array.isArray(window.SLASH_COMMANDS))return false;
+ if(window.SLASH_COMMANDS.some(function(c){return c.cmd==="upstream32";}))return true;
+ window.SLASH_COMMANDS.push({cmd:"upstream32",name:"上游第三十二轮",
+  desc:"上游整合面板",run:function(){open();}});return true;}
+registerSlash();
+window.__jz608={version:VERSION,unifiedConfirm:unifiedConfirm,frostedToastAvoidComposer:frostedToastAvoidComposer,backdropClose:backdropClose,escLayerBack:escLayerBack,liquidPopNote:liquidPopNote,hscrollNoSidebar:hscrollNoSidebar,wideTableNarrowFirst:wideTableNarrowFirst,unsavedCloseAsk:unsavedCloseAsk,updateSheetRedo:updateSheetRedo,hiveOutputPreview:hiveOutputPreview,fileCardPreview:fileCardPreview,runningAutoReconnect:runningAutoReconnect,routineFailStreakDisable:routineFailStreakDisable,streakClearOnlyRealCheck:streakClearOnlyRealCheck,editorBackdropKeepDraft:editorBackdropKeepDraft,wsDosUpgradeNote:wsDosUpgradeNote,perEngineHardDisable:perEngineHardDisable,composerSlashCmd:composerSlashCmd,ssrfBlockMetadata:ssrfBlockMetadata,accountShowEmail:accountShowEmail,urgentWatchTag:urgentWatchTag,quotaRelayExclude:quotaRelayExclude,observeOnly:observeOnly,open:open};
+})();
+/* /jz608 */
+</script>
+
+<!-- jz609: 上游第三十三轮整合 v4.75.19 -->
+<style id="jz609-css">
+.jz609-page{color:var(--ink)}.jz609-page h2{margin:4px 0}
+.jz609-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.jz609-note{font-size:var(--jz-fs-caption);color:var(--muted);line-height:1.6}
+.jz609-btn{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.jz609-btn:active{transform:scale(.97)}
+.jz609-out{white-space:pre-wrap;font-size:var(--jz-fs-caption);line-height:1.7;margin:8px 0}
+</style>
+<script id="jz609-js">
+(function(){"use strict";
+var VERSION="v4.75.19";var KEY="juzhi.upstream33.v1";
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){void e;return{};}}
+function save(v){try{localStorage.setItem(KEY,JSON.stringify(v));}catch(e){void e;}}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function sameAccountControl(){return{control:true,note:"同账号电脑可互相控制"};}
+function desktopFollowHostLogin(){return{follow:true,note:"桌面跟随本机主机登录"};}
+function switchControlDevice(device){return{device:device||"",switched:!!device,note:"设备页侧栏切换要控制的电脑"};}
+function accountSwitchNoMix(){return{mix:false,note:"换账号不混入旧账号电脑"};}
+function hostListAgentOptions(){return{model:true,depth:true,permission:true,note:"主机按需列各Agent模型思考深度权限"};}
+function hiveMemberPickModel(model){return{model:model||"",picked:!!model,note:"蜂巢成员设置与拉群直接选模型"};}
+function keyboardOperate(){return{keyboard:true,note:"成员配置键盘可操作"};}
+function hostDataDirIsolated(via){return{via:via||"",blocked:true,note:"主机数据目录禁经文件功能群附件读写"};}
+function readGroupImage(){return{read:true,note:"成员可读群里的图片"};}
+function memoryDualWriteMerge(){return{merged:true,lineMerge:true,note:"手写笔记与bot改记忆逐行合并双写不丢"};}
+function draftNotBotChange(){return{mistaken:false,note:"自身草稿不误作bot变更"};}
+function windowsLineEnding(){return{compatible:true,note:"Windows行尾兼容"};}
+function loginLinkConfirmSignIn(clicked){return{login:!!clicked,note:clicked?"已选Sign In才登录":"一次性链接须先选Sign In，防预取误触"};}
+function memberStatusSelfReport(reported){return{shown:reported||"未自报",inferred:false,note:"终端成员状态只按自报显示不推测"};}
+function tsAttachmentText(){return{asText:true,note:"TypeScript附件按文本显示"};}
+function mcpLifecycleReconcile(){return{observe:true,note:"MCP生命周期对账仅观察beta"};}
+function oauthIssuerNormalize(){return{note:"OAuth issuer规范化与回调处理"};}
+function toolbarIndependentFold(){return{independent:true,note:"账号工具栏与快发栏独立折叠"};}
+function koreanSendRecognize(){return{recognized:true,note:"韩文发送按钮识别"};}
+function darkPopupFirstPaint(){return{marked:true,note:"深色弹窗首绘前标记不闪白"};}
+function authProxyRelayExclude(){return{borrowed:false,note:"带认证上游代理中转不借"};}
+function isolatedCliTranscript(){return{concept:true,note:"隔离CLI流式transcript只借概念"};}
+function compactArtifactCard(){return{compact:true,note:"紧凑聊天产物卡"};}
+function quotaRelayExclude(){return{borrowed:false,note:"额度接力/账号切换不借"};}
+function observeOnly(name){return{name:name||"",borrowed:false,note:(name||"该项")+"仅观察不借"};}
+function open(){if(typeof window.openModal!=="function")return false;
+ window.openModal("");var box=document.getElementById("modalBox");if(!box)return false;
+ box.replaceChildren();var page=el("div","jz609-page");page.id="jz609Page";
+ page.appendChild(el("h2",null,"上游第三十三轮"));
+ page.appendChild(el("p","jz609-note","DSH 同账号电脑互控/蜂巢选模型/主机数据目录隔离，cccc 登录链接显式确认/状态只报自报，OpenMausBot 记忆双写逐行合并，muse-switcher 工具栏独立折叠。思路自有实现，零上游代码；AGPL/LGPL 只借思路，代理中转与额度接力不借。概念级未接主机真跑：跨电脑真互控、记忆真并发写入。"));
+ var out=el("div","jz609-out");out.id="jz609Out";var row=el("div","jz609-row");
+ var b1=el("button","jz609-btn","测同账号互控");b1.type="button";
+ b1.addEventListener("click",function(){out.textContent=sameAccountControl().note+"；"+accountSwitchNoMix().note;});
+ var b2=el("button","jz609-btn","测登录确认");b2.type="button";
+ b2.addEventListener("click",function(){out.textContent=loginLinkConfirmSignIn(false).note+"；"+memberStatusSelfReport("").note;});
+ var b3=el("button","jz609-btn","测记忆合并");b3.type="button";
+ b3.addEventListener("click",function(){out.textContent=memoryDualWriteMerge().note+"；"+hostDataDirIsolated("group").note;});
+ row.append(b1,b2,b3);
+ page.appendChild(row);page.appendChild(out);box.appendChild(page);return true;}
+function registerSlash(){if(!Array.isArray(window.SLASH_COMMANDS))return false;
+ if(window.SLASH_COMMANDS.some(function(c){return c.cmd==="upstream33";}))return true;
+ window.SLASH_COMMANDS.push({cmd:"upstream33",name:"上游第三十三轮",
+  desc:"上游整合面板",run:function(){open();}});return true;}
+registerSlash();
+window.__jz609={version:VERSION,sameAccountControl:sameAccountControl,desktopFollowHostLogin:desktopFollowHostLogin,switchControlDevice:switchControlDevice,accountSwitchNoMix:accountSwitchNoMix,hostListAgentOptions:hostListAgentOptions,hiveMemberPickModel:hiveMemberPickModel,keyboardOperate:keyboardOperate,hostDataDirIsolated:hostDataDirIsolated,readGroupImage:readGroupImage,memoryDualWriteMerge:memoryDualWriteMerge,draftNotBotChange:draftNotBotChange,windowsLineEnding:windowsLineEnding,loginLinkConfirmSignIn:loginLinkConfirmSignIn,memberStatusSelfReport:memberStatusSelfReport,tsAttachmentText:tsAttachmentText,mcpLifecycleReconcile:mcpLifecycleReconcile,oauthIssuerNormalize:oauthIssuerNormalize,toolbarIndependentFold:toolbarIndependentFold,koreanSendRecognize:koreanSendRecognize,darkPopupFirstPaint:darkPopupFirstPaint,authProxyRelayExclude:authProxyRelayExclude,isolatedCliTranscript:isolatedCliTranscript,compactArtifactCard:compactArtifactCard,quotaRelayExclude:quotaRelayExclude,observeOnly:observeOnly,open:open};
+})();
+/* /jz609 */
 </script>
 
 </body>
