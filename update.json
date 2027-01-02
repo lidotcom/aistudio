@@ -1,15 +1,15 @@
 {
-  "versionName": "1.51.18",
-  "versionCode": 150,
-  "pageVersion": "v4.75.18",
-  "apkUrl": "https://github.com/lidotcom/aistudio/releases/download/v1.51.18/AiStudio.apk",
-  "apkSha256": "c63e7c139b986372071f983397e773f2fa2ccafe6b91b8c88af4e4750f633fc9",
-  "apkSize": 3216230,
+  "versionName": "1.51.19",
+  "versionCode": 151,
+  "pageVersion": "v4.75.19",
+  "apkUrl": "https://github.com/lidotcom/aistudio/releases/download/v1.51.19/AiStudio.apk",
+  "apkSha256": "62e9be1def451f49334dd70f0fecca8a88d1459a88a5c9a99d86d6dd8497b155",
+  "apkSize": 3220329,
   "pageUrl": "https://raw.githubusercontent.com/lidotcom/aistudio/main/aistudio.html",
-  "pageSha256": "3524a92a75049a71ab3b8ecc56e1ecba4b55495b1895438d65c885c992ec3539",
-  "pageSize": 5226687,
-  "hostUrl": "https://github.com/lidotcom/aistudio/releases/download/v1.51.18/AiStudioHost.exe",
+  "pageSha256": "c99dde7805aaf0b9ba9aa44b0c167c0addb7e4f0c785853ff91a21c8061cc824",
+  "pageSize": 5245570,
+  "hostUrl": "https://github.com/lidotcom/aistudio/releases/download/v1.51.19/AiStudioHost.exe",
   "hostSha256": "476000eadcdec3ba271c9f7bc098ba5af0faa40156bb387fa39bbccfc5842eee",
   "hostSize": 99216870,
-  "notes": "上游第三十轮按建议顺序整合(jz606,页面v4.75.18):Clab补未收消息/验收不重复/只读不降权/权限生效明示/按需连接,crewbase原话题续原助手/删会话停排队/更新自动回滚/长回复分段,DS-Bot主动跟进决策提醒/版本回滚,agent-network密钥保险库,AnelfAgent回执隔离/接力直达。思路自有实现零上游代码,AGPL/LGPL只借思路,额度接力不借,/upstream30面板,概念级未接主机真跑已明说。test606 23/0 test605 25/0 test587 16/0棘轮不变axe零违规。模拟器jz-sim-02全新安装vc150欢迎引导登录首页单套卡/upstream30面板点测。"
+  "notes": "上游31-33轮合并整合(jz607/608/609,页面v4.75.19):cccc问题先行/收件人区分/拒绝明说/登录链接显式确认/状态只报自报,crewbase自核交付/routines投IM逐段复检,DSH2.4.0弹窗口径/蜂巢产出预览/同账号互控/蜂巢选模型/数据目录隔离,OpenMausBot0.1.228连败自动关/编辑器保草稿/记忆双写合并。思路自有实现零上游代码,AGPL/LGPL只借思路,额度接力与代理中转不借,/upstream31/32/33面板,概念级未接主机真跑已明说。test607 16/0 test608 18/0 test609 19/0棘轮不变axe零违规。模拟器全新安装vc151首页单套卡/upstream33面板点测(首轮内存不足ANR,关抖音腾内存后重试通过,抖音已恢复)。"
 }
